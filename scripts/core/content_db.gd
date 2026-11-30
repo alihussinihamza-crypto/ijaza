@@ -19,6 +19,9 @@ const FILES := {
 	"physics": "physics.json",
 	"dashboard_lights": "dashboard_lights.json",
 	"training_yard": "maps/training_yard.json",
+	"residential": "maps/residential.json",
+	"road_pieces": "road_pieces.json",
+	"traffic_vehicles": "traffic_vehicles.json",
 }
 
 ## الملفات التي تحمل سجلات قانونية وتخضع لقاعدة المصادر.
