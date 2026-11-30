@@ -1,4 +1,660 @@
 {
-  "schema_version": 1,
-  "records": []
+ "schema_version": 1,
+ "note": "Shapes and meanings follow the international convention on road signs. They have not been checked against the official Iraqi sign manual, which we do not have: every record stays unverified until it is. No fines or article numbers are stated here.",
+ "categories": [
+  {
+   "id": "regulatory",
+   "name": {
+    "ar": "شواخص المنع والتنظيم",
+    "en": "Prohibitory and regulatory signs"
+   }
+  },
+  {
+   "id": "mandatory",
+   "name": {
+    "ar": "شواخص الإلزام",
+    "en": "Mandatory signs"
+   }
+  },
+  {
+   "id": "warning",
+   "name": {
+    "ar": "شواخص التحذير",
+    "en": "Warning signs"
+   }
+  },
+  {
+   "id": "guide",
+   "name": {
+    "ar": "شواخص الإرشاد",
+    "en": "Information signs"
+   }
+  }
+ ],
+ "records": [
+  {
+   "id": "stop",
+   "category": "regulatory",
+   "image": "signs/stop.svg",
+   "name": {
+    "ar": "قف",
+    "en": "Stop"
+   },
+   "meaning": {
+    "ar": "توقف تماماً قبل خط التوقف، وأعطِ الأسبقية لكل من في الطريق الذي تدخله، ثم تحرك حين يخلو.",
+    "en": "Come to a complete stop before the line, give way to everyone on the road you are entering, and move off only when it is clear."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "give_way",
+   "category": "regulatory",
+   "image": "signs/give_way.svg",
+   "name": {
+    "ar": "أعطِ الأسبقية",
+    "en": "Give way"
+   },
+   "meaning": {
+    "ar": "خفّف السرعة واستعد للوقوف. الأسبقية للمركبات في الطريق الذي تدخله.",
+    "en": "Slow down and be ready to stop. Vehicles on the road you are joining go first."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "no_entry",
+   "category": "regulatory",
+   "image": "signs/no_entry.svg",
+   "name": {
+    "ar": "ممنوع الدخول",
+    "en": "No entry"
+   },
+   "meaning": {
+    "ar": "لا تدخل هذا الشارع من هذه الجهة: السير فيه باتجاه واحد نحوك.",
+    "en": "Do not enter from this side: traffic here flows one way, towards you."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "speed_limit_30",
+   "category": "regulatory",
+   "image": "signs/speed_limit_30.svg",
+   "name": {
+    "ar": "الحد الأقصى للسرعة 30",
+    "en": "Maximum speed 30"
+   },
+   "meaning": {
+    "ar": "لا تتجاوز 30 كم/ساعة من هذه الشاخصة حتى تُلغى أو تتغير.",
+    "en": "Do not exceed 30 km/h from this sign until it is ended or changed."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "speed_limit_60",
+   "category": "regulatory",
+   "image": "signs/speed_limit_60.svg",
+   "name": {
+    "ar": "الحد الأقصى للسرعة 60",
+    "en": "Maximum speed 60"
+   },
+   "meaning": {
+    "ar": "لا تتجاوز 60 كم/ساعة من هذه الشاخصة حتى تُلغى أو تتغير.",
+    "en": "Do not exceed 60 km/h from this sign until it is ended or changed."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "no_parking",
+   "category": "regulatory",
+   "image": "signs/no_parking.svg",
+   "name": {
+    "ar": "ممنوع الوقوف",
+    "en": "No parking"
+   },
+   "meaning": {
+    "ar": "لا تترك مركبتك هنا. التوقف القصير لإنزال راكب مسموح.",
+    "en": "Do not leave your vehicle here. A brief stop to set down a passenger is allowed."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "no_stopping",
+   "category": "regulatory",
+   "image": "signs/no_stopping.svg",
+   "name": {
+    "ar": "ممنوع التوقف والوقوف",
+    "en": "No stopping"
+   },
+   "meaning": {
+    "ar": "لا تتوقف هنا ولو لحظة، إلا إذا أوقفك السير.",
+    "en": "Do not stop here even briefly, unless traffic stops you."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "no_u_turn",
+   "category": "regulatory",
+   "image": "signs/no_u_turn.svg",
+   "name": {
+    "ar": "ممنوع الاستدارة للخلف",
+    "en": "No U-turn"
+   },
+   "meaning": {
+    "ar": "لا تستدر لتعود من حيث أتيت في هذا الموضع.",
+    "en": "Do not turn round to go back the way you came at this place."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "no_left_turn",
+   "category": "regulatory",
+   "image": "signs/no_left_turn.svg",
+   "name": {
+    "ar": "ممنوع الانعطاف إلى اليسار",
+    "en": "No left turn"
+   },
+   "meaning": {
+    "ar": "لا تنعطف إلى اليسار عند هذا التقاطع.",
+    "en": "Do not turn left at this junction."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "no_right_turn",
+   "category": "regulatory",
+   "image": "signs/no_right_turn.svg",
+   "name": {
+    "ar": "ممنوع الانعطاف إلى اليمين",
+    "en": "No right turn"
+   },
+   "meaning": {
+    "ar": "لا تنعطف إلى اليمين عند هذا التقاطع.",
+    "en": "Do not turn right at this junction."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "no_overtaking",
+   "category": "regulatory",
+   "image": "signs/no_overtaking.svg",
+   "name": {
+    "ar": "ممنوع الاجتياز",
+    "en": "No overtaking"
+   },
+   "meaning": {
+    "ar": "لا تتجاوز المركبات التي أمامك حتى نهاية المنع.",
+    "en": "Do not overtake the vehicles ahead until the restriction ends."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "no_horn",
+   "category": "regulatory",
+   "image": "signs/no_horn.svg",
+   "name": {
+    "ar": "ممنوع استعمال المنبّه",
+    "en": "No horns"
+   },
+   "meaning": {
+    "ar": "لا تستعمل المنبّه هنا (قرب مستشفى أو مدرسة مثلاً) إلا لتفادي خطر.",
+    "en": "Do not sound the horn here (near a hospital or school, for example) except to avoid danger."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "no_pedestrians",
+   "category": "regulatory",
+   "image": "signs/no_pedestrians.svg",
+   "name": {
+    "ar": "ممنوع مرور المشاة",
+    "en": "No pedestrians"
+   },
+   "meaning": {
+    "ar": "المشاة لا يمرّون من هنا. انتبه: قد يخالف أحدهم.",
+    "en": "Pedestrians may not pass here. Stay alert: someone may still do so."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "straight_only",
+   "category": "mandatory",
+   "image": "signs/straight_only.svg",
+   "name": {
+    "ar": "اتجاه إجباري إلى الأمام",
+    "en": "Ahead only"
+   },
+   "meaning": {
+    "ar": "سر إلى الأمام فقط. الانعطاف ممنوع.",
+    "en": "Go straight ahead only. Turning is not allowed."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "turn_right_only",
+   "category": "mandatory",
+   "image": "signs/turn_right_only.svg",
+   "name": {
+    "ar": "اتجاه إجباري إلى اليمين",
+    "en": "Turn right only"
+   },
+   "meaning": {
+    "ar": "انعطف إلى اليمين. لا اتجاه آخر مسموح.",
+    "en": "Turn right. No other direction is allowed."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "turn_left_only",
+   "category": "mandatory",
+   "image": "signs/turn_left_only.svg",
+   "name": {
+    "ar": "اتجاه إجباري إلى اليسار",
+    "en": "Turn left only"
+   },
+   "meaning": {
+    "ar": "انعطف إلى اليسار. لا اتجاه آخر مسموح.",
+    "en": "Turn left. No other direction is allowed."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "keep_right",
+   "category": "mandatory",
+   "image": "signs/keep_right.svg",
+   "name": {
+    "ar": "التزم اليمين",
+    "en": "Keep right"
+   },
+   "meaning": {
+    "ar": "مرّ من يمين الجزيرة أو العائق.",
+    "en": "Pass to the right of the island or obstacle."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "roundabout",
+   "category": "mandatory",
+   "image": "signs/roundabout.svg",
+   "name": {
+    "ar": "دوّار",
+    "en": "Roundabout"
+   },
+   "meaning": {
+    "ar": "دُر حول الدوّار باتجاه الأسهم، وأعطِ الأسبقية لمن فيه.",
+    "en": "Go round in the direction of the arrows and give way to traffic already on it."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "warn_crossroads",
+   "category": "warning",
+   "image": "signs/warn_crossroads.svg",
+   "name": {
+    "ar": "تقاطع طرق",
+    "en": "Crossroads"
+   },
+   "meaning": {
+    "ar": "أمامك تقاطع. خفّف وانظر إلى الجهتين.",
+    "en": "A crossroads is ahead. Slow down and look both ways."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "warn_side_road",
+   "category": "warning",
+   "image": "signs/warn_side_road.svg",
+   "name": {
+    "ar": "تقاطع مع طريق فرعي",
+    "en": "Side road"
+   },
+   "meaning": {
+    "ar": "طريق فرعي يلتقي بطريقك. قد تخرج منه مركبة.",
+    "en": "A side road joins yours. A vehicle may pull out."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "warn_roundabout",
+   "category": "warning",
+   "image": "signs/warn_roundabout.svg",
+   "name": {
+    "ar": "دوّار أمامك",
+    "en": "Roundabout ahead"
+   },
+   "meaning": {
+    "ar": "أمامك دوّار. خفّف واستعد لإعطاء الأسبقية.",
+    "en": "A roundabout is ahead. Slow down and be ready to give way."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "warn_traffic_signals",
+   "category": "warning",
+   "image": "signs/warn_traffic_signals.svg",
+   "name": {
+    "ar": "إشارة ضوئية أمامك",
+    "en": "Traffic signals ahead"
+   },
+   "meaning": {
+    "ar": "أمامك إشارة ضوئية. استعد للوقوف.",
+    "en": "Traffic lights are ahead. Be ready to stop."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "warn_pedestrian_crossing",
+   "category": "warning",
+   "image": "signs/warn_pedestrian_crossing.svg",
+   "name": {
+    "ar": "عبور مشاة أمامك",
+    "en": "Pedestrian crossing ahead"
+   },
+   "meaning": {
+    "ar": "أمامك خطوط عبور. خفّف، وقف إن كان أحد يعبر أو يهمّ بالعبور.",
+    "en": "A crossing is ahead. Slow down, and stop if anyone is crossing or about to."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "warn_children",
+   "category": "warning",
+   "image": "signs/warn_children.svg",
+   "name": {
+    "ar": "أطفال / مدرسة",
+    "en": "Children / school"
+   },
+   "meaning": {
+    "ar": "أطفال قد يركضون إلى الطريق. خفّف كثيراً وكن مستعداً للوقوف.",
+    "en": "Children may run into the road. Slow right down and be ready to stop."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "warn_speed_bump",
+   "category": "warning",
+   "image": "signs/warn_speed_bump.svg",
+   "name": {
+    "ar": "مطبّ",
+    "en": "Speed bump"
+   },
+   "meaning": {
+    "ar": "أمامك مطبّ. خفّف قبل أن تبلغه.",
+    "en": "A speed bump is ahead. Slow down before you reach it."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "warn_road_narrows",
+   "category": "warning",
+   "image": "signs/warn_road_narrows.svg",
+   "name": {
+    "ar": "الطريق يضيق",
+    "en": "Road narrows"
+   },
+   "meaning": {
+    "ar": "الطريق يضيق من الجانبين. خفّف واترك مجالاً للقادم.",
+    "en": "The road narrows on both sides. Slow down and leave room for oncoming traffic."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "warn_slippery",
+   "category": "warning",
+   "image": "signs/warn_slippery.svg",
+   "name": {
+    "ar": "طريق زلق",
+    "en": "Slippery road"
+   },
+   "meaning": {
+    "ar": "السطح قد يكون زلقاً. خفّف، ولا تفرمل أو تنعطف بعنف.",
+    "en": "The surface may be slippery. Slow down and avoid harsh braking or steering."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "warn_bend_right",
+   "category": "warning",
+   "image": "signs/warn_bend_right.svg",
+   "name": {
+    "ar": "منعطف إلى اليمين",
+    "en": "Bend to the right"
+   },
+   "meaning": {
+    "ar": "أمامك منعطف إلى اليمين. خفّف قبل المنعطف لا داخله.",
+    "en": "A right-hand bend is ahead. Slow down before the bend, not in it."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "warn_bend_left",
+   "category": "warning",
+   "image": "signs/warn_bend_left.svg",
+   "name": {
+    "ar": "منعطف إلى اليسار",
+    "en": "Bend to the left"
+   },
+   "meaning": {
+    "ar": "أمامك منعطف إلى اليسار. خفّف قبل المنعطف لا داخله.",
+    "en": "A left-hand bend is ahead. Slow down before the bend, not in it."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "warn_two_way",
+   "category": "warning",
+   "image": "signs/warn_two_way.svg",
+   "name": {
+    "ar": "سير باتجاهين",
+    "en": "Two-way traffic"
+   },
+   "meaning": {
+    "ar": "الطريق أمامك باتجاهين. التزم يمينك.",
+    "en": "The road ahead carries traffic both ways. Keep to your right."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "warn_road_works",
+   "category": "warning",
+   "image": "signs/warn_road_works.svg",
+   "name": {
+    "ar": "أعمال طرق",
+    "en": "Road works"
+   },
+   "meaning": {
+    "ar": "عمّال ومعدات في الطريق. خفّف واتبع الإرشادات.",
+    "en": "Workers and machinery are on the road. Slow down and follow the directions."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "warn_other_danger",
+   "category": "warning",
+   "image": "signs/warn_other_danger.svg",
+   "name": {
+    "ar": "خطر",
+    "en": "Other danger"
+   },
+   "meaning": {
+    "ar": "خطر غير محدد أمامك. خفّف وانتبه.",
+    "en": "An unspecified danger is ahead. Slow down and stay alert."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "parking",
+   "category": "guide",
+   "image": "signs/parking.svg",
+   "name": {
+    "ar": "موقف",
+    "en": "Parking"
+   },
+   "meaning": {
+    "ar": "مكان مسموح فيه الوقوف.",
+    "en": "Parking is allowed here."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "hospital",
+   "category": "guide",
+   "image": "signs/hospital.svg",
+   "name": {
+    "ar": "مستشفى",
+    "en": "Hospital"
+   },
+   "meaning": {
+    "ar": "مستشفى قريب. قُد بهدوء ولا تستعمل المنبّه.",
+    "en": "A hospital is near. Drive quietly and do not use the horn."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "one_way",
+   "category": "guide",
+   "image": "signs/one_way.svg",
+   "name": {
+    "ar": "طريق باتجاه واحد",
+    "en": "One-way street"
+   },
+   "meaning": {
+    "ar": "السير في هذا الشارع باتجاه السهم فقط.",
+    "en": "Traffic in this street flows only in the direction of the arrow."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "pedestrian_crossing",
+   "category": "guide",
+   "image": "signs/pedestrian_crossing.svg",
+   "name": {
+    "ar": "عبور مشاة",
+    "en": "Pedestrian crossing"
+   },
+   "meaning": {
+    "ar": "هنا يعبر المشاة، ولهم الأسبقية على خطوط العبور.",
+    "en": "Pedestrians cross here and have priority on the crossing."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "dead_end",
+   "category": "guide",
+   "image": "signs/dead_end.svg",
+   "name": {
+    "ar": "طريق مسدود",
+    "en": "No through road"
+   },
+   "meaning": {
+    "ar": "الطريق لا يوصل إلى غيره.",
+    "en": "This road leads nowhere else."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "fuel_station",
+   "category": "guide",
+   "image": "signs/fuel_station.svg",
+   "name": {
+    "ar": "محطة وقود",
+    "en": "Fuel station"
+   },
+   "meaning": {
+    "ar": "محطة وقود قريبة.",
+    "en": "A fuel station is near."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "bus_stop",
+   "category": "guide",
+   "image": "signs/bus_stop.svg",
+   "name": {
+    "ar": "موقف حافلات",
+    "en": "Bus stop"
+   },
+   "meaning": {
+    "ar": "موقف حافلات. لا تقف فيه، وانتبه لمن ينزلون.",
+    "en": "A bus stop. Do not park in it, and watch for people getting off."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  }
+ ]
 }
