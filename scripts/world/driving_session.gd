@@ -19,6 +19,7 @@ var car: PlayerCar
 var rig: CameraRig
 var mirrors: MirrorSystem
 var hud: DrivingHud
+var audio: CarAudio
 var checklist := PreDriveChecklist.new()
 ## معرّف الموقف الذي رُكنت فيه السيارة الآن، أو نص فارغ.
 var parked_bay := ""
@@ -46,6 +47,10 @@ func _ready() -> void:
 	mirrors = MirrorSystem.new()
 	add_child(mirrors)
 	mirrors.setup(car)
+
+	audio = CarAudio.new()
+	add_child(audio)
+	audio.setup(car)
 
 	hud = DrivingHud.new()
 	add_child(hud)

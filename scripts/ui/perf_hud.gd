@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## عدّاد الأداء لنسخ التجربة: يعرض الإطارات ونداءات الرسم والمضلعات وذاكرة الخامات
 ## مقابل ميزانية المشهد الحالي المحددة في data/perf_budget.json.
-## يظهر في نسخ debug فقط. اللمس عليه يطويه إلى سطر الإطارات.
+## يظهر في نسخ debug فقط، مطوياً إلى سطر الإطارات. اللمس عليه يفتحه ويطويه.
 
 const UPDATE_INTERVAL := 0.5
 const BYTES_PER_MB := 1048576.0
@@ -19,7 +19,8 @@ const METRICS := {
 var _budget: Dictionary = {}
 var _labels: Dictionary = {}
 var _accumulated := 0.0
-var _expanded := true
+## مطوي افتراضياً إلى سطر الإطارات حتى لا يغطي الواجهة. اللمس عليه يفتحه.
+var _expanded := false
 var _panel: PanelContainer
 
 
@@ -72,7 +73,7 @@ func sample() -> Dictionary:
 func set_compact(compact: bool) -> void:
 	if _panel == null:
 		return
-	_expanded = not compact
+	_expanded = false
 	if compact:
 		_panel.layout_direction = Control.LAYOUT_DIRECTION_LTR
 		_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 8)

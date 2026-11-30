@@ -9,20 +9,22 @@
 
 | المرحلة | الحالة |
 |---|---|
-| 0. التأسيس | بُنيت في 2026-11-30. **تنتظر تجربة صاحب المشروع على هاتفه وموافقته** |
-| 1. نواة القيادة | لم تبدأ. لا تبدأ قبل الموافقة على المرحلة 0 |
-| 2 إلى 7 | لم تبدأ |
+| 0. التأسيس | مقبولة. جرّبها صاحب المشروع على هاتفه: 60 إطاراً |
+| 1. نواة القيادة | بُنيت في 2026-11-30 على الفرع `phase-1-driving-core`. **تنتظر تجربة صاحب المشروع وموافقته، ثم تُدمج في `main`** |
+| 2. الطريق والمرور | لم تبدأ. لا تبدأ قبل الموافقة على المرحلة 1 |
+| 3 إلى 7 | لم تبدأ |
 
-الإصدار الحالي: `0.0.1`. آخر بناء: 59MB، Android 7 فما فوق، arm64-v8a و armeabi-v7a، بلا أذونات.
+الإصدار الحالي: `0.1.0`. Android 7 فما فوق، arm64-v8a و armeabi-v7a، وإذن واحد هو الاهتزاز.
 
 ## الأوامر
 
 ```bash
 bash tools/setup_env.sh          # مرة لكل جهاز بناء جديد: Godot + قوالب أندرويد + SDK + مفتاح debug
 tools/build.sh                   # فحص البيانات -> استيراد -> اختبارات -> تصدير APK -> فحص الناتج
+tools/test.sh [ملف_اختبار.gd]    # الاختبارات وحدها بملخص قصير (116 اختباراً). السجل في build/tests.log
+python3 tools/make_training_yard.py   # يعيد توليد تخطيط ساحة التدريب
 python3 tools/validate_data.py   # فحص ملفات data/ وحده (أضف --release لبوابة الإصدار)
 godot --headless --import        # بعد تعديل ui.csv أو إضافة أصل
-godot --headless -s addons/gut/gut_cmdln.gd -gconfig=.gutconfig.json -gexit   # الاختبارات وحدها
 python3 tools/make_icons.py      # إعادة توليد مقاسات الأيقونة من docs/brand/icon_source.webp (يحتاج Pillow)
 ```
 
@@ -58,16 +60,24 @@ xvfb-run -a -s "-screen 0 1280x720x24" bash -c 'godot --rendering-driver opengl3
 - السمة (Theme) لا تنتقل عبر `CanvasLayer`: أسنِدها صراحةً لأي واجهة تحته.
 - اللمس يصل للواجهة كنقرة فأرة محاكاة: لا تعالج الحدثين معاً.
 - الأيقونة زوّدها صاحب المشروع (كحلي `#002259`). لا تُستبدل دون طلبه.
+- **عنصر واجهة خارج الشجرة يأخذ اتجاه اللغة** (يمين-يسار بالعربية)، فتنعكس مواضع أبنائه إن حُدّدت قبل إضافته. أدوات القيادة تثبّت `layout_direction = LTR` في `_init`.
+- **أزرار Godot العادية لا تصلح لواجهة القيادة** (إصبع واحد فقط). استعمل `HudButton` وما يرث من `TouchControl`.
+- فرامل `VehicleBody3D` الجاهزة لا تحترم قبضة الإطار، وقيمة `brake` دفعة لكل خطوة لا قوة. الحدّ يُحسب في `player_car.gd`. لا تعدّله دون تشغيل اختبارات مسافة التوقف.
+- المحاور: `+Z` أمام السيارة، `+X` يسار السائق. المقود الموجب يسار.
 - تسمية مفاتيح الترجمة: أحرف كبيرة بشرطات سفلية، مثل `NOTICE_TRAINING`.
 
 ## البنية
 
 ```
-scripts/core/   SaveSystem, ContentDB, Localization (autoload)
-scripts/ui/     UiTheme, PerfHud (autoload), boot_screen
-data/           JSON للمحتوى، i18n/ui.csv لنصوص الواجهة
-tests/unit/     اختبارات GUT (25 اختباراً)
-tools/          setup_env.sh, build.sh, validate_data.py, make_icons.py
+scripts/core/        SaveSystem, ContentDB, Localization, GameSettings (autoload)
+scripts/ui/          UiTheme, PerfHud (autoload), boot_screen
+scripts/ui/driving/  واجهة القيادة: TouchControl, HudButton, PedalControl, SteeringControl, Gauge, DashboardPanel, MirrorView, DrivingHud
+scripts/vehicle/     Drivetrain, CarControls, PreDriveChecklist, DashboardLogic (منطق خالص)، PlayerCar, CameraRig, MirrorSystem, CarAudio
+scripts/world/       MeshBuilder, TrainingYard, ConeField, ParkingJudge, DrivingSession
+data/                JSON للمحتوى (vehicles, physics, dashboard_lights, maps/training_yard...)، i18n/ui.csv لنصوص الواجهة
+tests/unit/          اختبارات المنطق الخالص
+tests/integration/   اختبارات على عالم حقيقي: فيزياء السيارة، واجهة القيادة، الجلسة
+tools/               setup_env.sh, build.sh, test.sh, validate_data.py, make_icons.py, make_training_yard.py
 docs/           لا يدخل التطبيق (.gdignore)
 addons/gut/     إطار الاختبارات 9.7.1، لا يدخل التطبيق
 ```
@@ -75,6 +85,10 @@ addons/gut/     إطار الاختبارات 9.7.1، لا يدخل التطبي
 ## جهاز البناء السحابي
 
 - **ابدأ جلسات المشروع على البيئة السحابية `ijaza`** مع اختيار مستودع `ijaza`: تثبّت الأدوات تلقائياً عند البدء عبر `tools/setup_env.sh`. شبكتها محدودة بمواقع التنزيل اللازمة، وأي موقع آخر (مثل مصادر الأصول) يُطلب السماح به عند الحاجة. على أي بيئة أخرى شغّل `bash tools/setup_env.sh` يدوياً (نحو دقيقة ونصف).
+- صنف جديد بـ `class_name` لا يُعرف قبل `godot --headless --import` (و `tools/test.sh` يشغّله).
+- نافذة الاختبار بلا شاشة 64×64 بكسل: حوّل مواضع اللمس المحاكى بـ `get_viewport().get_final_transform()`. واجهة GUT نفسها تلتقط اللمس، فتُخفى في اختبارات الواجهة.
+- سكربت تجربة يُشغَّل بـ `-s` لا يستطيع ذكر أصناف المشروع بأسمائها (تُترجم قبل تحميل الـ autoload). استعمل أرقاماً ووصولاً ديناميكياً.
+- لقطات من داخل اللعبة: سكربت `SceneTree` يحمّل المشهد ويحفظ `root.get_texture().get_image()`، يُشغَّل تحت `xvfb-run` مع `--rendering-driver opengl3`.
 - لا كرت شاشة: لا يصلح لقياس الإطارات. القياس على هاتف صاحب المشروع عبر عدّاد الأداء داخل اللعبة.
 - GitHub محصور بمستودع المشروع، لكن `git clone` لمستودعات عامة وتنزيلات الإصدارات تعمل. أرشيفات `archive/*.zip` محجوبة.
 - موقع مديرية المرور لا يفتح من هنا.
@@ -83,9 +97,10 @@ addons/gut/     إطار الاختبارات 9.7.1، لا يدخل التطبي
 
 ## مشاكل مفتوحة وما ننتظره من صاحب المشروع
 
-- تجربة نسخة المرحلة 0 على الهاتف والموافقة على الانتقال للمرحلة 1.
+- تجربة نسخة المرحلة 1 على الهاتف: الإطارات أثناء القيادة، الإحساس بالمقود والدواسات، المرايا، والتوجيه بالإمالة (لم يُجرَّب، وقد يكون معكوساً).
 - طراز هاتف التجربة (لمعايرة ميزانية الأداء).
-- رابط النص الرسمي لقانون المرور، ومراجعة 38 سجلاً قانونياً غير مؤكد (`docs/LEGAL_REVIEW.md`).
-- صور مرجعية: لوحات الأرقام، زي رجل المرور، الشواخص.
+- نص قانون المرور رقم 8 لسنة 2019 من الوقائع العراقية. الملف الذي وصل (العدد 4162 لسنة 2010) تعليمات قديمة لا تؤكد جدول الغرامات. 38 سجلاً قانونياً ما زالت غير مؤكدة (`docs/LEGAL_REVIEW.md`).
+- وصلت صور: زي ضابط المرور، لوحتا أرقام، ساحة الاختبار (وصفها في `docs/reference/README.md`، والملفات لا تُرفع). ما زال مطلوباً: صور الشواخص، ورموز المحافظات على اللوحات.
+- مخطط رسمي أو قياسات لساحة الاختبار ومناوراتها (الأبعاد الحالية تقديرية).
 - مصدر رسمي لأسئلة الاختبار النظري وتفاصيل الاختبارين.
 - تأكيد الاسم والصفة بالإنجليزية (`docs/TODO_CONTENT.md`).

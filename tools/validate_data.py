@@ -114,8 +114,9 @@ def check_exam_config(report):
 
 
 def check_simple_json(report):
-    for name in ["app_info", "perf_budget"]:
-        load_json(DATA / f"{name}.json", report)
+    """كل ملف JSON تحت data/ يجب أن يكون سليم الصياغة، حتى ما لا قاعدة خاصة له."""
+    for path in sorted(DATA.rglob("*.json")):
+        load_json(path, report)
 
 
 def check_ui_strings(report):

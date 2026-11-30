@@ -51,13 +51,6 @@ func _build() -> void:
 	body.add_child(_build_about_card())
 	body.add_child(_build_notices_card())
 
-	var start := Button.new()
-	start.text = "MENU_START_YARD"
-	start.custom_minimum_size = Vector2(0, UiTheme.TOUCH_MIN)
-	start.add_theme_font_size_override("font_size", UiTheme.SIZE_HEADING)
-	start.pressed.connect(_on_start_pressed)
-	column.add_child(start)
-
 	column.add_child(_build_footer())
 
 
@@ -74,13 +67,34 @@ func _build_header() -> Control:
 	titles.add_child(title)
 	titles.add_child(_label("APP_SUBTITLE", UiTheme.SIZE_SUBTITLE, UiTheme.LANE_WHITE))
 
+	var start := Button.new()
+	start.text = "MENU_START_YARD"
+	start.custom_minimum_size = Vector2(430, UiTheme.TOUCH_MIN + 8)
+	start.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	start.add_theme_font_size_override("font_size", UiTheme.SIZE_VALUE + 2)
+	start.add_theme_stylebox_override("normal", _start_style(UiTheme.PALM_GREEN))
+	start.add_theme_stylebox_override("hover", _start_style(UiTheme.PALM_GREEN.lightened(0.12)))
+	start.add_theme_stylebox_override("pressed", _start_style(UiTheme.PALM_GREEN.darkened(0.2)))
+	start.pressed.connect(_on_start_pressed)
+	header.add_child(start)
+
 	var language := Button.new()
 	language.text = "LANG_SWITCH"
-	language.custom_minimum_size = Vector2(220, UiTheme.TOUCH_MIN)
+	language.custom_minimum_size = Vector2(170, UiTheme.TOUCH_MIN)
 	language.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	language.pressed.connect(_on_language_pressed)
 	header.add_child(language)
 	return header
+
+
+func _start_style(color: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.set_corner_radius_all(14)
+	style.set_content_margin_all(16)
+	style.set_border_width_all(3)
+	style.border_color = UiTheme.LANE_WHITE
+	return style
 
 
 ## خط مسار متقطع، كالعلامة الأرضية وسط الشارع.

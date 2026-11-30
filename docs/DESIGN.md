@@ -32,9 +32,11 @@
 
 ```
 project.godot
-scripts/core/       SaveSystem  ContentDB  Localization      (محمَّلة دائماً)
+scripts/core/       SaveSystem  ContentDB  Localization  GameSettings   (محمَّلة دائماً)
 scripts/ui/         UiTheme  PerfHud  boot_screen
-scripts/vehicle/    المرحلة 1
+scripts/ui/driving/ واجهة القيادة: TouchControl وما بُني عليه، العدادات، المرايا
+scripts/vehicle/    Drivetrain  CarControls  PlayerCar  CameraRig  MirrorSystem  CarAudio
+scripts/world/      MeshBuilder  TrainingYard  ConeField  ParkingJudge  DrivingSession
 scripts/traffic/    المرحلة 2
 scripts/rules/      المرحلة 3
 scripts/academy/    المرحلة 4
@@ -42,7 +44,7 @@ data/               محتوى JSON + نصوص الواجهة (i18n/ui.csv)
 scenes/             world  vehicles  ui  characters
 assets/             fonts  ui  models  textures  audio  signs_svg
 tests/unit/         اختبارات GUT
-tools/              setup_env.sh  build.sh  validate_data.py  make_icons.py
+tools/              setup_env.sh  build.sh  test.sh  validate_data.py  make_icons.py  make_training_yard.py
 ```
 
 ### الوحدات المحمَّلة دائماً (Autoload)
@@ -69,6 +71,20 @@ tools/              setup_env.sh  build.sh  validate_data.py  make_icons.py
              ->  tools/validate_data.py --release يسمح بالإصدار
 ```
 
+## القيادة (المرحلة 1)
+
+```
+أدوات اللمس -> DriverInput -> PlayerCar
+                               |- Drivetrain   محرك وناقل وقابض: يعطي قوة الدفع وكبح المحرك
+                               |- CarControls  إشارات، مصابيح، حزام، فرامل يد
+                               '- حدّ القبضة   القوة على كل محور <= احتكاك السطح × الحمل
+DrivingSession يجمع: الساحة + السيارة + CameraRig + MirrorSystem + DrivingHud + CarAudio
+ويتابع: فحص ما قبل الانطلاق (PreDriveChecklist)، الركن (ParkingJudge)، الأقماع (ConeField)
+```
+
+- المنطق الخالص (`Drivetrain`, `CarControls`, `PreDriveChecklist`, `DashboardLogic`, `ParkingJudge`) بلا فيزياء ولا واجهة، ويُختبَر وحده.
+- المجسّمات تُبنى بـ `MeshBuilder` وتُدمج: جسم السيارة نداء رسم واحد، والساحة نداءان، والأقماع كلها نداء واحد.
+
 ## الواجهة
 
 - عربية من اليمين إلى اليسار. الاتجاه يتبع اللغة تلقائياً لأن العناصر ترث الاتجاه من النافذة.
@@ -94,8 +110,8 @@ tools/              setup_env.sh  build.sh  validate_data.py  make_icons.py
 
 | المرحلة | الحالة |
 |---|---|
-| 0. التأسيس | بُنيت، تنتظر التجربة على الهاتف |
-| 1. نواة القيادة | لم تبدأ |
+| 0. التأسيس | مقبولة: جُرّبت على الهاتف بـ 60 إطاراً |
+| 1. نواة القيادة | بُنيت، تنتظر التجربة على الهاتف |
 | 2. الطريق والمرور | لم تبدأ |
 | 3. القانون | لم تبدأ |
 | 4. الأكاديمية | لم تبدأ |
