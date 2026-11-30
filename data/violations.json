@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "content_updated": "2026-11-30",
+  "status_note_ar": "بيانات أولية من نسخة غير رسمية لنص القانون كما وردت في ملخص المشروع. كل سجل غير مؤكد حتى يُراجَع على النص الرسمي. انظر docs/LEGAL_REVIEW.md.",
+  "records": [
+    {
+      "id": "signal_or_officer_disobeyed",
+      "title": {
+        "ar": "عدم الامتثال للإشارة الضوئية أو لإشارة رجل المرور"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / أولاً",
+      "fine_iqd": 200000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-1"
+    },
+    {
+      "id": "reckless_driving",
+      "title": {
+        "ar": "القيادة بإهمال ورعونة"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / أولاً",
+      "fine_iqd": 200000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-1"
+    },
+    {
+      "id": "speeding",
+      "title": {
+        "ar": "تجاوز السرعة المقررة"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / أولاً",
+      "fine_iqd": 200000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-1"
+    },
+    {
+      "id": "highway_rules",
+      "title": {
+        "ar": "مخالفة قواعد الطريق السريع"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / أولاً",
+      "fine_iqd": 200000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-1"
+    },
+    {
+      "id": "wrong_way",
+      "title": {
+        "ar": "السير عكس الاتجاه"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / أولاً",
+      "fine_iqd": 200000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-1"
+    },
+    {
+      "id": "tinted_glass",
+      "title": {
+        "ar": "الزجاج المظلل"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / أولاً",
+      "fine_iqd": 200000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-1"
+    },
+    {
+      "id": "no_plates",
+      "title": {
+        "ar": "القيادة بلا لوحات"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / أولاً",
+      "fine_iqd": 200000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-1"
+    },
+    {
+      "id": "phone_use",
+      "title": {
+        "ar": "استعمال الهاتف أثناء القيادة"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / ثانياً",
+      "fine_iqd": 100000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-2"
+    },
+    {
+      "id": "illegal_u_turn",
+      "title": {
+        "ar": "الاستدارة من مكان ممنوع"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / ثانياً",
+      "fine_iqd": 100000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-2"
+    },
+    {
+      "id": "no_stop_minor_to_major",
+      "title": {
+        "ar": "عدم التوقف عند الخروج من فرعي إلى رئيسي"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / ثانياً",
+      "fine_iqd": 100000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-2"
+    },
+    {
+      "id": "stopping_right_of_junction",
+      "title": {
+        "ar": "الوقوف يمين التقاطع"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / ثانياً",
+      "fine_iqd": 100000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-2"
+    },
+    {
+      "id": "unroadworthy_vehicle",
+      "title": {
+        "ar": "مركبة بلا شروط المتانة والأمان"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / ثانياً",
+      "fine_iqd": 100000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-2"
+    },
+    {
+      "id": "unclear_plate",
+      "title": {
+        "ar": "لوحة غير واضحة"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / ثانياً",
+      "fine_iqd": 100000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-2"
+    },
+    {
+      "id": "no_seatbelt",
+      "title": {
+        "ar": "عدم ربط الحزام للسائق والراكب المجاور"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / ثالثاً",
+      "fine_iqd": 50000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-3"
+    },
+    {
+      "id": "child_front_seat",
+      "title": {
+        "ar": "طفل حتى 8 سنوات في المقعد الأمامي"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / ثالثاً",
+      "fine_iqd": 50000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-3"
+    },
+    {
+      "id": "illegal_parking",
+      "title": {
+        "ar": "الوقوف في مكان ممنوع"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / ثالثاً",
+      "fine_iqd": 50000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-3"
+    },
+    {
+      "id": "pedestrian_priority",
+      "title": {
+        "ar": "عدم إعطاء الأسبقية للمشاة"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / ثالثاً",
+      "fine_iqd": 50000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-3"
+    },
+    {
+      "id": "high_beam",
+      "title": {
+        "ar": "الضوء العالي"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / ثالثاً",
+      "fine_iqd": 50000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-3"
+    },
+    {
+      "id": "overtaking_from_right",
+      "title": {
+        "ar": "الاجتياز من اليمين"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / ثالثاً",
+      "fine_iqd": 50000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-3"
+    },
+    {
+      "id": "no_signal",
+      "title": {
+        "ar": "عدم الإشارة"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / ثالثاً",
+      "fine_iqd": 50000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-3"
+    },
+    {
+      "id": "sign_violation",
+      "title": {
+        "ar": "مخالفة الشواخص"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / ثالثاً",
+      "fine_iqd": 50000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-3"
+    },
+    {
+      "id": "license_not_carried",
+      "title": {
+        "ar": "عدم حمل الإجازة"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / ثالثاً",
+      "fine_iqd": 50000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-3"
+    },
+    {
+      "id": "causing_congestion",
+      "title": {
+        "ar": "التسبب في الازدحام"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / ثالثاً",
+      "fine_iqd": 50000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-3"
+    },
+    {
+      "id": "littering",
+      "title": {
+        "ar": "رمي النفايات"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25 / ثالثاً",
+      "fine_iqd": 50000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "25-3"
+    },
+    {
+      "id": "pedestrian_jaywalking",
+      "title": {
+        "ar": "عبور المشاة من غير الأماكن المخصصة"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "26",
+      "fine_iqd": 25000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false,
+      "tier": "26",
+      "applies_to": "pedestrian"
+    }
+  ]
+}

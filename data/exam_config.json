@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "note": "Official exam details are not in the law text reviewed. Every null here is waiting for an official source. See docs/LEGAL_REVIEW.md.",
+  "theory_exam": {
+    "question_count": null,
+    "pass_mark": null,
+    "time_limit_minutes": null,
+    "source_url": "",
+    "verified_date": null,
+    "verified": false
+  },
+  "practical_exam": {
+    "maneuvers": [],
+    "source_url": "",
+    "verified_date": null,
+    "verified": false
+  },
+  "emergency_numbers": {
+    "traffic_police": null,
+    "ambulance": null,
+    "civil_defense": null,
+    "source_url": "",
+    "verified_date": null,
+    "verified": false
+  },
+  "target_license_category": {
+    "category": null,
+    "note_ar": "الإصدار الأول يستهدف إجازة السيارة الخصوصي، وتُثبَّت فئتها بعد المراجعة.",
+    "source_url": "",
+    "verified_date": null,
+    "verified": false
+  }
+}

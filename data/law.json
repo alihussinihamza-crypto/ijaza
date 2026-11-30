@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "content_updated": "2026-11-30",
+  "status_note_ar": "بيانات أولية من نسخة غير رسمية لنص القانون كما وردت في ملخص المشروع. كل سجل غير مؤكد حتى يُراجَع على النص الرسمي. انظر docs/LEGAL_REVIEW.md.",
+  "records": [
+    {
+      "id": "fine_payment_rule",
+      "title": {
+        "ar": "قاعدة دفع الغرامة"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "28",
+      "early_payment_discount_percent": 50,
+      "early_payment_window_hours": 72,
+      "doubles_once_after_days": 30,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "vehicle_impound",
+      "title": {
+        "ar": "حجز المركبة في مخالفات المادة 25 / أولاً"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "28",
+      "max_impound_days": 5,
+      "applies_to_tier": "25-1",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "driving_without_license",
+      "title": {
+        "ar": "القيادة بلا إجازة أو بإجازة مسحوبة"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "32",
+      "imprisonment_months_min": 1,
+      "imprisonment_months_max": 3,
+      "fine_iqd": 200000,
+      "penalty_logic": "imprisonment_or_fine",
+      "max_impound_days": 10,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "driving_under_influence",
+      "title": {
+        "ar": "القيادة تحت تأثير مسكر أو مخدر"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "34",
+      "imprisonment_months_min": 3,
+      "imprisonment_months_max": 12,
+      "fine_iqd_min": 200000,
+      "fine_iqd_max": 500000,
+      "penalty_logic": "imprisonment_or_fine_or_both",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "leaving_accident_scene",
+      "title": {
+        "ar": "ترك موقع الحادث أو عدم إسعاف المصاب"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "37",
+      "effect": "aggravating_circumstance",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "license_validity",
+      "title": {
+        "ar": "مدة نفاذ إجازة السوق"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "23",
+      "validity_years": 10,
+      "renewal_grace_days": 30,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "license_categories_ages",
+      "title": {
+        "ar": "فئات الإجازة والأعمار"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "21",
+      "categories": [
+        "أ",
+        "ب",
+        "ج",
+        "د",
+        "هـ",
+        "و",
+        "ز"
+      ],
+      "min_age_by_category": {
+        "أ": 18,
+        "ب": 20,
+        "و": 20,
+        "ج": 25,
+        "ز": 16
+      },
+      "category_definitions": null,
+      "note_ar": "النسخة المراجَعة تذكر الفئات من (أ) إلى (ز) والأعمار دون تعريف ما تخوّله كل فئة. أسماء الفئتين (د) و(هـ) مستنتجة من الترتيب الأبجدي وتحتاج تأكيداً.",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "license_grant_conditions",
+      "title": {
+        "ar": "شروط منح الإجازة"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "21",
+      "conditions_ar": [
+        "لياقة صحية بتقرير لجنة طبية",
+        "اختبار في القيادة وقواعد السير",
+        "اختبار عملي بحسب نوع الإجازة"
+      ],
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "mandatory_equipment",
+      "title": {
+        "ar": "معدات إلزامية في السيارة"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "14",
+      "items_ar": [
+        "مقود في الجانب الأيسر",
+        "مطفأة حريق",
+        "مثلث فسفوري",
+        "إطار احتياطي مع أدواته",
+        "مرايا",
+        "ماسحات",
+        "عداد سرعة"
+      ],
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    }
+  ]
+}

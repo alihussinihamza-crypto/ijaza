@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "note": "Initial engineering targets for the weak-device tier, not measurements. Calibrate on a real phone from Phase 1 onward. See docs/PERFORMANCE_BUDGET.md.",
+  "reference_device": {
+    "tier": "weak",
+    "ram_gb": 2,
+    "graphics_api": "OpenGL ES 3.0",
+    "android_api_min": 24
+  },
+  "scenes": {
+    "boot": {
+      "note": "2D menu screen. First measurement of the Phase 0 screen: 84 draw calls including the HUD itself. Texture memory includes framebuffers, so it grows with screen resolution: 11 MB at 1280x720, 25 MB at 2400x1080.",
+      "min_fps": 30,
+      "max_draw_calls": 120,
+      "max_primitives": 5000,
+      "max_texture_mem_mb": 32,
+      "max_static_mem_mb": 120
+    },
+    "training_yard": {
+      "min_fps": 30,
+      "max_draw_calls": 60,
+      "max_primitives": 30000,
+      "max_texture_mem_mb": 48,
+      "max_static_mem_mb": 200
+    },
+    "residential": {
+      "min_fps": 30,
+      "max_draw_calls": 90,
+      "max_primitives": 60000,
+      "max_texture_mem_mb": 64,
+      "max_static_mem_mb": 250
+    },
+    "downtown": {
+      "min_fps": 30,
+      "max_draw_calls": 110,
+      "max_primitives": 80000,
+      "max_texture_mem_mb": 96,
+      "max_static_mem_mb": 300
+    },
+    "highway": {
+      "min_fps": 30,
+      "max_draw_calls": 80,
+      "max_primitives": 60000,
+      "max_texture_mem_mb": 64,
+      "max_static_mem_mb": 250
+    }
+  }
+}

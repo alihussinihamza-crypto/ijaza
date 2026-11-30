@@ -1,0 +1,23 @@
+keys,ar,en
+APP_TITLE,إجازة,Ijaza
+APP_SUBTITLE,مدرسة السياقة العراقية,Iraqi Driving School
+LANG_SWITCH,English,العربية
+ABOUT_HEADING,حول اللعبة,About the game
+DEV_LABEL_PRODUCED_BY,تطوير وإنتاج,Developed and produced by
+DEV_NAME,المهندس علي الحسيني,Eng. Ali Al-Hussaini
+DEV_LABEL_TITLE,الصفة,Title
+DEV_TITLE,مهندس تكنولوجيا المعلومات والاتصالات,Information and Communications Technology Engineer
+DEV_LABEL_EMAIL,البريد,Email
+DEV_LABEL_PHONE,هاتف وواتساب,Phone and WhatsApp
+DEV_LABEL_WEBSITE,الموقع,Website
+NOTICES_HEADING,تنبيهات,Notices
+NOTICE_TRAINING,اللعبة وسيلة تدريب وتوعية، ولا تغني عن التدريب العملي ولا عن الاختبار الرسمي.,"This game is a training and awareness aid. It does not replace practical training or the official test."
+NOTICE_UNOFFICIAL,اللعبة غير تابعة لمديرية المرور العامة ولا لوزارة الداخلية.,"This game is not affiliated with the General Traffic Directorate or the Ministry of Interior."
+NOTICE_LAW_CHANGES,القوانين والغرامات قد تتغير، والمرجع هو النص الرسمي النافذ.,"Laws and fines may change. The official text in force is the reference."
+BUILD_PHASE,نسخة تجريبية — المرحلة 0: التأسيس,Test build — Phase 0: Foundation
+BUILD_VERSION,الإصدار %s,Version %s
+PERF_FPS,الإطارات/ث,FPS
+PERF_DRAW_CALLS,نداءات الرسم,Draw calls
+PERF_PRIMITIVES,المضلعات,Triangles
+PERF_TEXTURE_MEM,ذاكرة الخامات (MB),Texture memory (MB)
+PERF_STATIC_MEM,ذاكرة اللعبة (MB),Game memory (MB)
