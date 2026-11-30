@@ -31,6 +31,8 @@ var rig: CameraRig
 var mirrors: MirrorSystem
 var hud: DrivingHud
 var audio: CarAudio
+## محاسبة المخالفات. موجودة في خرائط الطرق فقط، وفارغة في ساحة التدريب.
+var law: LawSession
 var checklist := PreDriveChecklist.new()
 ## معرّف الموقف الذي رُكنت فيه السيارة الآن، أو نص فارغ.
 var parked_bay := ""
@@ -65,6 +67,12 @@ func _ready() -> void:
 	car.crashed.connect(_on_crashed)
 	car.bumped.connect(_on_bumped)
 	yard.attach_player(car)
+
+	if yard is RoadMap:
+		law = LawSession.new()
+		add_child(law)
+		law.setup(self)
+		law.toast.connect(func(text: String) -> void: toast.emit(text))
 
 	rig = CameraRig.new()
 	add_child(rig)
@@ -111,6 +119,8 @@ func restart() -> void:
 	_safe_poses.clear()
 	_set_stuck(false)
 	apply_settings()
+	if law != null:
+		law.reset()
 	restarted.emit()
 	checklist_changed.emit()
 	yard_changed.emit()
@@ -119,6 +129,21 @@ func restart() -> void:
 func exit_to_menu() -> void:
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MENU_SCENE)
+
+
+## الخروج من قائمة الإيقاف: في خرائط الطرق يُعرض ملخص القيادة أولاً، وهو الذي يكمل الخروج.
+func request_exit() -> void:
+	if law == null:
+		exit_to_menu()
+	elif not law.ended:
+		law.end_drive(LawSession.REASON_EXIT)
+
+
+func request_restart() -> void:
+	if law == null:
+		restart()
+	elif not law.ended:
+		law.end_drive(LawSession.REASON_RESTART)
 
 
 ## تغيير السيارة يحتاج بناء الجلسة من جديد.
@@ -155,6 +180,8 @@ func _warn(key: String) -> void:
 
 func note_mirror_checked() -> void:
 	_mark(PreDriveChecklist.Step.MIRROR)
+	if law != null:
+		law.mirror_checked()
 
 
 func note_adjusted() -> void:
@@ -257,9 +284,22 @@ func _judge_parking() -> void:
 			if parked_bay != bay.id:
 				toast.emit(tr("TOAST_PARKED") % ContentDB.localized(bay.name))
 				GameSettings.vibrate(80)
+				_restore_licence()
 	if now_parked != parked_bay:
 		parked_bay = now_parked
 		yard_changed.emit()
+
+
+## الإجازة المسحوبة تُستعاد بركن صحيح في ساحة التدريب دون إسقاط قمع.
+## (حتى تُبنى الدروس في المرحلة 4، فيصير الشرط إعادة دروس محددة.)
+func _restore_licence() -> void:
+	if law != null or yard.cones == null or yard.cones.knocked_count() > 0:
+		return
+	var record := DriverRecord.load_saved(ContentDB.get_doc("rules").get("enforcement", {}))
+	if record.suspended:
+		record.lift_suspension()
+		record.save()
+		toast.emit(tr("TOAST_LICENCE_RESTORED"))
 
 
 func _on_cone_knocked(total: int) -> void:

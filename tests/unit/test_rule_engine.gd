@@ -520,7 +520,7 @@ func test_turning_without_a_mirror_check_earns_a_note_and_checking_avoids_it() -
 func test_every_rule_points_at_a_violation_record_and_explains_itself() -> void:
 	var rules := ContentDB.get_doc("rules")
 	for rule: Dictionary in rules.records:
-		var record := ContentDB.find_record("violations", rule.violation_id)
+		var record := ContentDB.find_record(str(rule.get("violation_doc", "violations")), rule.violation_id)
 		assert_false(record.is_empty(), "%s points at a real violation" % rule.id)
 		for field in ["definition", "why", "correct"]:
 			assert_false(str(rule.get(field, {}).get("ar", "")).is_empty(), "%s.%s in Arabic" % [rule.id, field])

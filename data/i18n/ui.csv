@@ -14,7 +14,7 @@ NOTICES_HEADING,تنبيهات,Notices
 NOTICE_TRAINING,اللعبة وسيلة تدريب وتوعية، ولا تغني عن التدريب العملي ولا عن الاختبار الرسمي.,"This game is a training and awareness aid. It does not replace practical training or the official test."
 NOTICE_UNOFFICIAL,اللعبة غير تابعة لمديرية المرور العامة ولا لوزارة الداخلية.,"This game is not affiliated with the General Traffic Directorate or the Ministry of Interior."
 NOTICE_LAW_CHANGES,القوانين والغرامات قد تتغير، والمرجع هو النص الرسمي النافذ.,"Laws and fines may change. The official text in force is the reference."
-BUILD_PHASE,نسخة تجريبية — المرحلة 2: الطريق والمرور,Test build — Phase 2: Roads and traffic
+BUILD_PHASE,نسخة تجريبية — المرحلة 3: القانون,Test build — Phase 3: The law
 BUILD_VERSION,الإصدار %s,Version %s
 PERF_FPS,الإطارات/ث,FPS
 PERF_DRAW_CALLS,نداءات الرسم,Draw calls
@@ -113,3 +113,76 @@ HUD_RECOVER,أعد السيارة إلى المسار,Put the car back on track
 HINT_STUCK,السيارة عالقة. اضغط الزر لإعادتها إلى المسار,The car is stuck. Press the button to put it back on track
 MENU_START_RESIDENTIAL,الحي السكني والشارع الرئيسي,Residential quarter and main street
 TOAST_PEDESTRIAN,انتبه! مررت قريباً جداً من أحد المشاة,Careful! You passed very close to a pedestrian
+STOP_BANNER_TITLE,دورية المرور خلفك: قف يمين الطريق,Traffic patrol behind you: pull over to the right
+STOP_BANNER_HINT,إشارة يمين، خفّف، قف في مكان آمن، اسحب فرامل اليد، أنزل الزجاج,"Signal right, slow down, stop somewhere safe, apply the handbrake, lower the window"
+STOP_BANNER_LEFT,المهلة: %d ث  |  %d م,Time left: %d s  |  %d m
+STOP_OFFICER_COMING,رجل المرور قادم. ابقَ في مكانك.,The officer is coming. Stay where you are.
+SPEAKER_OFFICER,رجل المرور,Traffic officer
+DIALOG_REPLY_GREETING,وعليكم السلام,And peace be upon you
+DIALOG_LOWER_WINDOW,أنزل الزجاج,Lower the window
+DIALOG_HAND_DOCUMENTS,تفضّل: الإجازة والسنوية,Here: licence and registration
+DIALOG_LISTEN,تفضّل,Go ahead
+DIALOG_THANKS,شكراً,Thank you
+DIALOG_UNDERSTOOD,حاضر,Understood
+PHONE_RINGING,هاتفك يرنّ,Your phone is ringing
+PHONE_IN_CALL,مكالمة جارية...,On a call...
+PHONE_ANSWER,ردّ,Answer
+PHONE_IGNORE,تجاهل,Ignore
+TOAST_PHONE_IGNORED,صحيح: لا هاتف أثناء السير,Right: no phone while driving
+TOAST_PHONE_SAFE,أحسنت: توقفت ثم رددت على الهاتف,Well done: you stopped before answering
+ACCIDENT_TITLE,حادث: لا تغادر المكان,Accident: do not leave the scene
+ACCIDENT_STEP_STOP,قف تماماً,Stop completely
+ACCIDENT_STEP_HAZARDS,شغّل أضواء التحذير,Switch on the hazard lights
+ACCIDENT_STEP_TRIANGLE,ضع المثلث الفسفوري خلف السيارة,Place the warning triangle behind the car
+ACCIDENT_STEP_HELP,اطلب النجدة,Call for help
+ACCIDENT_DO_TRIANGLE,ضع المثلث,Place the triangle
+ACCIDENT_DO_HELP,اطلب النجدة,Call for help
+ACCIDENT_STOP_FIRST,قف أولاً,Stop first
+TOAST_ACCIDENT_DONE,أكملت إجراءات الحادث. تابع بحذر,Accident procedure complete. Carry on carefully
+FINE_TITLE,مخالفة مرورية,Traffic violation
+FINE_SOURCE_OFFICER,رجل المرور,Traffic officer
+FINE_SOURCE_CAMERA,كاميرا مراقبة,Traffic camera
+FINE_SOURCE_ACCIDENT,حادث,Accident
+FINE_LAW,القانون,Law
+FINE_ARTICLE,المادة,Article
+FINE_AMOUNT,الغرامة (دينار),Fine (IQD)
+FINE_NO_AMOUNT,غير محدد في بياناتنا,Not specified in our data
+FINE_PAYMENT,قاعدة الدفع,Payment rule
+FINE_PAYMENT_RULE,تُخفَّض %d%% إذا دُفعت خلال %d ساعة، وتُضاعَف مرة واحدة بعد %d يوماً,Reduced by %d%% if paid within %d hours; doubled once after %d days
+FINE_DETECTED,ما رُصد,What was detected
+FINE_UNVERIFIED,غير مؤكد: هذا النص والمبلغ لم يُطابَقا بعد على النص الرسمي النافذ,Unverified: this wording and amount have not yet been checked against the official text in force
+FINE_WHY,لماذا هي خطرة؟,Why is it dangerous?
+FINE_CORRECT,السلوك الصحيح,The correct behaviour
+FINE_UNIT,الدرس الكامل في الوحدة %d (يأتي في تحديث قادم),Full lesson in unit %d (coming in a later update)
+FINE_LEARN,تعلّم السلوك الصحيح,Learn the correct behaviour
+FINE_BACK,رجوع إلى المخالفة,Back to the violation
+FINE_NEXT,التالي,Next
+FINE_CONTINUE,متابعة,Continue
+SUMMARY_TITLE_EXIT,ملخص القيادة,Drive summary
+SUMMARY_TITLE_FLED,هربت من رجل المرور: انتهت القيادة,You fled from the officer: the drive is over
+SUMMARY_TITLE_IMPOUND,حُجزت السيارة: انتهت القيادة,The car is impounded: the drive is over
+SUMMARY_TITLE_SUSPENDED,سُحبت إجازتك مؤقتاً,Your licence is suspended
+SUMMARY_TITLE_LEFT_ACCIDENT,غادرت موقع الحادث: انتهت القيادة,You left the scene of the accident: the drive is over
+SUMMARY_IMPOUND_TEXT,المخالفات الجسيمة تُحجز بها المركبة. القيادة الهادئة ضمن القانون تحفظ سيارتك ورصيدك.,"Grave violations get the vehicle impounded. Calm, lawful driving keeps your car and your balance."
+SUMMARY_TIME,وقت القيادة (د:ث),Driving time (m:s)
+SUMMARY_DISTANCE,المسافة (كم),Distance (km)
+SUMMARY_OFFICER,مخالفات رجل المرور (العدد | المبلغ),Officer fines (count | amount)
+SUMMARY_CAMERA,مخالفات الكاميرات (العدد | المبلغ),Camera fines (count | amount)
+SUMMARY_ACCIDENTS,الحوادث,Accidents
+SUMMARY_POINTS,نقاط السائق المثالي,Model driver points
+SUMMARY_BALANCE,الرصيد (دينار),Balance (IQD)
+SUMMARY_NOTES,ملاحظات المدرّب,Instructor's notes
+SUMMARY_SUSPENDED,إجازتك مسحوبة مؤقتاً لتكرار المخالفات الجسيمة. لاستعادتها: اركن في ساحة التدريب ركناً صحيحاً دون إسقاط أي قمع.,Your licence is suspended for repeated grave violations. To restore it: park correctly in the training yard without knocking over a cone.
+SUMMARY_DRIVE_AGAIN,قيادة جديدة,Drive again
+TOAST_LICENCE_RESTORED,استعدت إجازتك. قُد ضمن القانون,Your licence is restored. Drive within the law
+MENU_RECORD,سجل السائق,Driver record
+RECORD_FINES,مجموع الغرامات (دينار),Total fines (IQD)
+RECORD_VIOLATIONS,المخالفات,Violations
+RECORD_TIME,وقت القيادة (س:د),Driving time (h:m)
+RECORD_STOPS,مرات الإيقاف,Times stopped
+RECORD_WEAK,نقاط الضعف,Weak points
+RECORD_WEAK_NONE,لا أخطاء متكررة بعد,No repeated mistakes yet
+RECORD_WEAK_HINT,تكرر %d مرة. راجع الوحدة %d,Repeated %d times. Review unit %d
+RECORD_LAST,آخر المخالفات,Latest violations
+RECORD_NONE,لا مخالفات مسجّلة,No violations recorded
+RECORD_LOCAL,السجل محفوظ على هذا الهاتف فقط,The record is stored on this phone only

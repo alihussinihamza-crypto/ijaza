@@ -6,6 +6,15 @@
     "officer_cooldown_s": 25.0,
     "flee_after_s": 35.0,
     "flee_after_m": 350.0,
+    "officer_walk_s": 4.0,
+    "impound_after_serious_in_drive": 2,
+    "accident_leave_m": 45.0,
+    "accident_crash_kmh": 25.0,
+    "phone_first_ring_s": 50.0,
+    "phone_ring_every_s": [90.0, 170.0],
+    "phone_ring_for_s": 9.0,
+    "phone_call_s": 4.0,
+    "salute_after_clean_minutes": 3,
     "serious_tier": "25-1",
     "suspend_after_serious": 3,
     "starting_balance_iqd": 1000000,
@@ -27,14 +36,14 @@
       "correct": {"ar": "راقب شاخصة السرعة في لوحة العدادات والتزم بها، وخفّف أكثر في الأحياء وقرب المدارس.", "en": "Watch the speed limit sign on the dashboard and keep to it, and go slower in residential streets and near schools."}
     },
     {
-      "id": "reckless_driving", "violation_id": "reckless_driving", "unit": 6,
+      "id": "reckless_driving", "violation_id": "reckless_driving", "unit": 6, "impound": true,
       "params": {"over_limit_kmh": 30, "sustain_s": 1.0, "crash_kmh": 40},
       "definition": {"ar": "تجاوز السرعة المقررة بأكثر من 30 كم/ساعة، أو اصطدام بسرعة فوق 40 كم/ساعة.", "en": "Exceeding the limit by more than 30 km/h, or a collision above 40 km/h."},
       "why": {"ar": "بهذه السرعة لا يبقى وقت لتفادي ماشٍ أو مركبة تخرج فجأة.", "en": "At that speed there is no time left to avoid a pedestrian or a vehicle pulling out."},
       "correct": {"ar": "قُد بسرعة تسمح لك بالتوقف ضمن المسافة التي تراها خالية أمامك.", "en": "Drive at a speed that lets you stop within the distance you can see is clear."}
     },
     {
-      "id": "wrong_way", "violation_id": "wrong_way", "unit": 5,
+      "id": "wrong_way", "violation_id": "wrong_way", "unit": 5, "impound": true,
       "params": {"distance_m": 20, "min_speed_ms": 2.0},
       "definition": {"ar": "السير 20 متراً عكس اتجاه المسار.", "en": "Travelling 20 metres against the direction of the lane."},
       "why": {"ar": "القادم نحوك لا يتوقعك في مساره، وسرعتاكما تُجمعان عند الاصطدام.", "en": "Oncoming drivers do not expect you in their lane, and your speeds add up in a crash."},
@@ -125,11 +134,18 @@
       "correct": {"ar": "إن احتجت التوقف فاخرج من مسار السير إلى شريط الوقوف.", "en": "If you need to stop, leave the traffic lane for the parking strip."}
     },
     {
-      "id": "fleeing_police", "violation_id": "signal_or_officer_disobeyed", "unit": 10,
+      "id": "fleeing_police", "violation_id": "signal_or_officer_disobeyed", "unit": 10, "gravest": true,
       "params": {},
       "definition": {"ar": "عدم التوقف بعد أمر رجل المرور خلال المهلة أو المسافة المحددة.", "en": "Not stopping after the traffic officer's order within the allowed time or distance."},
       "why": {"ar": "الهروب يحوّل مخالفة بسيطة إلى مطاردة تعرّض الجميع للخطر.", "en": "Fleeing turns a small offence into a chase that endangers everyone."},
       "correct": {"ar": "أعطِ إشارة يمين، خفّف، وقف في مكان آمن. أنزل الزجاج وانتظر.", "en": "Signal right, slow down and stop somewhere safe. Lower the window and wait."}
+    },
+    {
+      "id": "leaving_accident_scene", "violation_doc": "law", "violation_id": "leaving_accident_scene", "unit": 11, "gravest": true,
+      "params": {},
+      "definition": {"ar": "الابتعاد عن موقع الحادث قبل إكمال إجراءاته.", "en": "Driving away from the scene of an accident before completing the procedure."},
+      "why": {"ar": "قد يكون في المركبة الأخرى مصاب يحتاج النجدة، وترك المكان يضيّع حقه وحقك.", "en": "Someone in the other vehicle may need help, and leaving the scene harms their rights and yours."},
+      "correct": {"ar": "توقف فوراً، شغّل أضواء التحذير، ضع المثلث الفسفوري خلف السيارة، اطلب النجدة، وابقَ في مكانك.", "en": "Stop at once, switch on the hazard lights, place the warning triangle behind the car, call for help and stay where you are."}
     }
   ],
   "notes": [

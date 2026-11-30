@@ -1,0 +1,565 @@
+class_name LawHud
+extends Control
+## واجهة المحاسبة داخل القيادة: أمر التوقف، حوار رجل المرور، بطاقة الغرامة، الهاتف،
+## وميض الكاميرا، إجراءات الحادث، وملخص نهاية القيادة.
+## النصوص كلها من البيانات: ui.csv و rules.json و violations.json و vo_script.csv.
+
+## اختار اللاعب ما بعد الملخص: LawSession.REASON_EXIT أو REASON_RESTART.
+signal summary_closed(action: String)
+
+const WIDTH := 700.0
+const FLASH_S := 0.4
+const OFFICER_BUTTONS := {
+	PoliceStop.LINE_GREETING: "DIALOG_REPLY_GREETING",
+	PoliceStop.LINE_WINDOW: "DIALOG_LOWER_WINDOW",
+	PoliceStop.LINE_DOCUMENTS: "DIALOG_HAND_DOCUMENTS",
+	PoliceStop.LINE_EXPLAIN: "DIALOG_LISTEN",
+	PoliceStop.LINE_FAREWELL: "DIALOG_THANKS",
+	PoliceStop.LINE_IMPOUND: "DIALOG_UNDERSTOOD",
+}
+const SOURCE_KEYS := {
+	DriverRecord.SOURCE_OFFICER: "FINE_SOURCE_OFFICER",
+	DriverRecord.SOURCE_CAMERA: "FINE_SOURCE_CAMERA",
+	DriverRecord.SOURCE_ACCIDENT: "FINE_SOURCE_ACCIDENT",
+}
+const ACCIDENT_KEYS := {
+	"stopped": "ACCIDENT_STEP_STOP", "hazards": "ACCIDENT_STEP_HAZARDS",
+	"triangle": "ACCIDENT_STEP_TRIANGLE", "help": "ACCIDENT_STEP_HELP",
+}
+
+var hud: DrivingHud
+var law: LawSession
+
+var _banner: PanelContainer
+var _banner_left: Label
+var _megaphone: Label
+var _dialog: PanelContainer
+var _dialog_text: Label
+var _dialog_button: HudButton
+var _phone: PanelContainer
+var _phone_text: Label
+var _phone_buttons: Control
+var _accident: PanelContainer
+var _accident_ticks: Dictionary = {}
+var _accident_buttons: Dictionary = {}
+var _flash: ColorRect
+var _flash_left := 0.0
+var _card: Control
+var _card_fields: Dictionary = {}
+var _card_details: Control
+var _card_lesson: Control
+var _card_learn: HudButton
+var _card_next: HudButton
+var _card_queue: Array = []
+var _card_index := 0
+var _card_done := Callable()
+var _summary: Control
+var _summary_fields: Dictionary = {}
+var _summary_restart: HudButton
+var _pending_summary: Dictionary = {}
+var _blink := 0.0
+
+
+func setup(driving_hud: DrivingHud, law_session: LawSession) -> void:
+	hud = driving_hud
+	law = law_session
+	name = "LawHud"
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	layout_direction = Control.LAYOUT_DIRECTION_LTR
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_build_banner()
+	_build_dialog()
+	_build_phone()
+	_build_accident()
+	_flash = ColorRect.new()
+	_flash.color = Color(1, 1, 1, 0)
+	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_flash)
+	_build_card()
+	_build_summary()
+	law.camera_flashed.connect(func() -> void: _flash_left = FLASH_S)
+	law.phone_changed.connect(_refresh_phone)
+	law.accident_changed.connect(_refresh_accident)
+	law.drive_ended.connect(_on_drive_ended)
+	rebind()
+
+
+## بعد «أعد من البداية» يُنشأ إيقاف جديد، فتُربط إشاراته من جديد.
+func rebind() -> void:
+	law.stop.card_requested.connect(_on_card_requested)
+	_card.visible = false
+	_summary.visible = false
+	_refresh_phone()
+	_refresh_accident()
+	_refresh_stop()
+
+
+func is_blocking() -> bool:
+	return _card.visible or _summary.visible
+
+
+func _process(delta: float) -> void:
+	if _flash_left > 0.0:
+		_flash_left = maxf(_flash_left - delta, 0.0)
+		_flash.color.a = 0.85 * _flash_left / FLASH_S
+	_blink += delta
+	_refresh_stop()
+
+
+# ---------------------------------------------------------------------------
+# أمر التوقف والحوار
+# ---------------------------------------------------------------------------
+
+func _build_banner() -> void:
+	_banner = _panel(Color(0.45, 0.07, 0.07, 0.92))
+	var box := _column(_banner, 0)
+	box.add_child(_centered(hud.text_label("STOP_BANNER_TITLE", 26, UiTheme.LANE_WHITE, true)))
+	_megaphone = _value_label(22, UiTheme.TAXI_YELLOW)
+	_megaphone.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_megaphone)
+	box.add_child(_centered(hud.text_label("STOP_BANNER_HINT", 18, UiTheme.LANE_WHITE)))
+	_banner_left = _value_label(18, UiTheme.TEXT_MUTED)
+	_banner_left.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_banner_left)
+
+
+func _build_dialog() -> void:
+	_dialog = _panel(Color(0.09, 0.1, 0.12, 0.94))
+	_dialog.mouse_filter = Control.MOUSE_FILTER_STOP
+	var box := _column(_dialog, 4)
+	box.add_child(hud.text_label("SPEAKER_OFFICER", 18, UiTheme.TAXI_YELLOW, true))
+	_dialog_text = _value_label(24, UiTheme.LANE_WHITE)
+	box.add_child(_dialog_text)
+	_dialog_button = HudButton.new("", Vector2(320, 62))
+	_dialog_button.accent = Color("5fc27e")
+	_dialog_button.lit = true
+	_dialog_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_dialog_button.pressed.connect(_on_dialog_button)
+	box.add_child(_dialog_button)
+
+
+func _refresh_stop() -> void:
+	var stop := law.stop
+	var busy := is_blocking() or law.ended
+	_banner.visible = stop.state == PoliceStop.State.ORDERED and not busy
+	if _banner.visible:
+		_banner.modulate.a = 1.0 if fmod(_blink, 0.9) < 0.6 else 0.72
+		_megaphone.text = ContentDB.vo_line("officer_order_stop")
+		_banner_left.text = tr("STOP_BANNER_LEFT") % [ceili(stop.time_left()), roundi(stop.distance_left())]
+		_place(_banner)
+	var talking := stop.state in [PoliceStop.State.TALKING, PoliceStop.State.CLOSING]
+	_dialog.visible = (talking or stop.state == PoliceStop.State.OFFICER_WALKING) and not busy
+	if not _dialog.visible:
+		return
+	if talking:
+		_dialog_text.text = ContentDB.vo_line(stop.line)
+		_dialog_button.caption = tr(OFFICER_BUTTONS.get(stop.line, "DIALOG_LISTEN"))
+	else:
+		_dialog_text.text = tr("STOP_OFFICER_COMING")
+	_dialog_button.visible = talking
+	_place(_dialog)
+
+
+func _on_dialog_button() -> void:
+	var controls := law.car.controls
+	if law.stop.line == PoliceStop.LINE_WINDOW and not controls.window_open:
+		controls.toggle(&"window_open")
+	law.stop.advance(controls.window_open)
+
+
+# ---------------------------------------------------------------------------
+# الهاتف
+# ---------------------------------------------------------------------------
+
+func _build_phone() -> void:
+	_phone = _panel(Color(0.07, 0.09, 0.13, 0.95), 300.0)
+	_phone.mouse_filter = Control.MOUSE_FILTER_STOP
+	var box := _column(_phone, 6)
+	_phone_text = hud.text_label("PHONE_RINGING", 22, UiTheme.LANE_WHITE, true)
+	_phone_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_phone_text)
+	var row := HBoxContainer.new()
+	row.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	row.add_theme_constant_override("separation", 10)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(row)
+	var decline := HudButton.new("PHONE_IGNORE", Vector2(130, 60))
+	decline.accent = Color("e0483d")
+	decline.lit = true
+	decline.pressed.connect(law.decline_phone)
+	var answer := HudButton.new("PHONE_ANSWER", Vector2(130, 60))
+	answer.accent = Color("5fc27e")
+	answer.lit = true
+	answer.pressed.connect(law.answer_phone)
+	row.add_child(decline)
+	row.add_child(answer)
+	_phone_buttons = row
+
+
+func _refresh_phone() -> void:
+	_phone.visible = law.phone != LawSession.Phone.IDLE and not law.ended
+	_phone_text.text = "PHONE_RINGING" if law.phone == LawSession.Phone.RINGING else "PHONE_IN_CALL"
+	_phone_buttons.visible = law.phone == LawSession.Phone.RINGING
+	_phone.reset_size()
+	var area := hud.safe_area()
+	_phone.position = Vector2(area.end.x - DrivingHud.EDGE - _phone.size.x, area.position.y + 150.0)
+
+
+# ---------------------------------------------------------------------------
+# الحادث
+# ---------------------------------------------------------------------------
+
+func _build_accident() -> void:
+	_accident = _panel(Color(0.09, 0.1, 0.12, 0.94), 560.0)
+	_accident.mouse_filter = Control.MOUSE_FILTER_STOP
+	var box := _column(_accident, -4)
+	box.add_child(hud.text_label("ACCIDENT_TITLE", 24, UiTheme.WARNING_RED, true))
+	for step_id: String in LawSession.ACCIDENT_STEPS:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var tick := DrivingHud.TickBox.new()
+		tick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(tick)
+		row.add_child(hud.text_label(ACCIDENT_KEYS[step_id], 20, UiTheme.LANE_WHITE))
+		box.add_child(row)
+		_accident_ticks[step_id] = tick
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 10)
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(buttons)
+	for step_id: String in ["triangle", "help"]:
+		var button := HudButton.new("ACCIDENT_DO_" + step_id.to_upper(), Vector2(230, 60))
+		button.accent = Color("f2b705")
+		button.pressed.connect(_on_accident_button.bind(step_id))
+		buttons.add_child(button)
+		_accident_buttons[step_id] = button
+
+
+func _refresh_accident() -> void:
+	var active := not law.accident.is_empty() and not law.ended
+	_accident.visible = active
+	if not active:
+		return
+	for step_id: String in _accident_ticks:
+		_accident_ticks[step_id].done = law.accident[step_id]
+	for step_id: String in _accident_buttons:
+		_accident_buttons[step_id].lit = not law.accident[step_id]
+		_accident_buttons[step_id].disabled = law.accident[step_id]
+	_place(_accident)
+
+
+func _on_accident_button(step_id: String) -> void:
+	if not law.accident_action(step_id):
+		hud.show_toast(tr("ACCIDENT_STOP_FIRST"))
+
+
+# ---------------------------------------------------------------------------
+# بطاقة الغرامة
+# ---------------------------------------------------------------------------
+
+func _build_card() -> void:
+	_card = hud.overlay()
+	_card.reparent(self)
+	var panel := _center_panel(_card, 780.0)
+	var box := _column(panel, 2)
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 12)
+	box.add_child(header)
+	var heading := hud.text_label("FINE_TITLE", 28, UiTheme.WARNING_RED, true)
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(heading)
+	_card_fields["source"] = hud.text_label("", 18, UiTheme.TEXT_MUTED, true)
+	header.add_child(_card_fields["source"])
+	_card_fields["count"] = _number_label(18, UiTheme.TEXT_MUTED)
+	header.add_child(_card_fields["count"])
+	_card_fields["title"] = _value_label(24, UiTheme.TAXI_YELLOW, true)
+	box.add_child(_card_fields["title"])
+
+	_card_details = _column(box, 0)
+	_card_fields["law"] = _field_row(_card_details, "FINE_LAW", false)
+	_card_fields["article"] = _field_row(_card_details, "FINE_ARTICLE", false)
+	_card_fields["amount"] = _field_row(_card_details, "FINE_AMOUNT", true)
+	_card_fields["payment"] = _field_row(_card_details, "FINE_PAYMENT", false)
+	_card_fields["seen"] = _field_row(_card_details, "FINE_DETECTED", false)
+	_card_fields["unverified"] = hud.text_label("FINE_UNVERIFIED", 17, UiTheme.TAXI_YELLOW)
+	_card_fields["unverified"].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_card_details.add_child(_card_fields["unverified"])
+
+	_card_lesson = _column(box, 0)
+	_card_lesson.visible = false
+	_card_fields["why"] = _field_row(_card_lesson, "FINE_WHY", false)
+	_card_fields["correct"] = _field_row(_card_lesson, "FINE_CORRECT", false)
+	_card_fields["unit"] = _value_label(17, UiTheme.TEXT_MUTED)
+	_card_lesson.add_child(_card_fields["unit"])
+
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 12)
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(buttons)
+	_card_learn = HudButton.new("", Vector2(330, 64))
+	_card_learn.accent = Color("f2b705")
+	_card_learn.lit = true
+	_card_learn.pressed.connect(_toggle_lesson)
+	buttons.add_child(_card_learn)
+	_card_next = HudButton.new("", Vector2(220, 64))
+	_card_next.accent = Color("5fc27e")
+	_card_next.lit = true
+	_card_next.pressed.connect(_next_card)
+	buttons.add_child(_card_next)
+
+
+func _on_card_requested() -> void:
+	show_cards(law.cards, law.close_cards)
+
+
+## يعرض بطاقات الغرامة واحدة بعد أخرى، ثم ينادي done.
+func show_cards(queue: Array, done: Callable) -> void:
+	_card_queue = queue.duplicate()
+	_card_index = 0
+	_card_done = done
+	if _card_queue.is_empty():
+		done.call()
+		return
+	_card.visible = true
+	get_tree().paused = true
+	_fill_card()
+
+
+func _fill_card() -> void:
+	var card: Dictionary = _card_queue[_card_index]
+	var violation: Dictionary = card.violation
+	var entry: Dictionary = card.entry
+	var rule: Dictionary = card.rule
+	_card_fields["source"].text = SOURCE_KEYS.get(entry.source, "")
+	_card_fields["count"].text = "%d / %d" % [_card_index + 1, _card_queue.size()]
+	_card_fields["count"].visible = _card_queue.size() > 1
+	_card_fields["title"].text = ContentDB.localized(violation.get("title", ""))
+	_card_fields["law"].text = str(violation.get("law", ""))
+	_card_fields["article"].text = str(violation.get("article", ""))
+	var fine := int(entry.fine_iqd)
+	_card_fields["amount"].text = format_iqd(fine) if fine > 0 else tr("FINE_NO_AMOUNT")
+	_card_fields["payment"].text = payment_rule_text()
+	_card_fields["payment"].get_parent().visible = fine > 0
+	_card_fields["seen"].text = ContentDB.localized(rule.get("definition", ""))
+	var payment := ContentDB.find_record("law", "fine_payment_rule")
+	_card_fields["unverified"].visible = not ContentDB.is_verified(violation) or not ContentDB.is_verified(payment)
+	_card_fields["why"].text = ContentDB.localized(rule.get("why", ""))
+	_card_fields["correct"].text = ContentDB.localized(rule.get("correct", ""))
+	_card_fields["unit"].text = tr("FINE_UNIT") % int(rule.get("unit", 0))
+	_show_lesson(false)
+	_card_next.caption = tr("FINE_NEXT" if _card_index < _card_queue.size() - 1 else "FINE_CONTINUE")
+
+
+func _toggle_lesson() -> void:
+	_show_lesson(not _card_lesson.visible)
+
+
+func _show_lesson(shown: bool) -> void:
+	_card_lesson.visible = shown
+	_card_details.visible = not shown
+	_card_learn.caption = tr("FINE_BACK" if shown else "FINE_LEARN")
+
+
+func _next_card() -> void:
+	_card_index += 1
+	if _card_index < _card_queue.size():
+		_fill_card()
+		return
+	_card.visible = false
+	get_tree().paused = false
+	_card_done.call()
+
+
+## نص قاعدة الدفع من أرقام law.json. لا رقم يُكتب في الكود.
+static func payment_rule_text() -> String:
+	var payment := ContentDB.find_record("law", "fine_payment_rule")
+	if payment.is_empty():
+		return ""
+	return TranslationServer.translate("FINE_PAYMENT_RULE") % [
+		int(payment.get("early_payment_discount_percent", 0)),
+		int(payment.get("early_payment_window_hours", 0)),
+		int(payment.get("doubles_once_after_days", 0)),
+	]
+
+
+## مبلغ بالدينار بفواصل الآلاف.
+static func format_iqd(amount: int) -> String:
+	var digits := str(absi(amount))
+	var grouped := ""
+	while digits.length() > 3:
+		grouped = "," + digits.right(3) + grouped
+		digits = digits.left(digits.length() - 3)
+	return ("-" if amount < 0 else "") + digits + grouped
+
+
+# ---------------------------------------------------------------------------
+# ملخص نهاية القيادة
+# ---------------------------------------------------------------------------
+
+func _build_summary() -> void:
+	_summary = hud.overlay()
+	_summary.reparent(self)
+	var panel := _center_panel(_summary, 820.0)
+	var box := _column(panel, 0)
+	_summary_fields["title"] = hud.text_label("", 30, UiTheme.TAXI_YELLOW, true)
+	box.add_child(_summary_fields["title"])
+	_summary_fields["reason"] = _value_label(19, UiTheme.LANE_WHITE)
+	box.add_child(_summary_fields["reason"])
+	for id: String in ["time", "distance", "officer", "camera", "accidents", "points", "balance"]:
+		_summary_fields[id] = _field_row(box, "SUMMARY_" + id.to_upper(), true)
+	_summary_fields["notes"] = _field_row(box, "SUMMARY_NOTES", false)
+	_summary_fields["suspended"] = hud.text_label("SUMMARY_SUSPENDED", 19, UiTheme.WARNING_RED, true)
+	_summary_fields["suspended"].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_summary_fields["suspended"])
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 12)
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(buttons)
+	var menu := HudButton.new("PAUSE_EXIT", Vector2(260, 64))
+	menu.pressed.connect(func() -> void: summary_closed.emit(LawSession.REASON_EXIT))
+	buttons.add_child(menu)
+	_summary_restart = HudButton.new("SUMMARY_DRIVE_AGAIN", Vector2(260, 64))
+	_summary_restart.accent = Color("5fc27e")
+	_summary_restart.lit = true
+	_summary_restart.pressed.connect(func() -> void: summary_closed.emit(LawSession.REASON_RESTART))
+	buttons.add_child(_summary_restart)
+
+
+func _on_drive_ended(summary: Dictionary) -> void:
+	_refresh_phone()
+	_refresh_accident()
+	var reason := str(summary.reason)
+	var nothing_happened: bool = float(summary.seconds) < 5.0 and summary.officer.is_empty() and summary.camera.is_empty()
+	if nothing_happened and reason in [LawSession.REASON_EXIT, LawSession.REASON_RESTART]:
+		summary_closed.emit(reason)
+		return
+	_pending_summary = summary
+	get_tree().paused = true
+	# إشعارات الكاميرات تصل الآن، بعد انتهاء القيادة.
+	show_cards(summary.camera, _show_summary)
+
+
+func _show_summary() -> void:
+	var summary := _pending_summary
+	var reason := str(summary.reason)
+	_summary_fields["title"].text = "SUMMARY_TITLE_" + (reason.to_upper() if reason != LawSession.REASON_RESTART else "EXIT")
+	var lesson := {LawSession.REASON_FLED: "fleeing_police", LawSession.REASON_LEFT_ACCIDENT: "leaving_accident_scene"}
+	var reason_text := ""
+	if lesson.has(reason):
+		var rule := law.rule(lesson[reason])
+		reason_text = ContentDB.localized(rule.get("why", "")) + "\n" + ContentDB.localized(rule.get("correct", ""))
+	elif reason == LawSession.REASON_IMPOUND:
+		reason_text = tr("SUMMARY_IMPOUND_TEXT")
+	_summary_fields["reason"].text = reason_text
+	_summary_fields["reason"].visible = not reason_text.is_empty()
+	var seconds := int(summary.seconds)
+	_summary_fields["time"].text = "%d:%02d" % [seconds / 60, seconds % 60]
+	_summary_fields["distance"].text = "%.1f" % (float(summary.distance_m) / 1000.0)
+	_summary_fields["officer"].text = _fines_text(summary.officer)
+	_summary_fields["camera"].text = _fines_text(summary.camera)
+	_summary_fields["accidents"].text = str(int(summary.accidents))
+	_summary_fields["points"].text = "+%d" % int(summary.clean_points)
+	_summary_fields["balance"].text = format_iqd(int(summary.balance_iqd))
+	var lines: PackedStringArray = []
+	for note_id: String in summary.notes:
+		lines.append("%s (%d)" % [law.note_text(note_id), int(summary.notes[note_id])])
+	_summary_fields["notes"].text = "\n".join(lines)
+	_summary_fields["notes"].get_parent().visible = not lines.is_empty()
+	_summary_fields["suspended"].visible = bool(summary.suspended)
+	_summary_restart.visible = not bool(summary.suspended)
+	_summary.visible = true
+	get_tree().paused = true
+
+
+## «عدد المخالفات × المجموع» بأرقام فقط، ليُعرض في عنصر يسار-يمين.
+func _fines_text(cards: Array) -> String:
+	var total := 0
+	for card: Dictionary in cards:
+		total += int(card.entry.fine_iqd)
+	return "%d  |  %s" % [cards.size(), format_iqd(total)]
+
+
+# ---------------------------------------------------------------------------
+# أدوات البناء
+# ---------------------------------------------------------------------------
+
+func _panel(color: Color, width: float = WIDTH) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.layout_direction = Control.LAYOUT_DIRECTION_APPLICATION_LOCALE
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := hud.panel_style(1.0)
+	style.bg_color = color
+	panel.add_theme_stylebox_override("panel", style)
+	panel.custom_minimum_size = Vector2(width, 0)
+	panel.visible = false
+	add_child(panel)
+	return panel
+
+
+func _center_panel(parent: Control, width: float) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.layout_direction = Control.LAYOUT_DIRECTION_APPLICATION_LOCALE
+	panel.add_theme_stylebox_override("panel", hud.panel_style(0.98))
+	panel.custom_minimum_size = Vector2(width, 0)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	parent.add_child(panel)
+	return panel
+
+
+func _column(parent: Control, separation: int) -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", separation)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(box)
+	return box
+
+
+func _centered(label: Label) -> Label:
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return label
+
+
+## نص من البيانات (لا مفتاح ترجمة): يلتفّ ولا يُترجم تلقائياً.
+func _value_label(font_size: int, color: Color, bold: bool = false) -> Label:
+	var label := hud.text_label("", font_size, color, bold)
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_constant_override("line_spacing", -6)
+	return label
+
+
+## رقم أو قيمة لاتينية: عنصر مستقل باتجاه يسار-يمين حتى لا يختلّ ترتيبه داخل العربية.
+func _number_label(font_size: int, color: Color) -> Label:
+	var label := hud.text_label("", font_size, color, true)
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	label.text_direction = Control.TEXT_DIRECTION_LTR
+	return label
+
+
+## صف «عنوان: قيمة». يعيد عنصر القيمة.
+func _field_row(parent: Control, key: String, numeric: bool) -> Label:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(row)
+	var caption := hud.text_label(key, 18, UiTheme.TEXT_MUTED, true)
+	caption.custom_minimum_size = Vector2(190, 0)
+	caption.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(caption)
+	var value := _number_label(22, UiTheme.LANE_WHITE) if numeric else _value_label(20, UiTheme.LANE_WHITE)
+	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(value)
+	return value
+
+
+## يضع اللوحة وسط الشاشة تحت المرايا والتنبيهات.
+func _place(panel: Control) -> void:
+	panel.reset_size()
+	var area := hud.safe_area()
+	panel.position = Vector2(area.get_center().x - panel.size.x * 0.5, area.position.y + 244.0)

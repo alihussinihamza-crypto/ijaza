@@ -33,9 +33,13 @@ const LEGAL_REQUIRED_FIELDS: PackedStringArray = [
 	"id", "article", "source_url", "verified_date", "verified",
 ]
 
+## جمل المدرّب ورجل المرور: تُسجَّل لاحقاً بأصوات حقيقية وتُستبدل ملفاتها دون تعديل الكود.
+const VO_SCRIPT := "vo_script.csv"
+
 var load_errors: PackedStringArray = []
 
 var _docs: Dictionary = {}
+var _vo: Dictionary = {}
 
 
 func _ready() -> void:
@@ -53,6 +57,37 @@ func reload() -> void:
 		else:
 			load_errors.append(path)
 			push_error("ContentDB: failed to load %s" % path)
+	_load_vo_script()
+
+
+func _load_vo_script() -> void:
+	_vo.clear()
+	var file := FileAccess.open(DATA_DIR + VO_SCRIPT, FileAccess.READ)
+	if file == null:
+		load_errors.append(DATA_DIR + VO_SCRIPT)
+		push_error("ContentDB: failed to load %s" % VO_SCRIPT)
+		return
+	var header := file.get_csv_line()
+	while not file.eof_reached():
+		var row := file.get_csv_line()
+		if row.size() < header.size() or row[0].is_empty():
+			continue
+		var entry := {}
+		for index in header.size():
+			entry[header[index]] = row[index]
+		_vo[row[0]] = entry
+
+
+## نص جملة منطوقة بلغة الواجهة (مع الرجوع إلى العربية)، أو نص فارغ إن لم توجد.
+func vo_line(line_id: String) -> String:
+	var entry: Dictionary = _vo.get(line_id, {})
+	var locale := TranslationServer.get_locale().substr(0, 2)
+	var text := str(entry.get("text_" + locale, ""))
+	return text if not text.is_empty() else str(entry.get("text_ar", ""))
+
+
+func vo_ids() -> Array:
+	return _vo.keys()
 
 
 ## يعيد المستند كاملاً، أو قاموساً فارغاً إن لم يُحمَّل.

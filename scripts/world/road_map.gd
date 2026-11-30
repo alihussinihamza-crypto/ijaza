@@ -16,6 +16,8 @@ const WHITE := Color("f5f5f2")
 const YELLOW := Color("f2b705")
 const POLE := Color("26282c")
 const LAMP_OFF := Color("15171a")
+const CAMERA_POLE := Color("8d9299")
+const CAMERA_BODY := Color("ecebe6")
 const SCHOOL := Color("f2d27a")
 const BARRIER := Color("c8372d")
 const HOUSE_COLORS := ["e8dcc0", "d9c7a3", "f0e6d2", "c9b28a", "e3d5bd", "d6cfc2"]
@@ -39,6 +41,9 @@ const PLAYER_RADIUS := 2.3
 var network := RoadNetwork.new()
 var traffic := TrafficSim.new()
 var walkers := PedestrianSim.new()
+
+## عوائق إضافية أمام مركبات المرور غير سيارة اللاعب (دورية المرور الواقفة مثلاً).
+var extra_obstacles: Array[Dictionary] = []
 
 var _car: PlayerCar
 var _static_body := StaticBody3D.new()
@@ -68,6 +73,8 @@ func setup(map_layout: Dictionary) -> void:
 	_build_blocks()
 	for bump in network.bumps:
 		_build_bump(bump)
+	for camera: Dictionary in layout.get("cameras", []):
+		_build_camera(camera)
 	add_child(_solid.build_instance("Solid"))
 	add_child(_paint.build_instance("Paint"))
 
@@ -104,6 +111,7 @@ func _physics_process(delta: float) -> void:
 			"velocity": Vector2(_car.linear_velocity.x, _car.linear_velocity.z),
 			"radius": PLAYER_RADIUS,
 		}]
+		traffic.obstacles.append_array(extra_obstacles)
 	if not _populated:
 		# المركبات تُوزَّع بعد معرفة موضع اللاعب، حتى لا تظهر واحدة فوقه.
 		_populated = true
@@ -339,6 +347,35 @@ func _build_signal_poles(tile: Dictionary) -> void:
 		lamp.transform = Transform3D(housing.basis, slots[0])
 		add_child(lamp)
 		_signal_heads.append([tile.junction, arm, lamp, slots])
+
+
+## كاميرا مراقبة على عمود: للإشارة الحمراء قبل خط التوقف، وللسرعة في منتصف القطعة.
+## مجسّم فقط. من يرصد المخالفة فعلاً هو LawSession من بيانات الخريطة نفسها.
+func _build_camera(camera: Dictionary) -> void:
+	var at: Array = camera.get("cell", [])
+	var tile: Dictionary = network.tiles.get(Vector2i(at[0], at[1]) if at.size() == 2 else Vector2i(-1, -1), {})
+	if tile.is_empty():
+		return
+	var center: Vector2 = tile.center
+	var half: float = tile.half
+	var widest := 0.0
+	for arm: String in tile.arms:
+		widest = maxf(widest, float(network.profiles[tile.arms[arm].profile].half_width))
+	for arm: String in tile.arms:
+		var profile: Dictionary = network.profiles[tile.arms[arm].profile]
+		if float(profile.half_width) < widest:
+			continue
+		var outward: Vector2 = RoadNetwork.DIRS[arm]
+		var right := RoadNetwork.right_of(outward)
+		var lane: LaneSegment = tile.arms[arm]["in"][0]
+		var along := half + lane.length - lane.stop_s + 7.0 if camera.get("type", "") == "red_light" else lane.length * 0.5 + half
+		var base := center + outward * along - right * (float(profile.half_width) + 0.9)
+		_solid.add_box(_pose(base, outward, 2.5), Vector3(0.14, 5.0, 0.14), CAMERA_POLE)
+		# الذراع تمتد فوق الرصيف نحو الطريق، والكاميرا تواجه القادمين.
+		_solid.add_box(_pose(base + right * 0.6, outward, 4.9), Vector3(1.3, 0.1, 0.1), CAMERA_POLE)
+		_solid.add_box(_pose(base + right * 1.2, outward, 4.72), Vector3(0.3, 0.26, 0.5), CAMERA_BODY)
+		_solid.add_box(_pose(base + right * 1.2 + outward * 0.26, outward, 4.72), Vector3(0.16, 0.16, 0.04), POLE)
+		_solid.add_box(_pose(base + right * 0.75 + outward * 0.1, outward, 4.72), Vector3(0.22, 0.22, 0.2), CAMERA_BODY)
 
 
 func _update_signals() -> void:
