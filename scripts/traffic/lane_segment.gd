@@ -12,8 +12,10 @@ var kind: Kind = Kind.ARM_IN
 var turn: Turn = Turn.STRAIGHT
 var points := PackedVector2Array()
 var length := 0.0
-## حد السرعة بالمتر/ثانية.
+## السرعة التي تسير بها مركبات المرور على المقطع بالمتر/ثانية (أبطأ في الانعطاف).
 var speed_limit := 8.0
+## حد السرعة المكتوب على الشاخصة لهذا الطريق بالمتر/ثانية: هو ما يُحاسَب عليه اللاعب.
+var posted_limit := 8.0
 var next: Array[LaneSegment] = []
 ## للوصلة: المسار الداخل الذي تبدأ منه.
 var previous: LaneSegment

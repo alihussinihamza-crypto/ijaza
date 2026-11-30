@@ -22,6 +22,7 @@ const FILES := {
 	"residential": "maps/residential.json",
 	"road_pieces": "road_pieces.json",
 	"traffic_vehicles": "traffic_vehicles.json",
+	"rules": "rules.json",
 }
 
 ## الملفات التي تحمل سجلات قانونية وتخضع لقاعدة المصادر.

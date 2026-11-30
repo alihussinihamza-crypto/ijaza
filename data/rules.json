@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "note": "How the game detects each violation. violation_id points at data/violations.json, which holds the legal wording, article and fine. The thresholds here are the game's own measurable definitions, not legal text: the law does not give numbers for them. 'why' and 'correct' are road-safety explanations written for the game.",
+  "enforcement": {
+    "officer_delay_s": 3.0,
+    "officer_cooldown_s": 25.0,
+    "flee_after_s": 35.0,
+    "flee_after_m": 350.0,
+    "serious_tier": "25-1",
+    "suspend_after_serious": 3,
+    "starting_balance_iqd": 1000000,
+    "clean_minute_points": 10
+  },
+  "records": [
+    {
+      "id": "red_light", "violation_id": "signal_or_officer_disobeyed", "unit": 3,
+      "params": {},
+      "definition": {"ar": "عبور خط التوقف والإشارة حمراء.", "en": "Crossing the stop line while the light is red."},
+      "why": {"ar": "من يعبر على الأحمر يدخل التقاطع ومسار غيره مفتوح، فيلتقي بمركبة لا تتوقع وجوده.", "en": "Running a red light puts you in the junction while cross traffic has the right to go and does not expect you."},
+      "correct": {"ar": "خفّف عند الأصفر وتوقف قبل خط التوقف. لا تتحرك حتى يصير الضوء أخضر.", "en": "Slow down on yellow and stop before the stop line. Move only on green."}
+    },
+    {
+      "id": "speeding", "violation_id": "speeding", "unit": 6,
+      "params": {"tolerance_kmh": 5, "sustain_s": 2.0},
+      "definition": {"ar": "تجاوز السرعة المكتوبة على الشاخصة بأكثر من 5 كم/ساعة لمدة ثانيتين.", "en": "Exceeding the posted limit by more than 5 km/h for two seconds."},
+      "why": {"ar": "مسافة التوقف تزيد بمربع السرعة: ضعف السرعة يعني أربعة أضعاف مسافة الفرملة.", "en": "Stopping distance grows with the square of speed: twice the speed needs four times the braking distance."},
+      "correct": {"ar": "راقب شاخصة السرعة في لوحة العدادات والتزم بها، وخفّف أكثر في الأحياء وقرب المدارس.", "en": "Watch the speed limit sign on the dashboard and keep to it, and go slower in residential streets and near schools."}
+    },
+    {
+      "id": "reckless_driving", "violation_id": "reckless_driving", "unit": 6,
+      "params": {"over_limit_kmh": 30, "sustain_s": 1.0, "crash_kmh": 40},
+      "definition": {"ar": "تجاوز السرعة المقررة بأكثر من 30 كم/ساعة، أو اصطدام بسرعة فوق 40 كم/ساعة.", "en": "Exceeding the limit by more than 30 km/h, or a collision above 40 km/h."},
+      "why": {"ar": "بهذه السرعة لا يبقى وقت لتفادي ماشٍ أو مركبة تخرج فجأة.", "en": "At that speed there is no time left to avoid a pedestrian or a vehicle pulling out."},
+      "correct": {"ar": "قُد بسرعة تسمح لك بالتوقف ضمن المسافة التي تراها خالية أمامك.", "en": "Drive at a speed that lets you stop within the distance you can see is clear."}
+    },
+    {
+      "id": "wrong_way", "violation_id": "wrong_way", "unit": 5,
+      "params": {"distance_m": 20, "min_speed_ms": 2.0},
+      "definition": {"ar": "السير 20 متراً عكس اتجاه المسار.", "en": "Travelling 20 metres against the direction of the lane."},
+      "why": {"ar": "القادم نحوك لا يتوقعك في مساره، وسرعتاكما تُجمعان عند الاصطدام.", "en": "Oncoming drivers do not expect you in their lane, and your speeds add up in a crash."},
+      "correct": {"ar": "ابقَ في المسار الأيمن من الطريق، واستدر من فتحات الاستدارة فقط.", "en": "Keep to the right-hand side of the road and turn round only at U-turn openings."}
+    },
+    {
+      "id": "phone_use", "violation_id": "phone_use", "unit": 1,
+      "params": {"min_speed_ms": 1.5},
+      "definition": {"ar": "الردّ على الهاتف والسيارة تتحرك.", "en": "Answering the phone while the car is moving."},
+      "why": {"ar": "نظرة ثانيتين إلى الهاتف بسرعة 60 كم/ساعة تعني 33 متراً من القيادة بلا نظر.", "en": "A two-second glance at the phone at 60 km/h is 33 metres driven blind."},
+      "correct": {"ar": "تجاهل الرنين، أو قف في مكان آمن واسحب فرامل اليد ثم ردّ.", "en": "Ignore the ringing, or stop somewhere safe, apply the handbrake and then answer."}
+    },
+    {
+      "id": "illegal_u_turn", "violation_id": "illegal_u_turn", "unit": 5,
+      "params": {"window_s": 12.0},
+      "definition": {"ar": "عكس اتجاه السيارة داخل قطعة طريق معلَّمة بمنع الاستدارة.", "en": "Reversing the car's direction inside a road piece marked as no U-turn."},
+      "why": {"ar": "الاستدارة داخل التقاطع تقطع مسارات عدة مركبات في وقت واحد.", "en": "A U-turn inside a junction cuts across several streams of traffic at once."},
+      "correct": {"ar": "أكمل إلى أقرب فتحة استدارة في الجزرة الوسطية.", "en": "Carry on to the next U-turn opening in the median."}
+    },
+    {
+      "id": "no_stop_minor_to_major", "violation_id": "no_stop_minor_to_major", "unit": 4,
+      "params": {"stop_speed_ms": 0.6, "window_m": 8.0},
+      "definition": {"ar": "دخول الشارع الرئيسي من فرعي دون توقف تام في آخر 8 أمتار قبل خط التوقف.", "en": "Entering the main road from a side street without a full stop in the last 8 metres before the stop line."},
+      "why": {"ar": "مركبات الشارع الرئيسي أسرع منك ولا تتوقع خروجك.", "en": "Traffic on the main road is faster than you and does not expect you to pull out."},
+      "correct": {"ar": "توقف تماماً عند خط التوقف، انظر يساراً ثم يميناً ثم يساراً، وادخل حين يخلو الطريق.", "en": "Stop fully at the line, look left, right and left again, and enter when the road is clear."}
+    },
+    {
+      "id": "no_seatbelt", "violation_id": "no_seatbelt", "unit": 1,
+      "params": {"min_speed_ms": 2.8, "sustain_s": 3.0},
+      "definition": {"ar": "السير فوق 10 كم/ساعة ثلاث ثوانٍ والحزام غير مربوط.", "en": "Driving above 10 km/h for three seconds with the belt unfastened."},
+      "why": {"ar": "في اصطدام بسرعة 50 كم/ساعة يندفع الجسم بقوة تعادل السقوط من الطابق الثالث.", "en": "In a 50 km/h crash the body is thrown forward as if falling from the third floor."},
+      "correct": {"ar": "اربط الحزام قبل تشغيل المحرك، وتأكد من الراكب بجانبك.", "en": "Fasten your belt before starting the engine, and check the passenger beside you."}
+    },
+    {
+      "id": "illegal_parking", "violation_id": "illegal_parking", "unit": 7,
+      "params": {"after_s": 4.0, "lane_lateral_m": 1.5},
+      "definition": {"ar": "إيقاف السيارة عمداً (فرامل يد أو P أو إطفاء المحرك) داخل تقاطع أو على خط عبور أو في مسار سير.", "en": "Deliberately parking (handbrake, P or engine off) inside a junction, on a pedestrian crossing or in a traffic lane."},
+      "why": {"ar": "السيارة الواقفة في المسار تجبر غيرها على الالتفاف إلى مسار القادم.", "en": "A car parked in the lane forces others out into oncoming traffic."},
+      "correct": {"ar": "قف في شريط الوقوف على يمين الشارع، بعيداً عن التقاطعات وخطوط العبور.", "en": "Park in the parking strip on the right, away from junctions and crossings."}
+    },
+    {
+      "id": "stopping_right_of_junction", "violation_id": "stopping_right_of_junction", "unit": 7,
+      "params": {"within_m": 15.0},
+      "definition": {"ar": "إيقاف السيارة عمداً في مسار السير ضمن 15 متراً من تقاطع.", "en": "Deliberately parking in a traffic lane within 15 metres of a junction."},
+      "why": {"ar": "الوقوف قرب التقاطع يحجب الرؤية ويسدّ مسار من يريد الانعطاف.", "en": "Parking near a junction blocks the view and the path of drivers who want to turn."},
+      "correct": {"ar": "ابتعد عن التقاطع قبل أن تقف.", "en": "Move well clear of the junction before you park."}
+    },
+    {
+      "id": "pedestrian_priority", "violation_id": "pedestrian_priority", "unit": 4,
+      "params": {"zone_half_m": 1.6, "min_speed_ms": 1.0},
+      "definition": {"ar": "دخول منطقة العبور وفيها ماشٍ على الطريق.", "en": "Entering a pedestrian crossing while a pedestrian is on it."},
+      "why": {"ar": "الماشي بلا حماية، واصطدام بسرعة 50 كم/ساعة قاتل في أغلب الحالات.", "en": "A pedestrian has no protection, and a 50 km/h impact is usually fatal."},
+      "correct": {"ar": "خفّف عند الاقتراب من خط العبور، وتوقف قبل خط التوقف حتى يكمل الماشي عبوره.", "en": "Slow down as you approach a crossing and stop before the line until the pedestrian has crossed."}
+    },
+    {
+      "id": "high_beam", "violation_id": "high_beam", "unit": 8,
+      "params": {"within_m": 120.0, "sustain_s": 2.0},
+      "definition": {"ar": "إبقاء الضوء العالي ليلاً ثانيتين وأمامك مركبة ضمن 120 متراً.", "en": "Keeping high beam on at night for two seconds with a vehicle within 120 metres ahead."},
+      "why": {"ar": "الضوء العالي يعمي السائق المقابل ثوانيَ يقود فيها بلا رؤية.", "en": "High beam blinds the oncoming driver for seconds in which they drive unable to see."},
+      "correct": {"ar": "حوّل إلى الضوء الواطئ عند اقتراب مركبة مقابلة أو حين تسير خلف مركبة.", "en": "Dip to low beam when a vehicle approaches or when you follow another vehicle."}
+    },
+    {
+      "id": "overtaking_from_right", "violation_id": "overtaking_from_right", "unit": 5,
+      "params": {"min_other_speed_ms": 3.0, "side_min_m": 1.2, "side_max_m": 4.5},
+      "definition": {"ar": "تجاوز مركبة تسير في اتجاهك بالمرور عن يمينها.", "en": "Passing a vehicle travelling your way on its right-hand side."},
+      "why": {"ar": "السائق لا يتوقع مركبة عن يمينه، ومرآته اليمنى فيها نقطة عمياء أوسع.", "en": "A driver does not expect a vehicle on the right, and the right mirror has a wider blind spot."},
+      "correct": {"ar": "اجتز من اليسار بعد الإشارة والتأكد من خلوّ المسار، ثم عُد إلى مسارك.", "en": "Overtake on the left after signalling and checking the lane is clear, then return to your lane."}
+    },
+    {
+      "id": "no_signal", "violation_id": "no_signal", "unit": 5,
+      "params": {"approach_m": 25.0, "before_stop_s": 5.0},
+      "definition": {"ar": "الانعطاف في تقاطع دون تشغيل إشارة الجهة في آخر 25 متراً، أو التوقف على جانب الطريق دون إشارة يمين في آخر 5 ثوانٍ.", "en": "Turning at a junction without the indicator on in the last 25 metres, or pulling over without a right signal in the last 5 seconds."},
+      "why": {"ar": "الإشارة هي الطريقة الوحيدة ليعرف من خلفك ومن يقابلك ما تنوي فعله.", "en": "The indicator is the only way drivers behind and ahead learn what you intend to do."},
+      "correct": {"ar": "أعطِ الإشارة قبل مسافة كافية، ثم المرآة، ثم خفّف وانعطف.", "en": "Signal in good time, check the mirror, then slow down and turn."}
+    },
+    {
+      "id": "moving_off_unsafely", "violation_id": "moving_off_unsafely", "unit": 2,
+      "params": {"parked_s": 3.0, "behind_m": 25.0, "approach_speed_ms": 3.0, "side_m": 3.5},
+      "definition": {"ar": "التحرك من الوقوف ومركبة قادمة من الخلف ضمن 25 متراً.", "en": "Moving off from parked while a vehicle is approaching from behind within 25 metres."},
+      "why": {"ar": "القادم من الخلف يراك واقفاً ولا يتوقع خروجك إلى مساره.", "en": "The driver behind sees you parked and does not expect you to pull out into their lane."},
+      "correct": {"ar": "إشارة يسار، ثم المرآة، ثم نظرة فوق الكتف، وتحرك حين يخلو المسار.", "en": "Signal left, check the mirror, look over your shoulder, and move off when the lane is clear."}
+    },
+    {
+      "id": "causing_congestion", "violation_id": "causing_congestion", "unit": 4,
+      "params": {"after_s": 20.0, "queue": 2, "queue_within_m": 30.0},
+      "definition": {"ar": "الوقوف في مسار السير 20 ثانية بلا سبب ومركبتان على الأقل محتجزتان خلفك.", "en": "Standing in a traffic lane for 20 seconds without cause with at least two vehicles held up behind."},
+      "why": {"ar": "الطابور خلفك يمتد إلى التقاطع السابق فيغلقه.", "en": "The queue behind you grows back to the previous junction and blocks it."},
+      "correct": {"ar": "إن احتجت التوقف فاخرج من مسار السير إلى شريط الوقوف.", "en": "If you need to stop, leave the traffic lane for the parking strip."}
+    },
+    {
+      "id": "fleeing_police", "violation_id": "signal_or_officer_disobeyed", "unit": 10,
+      "params": {},
+      "definition": {"ar": "عدم التوقف بعد أمر رجل المرور خلال المهلة أو المسافة المحددة.", "en": "Not stopping after the traffic officer's order within the allowed time or distance."},
+      "why": {"ar": "الهروب يحوّل مخالفة بسيطة إلى مطاردة تعرّض الجميع للخطر.", "en": "Fleeing turns a small offence into a chase that endangers everyone."},
+      "correct": {"ar": "أعطِ إشارة يمين، خفّف، وقف في مكان آمن. أنزل الزجاج وانتظر.", "en": "Signal right, slow down and stop somewhere safe. Lower the window and wait."}
+    }
+  ],
+  "notes": [
+    {"id": "tailgating", "unit": 6, "params": {"time_gap_s": 0.8, "min_speed_ms": 5.5, "sustain_s": 2.0, "cooldown_s": 30.0},
+      "text": {"ar": "اترك مسافة أمان: ثانيتان على الأقل بينك وبين المركبة التي أمامك.", "en": "Leave a safe gap: at least two seconds behind the vehicle in front."}},
+    {"id": "harsh_braking", "unit": 6, "params": {"decel_ms2": 6.5, "min_speed_ms": 5.0, "cooldown_s": 20.0},
+      "text": {"ar": "فرملة عنيفة. انظر أبعد أمامك وخفّف مبكراً.", "en": "Harsh braking. Look further ahead and slow down earlier."}},
+    {"id": "no_mirror_check", "unit": 5, "params": {"within_s": 8.0, "cooldown_s": 20.0},
+      "text": {"ar": "لم تنظر في المرآة قبل الانعطاف.", "en": "You did not check your mirror before turning."}},
+    {"id": "pull_over_no_signal", "unit": 10, "params": {},
+      "text": {"ar": "عند أمر التوقف: أعطِ إشارة يمين قبل أن تقف.", "en": "When ordered to stop: signal right before you pull over."}},
+    {"id": "pull_over_in_lane", "unit": 10, "params": {},
+      "text": {"ar": "توقفت في مسار السير. المكان الآمن هو يمين الطريق خارج المسار.", "en": "You stopped in the traffic lane. The safe place is the right side, out of the lane."}},
+    {"id": "pull_over_no_handbrake", "unit": 10, "params": {},
+      "text": {"ar": "اسحب فرامل اليد حين يوقفك رجل المرور.", "en": "Apply the handbrake when the officer stops you."}}
+  ]
+}

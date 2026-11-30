@@ -94,7 +94,7 @@ func speed_limit_at(position: Vector3) -> float:
 	var found := network.locate(Vector2(position.x, position.z))
 	if found.is_empty():
 		return 0.0
-	return (found.segment as LaneSegment).speed_limit * 3.6
+	return (found.segment as LaneSegment).posted_limit * 3.6
 
 
 func _physics_process(delta: float) -> void:

@@ -168,6 +168,7 @@ func _new_segment(tile: Dictionary, kind: LaneSegment.Kind, arm: String, lane_in
 	segment.lane_index = lane_index
 	segment.cell = tile.cell
 	segment.speed_limit = float(profile.speed_limit_kmh) * KMH
+	segment.posted_limit = segment.speed_limit
 	segments.append(segment)
 	tile.segments.append(segment)
 	return segment
@@ -212,6 +213,8 @@ func _build_connectors(tile: Dictionary, piece: Dictionary) -> void:
 				connector.is_minor = lane_in.is_minor
 				connector.set_points(_curve(lane_in.points[1], heading, lane_out.points[0], out_dir, turn))
 				connector.speed_limit = minf(lane_in.speed_limit, lane_out.speed_limit)
+				# داخل التقاطع يبقى حد الطريق الذي جئت منه.
+				connector.posted_limit = lane_in.posted_limit
 				if turn == LaneSegment.Turn.UTURN:
 					connector.speed_limit = UTURN_SPEED_KMH * KMH
 				elif turn != LaneSegment.Turn.STRAIGHT:
