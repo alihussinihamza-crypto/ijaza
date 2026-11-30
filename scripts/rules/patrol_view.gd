@@ -33,6 +33,7 @@ const STEP_RATE := 5.6
 const STEP_LIFT := 0.085
 const DOOR_OPEN := 1.15
 const NIGHT_TINT := Color(0.52, 0.58, 0.76)
+const PATROL_MODEL := "sedan"
 const LINGER_S := 5.0
 const RADIUS := 2.3
 ## أقرب ما يمرّ رجل المرور من جسم السيارة وهو يدور حولها.
@@ -299,13 +300,22 @@ func _move_officer(point: Vector3, facing: Vector3, walking: bool, delta: float)
 
 func _build_car() -> void:
 	var builder := MeshBuilder.new()
-	WorldProps.add_car(builder, Transform3D(), CAR_SIZE, BODY)
 	var half := CAR_SIZE.x * 0.5
 	var roof := CAR_SIZE.y
+	var modelled := VehicleModels.has(PATROL_MODEL)
+	if modelled:
+		# نموذج سيارة حقيقي أبيض، وعليه تجهيزات الدورية.
+		var scale_to := CAR_SIZE.z / VehicleModels.size(PATROL_MODEL).z
+		_car.add_child(VehicleModels.instance(PATROL_MODEL, BODY, "Full", CAR_SIZE.z))
+		roof = VehicleModels.size(PATROL_MODEL).y * scale_to - 0.02
+		half = VehicleModels.size(PATROL_MODEL).x * scale_to * 0.5 - 0.1
+	else:
+		WorldProps.add_car(builder, Transform3D(), CAR_SIZE, BODY)
 	for side: float in [-1.0, 1.0]:
-		# شريطان على الجانبين: كحلي عريض وفوقه خط أصفر رفيع.
-		builder.add_box(Transform3D(Basis(), Vector3(side * (half + 0.006), 0.6, -0.1)), Vector3(0.012, 0.2, CAR_SIZE.z * 0.78), BAND)
-		builder.add_box(Transform3D(Basis(), Vector3(side * (half + 0.007), 0.73, -0.1)), Vector3(0.012, 0.035, CAR_SIZE.z * 0.78), Color("f2b705"))
+		if not modelled:
+			# شريطان على الجانبين: كحلي عريض وفوقه خط أصفر رفيع.
+			builder.add_box(Transform3D(Basis(), Vector3(side * (half + 0.006), 0.6, -0.1)), Vector3(0.012, 0.2, CAR_SIZE.z * 0.78), BAND)
+			builder.add_box(Transform3D(Basis(), Vector3(side * (half + 0.007), 0.73, -0.1)), Vector3(0.012, 0.035, CAR_SIZE.z * 0.78), Color("f2b705"))
 		# عارضة الدفع الأمامية.
 		builder.add_box(Transform3D(Basis(), Vector3(side * 0.42, 0.52, CAR_SIZE.z * 0.5 + 0.07)), Vector3(0.06, 0.5, 0.06), BLACK)
 	builder.add_box(Transform3D(Basis(), Vector3(0, 0.62, CAR_SIZE.z * 0.5 + 0.08)), Vector3(0.95, 0.06, 0.05), BLACK)

@@ -104,7 +104,12 @@ func _build_parked_cars() -> void:
 		var pose := pose_at(parked.center, parked.get("heading_deg", 0.0))
 		var size: Array = parked.get("size", [1.7, 4.2])
 		var color := Color(str(parked.get("color", "8a8f98")))
-		WorldProps.add_car(_solid, pose, Vector3(size[0], 1.45, size[1]), color, str(parked.get("style", "sedan")))
+		var style := str(parked.get("style", "sedan"))
+		var model := WorldProps.parked_model(style, color, pose, float(size[1]))
+		if model != null:
+			add_child(model)
+		else:
+			WorldProps.add_car(_solid, pose, Vector3(size[0], 1.45, size[1]), color, style)
 		# جسم التصادم صندوقان: الهيكل والمقصورة.
 		_add_collider(pose * Transform3D(Basis(), Vector3(0, 0.5, 0)), Vector3(size[0], 0.66, size[1]))
 		_add_collider(pose * Transform3D(Basis(), Vector3(0, 1.12, -size[1] * 0.06)), Vector3(size[0] * 0.9, 0.6, size[1] * 0.5))

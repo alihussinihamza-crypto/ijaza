@@ -16,6 +16,7 @@ const MIN_CRASH_VIBRATION_MS := 60
 ## السيارة عالقة إذا طُلب منها التحرك ولم تتحرك هذه المدة، أو بقيت مقلوبة.
 const STUCK_AFTER_S := 2.5
 const RESCUE_CLEARANCE := 5.5
+const MESH_LOD_PIXELS := 3.0
 const STUCK_SPEED := 0.3
 const STUCK_THROTTLE := 0.3
 ## آخر مواضع آمنة تُسجَّل كل نصف ثانية، وعند الإنقاذ تعود السيارة إلى أقدمها.
@@ -109,6 +110,8 @@ func _exit_tree() -> void:
 
 func apply_settings() -> void:
 	mirrors.active_count = int(GameSettings.value("graphics/mirrors"))
+	# نماذج السيارات تحمل مستويات تفصيل: ما صغر على الشاشة يُرسم بمضلعات أقل.
+	get_viewport().mesh_lod_threshold = MESH_LOD_PIXELS
 	get_viewport().scaling_3d_scale = float(GameSettings.value("graphics/resolution_scale"))
 	if atmosphere.time_id != time_of_day():
 		atmosphere.apply(time_of_day())

@@ -21,6 +21,22 @@ static func add_car(builder: MeshBuilder, pose: Transform3D, size: Vector3, colo
 	CarMesh.build(builder, builder, pose, size, color, style, {"lamps_lit": lamps_lit})
 
 
+## سيارة واقفة من النماذج الحقيقية: مصابيحها مطفأة، بلا ظل حي (لها ظل ناعم مرسوم)، وتختفي من بعيد.
+## تعيد null إن غاب النموذج.
+static func parked_model(model: String, color: Color, pose: Transform3D, length: float = 0.0) -> MeshInstance3D:
+	if not VehicleModels.has(model):
+		return null
+	var node := VehicleModels.instance(model, color, "Full", length)
+	node.transform = pose * Transform3D(Basis().scaled(node.scale), Vector3.ZERO)
+	node.set_instance_shader_parameter("lamps", 0.0)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# الواقفة خلفية للمشهد: تنزل إلى تفاصيل أقل أبكر من السائرة.
+	node.lod_bias = 0.3
+	node.visibility_range_end = 130.0
+	node.visibility_range_end_margin = 10.0
+	return node
+
+
 ## نخلة: جذع يضيق إلى الأعلى، تاج من سعف يرتفع ثم يتدلى، وعذوق تمر تحته.
 static func add_palm(builder: MeshBuilder, base: Vector3, height: float) -> void:
 	var trunk := MeshBuilder.surface(TRUNK, MeshBuilder.KIND_TRUNK)

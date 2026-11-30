@@ -8,6 +8,8 @@ shader_type spatial;
 // 13 جزرة وسطية، 11 جذع، 10 أرض ترابية، 9 ورق شجر، 8 دهان طريق، 7 مظلة مخططة، 6 سور بيت، 5 خرسانة،
 // 4 زجاج سيارة، 2 طلاء سيارة.
 
+#include "res://assets/shaders/sky_reflection.gdshaderinc"
+
 global uniform float night_amount;
 
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
@@ -50,15 +52,6 @@ float box(vec2 p, vec2 c, vec2 h) {
 // ميل الخامة (قناتا G و B) يُضاف إلى العمودي على محورَي السطح: تضاريس بلا مماسات في الشبكة.
 vec3 bumped(vec3 n, vec3 t, vec3 b, vec2 slope, float strength) {
 	return normalize(n + (t * (slope.x - 0.5) + b * (slope.y - 0.5)) * strength * 2.0);
-}
-
-// ما يعكسه سطح لامع: تدرّج السماء فوق والأرض تحت. حساب من اتجاه النظر، بلا خامة ولا مرور رسم.
-vec3 sky_reflection(vec3 n, vec3 view) {
-	vec3 bounce = reflect(-view, n);
-	float up = clamp(bounce.y, 0.0, 1.0);
-	vec3 sky = mix(mix(vec3(0.5, 0.62, 0.76), vec3(0.09, 0.2, 0.5), up), mix(vec3(0.02, 0.03, 0.06), vec3(0.003, 0.005, 0.016), up), night_amount);
-	vec3 ground = mix(vec3(0.035, 0.034, 0.032), vec3(0.004), night_amount);
-	return mix(ground, sky, smoothstep(-0.12, 0.08, bounce.y));
 }
 
 void fragment() {
@@ -154,7 +147,7 @@ void fragment() {
 			bool ground = id.y < 0.5;
 			bool opening = false;
 			float fresnel = pow(1.0 - clamp(dot(view, n), 0.0, 1.0), 2.5);
-			vec3 mirror = sky_reflection(n, view);
+			vec3 mirror = sky_reflection(n, view, night_amount);
 
 			if (shop && ground) {
 				float bay = cell_m.x * 0.5 - 0.16;
@@ -354,7 +347,7 @@ void fragment() {
 	} else if (kind == 4 || kind == 2) {
 		// زجاج السيارة وطلاؤها يعكسان السماء.
 		float edge = pow(1.0 - clamp(dot(view, n), 0.0, 1.0), 3.0);
-		vec3 sky = sky_reflection(n, view);
+		vec3 sky = sky_reflection(n, view, night_amount);
 		if (kind == 4) {
 			rough = 0.06;
 			spec = 0.85;

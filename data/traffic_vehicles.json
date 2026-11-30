@@ -1,10 +1,153 @@
 {
   "schema_version": 1,
-  "note": "Generic traffic vehicle classes built in code (see CarMesh). style picks the body shape. No real makes or models. size is [width, height, length] in metres.",
+  "note": "Traffic vehicle classes. models lists the car models (assets/vehicles, see CREDITS.md) a vehicle of this class may use; style is the code-built shape used when a model is missing. Generic cars: no real makes. size is [width, height, length] in metres.",
   "records": [
-    {"id": "saloon", "name": {"ar": "سيارة صالون", "en": "Saloon car"}, "size": [1.72, 1.45, 4.4], "style": "sedan", "colors": ["c9ccd1", "8a8f98", "f5f5f2", "23262b", "7b2d26", "2e4a6b"], "weight": 5, "speed_factor": 1.0},
-    {"id": "taxi", "name": {"ar": "تاكسي", "en": "Taxi"}, "size": [1.72, 1.5, 4.4], "style": "sedan", "colors": ["f2b705"], "weight": 3, "speed_factor": 1.05, "stops_for_passengers": true},
-    {"id": "minibus", "name": {"ar": "حافلة صغيرة", "en": "Minibus"}, "size": [1.9, 2.2, 5.4], "style": "minibus", "colors": ["f5f5f2", "c9ccd1"], "weight": 2, "speed_factor": 0.9, "stops_for_passengers": true},
-    {"id": "pickup", "name": {"ar": "بيك أب", "en": "Pickup"}, "size": [1.8, 1.7, 5.1], "style": "pickup", "colors": ["f5f5f2", "8a8f98", "2e7d4f"], "weight": 2, "speed_factor": 0.95}
+    {
+      "id": "saloon",
+      "name": {
+        "ar": "سيارة صالون",
+        "en": "Saloon car"
+      },
+      "size": [
+        1.9,
+        1.4,
+        4.4
+      ],
+      "style": "sedan",
+      "colors": [
+        "c9ccd1",
+        "8a8f98",
+        "f5f5f2",
+        "23262b",
+        "7b2d26",
+        "2e4a6b"
+      ],
+      "weight": 4,
+      "speed_factor": 1.0,
+      "models": [
+        "sedan",
+        "saloon",
+        "wagon"
+      ]
+    },
+    {
+      "id": "hatchback",
+      "name": {
+        "ar": "سيارة صغيرة",
+        "en": "Small car"
+      },
+      "size": [
+        1.75,
+        1.36,
+        3.9
+      ],
+      "style": "hatchback",
+      "models": [
+        "hatchback",
+        "compact"
+      ],
+      "colors": [
+        "c9ccd1",
+        "f5f5f2",
+        "7b2d26",
+        "2e4a6b",
+        "a8a39a"
+      ],
+      "weight": 3,
+      "speed_factor": 1.0
+    },
+    {
+      "id": "taxi",
+      "name": {
+        "ar": "تاكسي",
+        "en": "Taxi"
+      },
+      "size": [
+        1.9,
+        1.4,
+        4.4
+      ],
+      "style": "sedan",
+      "colors": [
+        "f2b705"
+      ],
+      "weight": 3,
+      "speed_factor": 1.05,
+      "stops_for_passengers": true,
+      "models": [
+        "sedan"
+      ]
+    },
+    {
+      "id": "minibus",
+      "name": {
+        "ar": "حافلة صغيرة",
+        "en": "Minibus"
+      },
+      "size": [
+        2.0,
+        1.9,
+        5.0
+      ],
+      "style": "minibus",
+      "colors": [
+        "f5f5f2",
+        "c9ccd1"
+      ],
+      "weight": 2,
+      "speed_factor": 0.9,
+      "stops_for_passengers": true,
+      "models": [
+        "minivan"
+      ]
+    },
+    {
+      "id": "pickup",
+      "name": {
+        "ar": "بيك أب",
+        "en": "Pickup"
+      },
+      "size": [
+        2.05,
+        1.7,
+        5.2
+      ],
+      "style": "pickup",
+      "colors": [
+        "f5f5f2",
+        "8a8f98",
+        "2e7d4f"
+      ],
+      "weight": 2,
+      "speed_factor": 0.95,
+      "models": [
+        "pickup"
+      ]
+    },
+    {
+      "id": "suv",
+      "name": {
+        "ar": "سيارة دفع رباعي",
+        "en": "SUV"
+      },
+      "size": [
+        2.05,
+        1.72,
+        4.6
+      ],
+      "style": "suv",
+      "models": [
+        "suv",
+        "offroad"
+      ],
+      "colors": [
+        "23262b",
+        "f5f5f2",
+        "2e7d4f",
+        "8a8f98"
+      ],
+      "weight": 2,
+      "speed_factor": 1.0
+    }
   ]
 }

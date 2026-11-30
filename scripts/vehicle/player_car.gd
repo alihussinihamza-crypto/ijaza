@@ -92,6 +92,9 @@ var _last_vertical := 0.0
 var _was_running := false
 var _lamps: Dictionary = {}
 var _headlight: SpotLight3D
+var _model_id := ""
+var _model_scale := 1.0
+var _body_visual: MeshInstance3D
 var _steering_visual: Node3D
 var _cabin_visual: MeshInstance3D
 
@@ -370,7 +373,19 @@ func _build_body(body: Dictionary) -> void:
 	_add_collision_box(lower_center, lower_size)
 	_add_collision_box(cabin_center, cabin_size)
 
-	# الهيكل والمقصورة شبكتان: المقصورة (الزجاج والسقف والأعمدة) تُخفى في منظور الداخل حتى لا تحجب الرؤية.
+	var model := str(body.get("model", ""))
+	if VehicleModels.has(model):
+		# نموذج حقيقي، يُكبَّر حتى تطابق قاعدة عجلاته قاعدة عجلات السيارة، ومنتصف محوريه فوق أصلها.
+		var data := VehicleModels.info(model)
+		_model_id = model
+		_model_scale = wheelbase / float(data.get("wheelbase", wheelbase))
+		_body_visual = VehicleModels.instance(model, color, "Body")
+		_body_visual.name = "Body"
+		_body_visual.scale = Vector3.ONE * _model_scale
+		_body_visual.position = Vector3(0, 0, -(float(data.get("axle_front", 0.0)) + float(data.get("axle_rear", 0.0))) * 0.5 * _model_scale)
+		add_child(_body_visual)
+		return
+	# بلا نموذج: الهيكل والمقصورة شبكتان مبنيتان بالكود. المقصورة تُخفى في منظور الداخل حتى لا تحجب الرؤية.
 	var builder := MeshBuilder.new()
 	var cabin := MeshBuilder.new()
 	CarMesh.build(builder, cabin, Transform3D(), body_size, color, style, {
@@ -410,8 +425,18 @@ func _build_wheels() -> void:
 			wheel.wheel_roll_influence = 0.12
 			wheel.use_as_steering = end > 0.0
 			wheel.use_as_traction = false
-			var visual := MeshInstance3D.new()
-			visual.mesh = wheel_mesh
+			var visual: MeshInstance3D
+			if _model_id == "":
+				visual = MeshInstance3D.new()
+				visual.mesh = wheel_mesh
+			else:
+				# عجلة النموذج: وجهها الخارجي إلى جهتها، وتدخل قليلاً إن كان محور النموذج أضيق من محور الفيزياء.
+				var data := VehicleModels.info(_model_id)
+				visual = VehicleModels.instance(_model_id, Color.WHITE, "Wheel")
+				var wheel_scale := radius / float(data.get("wheel_radius", radius))
+				var faces := 1.0 if signf(side) == signf(float(data.get("wheel_side", 1.0))) else -1.0
+				visual.transform = Transform3D(Basis(Vector3.UP, 0.0 if faces > 0.0 else PI).scaled(Vector3.ONE * wheel_scale),
+					Vector3(-side * maxf(track - float(data.get("track", track)) * _model_scale, 0.0) * 0.5, 0, 0))
 			wheel.add_child(visual)
 			add_child(wheel)
 			if end > 0.0:
@@ -437,16 +462,16 @@ func _build_lamps() -> void:
 	var height := BODY_CLEARANCE + body_size.y * LOWER_BODY_FRACTION * 0.7
 	var inner := half_width - 0.42
 	var outer := half_width - 0.14
-	_lamps["head"] = _make_lamp("HeadLamps", LAMP_WHITE, [
-		Vector3(inner, height, half_length), Vector3(-inner, height, half_length)], Vector3(0.3, 0.14, 0.04))
-	_lamps["brake"] = _make_lamp("BrakeLamps", LAMP_RED, [
-		Vector3(inner, height, -half_length), Vector3(-inner, height, -half_length)], Vector3(0.3, 0.14, 0.04))
-	_lamps["left"] = _make_lamp("IndicatorsLeft", LAMP_AMBER, [
-		Vector3(outer, height, half_length), Vector3(outer, height, -half_length)], Vector3(0.16, 0.14, 0.05))
-	_lamps["right"] = _make_lamp("IndicatorsRight", LAMP_AMBER, [
-		Vector3(-outer, height, half_length), Vector3(-outer, height, -half_length)], Vector3(0.16, 0.14, 0.05))
-
-
+	if _body_visual == null:
+		# بلا نموذج: مصابيح صناديق صغيرة على الهيكل المبني بالكود. النموذج مصابيحه فيه.
+		_lamps["head"] = _make_lamp("HeadLamps", LAMP_WHITE, [
+			Vector3(inner, height, half_length), Vector3(-inner, height, half_length)], Vector3(0.3, 0.14, 0.04))
+		_lamps["brake"] = _make_lamp("BrakeLamps", LAMP_RED, [
+			Vector3(inner, height, -half_length), Vector3(-inner, height, -half_length)], Vector3(0.3, 0.14, 0.04))
+		_lamps["left"] = _make_lamp("IndicatorsLeft", LAMP_AMBER, [
+			Vector3(outer, height, half_length), Vector3(outer, height, -half_length)], Vector3(0.16, 0.14, 0.05))
+		_lamps["right"] = _make_lamp("IndicatorsRight", LAMP_AMBER, [
+			Vector3(-outer, height, half_length), Vector3(-outer, height, -half_length)], Vector3(0.16, 0.14, 0.05))
 	# المصابيح الأمامية تضيء الطريق فعلاً: ضوء واحد بلا ظل، يكفي العارض الخفيف.
 	_headlight = SpotLight3D.new()
 	_headlight.name = "Headlight"
@@ -513,15 +538,24 @@ func _build_shadow() -> void:
 
 
 func _update_lamps() -> void:
-	if _lamps.is_empty():
+	if _headlight == null:
 		return
 	var braking := input.brake > 0.05
-	_lamps["brake"].emission_enabled = braking or controls.lights != CarControls.Lights.OFF
-	_lamps["brake"].emission_energy_multiplier = 2.2 if braking else 0.6
-	_lamps["head"].emission_enabled = controls.lights != CarControls.Lights.OFF
-	_lamps["head"].emission_energy_multiplier = 2.4 if controls.high_beam else (1.6 if controls.lights == CarControls.Lights.LOW else 0.5)
+	var lights_on := controls.lights != CarControls.Lights.OFF
 	_headlight.visible = controls.lights == CarControls.Lights.LOW
 	_headlight.spot_range = 75.0 if controls.high_beam else 40.0
 	_headlight.light_energy = 26.0 if controls.high_beam else 17.0
+	if _body_visual != null:
+		# مصابيح النموذج: تتوهج ليلاً حين تُشغَّل الأضواء، والخلفية بالفرامل، والجانبان بالإشارة.
+		_body_visual.set_instance_shader_parameter("lamps", 1.0 if lights_on else 0.0)
+		_body_visual.set_instance_shader_parameter("brake", 1.0 if braking else 0.0)
+		var left := controls.left_lamp_on()
+		var right := controls.right_lamp_on()
+		_body_visual.set_instance_shader_parameter("turn", 2.0 if left and right else (1.0 if left else (-1.0 if right else 0.0)))
+		return
+	_lamps["brake"].emission_enabled = braking or lights_on
+	_lamps["brake"].emission_energy_multiplier = 2.2 if braking else 0.6
+	_lamps["head"].emission_enabled = lights_on
+	_lamps["head"].emission_energy_multiplier = 2.4 if controls.high_beam else (1.6 if controls.lights == CarControls.Lights.LOW else 0.5)
 	_lamps["left"].emission_enabled = controls.left_lamp_on()
 	_lamps["right"].emission_enabled = controls.right_lamp_on()

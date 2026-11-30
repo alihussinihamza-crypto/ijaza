@@ -31,7 +31,7 @@ const AWNING_COLORS := ["1f5fa8", "f2b705", "c8372d", "2e7d4f"]
 const LAMP_GLOW := Color("ffd9a0", 0.55)
 const ROOF_ROOM := Vector3(2.5, 2.4, 2.7)
 const PARKED_COLORS := ["8a8f98", "c9ccd1", "f5f5f2", "23262b", "7b2d26", "2e4a6b", "a8a39a"]
-const PARKED_STYLES := ["sedan", "sedan", "hatchback", "suv", "pickup"]
+const PARKED_MODELS := ["sedan", "saloon", "hatchback", "compact", "wagon", "suv", "offroad", "pickup", "minivan"]
 const SIGNAL_COLORS := {
 	SignalController.State.GREEN: Color("3fd46b"),
 	SignalController.State.YELLOW: Color("f2b705"),
@@ -505,14 +505,16 @@ func _build_parked_cars(tile: Dictionary, arm: String, outward: Vector2, right: 
 		var point := center + outward * (half + along) + right * side * lateral
 		# السيارة الواقفة تتجه مع سير جهتها: جهة +right خارجة، وجهة -right داخلة.
 		var facing := outward * side
-		var style: String = PARKED_STYLES[_rng.randi() % PARKED_STYLES.size()]
-		var size := Vector3(1.72, 1.45, 4.3)
-		if style == "suv" or style == "pickup":
-			size = Vector3(1.8, 1.72, 4.6)
+		var model: String = PARKED_MODELS[_rng.randi() % PARKED_MODELS.size()]
 		var color := Color(PARKED_COLORS[_rng.randi() % PARKED_COLORS.size()])
-		WorldProps.add_car(_detail, _pose(point, facing), size, color, style, false)
+		var size := VehicleModels.size(model) if VehicleModels.has(model) else Vector3(1.72, 1.45, 4.3)
+		var parked := WorldProps.parked_model(model, color, _pose(point, facing))
+		if parked != null:
+			add_child(parked)
+		else:
+			WorldProps.add_car(_detail, _pose(point, facing), size, color, "sedan", false)
 		_fx.add_shadow(_pose(point, facing, PAINT_HEIGHT + 0.01), Vector2(size.x + 0.7, size.z + 0.7))
-		_add_solid_box(_pose(point, facing, 0.75), Vector3(size.x, 1.3, size.z), color, false)
+		_add_solid_box(_pose(point, facing, 0.75), Vector3(size.x - 0.2, 1.3, size.z), color, false)
 
 
 func _build_bump(bump: Dictionary) -> void:

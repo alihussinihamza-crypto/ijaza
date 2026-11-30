@@ -27,6 +27,23 @@ func test_every_time_of_day_is_complete_and_named() -> void:
 		assert_lt(float(preset.sun_pitch), 0.0, "the light comes from above")
 
 
+func test_every_vehicle_class_points_at_car_models_that_exist() -> void:
+	var models: Dictionary = ContentDB.get_doc("vehicle_models").get("models", {})
+	assert_gt(models.size(), 5, "the converted car models are listed")
+	for id: String in models:
+		assert_true(ResourceLoader.exists(VehicleModels.DIR + id + ".gltf"), "%s has its mesh" % id)
+		assert_true(ResourceLoader.exists(VehicleModels.DIR + id + ".png"), "%s has its texture" % id)
+		for part in ["Full", "Body", "Wheel"]:
+			assert_not_null(VehicleModels.mesh(id, part), "%s.%s" % [id, part])
+		assert_gt(float(models[id].wheelbase), 1.5)
+	for record: Dictionary in ContentDB.get_records("traffic_vehicles"):
+		assert_gt((record.get("models", []) as Array).size(), 0, "%s names its models" % record.id)
+		for model: String in record.models:
+			assert_has(models, model, "traffic class %s" % record.id)
+	for record: Dictionary in ContentDB.get_records("vehicles"):
+		assert_has(models, str(record.body.get("model", "")), "player car %s" % record.id)
+
+
 func test_shop_signs_have_both_languages() -> void:
 	var names: Array = ContentDB.get_doc("street_signs").get("shops", [])
 	assert_gt(names.size(), 8)

@@ -1,0 +1,150 @@
+{
+ "schema_version": 1,
+ "note": "Written by tools/make_vehicles.py. Sizes in metres as modelled; the game scales each model to the vehicle it stands for.",
+ "models": {
+  "compact": {
+   "size": [
+    1.607,
+    1.315,
+    3.257
+   ],
+   "wheel_radius": 0.243,
+   "wheelbase": 2.083,
+   "track": 1.093,
+   "wheel_height": 0.243,
+   "axle_front": 1.111,
+   "axle_rear": -0.972,
+   "wheel_side": -1.0,
+   "tintable": true,
+   "triangles": 7257
+  },
+  "saloon": {
+   "size": [
+    1.884,
+    1.278,
+    4.239
+   ],
+   "wheel_radius": 0.3,
+   "wheelbase": 2.413,
+   "track": 1.326,
+   "wheel_height": 0.3,
+   "axle_front": 1.19,
+   "axle_rear": -1.222,
+   "wheel_side": -1.0,
+   "tintable": true,
+   "triangles": 6022
+  },
+  "hatchback": {
+   "size": [
+    1.741,
+    1.352,
+    3.956
+   ],
+   "wheel_radius": 0.3,
+   "wheelbase": 2.404,
+   "track": 1.383,
+   "wheel_height": 0.3,
+   "axle_front": 1.163,
+   "axle_rear": -1.241,
+   "wheel_side": -1.0,
+   "tintable": true,
+   "triangles": 6808
+  },
+  "minivan": {
+   "size": [
+    1.868,
+    1.763,
+    4.609
+   ],
+   "wheel_radius": 0.318,
+   "wheelbase": 2.84,
+   "track": 1.396,
+   "wheel_height": 0.318,
+   "axle_front": 1.486,
+   "axle_rear": -1.354,
+   "wheel_side": 1.0,
+   "tintable": true,
+   "triangles": 7450
+  },
+  "offroad": {
+   "size": [
+    1.96,
+    1.57,
+    3.939
+   ],
+   "wheel_radius": 0.358,
+   "wheelbase": 2.321,
+   "track": 1.47,
+   "wheel_height": 0.358,
+   "axle_front": 1.222,
+   "axle_rear": -1.099,
+   "wheel_side": -1.0,
+   "tintable": true,
+   "triangles": 6502
+  },
+  "pickup": {
+   "size": [
+    2.068,
+    1.698,
+    5.18
+   ],
+   "wheel_radius": 0.376,
+   "wheelbase": 3.194,
+   "track": 1.459,
+   "wheel_height": 0.376,
+   "axle_front": 1.716,
+   "axle_rear": -1.478,
+   "wheel_side": -1.0,
+   "tintable": true,
+   "triangles": 6918
+  },
+  "sedan": {
+   "size": [
+    1.942,
+    1.342,
+    4.359
+   ],
+   "wheel_radius": 0.304,
+   "wheelbase": 2.624,
+   "track": 1.4,
+   "wheel_height": 0.304,
+   "axle_front": 1.328,
+   "axle_rear": -1.295,
+   "wheel_side": -1.0,
+   "tintable": true,
+   "triangles": 7122
+  },
+  "suv": {
+   "size": [
+    2.068,
+    1.733,
+    4.611
+   ],
+   "wheel_radius": 0.376,
+   "wheelbase": 2.731,
+   "track": 1.448,
+   "wheel_height": 0.376,
+   "axle_front": 1.432,
+   "axle_rear": -1.298,
+   "wheel_side": 1.0,
+   "tintable": false,
+   "triangles": 7951
+  },
+  "wagon": {
+   "size": [
+    1.95,
+    1.38,
+    4.383
+   ],
+   "wheel_radius": 0.304,
+   "wheelbase": 2.634,
+   "track": 1.401,
+   "wheel_height": 0.304,
+   "axle_front": 1.336,
+   "axle_rear": -1.298,
+   "wheel_side": -1.0,
+   "tintable": true,
+   "triangles": 6982
+  }
+ }
+}

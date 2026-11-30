@@ -25,6 +25,7 @@ const FILES := {
 	"rules": "rules.json",
 	"atmosphere": "atmosphere.json",
 	"street_signs": "street_signs.json",
+	"vehicle_models": "vehicle_models.json",
 }
 
 ## الملفات التي تحمل سجلات قانونية وتخضع لقاعدة المصادر.

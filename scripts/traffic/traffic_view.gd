@@ -48,6 +48,12 @@ func _physics_process(delta: float) -> void:
 		var spin: float = body.get_meta("spin", 0.0) + agent.speed * delta / WHEEL_RADIUS
 		body.set_meta("spin", fmod(spin, TAU))
 		(body.get_child(1) as MeshInstance3D).set_instance_shader_parameter("wheel_turn", spin)
+		var visual := body.get_child(1) as MeshInstance3D
+		if visual.has_meta("model"):
+			# مصابيح النموذج نفسها: فرامل وإشارات.
+			visual.set_instance_shader_parameter("brake", 1.0 if agent.braking() else 0.0)
+			visual.set_instance_shader_parameter("turn", (2.0 if hazards else float(indicator)) if lit else 0.0)
+			continue
 		body.get_child(2).visible = agent.braking()
 		body.get_child(3).visible = lit and (hazards or indicator == 1)
 		body.get_child(4).visible = lit and (hazards or indicator == -1)
@@ -66,8 +72,7 @@ func _on_added(agent: TrafficAgent) -> void:
 	collider.shape = box
 	collider.position = Vector3(0, 0.25 + box.size.y * 0.5, 0)
 	body.add_child(collider)
-	var visual := MeshInstance3D.new()
-	visual.mesh = _body_mesh(agent, size)
+	var visual := _visual_for(agent, size)
 	body.add_child(visual)
 	# الترتيب ثابت: 2 فرامل، 3 إشارة يسار، 4 إشارة يمين.
 	var lamps := _lamps_for(str(agent.spec.get("id", "car")), size)
@@ -96,6 +101,28 @@ func _on_removed(agent: TrafficAgent) -> void:
 	if body != null:
 		_nodes.erase(agent)
 		body.queue_free()
+
+
+## نموذج سيارة حقيقي من النماذج المسموحة لهذا الصنف، بلون المركبة ومقاسها.
+## إن غاب النموذج (ملفاته لم تُستورد) تُبنى الهيئة بالكود كما كانت.
+func _visual_for(agent: TrafficAgent, size: Vector3) -> MeshInstance3D:
+	var choices: Array = agent.spec.get("models", [])
+	var usable: Array = choices.filter(func(id: Variant) -> bool: return VehicleModels.has(str(id)))
+	if usable.is_empty():
+		var built := MeshInstance3D.new()
+		built.mesh = _body_mesh(agent, size)
+		return built
+	var model := str(usable[absi(hash(agent.color.to_html() + str(agent.get_instance_id()))) % usable.size()])
+	var visual := VehicleModels.instance(model, agent.color, "Full", size.z)
+	visual.set_meta("model", model)
+	visual.lod_bias = 0.5
+	visual.visibility_range_end = 190.0
+	if agent.spec.get("id", "") == "taxi":
+		# علامة التاكسي على السقف.
+		var sign := MeshBuilder.new()
+		sign.add_box(Transform3D(Basis(), Vector3(0, VehicleModels.size(model).y + 0.08, -0.15)), Vector3(0.46, 0.16, 0.2), Color("f5f5f2"))
+		visual.add_child(sign.build_instance("TaxiSign"))
+	return visual
 
 
 ## شبكة واحدة لكل نوع ولون، تتشاركها المركبات المتشابهة.
