@@ -109,3 +109,5 @@ ADJUST_HINT,اسحب على أي مرآة لتغيير اتجاهها,Drag on a 
 ADJUST_SEAT_UP,المقعد أعلى,Seat up
 ADJUST_SEAT_DOWN,المقعد أسفل,Seat down
 ADJUST_DONE,تم,Done
+HUD_RECOVER,أعد السيارة إلى المسار,Put the car back on track
+HINT_STUCK,السيارة عالقة. اضغط الزر لإعادتها إلى المسار,The car is stuck. Press the button to put it back on track

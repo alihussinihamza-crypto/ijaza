@@ -146,12 +146,77 @@ func test_a_touch_is_not_counted_twice_through_the_emulated_mouse() -> void:
 func test_horn_sounds_while_the_wheel_hub_is_held() -> void:
 	var wheel := _hud()._wheel
 	_touch(0, _center(wheel), true)
-	await _frames(2)
+	await _frames(15)
 	assert_true(_session.car.controls.horn)
 	assert_almost_eq(wheel.steer, 0.0, 0.001, "pressing the hub does not steer")
 	_touch(0, _center(wheel), false)
 	await _frames(2)
 	assert_false(_session.car.controls.horn)
+
+
+func test_a_quick_tap_on_the_hub_gives_a_short_beep() -> void:
+	var wheel := _hud()._wheel
+	_touch(0, _center(wheel), true)
+	await _frames(2)
+	_touch(0, _center(wheel), false)
+	await _frames(2)
+	assert_true(_session.car.controls.horn, "beeps on the tap")
+	await _frames(30)
+	assert_false(_session.car.controls.horn, "and stops by itself")
+
+
+## في تسجيل صاحب المشروع كان الإصبع يبدأ من وسط المقود ثم يسحب: يجب أن يوجّه لا أن يزمّر.
+func test_grabbing_the_hub_and_dragging_steers_instead_of_honking() -> void:
+	var wheel := _hud()._wheel
+	var hub := _center(wheel)
+	_touch(0, hub + Vector2(0, -20), true)
+	await _frames(2)
+	for step in range(1, 9):
+		_drag(0, hub + Vector2(step * 12.0, -20))
+		await _frames(1)
+	assert_lt(wheel.steer, -0.2, "dragging to the right from the hub steers right")
+	assert_false(_session.car.controls.horn, "no horn while steering")
+	_touch(0, Vector2.ZERO, false)
+
+
+func test_a_stuck_car_gets_a_recovery_button_that_puts_it_back() -> void:
+	var car := _session.car
+	var hud := _hud()
+	_session.toggle_engine()
+	car.controls.handbrake = false
+	hud._on_gear(Drivetrain.Selector.DRIVE)
+	# تسير أولاً ليُسجَّل موضع آمن.
+	car.linear_velocity = car.global_basis.z * 6.0
+	await _frames(90)
+	assert_false(_session.stuck)
+	assert_false(hud._recover.visible)
+	var safe_z := car.global_position.z
+	# ثم يعترضها حاجز والسائق يضغط الوقود دون أن تتحرك.
+	car.place_at(Transform3D(car.global_basis, car.global_position))
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(8, 3, 1)
+	shape.shape = box
+	wall.add_child(shape)
+	add_child_autofree(wall)
+	wall.global_transform = car.global_transform * Transform3D(Basis(), Vector3(0, 1.5, car.body_size.z * 0.5 + 0.6))
+	_touch(1, hud._gas.global_position + Vector2(hud._gas.size.x * 0.5, 10), true)
+	await _frames(int(DrivingSession.STUCK_AFTER_S * 60) + 60)
+	assert_true(_session.stuck, "pressing the gas without moving means stuck")
+	assert_true(hud._recover.visible)
+	_touch(1, Vector2.ZERO, false)
+	var stuck_z := car.global_position.z
+	_touch(0, _center(hud._recover), true)
+	await _frames(3)
+	_touch(0, Vector2.ZERO, false)
+	await _frames(30)
+	assert_false(_session.stuck)
+	assert_false(hud._recover.visible)
+	assert_true(car.is_upright(), "back on its wheels")
+	assert_gt(absf(car.global_position.z - stuck_z), 1.0, "moved away from where it was stuck")
+	assert_almost_eq(car.global_position.z, safe_z, 12.0, "near where it was last driving safely")
+	assert_true(car.drivetrain.engine_running, "the engine and the lesson carry on")
 
 
 func test_steering_buttons_mode_replaces_the_wheel() -> void:

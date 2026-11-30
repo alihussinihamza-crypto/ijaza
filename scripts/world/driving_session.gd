@@ -7,12 +7,21 @@ signal toast(text: String)
 signal checklist_changed
 signal yard_changed
 signal restarted
+signal stuck_changed(stuck: bool)
 
 const MAP := "training_yard"
 const MENU_SCENE := "res://scenes/ui/boot_screen.tscn"
 const SKY := Color("a8cbe6")
 const JUDGE_INTERVAL := 0.25
 const MIN_CRASH_VIBRATION_MS := 60
+## السيارة عالقة إذا طُلب منها التحرك ولم تتحرك هذه المدة، أو بقيت مقلوبة.
+const STUCK_AFTER_S := 2.5
+const STUCK_SPEED := 0.3
+const STUCK_THROTTLE := 0.3
+## آخر مواضع آمنة تُسجَّل كل نصف ثانية، وعند الإنقاذ تعود السيارة إلى أقدمها.
+const SAFE_POSE_INTERVAL := 0.5
+const SAFE_POSE_COUNT := 8
+const SAFE_POSE_MIN_SPEED := 1.5
 
 var yard: TrainingYard
 var car: PlayerCar
@@ -24,8 +33,14 @@ var checklist := PreDriveChecklist.new()
 ## معرّف الموقف الذي رُكنت فيه السيارة الآن، أو نص فارغ.
 var parked_bay := ""
 
+## صحيح حين تعلق السيارة (على حافة، أو مقلوبة) ويُعرض زر الإنقاذ.
+var stuck := false
+
 var _judge_timer := 0.0
 var _hinted_handbrake := false
+var _stuck_time := 0.0
+var _safe_timer := 0.0
+var _safe_poses: Array[Transform3D] = []
 
 
 func _ready() -> void:
@@ -82,6 +97,8 @@ func restart() -> void:
 	checklist = PreDriveChecklist.new()
 	parked_bay = ""
 	_hinted_handbrake = false
+	_safe_poses.clear()
+	_set_stuck(false)
 	apply_settings()
 	restarted.emit()
 	checklist_changed.emit()
@@ -105,6 +122,16 @@ func toggle_engine() -> void:
 		toast.emit(tr(refusal))
 
 
+## يعيد السيارة العالقة إلى آخر موضع آمن كانت تسير فيه، دون إعادة الدرس من أوله.
+func recover_car() -> void:
+	var pose := yard.spawn_pose
+	if not _safe_poses.is_empty():
+		pose = _safe_poses[0]
+	_safe_poses.clear()
+	car.place_at(pose)
+	_set_stuck(false)
+
+
 func note_mirror_checked() -> void:
 	_mark(PreDriveChecklist.Step.MIRROR)
 
@@ -115,6 +142,8 @@ func note_adjusted() -> void:
 
 func _physics_process(delta: float) -> void:
 	_update_checklist()
+	_track_safe_pose(delta)
+	_watch_for_stuck(delta)
 	_judge_timer += delta
 	if _judge_timer >= JUDGE_INTERVAL:
 		_judge_timer = 0.0
@@ -122,6 +151,41 @@ func _physics_process(delta: float) -> void:
 	if car.controls.handbrake and car.speed_kmh() > 8.0 and not _hinted_handbrake:
 		_hinted_handbrake = true
 		toast.emit(tr("HINT_HANDBRAKE_ON"))
+
+
+func _track_safe_pose(delta: float) -> void:
+	_safe_timer += delta
+	if _safe_timer < SAFE_POSE_INTERVAL:
+		return
+	_safe_timer = 0.0
+	if car.is_upright() and car.wheels_on_ground() == 4 and absf(car.forward_speed) > SAFE_POSE_MIN_SPEED:
+		# الوضعية تُحفظ مستوية فوق الأرض قليلاً، فتهبط السيارة على عجلاتها عند الإنقاذ.
+		var flat := Transform3D(Basis(Vector3.UP, car.global_rotation.y), car.global_position + Vector3(0, 0.15, 0))
+		_safe_poses.append(flat)
+		if _safe_poses.size() > SAFE_POSE_COUNT:
+			_safe_poses.pop_front()
+
+
+func _watch_for_stuck(delta: float) -> void:
+	var train := car.drivetrain
+	var wants_to_move := train.engine_running and train.direction() != 0 \
+		and car.input.throttle > STUCK_THROTTLE and car.input.brake < 0.1 and not car.controls.handbrake
+	var not_moving := absf(car.forward_speed) < STUCK_SPEED and car.linear_velocity.length() < STUCK_SPEED * 2.0
+	if (wants_to_move and not_moving) or not car.is_upright() and not_moving and car.wheels_on_ground() < 3:
+		_stuck_time += delta
+	else:
+		_stuck_time = 0.0
+		if stuck and absf(car.forward_speed) > 1.0:
+			_set_stuck(false)
+	if _stuck_time >= STUCK_AFTER_S:
+		_set_stuck(true)
+
+
+func _set_stuck(now_stuck: bool) -> void:
+	_stuck_time = 0.0
+	if stuck != now_stuck:
+		stuck = now_stuck
+		stuck_changed.emit(stuck)
 
 
 func _mark(step: PreDriveChecklist.Step) -> void:

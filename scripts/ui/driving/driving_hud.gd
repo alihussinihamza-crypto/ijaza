@@ -79,6 +79,7 @@ var _belt: HudButton
 var _switches_toggle: HudButton
 var _switches: Control
 var _switch_buttons: Dictionary = {}
+var _recover: HudButton
 var _toast_panel: PanelContainer
 var _toast_label: Label
 var _toast_left := 0.0
@@ -110,6 +111,7 @@ func setup(driving_session: DrivingSession) -> void:
 	session.checklist_changed.connect(_refresh_checklist)
 	session.yard_changed.connect(_refresh_yard)
 	session.restarted.connect(_on_restarted)
+	session.stuck_changed.connect(_on_stuck_changed)
 	session.rig.mode_changed.connect(func(_mode: CameraRig.Mode) -> void: _refresh_mirrors())
 	GameSettings.changed.connect(func(_key: String) -> void: _apply_settings())
 	get_viewport().size_changed.connect(_layout)
@@ -289,6 +291,13 @@ func _build() -> void:
 	_switches_toggle = _button("HUD_SWITCHES", Vector2(126, 58))
 	_switches_toggle.pressed.connect(func() -> void: _switches.visible = not _switches.visible)
 
+	_recover = _button("HUD_RECOVER", Vector2(360, 76))
+	_recover.accent = Color("f2b705")
+	_recover.lit = true
+	_recover.font_size = 24
+	_recover.visible = false
+	_recover.pressed.connect(session.recover_car)
+
 	_build_switches()
 	_build_checklist()
 	_build_toast()
@@ -379,9 +388,13 @@ func _build_checklist() -> void:
 		row.add_child(_text_label(PreDriveChecklist.LABEL_KEYS[step], 16, UiTheme.LANE_WHITE))
 		box.add_child(row)
 		_ticks[step] = tick
-	_yard_label = _text_label("", 16, UiTheme.LANE_WHITE)
+	_yard_label = _text_label("", 17, UiTheme.LANE_WHITE, true)
 	_yard_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_yard_label.layout_direction = Control.LAYOUT_DIRECTION_APPLICATION_LOCALE
+	# خلفية داكنة حتى يُقرأ النص فوق الجدار والسماء.
+	var yard_style := _panel_style(0.74)
+	yard_style.set_content_margin_all(8)
+	_yard_label.add_theme_stylebox_override("normal", yard_style)
 	_root.add_child(_yard_label)
 
 
@@ -598,6 +611,7 @@ func _layout() -> void:
 	_yard_label.position = Vector2(right - _yard_label.size.x, top + _checklist_panel.size.y + 6.0 if _checklist_panel.visible else top)
 	_adjust_panel.reset_size()
 	_adjust_panel.position = Vector2(middle - _adjust_panel.size.x * 0.5, top + 190.0)
+	_recover.position = Vector2(middle - _recover.size.x * 0.5, top + 236.0)
 	_layout_toast()
 
 
@@ -741,6 +755,13 @@ func _refresh_yard() -> void:
 				text += "\n" + tr("TOAST_PARKED") % ContentDB.localized(bay.name)
 	_yard_label.text = text
 	_layout()
+
+
+func _on_stuck_changed(stuck: bool) -> void:
+	_recover.visible = stuck
+	if stuck:
+		show_toast(tr("HINT_STUCK"))
+		GameSettings.vibrate(80)
 
 
 func _on_restarted() -> void:

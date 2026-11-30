@@ -6,7 +6,11 @@ extends Node
 const MIX_RATE := 22050
 const ENGINE_BASE_RPM := 1000.0
 const ENGINE_MIN_PITCH := 0.55
-const ENGINE_MAX_PITCH := 4.0
+const ENGINE_MAX_PITCH := 6.5
+## توافقيات كثيرة مع إبراز 150 إلى 700 هرتز: سماعة الهاتف لا تُسمِع ما دون 150 هرتز تقريباً،
+## والنبضة الأساسية للمحرك عند الخمول نحو 30 هرتز فقط.
+const ENGINE_HARMONICS := 28
+const ENGINE_FORMANT_HZ := 320.0
 
 var car: PlayerCar
 
@@ -60,14 +64,25 @@ static func make_engine_loop() -> AudioStreamWAV:
 	var frames := int(MIX_RATE * cycles / firing_hz)
 	var samples := PackedFloat32Array()
 	samples.resize(frames)
+	var weights := PackedFloat32Array()
+	var offsets := PackedFloat32Array()
+	for harmonic in range(1, ENGINE_HARMONICS + 1):
+		var octaves := log(harmonic * firing_hz / ENGINE_FORMANT_HZ)
+		weights.append((0.3 + exp(-octaves * octaves / 0.9)) / pow(harmonic, 0.5))
+		# أطوار متباعدة ثابتة حتى لا تتراكم القمم في نبضة حادة واحدة.
+		offsets.append(fmod(harmonic * harmonic * 0.37, 1.0) * TAU)
+	var peak := 0.0
 	for i in frames:
 		var phase := float(i) / frames * cycles
 		var value := 0.0
-		for harmonic in range(1, 7):
-			value += sin(TAU * phase * harmonic) / (harmonic * 1.1)
+		for index in ENGINE_HARMONICS:
+			value += weights[index] * sin(TAU * phase * (index + 1) + offsets[index])
 		# خشونة خفيفة تختلف بين نبضة وأخرى حتى لا يبدو الصوت نغمة صافية.
-		value += 0.25 * sin(TAU * phase * 0.5) + 0.12 * sin(TAU * phase * 2.5)
-		samples[i] = value * 0.32
+		value *= 1.0 + 0.18 * sin(TAU * phase * 0.5) + 0.08 * sin(TAU * phase * 0.25)
+		samples[i] = value
+		peak = maxf(peak, absf(value))
+	for i in frames:
+		samples[i] = samples[i] / peak * 0.8
 	return _to_stream(samples, true)
 
 

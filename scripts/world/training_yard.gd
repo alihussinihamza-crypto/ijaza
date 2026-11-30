@@ -13,6 +13,9 @@ const LINE_HEIGHT := 0.02
 const WALL_HEIGHT := 1.6
 const WALL_THICKNESS := 0.5
 const RAMP_DEPTH := 3.0
+const RAMP_RAIL := Color("f2b705")
+const RAMP_RAIL_HEIGHT := 0.55
+const RAMP_RAIL_WIDTH := 0.3
 
 var layout: Dictionary = {}
 var cones: ConeField
@@ -136,6 +139,18 @@ func _build_ramps() -> void:
 		var down := Basis(Vector3.RIGHT, angle)
 		var down_center := Vector3(0, rise * 0.5, run + top + run * 0.5) - down.y * RAMP_DEPTH * 0.5
 		_add_solid_box(pose * Transform3D(down, down_center), Vector3(width, RAMP_DEPTH, slope_length), RAMP)
+		# حاجز على كل جانب بطول المنحدر: الصعود من الجانب كان يُعلّق السيارة على الحافة،
+		# فلا يُدخل المنحدر الآن إلا من طرفيه.
+		for side: float in [-1.0, 1.0]:
+			var offset := Vector3(side * (width * 0.5 + RAMP_RAIL_WIDTH * 0.5), 0, 0)
+			var pieces := [[up, up_center, slope_length], [Basis(), top_center, top], [down, down_center, slope_length]]
+			for piece: Array in pieces:
+				var basis: Basis = piece[0]
+				var center: Vector3 = piece[1]
+				var length: float = piece[2]
+				_add_solid_box(
+					pose * Transform3D(basis, center + offset + basis.y * RAMP_RAIL_HEIGHT),
+					Vector3(RAMP_RAIL_WIDTH, RAMP_DEPTH, length), RAMP_RAIL)
 
 
 func _build_cones() -> void:

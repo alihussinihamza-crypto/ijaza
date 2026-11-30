@@ -140,11 +140,30 @@ func set_surface_friction(friction: float) -> void:
 		wheel.wheel_friction_slip = friction
 
 
+func wheels_on_ground() -> int:
+	var count := 0
+	for wheel in _front + _rear:
+		if wheel.is_in_contact():
+			count += 1
+	return count
+
+
+func is_upright() -> bool:
+	return global_basis.y.dot(Vector3.UP) > 0.96
+
+
+## ينقل السيارة إلى وضعية أخرى دون تغيير حالتها (المحرك، الناقل، الضرر).
+func place_at(pose: Transform3D) -> void:
+	_teleport(pose)
+	steering = 0.0
+	forward_speed = 0.0
+	_last_speed = 0.0
+	_accel = 0.0
+
+
 ## يعيد السيارة سليمة وواقفة في موضع جديد.
 func reset_to(pose: Transform3D) -> void:
-	global_transform = pose
-	linear_velocity = Vector3.ZERO
-	angular_velocity = Vector3.ZERO
+	_teleport(pose)
 	steering = 0.0
 	damage = 0.0
 	odometer_m = 0.0
@@ -156,6 +175,18 @@ func reset_to(pose: Transform3D) -> void:
 	drivetrain = Drivetrain.new(spec)
 	seconds_since_start = 99.0
 	_was_running = false
+
+
+## نقل جسم فيزيائي متحرك: تُكتب الوضعية في خادم الفيزياء مباشرة، وإلا أعادها المحرك في الخطوة التالية.
+func _teleport(pose: Transform3D) -> void:
+	global_transform = pose
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	if is_inside_tree():
+		var body := get_rid()
+		PhysicsServer3D.body_set_state(body, PhysicsServer3D.BODY_STATE_TRANSFORM, pose)
+		PhysicsServer3D.body_set_state(body, PhysicsServer3D.BODY_STATE_LINEAR_VELOCITY, Vector3.ZERO)
+		PhysicsServer3D.body_set_state(body, PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY, Vector3.ZERO)
 
 
 func _physics_process(delta: float) -> void:

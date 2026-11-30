@@ -187,7 +187,8 @@ layout = {
         {"center": world(PAR_E + 3.2, BAR_N + 1.25), "heading_deg": EAST, "size": [1.75, 4.4], "color": "8a8f98"},
     ],
     "ramps": [
-        {"start": world(-14, 19), "heading_deg": NORTH, "width": 6.0, "length": 11.0, "top_length": 5.0, "angle_deg": 7.0},
+        # شرق الساحة، ومدخله الجنوبي مكشوف من نهاية ممر موقف T: اقتراب مستقيم بلا عوائق.
+        {"start": world(16, 14), "heading_deg": NORTH, "width": 6.0, "length": 11.0, "top_length": 5.0, "angle_deg": 7.0},
     ],
 }
 
