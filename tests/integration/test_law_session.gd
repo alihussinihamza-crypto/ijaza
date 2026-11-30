@@ -557,22 +557,39 @@ func test_putting_the_car_back_on_track_is_never_read_as_a_violation() -> void:
 
 # --- صورة رجل المرور -----------------------------------------------------------------
 
-func test_the_officer_wears_the_reference_photo_when_it_is_installed() -> void:
+func test_the_officer_is_the_reference_photo_when_it_is_installed() -> void:
 	var officer: Node3D = _law.patrol._officer
 	if not PatrolView.has_photo():
-		# المستودع العام لا يحمل القصاصات: هذه النسخة تبني الزيّ بالكود.
-		assert_null(officer.get_node_or_null("FacePhoto"))
+		# المستودع العام لا يحمل الصورة: هذه النسخة تبني الزيّ بالكود.
+		assert_null(officer.get_node_or_null("Standee"))
+		assert_not_null(officer.get_node_or_null("Body"))
 		assert_null(_hud._portrait)
 		return
-	var face := officer.get_node_or_null("FacePhoto") as MeshInstance3D
-	var chest := officer.get_node_or_null("ChestPhoto") as MeshInstance3D
-	assert_not_null(face, "the face from the photo is on the head")
-	assert_not_null(chest, "the jacket from the photo is on the chest")
-	assert_not_null((face.material_override as StandardMaterial3D).albedo_texture)
-	var box := chest.get_aabb()
-	assert_almost_eq(box.size.x / box.size.y, 564.0 / 950.0, 0.02, "the chest keeps the photo's proportions")
-	assert_not_null(_hud._portrait, "his portrait sits beside what he says")
-	assert_not_null(_hud._portrait.texture)
+	var standee := officer.get_node_or_null("Standee") as MeshInstance3D
+	assert_not_null(standee, "the photo itself stands in the world")
+	assert_null(officer.get_node_or_null("Body"), "no modelled figure beside it")
+	var material := standee.material_override as StandardMaterial3D
+	var texture := material.albedo_texture
+	assert_eq(material.shading_mode, BaseMaterial3D.SHADING_MODE_UNSHADED, "the photo keeps its own colours")
+	assert_eq(material.billboard_mode, BaseMaterial3D.BILLBOARD_FIXED_Y, "it always faces the viewer")
+	var size := (standee.mesh as QuadMesh).size
+	assert_almost_eq(size.x / size.y, float(texture.get_width()) / texture.get_height(), 0.001, "never stretched")
+	assert_almost_eq(size.y, 1.87, 0.03, "life size")
+	assert_almost_eq(standee.position.y, size.y * 0.5, 0.001, "feet on the ground")
+	assert_not_null(_hud._portrait, "his photo stands beside what he says")
+	var art := _hud._portrait.texture
+	assert_almost_eq(_hud._portrait.size.x / _hud._portrait.size.y, float(art.get_width()) / art.get_height(), 0.01)
+	# يظهر مع كلامه ويختفي حين لا يتكلم.
+	assert_false(_hud._portrait.visible)
+	_law.stop.order(["no_signal"])
+	_law.stop.stop_position = Vector2(_session.car.global_position.x, _session.car.global_position.z)
+	_law.stop.state = PoliceStop.State.TALKING
+	_law.stop.line = PoliceStop.LINE_GREETING
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_true(_hud._portrait.visible)
+	assert_lt(_hud._portrait.position.x + _hud._portrait.size.x, _session.hud._handbrake.global_position.x,
+		"it does not cover the handbrake")
 
 
 func test_without_the_photo_the_officer_is_built_in_code() -> void:
@@ -586,7 +603,7 @@ func test_without_the_photo_the_officer_is_built_in_code() -> void:
 	PatrolView.photo_dir = saved
 	await _frames(5)
 	var officer: Node3D = fresh.law.patrol._officer
-	assert_null(officer.get_node_or_null("FacePhoto"))
+	assert_null(officer.get_node_or_null("Standee"))
 	assert_not_null(officer.get_node_or_null("Body"), "the uniform is modelled instead")
 	assert_null(fresh.hud._law._portrait)
 

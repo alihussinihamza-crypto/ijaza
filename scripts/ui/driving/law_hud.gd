@@ -9,6 +9,7 @@ signal summary_closed(action: String)
 
 const WIDTH := 700.0
 const FLASH_S := 0.4
+const PORTRAIT_HEIGHT := 560.0
 const OFFICER_BUTTONS := {
 	PoliceStop.LINE_GREETING: "DIALOG_REPLY_GREETING",
 	PoliceStop.LINE_WINDOW: "DIALOG_LOWER_WINDOW",
@@ -202,20 +203,18 @@ func _build_banner() -> void:
 func _build_dialog() -> void:
 	_dialog = _panel(Color(0.09, 0.1, 0.12, 0.94))
 	_dialog.mouse_filter = Control.MOUSE_FILTER_STOP
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
-	_dialog.add_child(row)
-	if PatrolView.has_photo() and ResourceLoader.exists(PatrolView.photo_dir + "portrait.png"):
-		# صورة رجل المرور بجانب كلامه.
+	if ResourceLoader.exists(PatrolView.photo_dir + "photo.png"):
+		# صورة رجل المرور كما هي، كبيرة بجانب كلامه. تُضاف قبل اللوحة لتقف خلف حافتها.
 		_portrait = TextureRect.new()
-		_portrait.texture = load(PatrolView.photo_dir + "portrait.png")
+		_portrait.texture = load(PatrolView.photo_dir + "photo.png")
 		_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		_portrait.custom_minimum_size = Vector2(112, 156)
+		_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+		_portrait.size = Vector2(PORTRAIT_HEIGHT * _portrait.texture.get_width() / _portrait.texture.get_height(), PORTRAIT_HEIGHT)
 		_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(_portrait)
-	var box := _column(row, 4)
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_portrait.visible = false
+		add_child(_portrait)
+		move_child(_portrait, _dialog.get_index())
+	var box := _column(_dialog, 4)
 	box.add_child(hud.text_label("SPEAKER_OFFICER", 18, UiTheme.TAXI_YELLOW, true))
 	_dialog_text = _value_label(24, UiTheme.LANE_WHITE)
 	box.add_child(_dialog_text)
@@ -238,6 +237,8 @@ func _refresh_stop() -> void:
 		_place(_banner)
 	var talking := stop.state in [PoliceStop.State.TALKING, PoliceStop.State.CLOSING]
 	_dialog.visible = (talking or stop.state == PoliceStop.State.OFFICER_WALKING) and not busy
+	if _portrait != null:
+		_portrait.visible = talking and not busy
 	if not _dialog.visible:
 		return
 	if talking:
@@ -247,6 +248,11 @@ func _refresh_stop() -> void:
 		_dialog_text.text = tr("STOP_OFFICER_COMING")
 	_dialog_button.visible = talking
 	_place_low(_dialog)
+	if _portrait != null:
+		# يقف يسار اللوحة فوق منطقة المقود (السيارة واقفة)، ولا يحجب فرامل اليد ولا السيارة.
+		var area := hud.safe_area()
+		_portrait.position = Vector2(maxf(_dialog.position.x - _portrait.size.x + 46.0, area.position.x + 4.0),
+			area.end.y - _portrait.size.y)
 
 
 func _on_dialog_button() -> void:
