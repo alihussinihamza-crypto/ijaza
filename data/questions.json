@@ -1,4 +1,1662 @@
 {
-  "schema_version": 1,
-  "records": []
+ "schema_version": 1,
+ "note": "Question bank for units 1 to 7: seventy written questions. Sign-recognition questions are generated in the game from data/signs.json. No fines or article numbers appear in questions. To be reviewed with a driving instructor.",
+ "records": [
+  {
+   "id": "q1_01",
+   "unit": 1,
+   "type": "mcq",
+   "text": {
+    "ar": "متى تربط حزام الأمان؟",
+    "en": "When do you fasten the seat belt?"
+   },
+   "options": [
+    {
+     "ar": "بعد أن تتحرك السيارة",
+     "en": "After the car is moving"
+    },
+    {
+     "ar": "قبل تشغيل المحرك",
+     "en": "Before starting the engine"
+    },
+    {
+     "ar": "على الطريق السريع فقط",
+     "en": "Only on the motorway"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "الحزام يُربط قبل تشغيل المحرك، في كل مشوار.",
+    "en": "The belt goes on before the engine starts, on every trip."
+   }
+  },
+  {
+   "id": "q1_02",
+   "unit": 1,
+   "type": "mcq",
+   "text": {
+    "ar": "بأي قدم تضغط دواسة الفرامل؟",
+    "en": "Which foot presses the brake pedal?"
+   },
+   "options": [
+    {
+     "ar": "اليمنى",
+     "en": "The right"
+    },
+    {
+     "ar": "اليسرى",
+     "en": "The left"
+    },
+    {
+     "ar": "أيهما أقرب",
+     "en": "Whichever is nearer"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "الوقود والفرامل للقدم اليمنى فقط، فلا تضغطهما معًا.",
+    "en": "Accelerator and brake are both for the right foot, so you never press them together."
+   }
+  },
+  {
+   "id": "q1_03",
+   "unit": 1,
+   "type": "mcq",
+   "text": {
+    "ar": "ماذا يعني الحرف P في ناقل الحركة الأوتوماتيك؟",
+    "en": "What does P mean on an automatic gearbox?"
+   },
+   "options": [
+    {
+     "ar": "السير إلى الأمام",
+     "en": "Drive forwards"
+    },
+    {
+     "ar": "الرجوع",
+     "en": "Reverse"
+    },
+    {
+     "ar": "الوقوف",
+     "en": "Park"
+    }
+   ],
+   "answer": 2,
+   "explanation": {
+    "ar": "P للوقوف: يقفل العجلات الدافعة.",
+    "en": "P is Park: it locks the driven wheels."
+   }
+  },
+  {
+   "id": "q1_04",
+   "unit": 1,
+   "type": "tf",
+   "text": {
+    "ar": "يجوز النقل من D إلى R والسيارة ما زالت تتحرك ببطء.",
+    "en": "You may change from D to R while the car is still moving slowly."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "لا تنقل بين D و R إلا والسيارة واقفة تمامًا.",
+    "en": "Change between D and R only when the car is completely stopped."
+   }
+  },
+  {
+   "id": "q1_05",
+   "unit": 1,
+   "type": "mcq",
+   "text": {
+    "ar": "ضوء أحمر أضاء في لوحة العدادات وأنت تسير. ماذا تفعل؟",
+    "en": "A red light comes on in the dashboard while you drive. What do you do?"
+   },
+   "options": [
+    {
+     "ar": "تكمل وتفحص في البيت",
+     "en": "Carry on and check at home"
+    },
+    {
+     "ar": "تتوقف في مكان آمن وتفحص",
+     "en": "Stop somewhere safe and check"
+    },
+    {
+     "ar": "تزيد السرعة لتصل أسرع",
+     "en": "Speed up to arrive sooner"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "الأحمر يعني توقف في مكان آمن وافحص. الأصفر يعني افحص قريبًا.",
+    "en": "Red means stop somewhere safe and check. Yellow means check soon."
+   }
+  },
+  {
+   "id": "q1_06",
+   "unit": 1,
+   "type": "tf",
+   "text": {
+    "ar": "المنبّه يُستعمل للتنبيه من خطر، لا لتحية الأصدقاء.",
+    "en": "The horn is for warning of danger, not for greeting friends."
+   },
+   "answer": true,
+   "explanation": {
+    "ar": "المنبّه أداة أمان. استعماله بلا سبب يزعج ويربك.",
+    "en": "The horn is a safety tool. Using it for no reason annoys and confuses."
+   }
+  },
+  {
+   "id": "q1_07",
+   "unit": 1,
+   "type": "mcq",
+   "text": {
+    "ar": "ما وظيفة فرامل اليد؟",
+    "en": "What is the parking brake for?"
+   },
+   "options": [
+    {
+     "ar": "تثبيت السيارة الواقفة",
+     "en": "Holding a standing car"
+    },
+    {
+     "ar": "الفرملة في السرعات العالية",
+     "en": "Braking at high speed"
+    },
+    {
+     "ar": "زيادة قوة المحرك",
+     "en": "Adding engine power"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "فرامل اليد تثبّت السيارة الواقفة، وتُحرَّر قبل التحرك.",
+    "en": "The parking brake holds a standing car and is released before moving off."
+   }
+  },
+  {
+   "id": "q1_08",
+   "unit": 1,
+   "type": "tf",
+   "text": {
+    "ar": "المرآة الوسطى تُضبط لترى الزجاج الخلفي كله.",
+    "en": "The centre mirror is set to frame the whole rear window."
+   },
+   "answer": true,
+   "explanation": {
+    "ar": "هكذا ترى ما خلفك مباشرة بأوسع مجال.",
+    "en": "That gives the widest view of what is directly behind."
+   }
+  },
+  {
+   "id": "q1_09",
+   "unit": 1,
+   "type": "mcq",
+   "text": {
+    "ar": "أيّ هذه يجب أن يكون في سيارتك دائمًا؟",
+    "en": "Which of these should always be in your car?"
+   },
+   "options": [
+    {
+     "ar": "مثلث التحذير",
+     "en": "A warning triangle"
+    },
+    {
+     "ar": "مظلة",
+     "en": "An umbrella"
+    },
+    {
+     "ar": "خريطة ورقية",
+     "en": "A paper map"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "مثلث التحذير يُنبّه القادمين إذا تعطلت أو وقع حادث.",
+    "en": "The triangle warns approaching drivers if you break down or crash."
+   }
+  },
+  {
+   "id": "q1_10",
+   "unit": 1,
+   "type": "mcq",
+   "text": {
+    "ar": "عند تشغيل المحرك أضاءت الأضواء كلها ثم انطفأت إلا واحدًا. ماذا يعني ذلك؟",
+    "en": "On starting, all the lights came on and went out except one. What does that mean?"
+   },
+   "options": [
+    {
+     "ar": "طبيعي، يُتجاهل",
+     "en": "Normal, ignore it"
+    },
+    {
+     "ar": "هذا الضوء يحتاج انتباهك قبل السير",
+     "en": "That light needs attention before you drive"
+    },
+    {
+     "ar": "المحرك لم يشتغل",
+     "en": "The engine did not start"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "ما بقي مضيئًا بعد التشغيل ينبّهك إلى شيء: اقرأ معناه.",
+    "en": "Whatever stays lit after starting is telling you something: read what it means."
+   }
+  },
+  {
+   "id": "q2_01",
+   "unit": 2,
+   "type": "mcq",
+   "text": {
+    "ar": "ما الترتيب الصحيح قبل الانطلاق من الوقوف؟",
+    "en": "What is the right order before moving off?"
+   },
+   "options": [
+    {
+     "ar": "إشارة، ثم تحرك، ثم مرآة",
+     "en": "Signal, move, then mirror"
+    },
+    {
+     "ar": "مرآة، إشارة، نظرة فوق الكتف، ثم تحرك",
+     "en": "Mirror, signal, shoulder check, then move"
+    },
+    {
+     "ar": "تحرك، ثم إشارة",
+     "en": "Move, then signal"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "تنظر أولًا، ثم تخبر الآخرين، ثم تتأكد من النقطة العمياء، ثم تتحرك.",
+    "en": "You look first, tell others, check the blind spot, then move."
+   }
+  },
+  {
+   "id": "q2_02",
+   "unit": 2,
+   "type": "tf",
+   "text": {
+    "ar": "السيارة الأوتوماتيك في وضع D تبقى واقفة إذا رفعت قدمك عن الفرامل.",
+    "en": "An automatic in D stays still when you lift off the brake."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "تزحف وحدها. أبقِ قدمك على الفرامل ما دمت واقفًا.",
+    "en": "It creeps by itself. Keep your foot on the brake while standing."
+   }
+  },
+  {
+   "id": "q2_03",
+   "unit": 2,
+   "type": "mcq",
+   "text": {
+    "ar": "كيف تتوقف بسلاسة؟",
+    "en": "How do you stop smoothly?"
+   },
+   "options": [
+    {
+     "ar": "تضغط الفرامل بقوة في آخر لحظة",
+     "en": "Brake hard at the last moment"
+    },
+    {
+     "ar": "ترفع عن الوقود مبكرًا ثم تفرمل بالتدريج",
+     "en": "Lift off early, then brake progressively"
+    },
+    {
+     "ar": "تسحب فرامل اليد",
+     "en": "Pull the parking brake"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "التخفيف المبكر والفرملة المتدرجة أريح وأأمن لمن خلفك.",
+    "en": "Slowing early and braking progressively is more comfortable and safer for those behind."
+   }
+  },
+  {
+   "id": "q2_04",
+   "unit": 2,
+   "type": "mcq",
+   "text": {
+    "ar": "ما فائدة نظام ABS؟",
+    "en": "What does ABS do?"
+   },
+   "options": [
+    {
+     "ar": "يزيد سرعة السيارة",
+     "en": "Makes the car faster"
+    },
+    {
+     "ar": "يمنع انغلاق العجلات عند الفرملة القوية فتبقى قادرًا على التوجيه",
+     "en": "Stops the wheels locking under hard braking so you can still steer"
+    },
+    {
+     "ar": "يطفئ المحرك عند الوقوف",
+     "en": "Switches the engine off when stopped"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "العجلة المنغلقة تنزلق ولا تستجيب للمقود. ABS يُبقيها دائرة.",
+    "en": "A locked wheel slides and ignores the steering. ABS keeps it turning."
+   }
+  },
+  {
+   "id": "q2_05",
+   "unit": 2,
+   "type": "tf",
+   "text": {
+    "ar": "في المنعطف تخفّف السرعة قبل أن تدخله لا وأنت داخله.",
+    "en": "At a bend you slow down before entering, not while in it."
+   },
+   "answer": true,
+   "explanation": {
+    "ar": "الفرملة داخل المنعطف تُفقد الإطارات تماسكها.",
+    "en": "Braking inside the bend costs the tyres their grip."
+   }
+  },
+  {
+   "id": "q2_06",
+   "unit": 2,
+   "type": "mcq",
+   "text": {
+    "ar": "أين تنظر وأنت توجّه السيارة؟",
+    "en": "Where do you look while steering?"
+   },
+   "options": [
+    {
+     "ar": "إلى غطاء المحرك",
+     "en": "At the bonnet"
+    },
+    {
+     "ar": "إلى حيث تريد أن تذهب",
+     "en": "Where you want to go"
+    },
+    {
+     "ar": "إلى المقود",
+     "en": "At the steering wheel"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "يداك تتبعان عينيك.",
+    "en": "Your hands follow your eyes."
+   }
+  },
+  {
+   "id": "q2_07",
+   "unit": 2,
+   "type": "mcq",
+   "text": {
+    "ar": "قبل الرجوع إلى الخلف يجب أن:",
+    "en": "Before reversing you must:"
+   },
+   "options": [
+    {
+     "ar": "تقف تمامًا وتنظر خلفك وفي المرايا",
+     "en": "Stop completely and look behind and in the mirrors"
+    },
+    {
+     "ar": "تزيد السرعة",
+     "en": "Speed up"
+    },
+    {
+     "ar": "تطفئ الأضواء",
+     "en": "Switch the lights off"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "الرجوع يكون ببطء شديد، بعد وقوف تام ونظر.",
+    "en": "Reversing is done very slowly, after a full stop and a good look."
+   }
+  },
+  {
+   "id": "q2_08",
+   "unit": 2,
+   "type": "tf",
+   "text": {
+    "ar": "الانطلاق العنيف يجعل الإطارات تفقد تماسكها.",
+    "en": "A harsh start makes the tyres lose grip."
+   },
+   "answer": true,
+   "explanation": {
+    "ar": "اضغط الوقود قليلًا قليلًا.",
+    "en": "Press the accelerator little by little."
+   }
+  },
+  {
+   "id": "q2_09",
+   "unit": 2,
+   "type": "mcq",
+   "text": {
+    "ar": "وقفتَ وستنتظر دقيقة. ماذا تفعل؟",
+    "en": "You have stopped and will wait a minute. What do you do?"
+   },
+   "options": [
+    {
+     "ar": "تبقى على D وقدمك على الوقود",
+     "en": "Stay in D with your foot on the accelerator"
+    },
+    {
+     "ar": "فرامل اليد والناقل على P",
+     "en": "Parking brake and gearbox in P"
+    },
+    {
+     "ar": "تطفئ الأضواء",
+     "en": "Switch the lights off"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "تثبيت السيارة يريح قدمك ويمنع الزحف.",
+    "en": "Securing the car rests your foot and prevents creeping."
+   }
+  },
+  {
+   "id": "q2_10",
+   "unit": 2,
+   "type": "tf",
+   "text": {
+    "ar": "كلما زادت السرعة احتجت إلى دوران أكثر في المقود.",
+    "en": "The faster you go, the more steering you need."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "بالعكس: في السرعة حركة صغيرة في المقود تكفي.",
+    "en": "The opposite: at speed a small movement of the wheel is enough."
+   }
+  },
+  {
+   "id": "q3_01",
+   "unit": 3,
+   "type": "mcq",
+   "text": {
+    "ar": "ما معنى الشاخصة المثلثة ذات الإطار الأحمر؟",
+    "en": "What does a red-bordered triangular sign mean?"
+   },
+   "options": [
+    {
+     "ar": "منع",
+     "en": "Prohibition"
+    },
+    {
+     "ar": "تحذير من خطر",
+     "en": "Warning of danger"
+    },
+    {
+     "ar": "إرشاد",
+     "en": "Information"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "المثلث يحذّر: خفّف وانتبه.",
+    "en": "A triangle warns: slow down and take care."
+   },
+   "image": "signs/warn_other_danger.svg"
+  },
+  {
+   "id": "q3_02",
+   "unit": 3,
+   "type": "mcq",
+   "text": {
+    "ar": "ما معنى هذه الشاخصة؟",
+    "en": "What does this sign mean?"
+   },
+   "options": [
+    {
+     "ar": "ممنوع الدخول",
+     "en": "No entry"
+    },
+    {
+     "ar": "ممنوع الوقوف",
+     "en": "No parking"
+    },
+    {
+     "ar": "قف",
+     "en": "Stop"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "دائرة حمراء فيها مستطيل أبيض: ممنوع الدخول.",
+    "en": "A red circle with a white bar: no entry."
+   },
+   "image": "signs/no_entry.svg"
+  },
+  {
+   "id": "q3_03",
+   "unit": 3,
+   "type": "mcq",
+   "text": {
+    "ar": "أين تقف عند الإشارة الحمراء؟",
+    "en": "Where do you stop at a red light?"
+   },
+   "options": [
+    {
+     "ar": "على خطوط عبور المشاة",
+     "en": "On the pedestrian crossing"
+    },
+    {
+     "ar": "قبل خط التوقف",
+     "en": "Before the stop line"
+    },
+    {
+     "ar": "وسط التقاطع",
+     "en": "In the middle of the junction"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "مقدمة السيارة قبل خط التوقف، لا عليه ولا بعده.",
+    "en": "The front of the car before the stop line, not on it or past it."
+   }
+  },
+  {
+   "id": "q3_04",
+   "unit": 3,
+   "type": "tf",
+   "text": {
+    "ar": "الضوء الأصفر يعني أسرع لتلحق قبل الأحمر.",
+    "en": "A yellow light means speed up to beat the red."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "الأصفر يعني قف إن استطعت الوقوف بأمان.",
+    "en": "Yellow means stop if you can do so safely."
+   }
+  },
+  {
+   "id": "q3_05",
+   "unit": 3,
+   "type": "mcq",
+   "text": {
+    "ar": "ما معنى هذه الشاخصة؟",
+    "en": "What does this sign mean?"
+   },
+   "options": [
+    {
+     "ar": "أعطِ الأسبقية",
+     "en": "Give way"
+    },
+    {
+     "ar": "طريق مسدود",
+     "en": "No through road"
+    },
+    {
+     "ar": "ممنوع الانعطاف",
+     "en": "No turning"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "المثلث المقلوب: خفّف وأعطِ الأسبقية لمن في الطريق الذي تدخله.",
+    "en": "The inverted triangle: slow down and give way to traffic on the road you are joining."
+   },
+   "image": "signs/give_way.svg"
+  },
+  {
+   "id": "q3_06",
+   "unit": 3,
+   "type": "tf",
+   "text": {
+    "ar": "الخط المتصل بين المسارين يجوز عبوره للاجتياز.",
+    "en": "A solid line between lanes may be crossed to overtake."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "الخط المتصل لا يُعبر. المتقطع يجوز عبوره إن كان آمنًا.",
+    "en": "A solid line may not be crossed. A broken one may, when safe."
+   }
+  },
+  {
+   "id": "q3_07",
+   "unit": 3,
+   "type": "mcq",
+   "text": {
+    "ar": "رجل المرور يشير لك بالتقدم والإشارة الضوئية حمراء. ماذا تفعل؟",
+    "en": "The officer waves you on while the light is red. What do you do?"
+   },
+   "options": [
+    {
+     "ar": "تنتظر الأخضر",
+     "en": "Wait for green"
+    },
+    {
+     "ar": "تتبع تعليمات رجل المرور",
+     "en": "Follow the officer's directions"
+    },
+    {
+     "ar": "تستعمل المنبّه",
+     "en": "Sound the horn"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "تعليمات رجل المرور تُتَّبع ولو خالفت الإشارة.",
+    "en": "The officer's directions are followed even where they differ from the lights."
+   }
+  },
+  {
+   "id": "q3_08",
+   "unit": 3,
+   "type": "mcq",
+   "text": {
+    "ar": "ما معنى الدائرة الزرقاء التي فيها سهم أبيض؟",
+    "en": "What does a blue circle with a white arrow mean?"
+   },
+   "options": [
+    {
+     "ar": "اتجاه إجباري",
+     "en": "Compulsory direction"
+    },
+    {
+     "ar": "اتجاه ممنوع",
+     "en": "Forbidden direction"
+    },
+    {
+     "ar": "موقف",
+     "en": "Parking"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "الدائرة الزرقاء تُلزم.",
+    "en": "A blue circle obliges."
+   },
+   "image": "signs/turn_right_only.svg"
+  },
+  {
+   "id": "q3_09",
+   "unit": 3,
+   "type": "tf",
+   "text": {
+    "ar": "شاخصة «قف» تُعرف من شكلها المثمّن حتى لو لم تُقرأ كتابتها.",
+    "en": "A Stop sign is known by its octagonal shape even if the writing cannot be read."
+   },
+   "answer": true,
+   "explanation": {
+    "ar": "لا شاخصة أخرى لها ثمانية أضلاع.",
+    "en": "No other sign has eight sides."
+   },
+   "image": "signs/stop.svg"
+  },
+  {
+   "id": "q3_10",
+   "unit": 3,
+   "type": "mcq",
+   "text": {
+    "ar": "الضوء أخضر وفي التقاطع ماشٍ لم يكمل عبوره. ماذا تفعل؟",
+    "en": "The light is green but a pedestrian is still crossing the junction. What do you do?"
+   },
+   "options": [
+    {
+     "ar": "تتحرك لأن الأخضر لك",
+     "en": "Go, because green is yours"
+    },
+    {
+     "ar": "تنتظر حتى يخلو التقاطع",
+     "en": "Wait until the junction is clear"
+    },
+    {
+     "ar": "تستعمل المنبّه ليسرع",
+     "en": "Sound the horn to hurry him"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "الأخضر يسمح بالسير إن كان التقاطع خاليًا.",
+    "en": "Green allows you to go only if the junction is clear."
+   }
+  },
+  {
+   "id": "q4_01",
+   "unit": 4,
+   "type": "mcq",
+   "text": {
+    "ar": "تخرج من شارع فرعي إلى شارع رئيسي. ماذا تفعل عند الخط؟",
+    "en": "You are leaving a side road for a main road. What do you do at the line?"
+   },
+   "options": [
+    {
+     "ar": "تخفّف وتدخل",
+     "en": "Slow down and enter"
+    },
+    {
+     "ar": "تقف تمامًا وتنظر إلى الجهتين",
+     "en": "Stop completely and look both ways"
+    },
+    {
+     "ar": "تستعمل المنبّه وتدخل",
+     "en": "Sound the horn and enter"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "الوقوف التام واجب، ثم الدخول حين تخلو الطريق.",
+    "en": "A full stop is required, then enter when the road is clear."
+   },
+   "image": "signs/stop.svg"
+  },
+  {
+   "id": "q4_02",
+   "unit": 4,
+   "type": "tf",
+   "text": {
+    "ar": "السيارة التي تزحف ببطء عند خط التوقف تُعدّ متوقفة.",
+    "en": "A car creeping slowly at the stop line counts as stopped."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "التوقف يعني سرعة صفر. الزحف مخالفة.",
+    "en": "Stopping means zero speed. Creeping is a violation."
+   }
+  },
+  {
+   "id": "q4_03",
+   "unit": 4,
+   "type": "mcq",
+   "text": {
+    "ar": "ماشٍ يهمّ بالعبور على خطوط العبور أمامك. لمن الأسبقية؟",
+    "en": "A pedestrian is about to cross on the crossing ahead. Who has priority?"
+   },
+   "options": [
+    {
+     "ar": "للسيارة",
+     "en": "The car"
+    },
+    {
+     "ar": "للماشي",
+     "en": "The pedestrian"
+    },
+    {
+     "ar": "للأسرع",
+     "en": "Whoever is faster"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "للمشاة الأسبقية على خطوط العبور.",
+    "en": "Pedestrians have priority on a crossing."
+   },
+   "image": "signs/pedestrian_crossing.svg"
+  },
+  {
+   "id": "q4_04",
+   "unit": 4,
+   "type": "mcq",
+   "text": {
+    "ar": "سمعت صفارة إسعاف خلفك. ماذا تفعل؟",
+    "en": "You hear an ambulance siren behind you. What do you do?"
+   },
+   "options": [
+    {
+     "ar": "تزيد السرعة أمامها",
+     "en": "Speed up ahead of it"
+    },
+    {
+     "ar": "تتنحى إلى اليمين وتفسح لها",
+     "en": "Move right and make way"
+    },
+    {
+     "ar": "تقف في مكانك وسط الطريق",
+     "en": "Stop where you are in the middle of the road"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "افسح الطريق بهدوء إلى اليمين.",
+    "en": "Make way calmly, to the right."
+   }
+  },
+  {
+   "id": "q4_05",
+   "unit": 4,
+   "type": "mcq",
+   "text": {
+    "ar": "في الدوّار، لمن الأسبقية؟",
+    "en": "At a roundabout, who has priority?"
+   },
+   "options": [
+    {
+     "ar": "لمن يدخل",
+     "en": "Whoever is entering"
+    },
+    {
+     "ar": "لمن هو داخل الدوّار",
+     "en": "Whoever is already on it"
+    },
+    {
+     "ar": "للأكبر حجمًا",
+     "en": "The biggest vehicle"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "تدخل حين تجد فجوة بين من فيه.",
+    "en": "You enter when there is a gap in the traffic on it."
+   },
+   "image": "signs/roundabout.svg"
+  },
+  {
+   "id": "q4_06",
+   "unit": 4,
+   "type": "mcq",
+   "text": {
+    "ar": "أيّ هذه يُتَّبع أولًا عند التقاطع؟",
+    "en": "Which of these is obeyed first at a junction?"
+   },
+   "options": [
+    {
+     "ar": "الشاخصة",
+     "en": "The sign"
+    },
+    {
+     "ar": "الإشارة الضوئية",
+     "en": "The traffic light"
+    },
+    {
+     "ar": "رجل المرور",
+     "en": "The traffic officer"
+    }
+   ],
+   "answer": 2,
+   "explanation": {
+    "ar": "رجل المرور، ثم الإشارة، ثم الشاخصة، ثم العلامة الأرضية.",
+    "en": "The officer, then the lights, then the signs, then the markings."
+   }
+  },
+  {
+   "id": "q4_07",
+   "unit": 4,
+   "type": "tf",
+   "text": {
+    "ar": "قرب مدرسة تخفّف السرعة حتى لو لم ترَ أحدًا.",
+    "en": "Near a school you slow down even if you see nobody."
+   },
+   "answer": true,
+   "explanation": {
+    "ar": "الطفل يظهر فجأة من بين السيارات الواقفة.",
+    "en": "A child appears suddenly from between parked cars."
+   },
+   "image": "signs/warn_children.svg"
+  },
+  {
+   "id": "q4_08",
+   "unit": 4,
+   "type": "mcq",
+   "text": {
+    "ar": "متى تدخل الشارع الرئيسي من الفرعي؟",
+    "en": "When do you enter the main road from the side road?"
+   },
+   "options": [
+    {
+     "ar": "حين تجد فجوة لا تُجبر أحدًا على الفرملة",
+     "en": "When there is a gap that makes nobody brake"
+    },
+    {
+     "ar": "فورًا بعد الوقوف",
+     "en": "Immediately after stopping"
+    },
+    {
+     "ar": "حين يومض لك أحد",
+     "en": "When someone flashes at you"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "دخولك يجب ألا يغيّر سرعة أحد.",
+    "en": "Your entry should not change anybody's speed."
+   }
+  },
+  {
+   "id": "q4_09",
+   "unit": 4,
+   "type": "tf",
+   "text": {
+    "ar": "الضوء الأخضر يُغني عن النظر قبل دخول التقاطع.",
+    "en": "A green light means you need not look before entering the junction."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "انظر دائمًا: قد يكون في التقاطع من لم يخرج بعد.",
+    "en": "Always look: someone may not have cleared the junction yet."
+   }
+  },
+  {
+   "id": "q4_10",
+   "unit": 4,
+   "type": "mcq",
+   "text": {
+    "ar": "ما معنى هذه الشاخصة؟",
+    "en": "What does this sign mean?"
+   },
+   "options": [
+    {
+     "ar": "تقاطع مع طريق فرعي",
+     "en": "Side road"
+    },
+    {
+     "ar": "طريق مسدود",
+     "en": "No through road"
+    },
+    {
+     "ar": "مستشفى",
+     "en": "Hospital"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "طريق فرعي يلتقي بطريقك: قد تخرج منه مركبة.",
+    "en": "A side road joins yours: a vehicle may pull out."
+   },
+   "image": "signs/warn_side_road.svg"
+  },
+  {
+   "id": "q5_01",
+   "unit": 5,
+   "type": "mcq",
+   "text": {
+    "ar": "ما الترتيب الصحيح لتغيير المسار؟",
+    "en": "What is the right order to change lane?"
+   },
+   "options": [
+    {
+     "ar": "إشارة ثم انتقال",
+     "en": "Signal, then move"
+    },
+    {
+     "ar": "مرآة، إشارة، نظرة فوق الكتف، انتقال",
+     "en": "Mirror, signal, shoulder check, move"
+    },
+    {
+     "ar": "انتقال ثم إشارة",
+     "en": "Move, then signal"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "تنظر، تخبر، تتأكد، ثم تنتقل.",
+    "en": "Look, tell, make sure, then move."
+   }
+  },
+  {
+   "id": "q5_02",
+   "unit": 5,
+   "type": "mcq",
+   "text": {
+    "ar": "من أي جهة يكون الاجتياز؟",
+    "en": "On which side do you overtake?"
+   },
+   "options": [
+    {
+     "ar": "من اليمين",
+     "en": "On the right"
+    },
+    {
+     "ar": "من اليسار",
+     "en": "On the left"
+    },
+    {
+     "ar": "من أي جهة فارغة",
+     "en": "Whichever side is free"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "الاجتياز من اليسار فقط. من اليمين مخالفة.",
+    "en": "Overtake on the left only. On the right is a violation."
+   }
+  },
+  {
+   "id": "q5_03",
+   "unit": 5,
+   "type": "tf",
+   "text": {
+    "ar": "يجوز الاجتياز قرب عبور المشاة إذا كان الطريق خاليًا.",
+    "en": "You may overtake near a pedestrian crossing if the road is clear."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "لا اجتياز قرب عبور مشاة أو تقاطع أو منعطف.",
+    "en": "No overtaking near a crossing, a junction or a bend."
+   }
+  },
+  {
+   "id": "q5_04",
+   "unit": 5,
+   "type": "mcq",
+   "text": {
+    "ar": "ما معنى هذه الشاخصة؟",
+    "en": "What does this sign mean?"
+   },
+   "options": [
+    {
+     "ar": "ممنوع الاجتياز",
+     "en": "No overtaking"
+    },
+    {
+     "ar": "طريق بمسارين",
+     "en": "Two-lane road"
+    },
+    {
+     "ar": "موقف سيارات",
+     "en": "Car park"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "سيارتان، إحداهما حمراء، في دائرة حمراء: ممنوع الاجتياز.",
+    "en": "Two cars, one red, in a red circle: no overtaking."
+   },
+   "image": "signs/no_overtaking.svg"
+  },
+  {
+   "id": "q5_05",
+   "unit": 5,
+   "type": "mcq",
+   "text": {
+    "ar": "فاتك المخرج الذي تريده. ماذا تفعل؟",
+    "en": "You have missed your turning. What do you do?"
+   },
+   "options": [
+    {
+     "ar": "ترجع إلى الخلف في مسارك",
+     "en": "Reverse back in your lane"
+    },
+    {
+     "ar": "تتابع حتى موضع استدارة آمن",
+     "en": "Carry on to a safe place to turn round"
+    },
+    {
+     "ar": "تستدير فورًا",
+     "en": "Turn round at once"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "الرجوع أو السير عكس الاتجاه من أخطر ما يُرتكب.",
+    "en": "Reversing or driving against the flow is among the most dangerous things to do."
+   }
+  },
+  {
+   "id": "q5_06",
+   "unit": 5,
+   "type": "tf",
+   "text": {
+    "ar": "المسار الأيسر للاجتياز، والأيمن للسير العادي.",
+    "en": "The left lane is for overtaking, the right for normal driving."
+   },
+   "answer": true,
+   "explanation": {
+    "ar": "عُد إلى اليمين بعد أن تنهي اجتيازك.",
+    "en": "Return to the right once you have finished overtaking."
+   }
+  },
+  {
+   "id": "q5_07",
+   "unit": 5,
+   "type": "mcq",
+   "text": {
+    "ar": "ما معنى هذه الشاخصة؟",
+    "en": "What does this sign mean?"
+   },
+   "options": [
+    {
+     "ar": "ممنوع الاستدارة للخلف",
+     "en": "No U-turn"
+    },
+    {
+     "ar": "منعطف حاد",
+     "en": "Sharp bend"
+    },
+    {
+     "ar": "دوّار",
+     "en": "Roundabout"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "سهم يستدير وعليه خط أحمر: ممنوع الاستدارة.",
+    "en": "A turning arrow with a red slash: no U-turn."
+   },
+   "image": "signs/no_u_turn.svg"
+  },
+  {
+   "id": "q5_08",
+   "unit": 5,
+   "type": "mcq",
+   "text": {
+    "ar": "سيارة تجتازك. ماذا تفعل؟",
+    "en": "A car is overtaking you. What do you do?"
+   },
+   "options": [
+    {
+     "ar": "تزيد سرعتك",
+     "en": "Speed up"
+    },
+    {
+     "ar": "تحافظ على سرعتك أو تخفّفها وتلتزم يمينك",
+     "en": "Hold or reduce speed and keep right"
+    },
+    {
+     "ar": "تميل إلى اليسار",
+     "en": "Drift to the left"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "سهّل عليه الاجتياز ولا تسابقه.",
+    "en": "Make the overtake easy and do not race."
+   }
+  },
+  {
+   "id": "q5_09",
+   "unit": 5,
+   "type": "tf",
+   "text": {
+    "ar": "تعطي الإشارة وأنت تبدأ الانعطاف.",
+    "en": "You signal as you begin to turn."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "الإشارة قبل الانعطاف بوقت كافٍ ليفهمها من خلفك.",
+    "en": "Signal well before the turn so the driver behind understands."
+   }
+  },
+  {
+   "id": "q5_10",
+   "unit": 5,
+   "type": "mcq",
+   "text": {
+    "ar": "قبل الاستدارة للخلف يجب أن:",
+    "en": "Before a U-turn you must:"
+   },
+   "options": [
+    {
+     "ar": "تتأكد أن لا شاخصة تمنعها وأن الطريق خالٍ من الجهتين",
+     "en": "Make sure no sign forbids it and both directions are clear"
+    },
+    {
+     "ar": "تستعمل المنبّه",
+     "en": "Sound the horn"
+    },
+    {
+     "ar": "تشغّل الأضواء العالية",
+     "en": "Switch on main beam"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "ثم مرآة وإشارة يسار واستدارة ببطء.",
+    "en": "Then mirror, left signal and a slow turn."
+   }
+  },
+  {
+   "id": "q6_01",
+   "unit": 6,
+   "type": "mcq",
+   "text": {
+    "ar": "الرقم على شاخصة السرعة هو:",
+    "en": "The number on a speed sign is:"
+   },
+   "options": [
+    {
+     "ar": "السرعة المطلوبة",
+     "en": "The speed you should do"
+    },
+    {
+     "ar": "أقصى سرعة في أحسن الظروف",
+     "en": "The most allowed in the best conditions"
+    },
+    {
+     "ar": "أدنى سرعة",
+     "en": "The least allowed"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "في المطر والزحام وقرب المدارس: أقل.",
+    "en": "In rain, heavy traffic and near schools: less."
+   },
+   "image": "signs/speed_limit_60.svg"
+  },
+  {
+   "id": "q6_02",
+   "unit": 6,
+   "type": "mcq",
+   "text": {
+    "ar": "ما قاعدة الثانيتين؟",
+    "en": "What is the two-second rule?"
+   },
+   "options": [
+    {
+     "ar": "تتوقف ثانيتين عند كل تقاطع",
+     "en": "Stop for two seconds at every junction"
+    },
+    {
+     "ar": "تترك بينك وبين من أمامك ما تقطعه في ثانيتين",
+     "en": "Leave the distance you cover in two seconds behind the vehicle ahead"
+    },
+    {
+     "ar": "تعطي الإشارة ثانيتين",
+     "en": "Signal for two seconds"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "تعدّ ثانيتين من مرور المركبة الأمامية بعلامة ثابتة حتى تبلغها أنت.",
+    "en": "Count two seconds from when the vehicle ahead passes a fixed mark until you reach it."
+   }
+  },
+  {
+   "id": "q6_03",
+   "unit": 6,
+   "type": "tf",
+   "text": {
+    "ar": "على الطريق المبلل تبقى مسافة الأمان كما هي.",
+    "en": "On a wet road the safe gap stays the same."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "تُضاعَف: الفرملة على المبلل أطول.",
+    "en": "Double it: braking on a wet road takes longer."
+   },
+   "image": "signs/warn_slippery.svg"
+  },
+  {
+   "id": "q6_04",
+   "unit": 6,
+   "type": "mcq",
+   "text": {
+    "ar": "مسافة التوقف تساوي:",
+    "en": "Stopping distance equals:"
+   },
+   "options": [
+    {
+     "ar": "مسافة الفرملة فقط",
+     "en": "Braking distance only"
+    },
+    {
+     "ar": "مسافة رد الفعل + مسافة الفرملة",
+     "en": "Reaction distance + braking distance"
+    },
+    {
+     "ar": "طول السيارة",
+     "en": "The length of the car"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "السيارة تقطع أمتارًا قبل أن تبلغ قدمك الفرامل.",
+    "en": "The car covers metres before your foot even reaches the brake."
+   }
+  },
+  {
+   "id": "q6_05",
+   "unit": 6,
+   "type": "mcq",
+   "text": {
+    "ar": "ضاعفتَ سرعتك. كم تصير مسافة الفرملة؟",
+    "en": "You double your speed. What happens to braking distance?"
+   },
+   "options": [
+    {
+     "ar": "تتضاعف",
+     "en": "It doubles"
+    },
+    {
+     "ar": "تصير أربعة أضعاف",
+     "en": "It becomes four times as long"
+    },
+    {
+     "ar": "لا تتغير",
+     "en": "It does not change"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "مسافة الفرملة تزيد مع مربع السرعة.",
+    "en": "Braking distance grows with the square of speed."
+   }
+  },
+  {
+   "id": "q6_06",
+   "unit": 6,
+   "type": "tf",
+   "text": {
+    "ar": "إن التصق بك سائق من الخلف تفرمل فجأة لتبعده.",
+    "en": "If a driver tailgates you, you brake suddenly to push him back."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "زد المسافة التي أمامك ودعه يجتاز.",
+    "en": "Increase the gap ahead of you and let him pass."
+   }
+  },
+  {
+   "id": "q6_07",
+   "unit": 6,
+   "type": "mcq",
+   "text": {
+    "ar": "في شارع سكني ضيّق فيه سيارات واقفة، أي سرعة تختار؟",
+    "en": "In a narrow residential street with parked cars, what speed do you choose?"
+   },
+   "options": [
+    {
+     "ar": "الحد الأقصى المسموح",
+     "en": "The maximum allowed"
+    },
+    {
+     "ar": "سرعة تسمح لك بالوقوف خلال ما تراه",
+     "en": "A speed that lets you stop within what you can see"
+    },
+    {
+     "ar": "أسرع ما يمكن لتخرج منه",
+     "en": "As fast as possible to get out of it"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "قد يخرج طفل أو تُفتح باب في أي لحظة.",
+    "en": "A child may step out or a door may open at any moment."
+   },
+   "image": "signs/speed_limit_30.svg"
+  },
+  {
+   "id": "q6_08",
+   "unit": 6,
+   "type": "tf",
+   "text": {
+    "ar": "إحساسك بالسرعة يبقى دقيقًا بعد قيادة طويلة سريعة.",
+    "en": "Your sense of speed stays accurate after a long fast drive."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "يخدعك: انظر إلى العدّاد.",
+    "en": "It fools you: look at the speedometer."
+   }
+  },
+  {
+   "id": "q6_09",
+   "unit": 6,
+   "type": "mcq",
+   "text": {
+    "ar": "خلف شاحنة تحجب عنك الطريق، ماذا تفعل بمسافة الأمان؟",
+    "en": "Behind a lorry that hides the road, what do you do with the safe gap?"
+   },
+   "options": [
+    {
+     "ar": "تقرّبها لترى",
+     "en": "Close it to see"
+    },
+    {
+     "ar": "تزيدها",
+     "en": "Increase it"
+    },
+    {
+     "ar": "لا تغيّرها",
+     "en": "Leave it"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "كلما ابتعدت رأيت أكثر من حولها.",
+    "en": "The further back you are, the more you see round it."
+   }
+  },
+  {
+   "id": "q6_10",
+   "unit": 6,
+   "type": "tf",
+   "text": {
+    "ar": "الإطارات الممسوحة تطيل مسافة الفرملة.",
+    "en": "Worn tyres lengthen braking distance."
+   },
+   "answer": true,
+   "explanation": {
+    "ar": "خصوصًا على الطريق المبلل.",
+    "en": "Especially on a wet road."
+   }
+  },
+  {
+   "id": "q7_01",
+   "unit": 7,
+   "type": "mcq",
+   "text": {
+    "ar": "أين يُمنع الوقوف؟",
+    "en": "Where is stopping not allowed?"
+   },
+   "options": [
+    {
+     "ar": "على خطوط عبور المشاة",
+     "en": "On a pedestrian crossing"
+    },
+    {
+     "ar": "في موقف معلَّم",
+     "en": "In a marked bay"
+    },
+    {
+     "ar": "أمام بيتك",
+     "en": "Outside your house"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "ولا داخل التقاطع ولا في مسار السير.",
+    "en": "Nor inside a junction or in a traffic lane."
+   },
+   "image": "signs/pedestrian_crossing.svg"
+  },
+  {
+   "id": "q7_02",
+   "unit": 7,
+   "type": "mcq",
+   "text": {
+    "ar": "ما الفرق بين الشاخصتين؟ هذه واحدة منهما.",
+    "en": "What is the difference between the two signs? This is one of them."
+   },
+   "options": [
+    {
+     "ar": "هذه تمنع الوقوف وتسمح بتوقف قصير",
+     "en": "This one forbids parking but allows a brief stop"
+    },
+    {
+     "ar": "هذه تمنع كل توقف",
+     "en": "This one forbids all stopping"
+    },
+    {
+     "ar": "لا فرق",
+     "en": "No difference"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "خط واحد: ممنوع الوقوف. خطان متقاطعان: ممنوع التوقف والوقوف.",
+    "en": "One slash: no parking. Two crossed slashes: no stopping."
+   },
+   "image": "signs/no_parking.svg"
+  },
+  {
+   "id": "q7_03",
+   "unit": 7,
+   "type": "tf",
+   "text": {
+    "ar": "قبل الوقوف على جانب الطريق تعطي إشارة اليمين.",
+    "en": "Before pulling up at the roadside you signal right."
+   },
+   "answer": true,
+   "explanation": {
+    "ar": "مرآة، إشارة يمين، ثم تتنحى تمامًا عن مسار السير.",
+    "en": "Mirror, right signal, then move completely out of the lane."
+   }
+  },
+  {
+   "id": "q7_04",
+   "unit": 7,
+   "type": "mcq",
+   "text": {
+    "ar": "بعد أن تركن السيارة، ما الترتيب الصحيح؟",
+    "en": "After parking, what is the right order?"
+   },
+   "options": [
+    {
+     "ar": "أطفئ المحرك ثم فرامل اليد",
+     "en": "Engine off, then parking brake"
+    },
+    {
+     "ar": "فرامل اليد، الناقل على P، ثم أطفئ المحرك",
+     "en": "Parking brake, gearbox in P, then engine off"
+    },
+    {
+     "ar": "افتح الباب ثم أطفئ المحرك",
+     "en": "Open the door, then engine off"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "ثبّت السيارة أولًا.",
+    "en": "Secure the car first."
+   }
+  },
+  {
+   "id": "q7_05",
+   "unit": 7,
+   "type": "mcq",
+   "text": {
+    "ar": "تقف على منحدر بجانب رصيف. إلى أين تدير العجلتين الأماميتين؟",
+    "en": "You park on a slope beside a kerb. Which way do you turn the front wheels?"
+   },
+   "options": [
+    {
+     "ar": "نحو الرصيف",
+     "en": "Towards the kerb"
+    },
+    {
+     "ar": "بعيدًا عن الرصيف",
+     "en": "Away from the kerb"
+    },
+    {
+     "ar": "تتركهما مستقيمتين",
+     "en": "Leave them straight"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "حتى إن تحركت السيارة أوقفها الرصيف.",
+    "en": "So that if the car moves, the kerb stops it."
+   }
+  },
+  {
+   "id": "q7_06",
+   "unit": 7,
+   "type": "tf",
+   "text": {
+    "ar": "الركن بالرجوع يجعل الخروج لاحقًا أسهل.",
+    "en": "Reverse parking makes leaving easier later."
+   },
+   "answer": true,
+   "explanation": {
+    "ar": "تخرج إلى الأمام وترى الطريق.",
+    "en": "You drive out forwards with a view of the road."
+   }
+  },
+  {
+   "id": "q7_07",
+   "unit": 7,
+   "type": "mcq",
+   "text": {
+    "ar": "قبل فتح باب السيارة يجب أن:",
+    "en": "Before opening the car door you must:"
+   },
+   "options": [
+    {
+     "ar": "تنظر في المرآة وفوق كتفك",
+     "en": "Check the mirror and over your shoulder"
+    },
+    {
+     "ar": "تستعمل المنبّه",
+     "en": "Sound the horn"
+    },
+    {
+     "ar": "تشغّل المحرك",
+     "en": "Start the engine"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "دراجة أو سيارة قد تمرّ بمحاذاتك.",
+    "en": "A motorcycle or car may be passing close by."
+   }
+  },
+  {
+   "id": "q7_08",
+   "unit": 7,
+   "type": "tf",
+   "text": {
+    "ar": "يجوز الوقوف قرب التقاطع إذا كان لدقيقة واحدة.",
+    "en": "You may stop close to a junction if it is only for a minute."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "تحجب الرؤية وتعطّل الانعطاف.",
+    "en": "You block the view and the turn."
+   }
+  },
+  {
+   "id": "q7_09",
+   "unit": 7,
+   "type": "mcq",
+   "text": {
+    "ar": "في الركن الطولي بين سيارتين، من أين تبدأ؟",
+    "en": "In parallel parking between two cars, where do you start?"
+   },
+   "options": [
+    {
+     "ar": "بمحاذاة السيارة الأمامية",
+     "en": "Level with the front car"
+    },
+    {
+     "ar": "بمحاذاة السيارة الخلفية",
+     "en": "Level with the rear car"
+    },
+    {
+     "ar": "من وسط الفراغ",
+     "en": "From the middle of the space"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "ثم ترجع ببطء وتدير المقود إلى اليمين.",
+    "en": "Then reverse slowly on right lock."
+   }
+  },
+  {
+   "id": "q7_10",
+   "unit": 7,
+   "type": "mcq",
+   "text": {
+    "ar": "ما معنى هذه الشاخصة؟",
+    "en": "What does this sign mean?"
+   },
+   "options": [
+    {
+     "ar": "موقف",
+     "en": "Parking"
+    },
+    {
+     "ar": "ممنوع الوقوف",
+     "en": "No parking"
+    },
+    {
+     "ar": "شرطة",
+     "en": "Police"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "حرف P على مستطيل أزرق: مكان مسموح فيه الوقوف.",
+    "en": "The letter P on a blue rectangle: parking is allowed here."
+   },
+   "image": "signs/parking.svg"
+  }
+ ]
 }
