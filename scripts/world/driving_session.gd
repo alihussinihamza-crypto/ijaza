@@ -17,6 +17,12 @@ const MIN_CRASH_VIBRATION_MS := 60
 const STUCK_AFTER_S := 2.5
 const RESCUE_CLEARANCE := 5.5
 const MESH_LOD_PIXELS := 3.0
+## الحقائق التي تبلّغها الجلسة لمهمات الأكاديمية (انظر mission_facts و MissionRunner).
+const MISSION_FACTS: PackedStringArray = [
+	"check_adjust", "check_warning_lights", "check_mirror", "seatbelt", "engine", "handbrake", "selector", "lights",
+	"indicator", "hazards", "speed_kmh", "stopped", "distance_m", "reversed_m", "parked_bay",
+	"violations", "notes", "legal_crossings", "stops_at_minor", "signalled_turns",
+]
 const STUCK_SPEED := 0.3
 const STUCK_THROTTLE := 0.3
 ## آخر مواضع آمنة تُسجَّل كل نصف ثانية، وعند الإنقاذ تعود السيارة إلى أقدمها.

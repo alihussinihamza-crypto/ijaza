@@ -27,6 +27,10 @@ var _approach_front := 0.0
 var _approach_signals: Dictionary = {}
 var _approach_min_speed := INF
 var _approach_mirror := false
+## ما أحسن السائق فعله: تعدّه مهمات الأكاديمية.
+var legal_crossings := 0
+var stops_at_minor := 0
+var signalled_turns := 0
 var _speeding_time := 0.0
 var _arm_limit := 0.0
 var _rest_since := -INF
@@ -223,11 +227,17 @@ func _same_approach(lane: LaneSegment) -> bool:
 
 func _crossed_stop_line(o: DrivingObservation, lane: LaneSegment) -> void:
 	var junction := lane.junction
+	var before := detected.size()
 	if junction != null and junction.lights != null \
 			and junction.lights.state_for(lane.arm) == SignalController.State.RED:
 		_emit("red_light", o, {"arm": lane.arm})
 	if lane.is_minor and _approach_min_speed > _p("no_stop_minor_to_major", "stop_speed_ms", 0.6):
 		_emit("no_stop_minor_to_major", o)
+	if detected.size() == before and junction != null and (junction.lights != null or lane.is_minor):
+		# عبور صحيح لخط توقف: تعدّه مهمات الأكاديمية.
+		legal_crossings += 1
+		if lane.is_minor:
+			stops_at_minor += 1
 
 
 func _left_junction(o: DrivingObservation, from: LaneSegment, to: LaneSegment) -> void:
@@ -244,6 +254,8 @@ func _left_junction(o: DrivingObservation, from: LaneSegment, to: LaneSegment) -
 		return
 	if not _approach_signals.has(needed) and o.indicator != needed:
 		_emit("no_signal", o, {"turn": needed})
+	else:
+		signalled_turns += 1
 	if not _approach_mirror:
 		_note("no_mirror_check", o)
 
