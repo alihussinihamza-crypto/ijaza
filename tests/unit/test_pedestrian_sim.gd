@@ -1,0 +1,155 @@
+extends GutTest
+## المشاة: الانتظار عند الحافة، العبور حين يخلو الطريق، وإيقاف المرور لهم.
+
+const STEP := 1.0 / 20.0
+
+var _network: RoadNetwork
+var _traffic: TrafficSim
+var _walkers: PedestrianSim
+
+
+func before_each() -> void:
+	_network = RoadNetwork.new()
+	_network.build(ContentDB.get_doc("residential"), ContentDB.get_doc("road_pieces"))
+	_traffic = TrafficSim.new()
+	_traffic.setup(_network, ContentDB.get_records("traffic_vehicles"), 0, 0.0, 3)
+	_walkers = PedestrianSim.new()
+	_walkers.setup(_network, _traffic, 12, 3)
+
+
+func _run(seconds: float, each_step: Callable = Callable()) -> void:
+	for i in int(seconds / STEP):
+		_walkers.step(STEP)
+		_traffic.step(STEP)
+		if each_step.is_valid():
+			each_step.call()
+
+
+## يضع ماشياً عند حافة خط العبور، مستعداً للنزول.
+func _at_the_kerb(walker: PedestrianSim.Walker) -> void:
+	var leg := walker.legs.find(PedestrianSim.ZEBRA)
+	walker.index = leg
+	walker.step_direction = 1
+	walker.position = walker.points[leg]
+	walker.frozen = 0.0
+
+
+func _zebra_walker(quiet: bool) -> PedestrianSim.Walker:
+	for walker in _walkers.walkers:
+		if walker.ping_pong and walker.crossing.quiet_street == quiet:
+			return walker
+	return null
+
+
+func test_walkers_are_spread_over_the_crossings() -> void:
+	assert_eq(_walkers.walkers.size(), 12)
+	var used := {}
+	for walker in _walkers.walkers:
+		used[walker.crossing.center] = true
+		assert_eq(walker.legs.size(), walker.points.size() - (1 if walker.ping_pong else 0))
+	assert_eq(used.size(), _network.crossings.size(), "every crossing has someone using it")
+
+
+func test_walker_crosses_an_empty_road_and_is_reported_on_it() -> void:
+	var walker := _zebra_walker(true)
+	_at_the_kerb(walker)
+	var start := walker.position
+	# الدوال المجهولة تنسخ المتغيرات البسيطة، فتُجمع النتائج في قاموس.
+	var seen := {"on_road": false, "reported": false}
+	var check := func() -> void:
+		if walker.on_road:
+			seen.on_road = true
+			if _traffic.pedestrians_on_road.has(walker.position):
+				seen.reported = true
+	_run(12.0, check)
+	assert_true(seen.on_road, "walks across the road")
+	assert_true(seen.reported, "traffic is told where the pedestrian is")
+	assert_gt(walker.position.distance_to(start), float(walker.crossing.half), "gets to the other side")
+
+
+func test_walker_waits_for_a_fast_car_then_crosses() -> void:
+	var walker := _zebra_walker(false)
+	_at_the_kerb(walker)
+	var crossing := walker.crossing
+	# سيارة اللاعب قادمة بسرعة نحو خط العبور.
+	var toward: Vector2 = -(crossing.outward as Vector2)
+	var car := {"position": (crossing.center as Vector2) + (crossing.outward as Vector2) * 18.0, "velocity": toward * 14.0, "radius": 2.2}
+	_traffic.obstacles = [car]
+	_run(0.5)
+	assert_true(walker.waiting, "waits at the kerb")
+	assert_false(walker.on_road)
+	# السيارة توقفت بعيداً: يعبر.
+	car.velocity = Vector2.ZERO
+	_run(2.0)
+	assert_false(walker.waiting)
+	assert_true(walker.on_road)
+
+
+func test_walker_does_not_step_out_beside_a_car_standing_on_the_crossing() -> void:
+	var walker := _zebra_walker(true)
+	_at_the_kerb(walker)
+	_traffic.obstacles = [{"position": walker.crossing.center, "velocity": Vector2.ZERO, "radius": 2.2}]
+	_run(2.0)
+	assert_true(walker.waiting)
+
+
+func test_passing_close_to_a_pedestrian_on_the_road_is_flagged() -> void:
+	var walker := _zebra_walker(true)
+	_at_the_kerb(walker)
+	_run(2.5)
+	assert_true(walker.on_road)
+	watch_signals(_walkers)
+	_traffic.obstacles = [{"position": walker.position + Vector2(1.5, 0), "velocity": Vector2(0, 6.0), "radius": 2.2}]
+	_run(0.2)
+	assert_signal_emit_count(_walkers, "endangered", 1)
+	var held := walker.position
+	_run(0.5)
+	assert_eq(walker.position, held, "the pedestrian freezes for a moment")
+	assert_signal_emit_count(_walkers, "endangered", 1, "one warning per incident")
+
+
+func test_crossing_away_from_the_zebra_happens_only_on_quiet_streets_with_a_clear_road() -> void:
+	var loopers := 0
+	for walker in _walkers.walkers:
+		if not walker.ping_pong:
+			loopers += 1
+			assert_true(walker.crossing.quiet_street, "nobody crosses the main street away from the zebra")
+	assert_gt(loopers, 0)
+	var walker: PedestrianSim.Walker
+	for candidate in _walkers.walkers:
+		if not candidate.ping_pong:
+			walker = candidate
+	var leg := walker.legs.find(PedestrianSim.JAYWALK)
+	walker.index = leg
+	walker.position = walker.points[leg]
+	var crossing := walker.crossing
+	var far_point := (walker.points[leg] + walker.points[leg + 1]) * 0.5
+	_traffic.obstacles = [{"position": far_point + (crossing.outward as Vector2) * 25.0, "velocity": Vector2.ZERO, "radius": 2.2}]
+	_run(1.0)
+	assert_true(walker.waiting, "a car 25 m away is too close for crossing off the zebra")
+	_traffic.obstacles = []
+	_run(1.0)
+	assert_false(walker.waiting)
+
+
+func test_traffic_and_pedestrians_share_the_road_for_five_minutes() -> void:
+	_traffic.target_count = 14
+	_traffic.chaos = 0.25
+	_traffic.populate()
+	var was_on_road := {}
+	var totals := {"crossed": 0, "closest": INF}
+	var check := func() -> void:
+		for walker in _walkers.walkers:
+			if walker.on_road and not was_on_road.get(walker, false):
+				totals.crossed += 1
+			was_on_road[walker] = walker.on_road
+			if walker.on_road:
+				for agent in _traffic.agents:
+					if agent.speed > 1.0:
+						totals.closest = minf(totals.closest, agent.position().distance_to(walker.position))
+	_run(300.0, check)
+	gut.p("5 min: %d crossings, closest moving vehicle %.1f m, %d vehicles exited" % [totals.crossed, totals.closest, _traffic.exited])
+	assert_gt(totals.crossed, 20, "pedestrians keep crossing")
+	assert_gt(totals.closest, 2.0, "no moving vehicle comes within two metres of a pedestrian on the road")
+	assert_eq(_traffic.gridlock_removals, 0)
+	assert_gt(_traffic.exited, 20, "traffic still flows with pedestrians about")

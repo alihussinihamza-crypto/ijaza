@@ -29,7 +29,8 @@ var segments: Array[LaneSegment] = []
 var junctions: Array[RoadJunction] = []
 var entries: Array[LaneSegment] = []
 var exits: Array[LaneSegment] = []
-## خطوط عبور المشاة: center, across (اتجاه العبور), half (نصف عرض الطريق), cell, arm.
+## خطوط عبور المشاة: center, across (اتجاه العبور), outward (اتجاه الذراع), half (نصف عرض الطريق),
+## sidewalk (عرض الرصيف), reach (طول الرصيف المتاح بعد الخط), quiet_street, cell, arm.
 var crossings: Array[Dictionary] = []
 ## المطبات: center, across, half.
 var bumps: Array[Dictionary] = []
@@ -141,7 +142,9 @@ func _build_tile(cell: Vector2i, piece_id: String, piece: Dictionary) -> void:
 		tile.arms[arm] = {"profile": arms[arm], "in": lanes_in, "out": lanes_out}
 		if has_crossing:
 			crossings.append({"center": center + outward * (half + CROSSING_OFFSET), "across": right,
-				"half": profile.half_width, "cell": cell, "arm": arm})
+				"outward": outward, "half": profile.half_width, "sidewalk": profile.sidewalk,
+				"reach": tile_size * 0.5 - half - CROSSING_OFFSET - 1.0,
+				"quiet_street": arms[arm] != "main", "cell": cell, "arm": arm})
 		if piece.get("bumps", []).has(arm):
 			var middle := (tile_size * 0.5 + half) * 0.5
 			bumps.append({"center": center + outward * middle, "across": right, "half": profile.half_width})
