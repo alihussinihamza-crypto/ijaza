@@ -93,8 +93,8 @@
     },
     {
       "id": "pedestrian_priority", "violation_id": "pedestrian_priority", "unit": 4,
-      "params": {"zone_half_m": 1.6, "min_speed_ms": 1.0},
-      "definition": {"ar": "دخول منطقة العبور وفيها ماشٍ على الطريق.", "en": "Entering a pedestrian crossing while a pedestrian is on it."},
+      "params": {"zone_half_m": 1.6, "min_speed_ms": 1.0, "near_m": 7.5},
+      "definition": {"ar": "دخول منطقة العبور وفيها ماشٍ في جهتك من الطريق أو على وشك بلوغها (ضمن 7.5 متر منك).", "en": "Entering a pedestrian crossing while a pedestrian is on your side of the road or about to reach it (within 7.5 m of you)."},
       "why": {"ar": "الماشي بلا حماية، واصطدام بسرعة 50 كم/ساعة قاتل في أغلب الحالات.", "en": "A pedestrian has no protection, and a 50 km/h impact is usually fatal."},
       "correct": {"ar": "خفّف عند الاقتراب من خط العبور، وتوقف قبل خط التوقف حتى يكمل الماشي عبوره.", "en": "Slow down as you approach a crossing and stop before the line until the pedestrian has crossed."}
     },
@@ -107,8 +107,8 @@
     },
     {
       "id": "overtaking_from_right", "violation_id": "overtaking_from_right", "unit": 5,
-      "params": {"min_other_speed_ms": 3.0, "side_min_m": 1.2, "side_max_m": 4.5},
-      "definition": {"ar": "تجاوز مركبة تسير في اتجاهك بالمرور عن يمينها.", "en": "Passing a vehicle travelling your way on its right-hand side."},
+      "params": {"min_other_speed_ms": 3.0, "side_min_m": 1.2, "side_max_m": 4.5, "in_line_m": 1.2, "window_s": 12.0},
+      "definition": {"ar": "الخروج من خلف مركبة تسير في اتجاهك والمرور عن يمينها.", "en": "Pulling out from behind a vehicle travelling your way and passing it on its right."},
       "why": {"ar": "السائق لا يتوقع مركبة عن يمينه، ومرآته اليمنى فيها نقطة عمياء أوسع.", "en": "A driver does not expect a vehicle on the right, and the right mirror has a wider blind spot."},
       "correct": {"ar": "اجتز من اليسار بعد الإشارة والتأكد من خلوّ المسار، ثم عُد إلى مسارك.", "en": "Overtake on the left after signalling and checking the lane is clear, then return to your lane."}
     },

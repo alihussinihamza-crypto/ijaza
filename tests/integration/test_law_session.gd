@@ -1,0 +1,418 @@
+extends GutTest
+## المحاسبة في جلسة قيادة حقيقية: سيارة بفيزيائها يقودها سائق آلي على الحي السكني.
+
+const SESSION_SCENE := "res://scenes/world/driving_session.tscn"
+const AutoDriver := preload("res://tests/support/auto_driver.gd")
+const RECORD_PATH := "user://test_driver_record.json"
+
+var _session: DrivingSession
+var _map: RoadMap
+var _law: LawSession
+var _hud: LawHud
+var _saved_map: Variant
+var _saved_path := ""
+var _endings: Array = []
+
+
+func before_all() -> void:
+	_saved_map = GameSettings.value("game/map")
+	_saved_path = DriverRecord.save_path
+	DriverRecord.save_path = RECORD_PATH
+
+
+func before_each() -> void:
+	_delete_record()
+	SaveSystem.set_setting("game/map", "residential")
+	SaveSystem.set_setting("game/vehicle", "")
+	Localization.apply_locale("ar", false)
+	_session = load(SESSION_SCENE).instantiate()
+	add_child_autofree(_session)
+	_map = _session.yard as RoadMap
+	_law = _session.law
+	_hud = _session.hud._law
+	_endings = []
+	_law.drive_ended.connect(func(summary: Dictionary) -> void: _endings.append(summary))
+	# السائق الآلي يكتب المقود والدواسات، فتُوقَف قراءة الواجهة لها. والطريق يُخلى من المرور والمشاة.
+	_session.hud.set_process(false)
+	_map.traffic.target_count = 0
+	for agent in _map.traffic.agents.duplicate():
+		_map.traffic._remove(agent)
+	_map.walkers.walkers.clear()
+	await _frames(10)
+
+
+func after_each() -> void:
+	get_tree().paused = false
+
+
+func after_all() -> void:
+	SaveSystem.set_setting("game/map", _saved_map)
+	_delete_record()
+	DriverRecord.save_path = _saved_path
+
+
+func _delete_record() -> void:
+	if FileAccess.file_exists(RECORD_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(RECORD_PATH))
+
+
+func _frames(count: int) -> void:
+	for i in count:
+		await get_tree().physics_frame
+
+
+func _lane(row: int, col: int, arm: String, direction: String, index: int = 0) -> LaneSegment:
+	return _map.network.tiles[Vector2i(row, col)].arms[arm][direction][index]
+
+
+func _lights() -> SignalController:
+	return (_map.network.tiles[Vector2i(2, 3)].junction as RoadJunction).lights
+
+
+func _put_on(lane: LaneSegment, s: float) -> void:
+	var point := lane.position_at(s)
+	var heading := lane.direction_at(s)
+	_session.car.reset_to(Transform3D(Basis(Vector3.UP, atan2(heading.x, heading.y)), Vector3(point.x, 0.05, point.y)))
+
+
+func _driver(start: LaneSegment, out_arms: Array, at_s: float = 2.0) -> AutoDriver:
+	_put_on(start, at_s)
+	var driver := AutoDriver.new(_session.car, AutoDriver.plan(_map.network, start, out_arms))
+	driver.on_mirror = _session.note_mirror_checked
+	driver.prepare()
+	return driver
+
+
+## يقود حتى يتحقق الشرط أو تنتهي المهلة. يعيد true إن تحقق.
+func _drive(driver: AutoDriver, seconds: float, until: Callable = Callable()) -> bool:
+	for i in int(seconds * 60.0):
+		driver.step(1.0 / 60.0)
+		await get_tree().physics_frame
+		if until.is_valid() and until.call():
+			return true
+		if driver.finished and absf(_session.car.forward_speed) < 0.2:
+			break
+	return until.is_valid() and until.call()
+
+
+func _balance_at_start() -> int:
+	return int(_law.enforcement.starting_balance_iqd)
+
+
+# --- لا مخالفة على القيادة السليمة ------------------------------------------------
+
+func test_a_careful_lap_of_the_quarter_is_charged_with_nothing() -> void:
+	# من شارع الحي إلى الرئيسي (توقف ثم يسار)، عبر الإشارة الضوئية، يسار إلى الحي، ثم دورة كاملة إلى البداية.
+	var driver := _driver(_lane(1, 1, "n", "in"), ["s", "e", "e", "e", "e", "n", "n", "w", "w", "w", "w", "s"])
+	await _drive(driver, 240.0, func() -> bool: return driver.finished)
+	assert_true(driver.finished, "the lap was completed (stopped at segment %d of %d)" % [driver.index, driver.route.size()])
+	assert_eq(_law.engine.detected, [] as Array[String], "no violation on a careful lap")
+	assert_eq(_law.engine.notes, [] as Array[String], "and no remark from the instructor")
+	assert_false(_law.stop.is_active())
+	assert_gt(_law.clean_points_earned, 0, "clean minutes earn model-driver points")
+	assert_gt(_law.distance_m(), 500.0)
+
+
+func test_a_careful_lap_among_traffic_and_pedestrians_is_charged_with_nothing() -> void:
+	# المرور والمشاة يعودون: 14 مركبة و 12 ماشياً كما في اللعب الفعلي.
+	var fresh: DrivingSession = load(SESSION_SCENE).instantiate()
+	add_child_autofree(fresh)
+	fresh.hud.set_process(false)
+	_session.queue_free()
+	_session = fresh
+	_map = fresh.yard as RoadMap
+	_law = fresh.law
+	await _frames(20)
+	var driver := AutoDriver.new(fresh.car, AutoDriver.plan(_map.network, _lane(1, 1, "n", "in"),
+		["s", "e", "e", "e", "e", "n", "n", "w", "w", "w", "w", "s"]))
+	driver.on_mirror = fresh.note_mirror_checked
+	driver.vehicles = func() -> Array: return _law.last_observation.vehicles if _law.last_observation != null else []
+	driver.walkers = func() -> Array: return _map.traffic.pedestrians_on_road
+	driver.network = _map.network
+	driver.prepare()
+	var seen: Array = []
+	_law.engine.violation.connect(func(rule_id: String, details: Dictionary) -> void:
+		seen.append("%s at cell %s, %.0f s, %.0f km/h" % [rule_id, details.get("cell"), _law.time, fresh.car.speed_kmh()]))
+	await _drive(driver, 420.0, func() -> bool: return driver.finished or _law.ended)
+	assert_true(driver.finished, "the lap was completed (stopped at segment %d of %d)" % [driver.index, driver.route.size()])
+	assert_eq(seen, [], "no violation on a careful lap in traffic")
+	assert_eq(_law.engine.detected, [] as Array[String])
+	assert_eq(_law.engine.notes, [] as Array[String], "and no remark from the instructor")
+	assert_eq(_law.accidents_in_drive, 0)
+	assert_eq(_law.camera_notices, [] as Array[String])
+
+
+# --- الكاميرا --------------------------------------------------------------------
+
+func test_running_the_red_light_is_caught_by_the_camera_and_billed_after_the_drive() -> void:
+	watch_signals(_law)
+	assert_eq(_lights().state_for("n"), SignalController.State.RED)
+	var driver := _driver(_lane(1, 3, "n", "in"), ["s", "s"], 10.0)
+	driver.obeys_lights = false
+	await _drive(driver, 30.0, func() -> bool: return not _law.camera_notices.is_empty())
+	assert_eq(_law.camera_notices, ["red_light"] as Array[String])
+	assert_signal_emitted(_law, "camera_flashed")
+	assert_gt(_hud._flash_left, 0.0, "the screen flashes")
+	await _frames(60 * 6)
+	assert_false(_law.stop.is_active(), "no officer: the camera has it")
+	assert_eq(_law.record.balance_iqd, _balance_at_start(), "nothing is charged while driving")
+
+	_session.request_exit()
+	var fine := int(ContentDB.find_record("violations", "signal_or_officer_disobeyed").fine_iqd)
+	assert_eq(_endings.size(), 1)
+	assert_eq(_endings[0].camera.size(), 1, "the notice arrives when the drive ends")
+	assert_eq(_law.record.balance_iqd, _balance_at_start() - fine)
+	assert_true(_hud._card.visible, "the camera notice is shown as a fine card")
+	assert_eq(_hud._card_fields["source"].text, "FINE_SOURCE_CAMERA")
+	assert_eq(_hud._card_fields["amount"].text, "200,000")
+	assert_true(_hud._card_fields["unverified"].visible, "the record is not verified yet and says so")
+	_hud._next_card()
+	assert_true(_hud._summary.visible)
+	assert_true(get_tree().paused)
+	assert_eq(DriverRecord.load_saved(_law.enforcement).entries.size(), 1, "saved to the driver record")
+
+
+func test_waiting_for_green_is_not_caught() -> void:
+	var driver := _driver(_lane(1, 3, "n", "in"), ["s", "s"], 10.0)
+	await _drive(driver, 60.0, func() -> bool: return driver.finished)
+	assert_true(driver.finished)
+	assert_eq(_law.camera_notices, [] as Array[String])
+	assert_eq(_law.engine.detected, [] as Array[String])
+
+
+# --- إيقاف رجل المرور --------------------------------------------------------------
+
+## يسرع في شارع الحي حتى يأمره رجل المرور بالتوقف.
+func _speed_until_ordered() -> AutoDriver:
+	var driver := _driver(_lane(0, 4, "e", "in"), ["w", "w", "w"])
+	driver.cruise_factor = 1.5
+	var ordered := await _drive(driver, 30.0, func() -> bool: return _law.stop.state == PoliceStop.State.ORDERED)
+	assert_true(ordered, "speeding where there is no camera brings the patrol")
+	return driver
+
+
+func test_speeding_brings_the_patrol_and_a_proper_stop_ends_with_one_fine() -> void:
+	var driver := await _speed_until_ordered()
+	assert_eq(_law.stop.violations, ["speeding"] as Array[String])
+	await _frames(3)
+	assert_true(_law.patrol.visible, "the patrol car appears behind the player")
+	assert_true(_hud._banner.visible, "the order to pull over is on screen")
+	var behind := _session.car.global_transform.affine_inverse() * _law.patrol._car.global_position
+	assert_lt(behind.z, -5.0, "behind the car, where the mirrors show it")
+
+	driver.pulling_over = true
+	await _drive(driver, 20.0, func() -> bool: return _law.stop.state == PoliceStop.State.OFFICER_WALKING)
+	_session.car.controls.handbrake = true
+	_session.car.controls.window_open = true
+	await _drive(driver, 8.0, func() -> bool: return _law.stop.state == PoliceStop.State.TALKING)
+	assert_eq(_law.stop.state, PoliceStop.State.TALKING)
+	assert_eq(_law.stop.notes, [] as Array[String], "signalled, off the lane, handbrake on: nothing to remark")
+	assert_true(_hud._dialog.visible)
+	assert_eq(_hud._dialog_text.text, ContentDB.vo_line(PoliceStop.LINE_GREETING))
+	assert_lt(_law.patrol.officer_position().distance_to(_session.car.global_position), 2.5, "the officer stands at the driver's window")
+
+	for i in 3:
+		_hud._on_dialog_button()
+	assert_true(_hud._card.visible, "after the explanation comes the fine card")
+	assert_true(get_tree().paused)
+	var violation := ContentDB.find_record("violations", "speeding")
+	assert_eq(_hud._card_fields["title"].text, violation.title.ar, "the legal wording comes from the data file")
+	assert_eq(_hud._card_fields["article"].text, str(violation.article))
+	assert_eq(_hud._card_fields["source"].text, "FINE_SOURCE_OFFICER")
+	assert_string_contains(_hud._card_fields["payment"].text, "72")
+	_hud._toggle_lesson()
+	assert_true(_hud._card_lesson.visible, "'learn the correct behaviour' opens the explanation")
+	assert_eq(_hud._card_fields["correct"].text, _law.rule("speeding").correct.ar)
+	_hud._next_card()
+	assert_false(get_tree().paused)
+	assert_eq(_law.stop.line, PoliceStop.LINE_FAREWELL)
+	_hud._on_dialog_button()
+	assert_false(_law.stop.is_active(), "free to go")
+	assert_eq(_endings, [], "an ordinary fine does not end the drive")
+	assert_eq(_law.record.balance_iqd, _balance_at_start() - int(violation.fine_iqd))
+	assert_eq(_law.record.stops, 1)
+	await _frames(60 * 9)
+	assert_false(_law.patrol.visible, "the patrol leaves")
+
+
+func test_a_sloppy_stop_earns_remarks() -> void:
+	var driver := await _speed_until_ordered()
+	driver.cruise_factor = 0.0
+	driver.signals = false
+	_session.car.controls.indicator = CarControls.Indicator.OFF
+	await _drive(driver, 20.0, func() -> bool: return _law.stop.state == PoliceStop.State.TALKING)
+	assert_has(_law.stop.notes, "pull_over_no_signal")
+	assert_has(_law.stop.notes, "pull_over_in_lane")
+	assert_has(_law.stop.notes, "pull_over_no_handbrake")
+	assert_eq(_law.drive_notes.size(), 3)
+	assert_eq(_law.engine.detected.count("illegal_parking"), 0, "stopping for the officer is not a parking offence")
+
+
+func test_not_stopping_for_the_officer_ends_the_drive_as_the_gravest_violation() -> void:
+	var driver := await _speed_until_ordered()
+	_law.stop._flee_after_s = 4.0
+	driver.cruise_factor = 0.9
+	await _drive(driver, 10.0, func() -> bool: return _law.ended)
+	assert_true(_law.ended)
+	assert_eq(_endings[0].reason, LawSession.REASON_FLED)
+	var rules: Array = _law.record.entries.map(func(entry: Dictionary) -> String: return entry.rule)
+	assert_eq(rules, ["speeding", "fleeing_police"], "the original violation and the flight are both recorded")
+	assert_eq(_law.record.fled, 1)
+	assert_true(_hud._summary.visible)
+	assert_eq(_hud._summary_fields["title"].text, "SUMMARY_TITLE_FLED")
+	assert_string_contains(_hud._summary_fields["reason"].text, _law.rule("fleeing_police").correct.ar)
+	assert_eq(_endings[0].clean_points, 0, "fleeing is never rewarded")
+
+
+func test_a_grave_violation_gets_the_car_impounded() -> void:
+	_law.pending.append("wrong_way")
+	var driver := _driver(_lane(0, 4, "e", "in"), ["w", "w"])
+	await _drive(driver, 15.0, func() -> bool: return _law.stop.state == PoliceStop.State.ORDERED)
+	driver.pulling_over = true
+	await _drive(driver, 30.0, func() -> bool: return _law.stop.state == PoliceStop.State.TALKING)
+	for i in 4:
+		_hud._on_dialog_button()
+	assert_true(_hud._card.visible)
+	_hud._next_card()
+	assert_eq(_law.stop.line, PoliceStop.LINE_IMPOUND)
+	_hud._on_dialog_button()
+	assert_eq(_endings[0].reason, LawSession.REASON_IMPOUND)
+	assert_eq(_law.record.impounds, 1)
+
+
+func test_the_third_grave_violation_suspends_the_licence_and_the_yard_restores_it() -> void:
+	for i in 2:
+		_law._issue("speeding", DriverRecord.SOURCE_CAMERA)
+	_law.camera_notices.append("red_light")
+	_session.request_exit()
+	assert_true(_endings[0].suspended)
+	_hud._next_card()
+	assert_true(_hud._summary_fields["suspended"].visible)
+	assert_false(_hud._summary_restart.visible, "no new drive on the road while suspended")
+	get_tree().paused = false
+
+	SaveSystem.set_setting("game/map", "training_yard")
+	var yard_session: DrivingSession = load(SESSION_SCENE).instantiate()
+	add_child_autofree(yard_session)
+	await _frames(5)
+	assert_null(yard_session.law, "no enforcement inside the training yard")
+	yard_session._restore_licence()
+	assert_false(DriverRecord.load_saved(_law.enforcement).suspended, "a clean park in the yard restores the licence")
+
+
+# --- الهاتف ----------------------------------------------------------------------
+
+func test_answering_the_phone_on_the_move_is_a_violation_and_stopping_first_is_praised() -> void:
+	var driver := _driver(_lane(0, 4, "e", "in"), ["w", "w"])
+	await _drive(driver, 4.0)
+	_law.ring_phone()
+	assert_true(_hud._phone.visible)
+	_law.answer_phone()
+	await _drive(driver, 1.0)
+	assert_eq(_law.pending, ["phone_use"] as Array[String])
+
+	_law.pending.clear()
+	driver.pulling_over = true
+	await _drive(driver, 20.0, func() -> bool: return absf(_session.car.forward_speed) < 0.1)
+	_law._end_call()
+	var points := _law.clean_points_earned
+	_law.ring_phone()
+	_law.answer_phone()
+	await _drive(driver, 6.0, func() -> bool: return _law.phone == LawSession.Phone.IDLE)
+	assert_eq(_law.pending, [] as Array[String], "answering while stopped is fine")
+	assert_eq(_law.clean_points_earned, points + LawSession.PHONE_SAFE_POINTS)
+	assert_false(_hud._phone.visible)
+
+
+func test_the_phone_rings_by_itself_only_while_driving() -> void:
+	_law._phone_timer = 1.0
+	await _frames(120)
+	assert_eq(_law.phone, LawSession.Phone.IDLE, "parked: the lesson is about the moving car")
+	var driver := _driver(_lane(0, 4, "e", "in"), ["w", "w"])
+	await _drive(driver, 8.0, func() -> bool: return _law.phone == LawSession.Phone.RINGING)
+	assert_eq(_law.phone, LawSession.Phone.RINGING)
+	_law.decline_phone()
+	assert_eq(_law.phone, LawSession.Phone.IDLE)
+	assert_gt(_law._phone_timer, 60.0, "the next call comes later")
+
+
+# --- الحادث ----------------------------------------------------------------------
+
+func _crash_into_a_vehicle() -> void:
+	_map.traffic.target_count = 1
+	var agent := _map.traffic._spawn(_lane(0, 4, "e", "in"), 12.0, 0.0)
+	agent.crashed_timer = 30.0
+	await _frames(5)
+	_put_on(_lane(0, 4, "e", "in"), 2.0)
+	_session.car.controls.handbrake = false
+	_session.car.drivetrain.selector = Drivetrain.Selector.NEUTRAL
+	await _frames(10)
+	_session.car.linear_velocity = _session.car.global_basis.z * 7.0
+	for i in 180:
+		await get_tree().physics_frame
+		if not _law.accident.is_empty():
+			break
+
+
+func test_after_an_accident_the_player_must_complete_the_procedure() -> void:
+	await _crash_into_a_vehicle()
+	assert_false(_law.accident.is_empty(), "hitting a vehicle starts the accident procedure")
+	assert_true(_hud._accident.visible)
+	assert_eq(_law.record.accidents, 1)
+	_session.car.linear_velocity = Vector3.ZERO
+	_session.car.controls.handbrake = true
+	await _frames(30)
+	assert_true(_law.accident.stopped)
+	assert_false(_law.accident.hazards)
+	_session.car.controls.toggle_hazards()
+	assert_true(_law.accident_action("triangle"))
+	assert_not_null(_law._triangle, "the warning triangle is placed behind the car")
+	assert_true(_law.accident_action("help"))
+	await _frames(10)
+	assert_true(_law.accident.is_empty(), "all four steps done")
+	assert_false(_hud._accident.visible)
+	assert_eq(_endings, [])
+	assert_eq(_law.pending, [] as Array[String], "standing at the scene is not a parking offence")
+
+
+func test_the_triangle_cannot_be_placed_from_a_moving_car() -> void:
+	await _crash_into_a_vehicle()
+	_law.accident.stopped = false
+	assert_false(_law.accident_action("triangle"))
+
+
+func test_leaving_the_scene_of_an_accident_ends_the_drive() -> void:
+	await _crash_into_a_vehicle()
+	var away := _lane(0, 2, "e", "in")
+	_put_on(away, 2.0)
+	await _frames(10)
+	assert_true(_law.ended)
+	assert_eq(_endings[0].reason, LawSession.REASON_LEFT_ACCIDENT)
+	assert_eq(_law.record.entries.back().rule, "leaving_accident_scene")
+	assert_eq(_law.record.entries.back().fine_iqd, 0, "no amount is invented where the data has none")
+	assert_eq(_hud._summary_fields["title"].text, "SUMMARY_TITLE_LEFT_ACCIDENT")
+
+
+# --- بداية جديدة والخروج -----------------------------------------------------------
+
+func test_restart_begins_a_new_drive_with_the_same_record() -> void:
+	_law.pending.append("no_seatbelt")
+	_law.camera_notices.append("red_light")
+	_session.request_restart()
+	assert_eq(_endings[0].reason, LawSession.REASON_RESTART)
+	_hud._next_card()
+	_hud.summary_closed.emit(LawSession.REASON_RESTART)
+	await _frames(5)
+	assert_false(_law.ended)
+	assert_eq(_law.pending, [] as Array[String])
+	assert_eq(_law.camera_notices, [] as Array[String])
+	assert_eq(_law.record.entries.size(), 1, "the camera fine stays on the record")
+	assert_false(_hud._summary.visible)
+	assert_false(get_tree().paused)
+
+
+func test_leaving_at_once_skips_the_summary() -> void:
+	watch_signals(_hud)
+	_session.request_exit()
+	assert_signal_emitted_with_parameters(_hud, "summary_closed", [LawSession.REASON_EXIT])
+	assert_false(_hud._summary.visible)

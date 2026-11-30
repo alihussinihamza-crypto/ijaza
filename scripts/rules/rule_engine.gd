@@ -353,9 +353,12 @@ func _check_pedestrians(o: DrivingObservation) -> void:
 	var inside := _crossing_under(o)
 	if inside >= 0 and not _inside_crossing.get(inside, false) and o.speed() > _p("pedestrian_priority", "min_speed_ms", 1.0):
 		var crossing: Dictionary = o.network.crossings[inside]
+		var near := _p("pedestrian_priority", "near_m", 7.5)
 		for walker in o.walkers:
 			var offset: Vector2 = walker - (crossing.center as Vector2)
-			if absf(offset.dot(crossing.outward)) < 2.0 and absf(offset.dot(crossing.across)) < float(crossing.half) + CROSSING_ACROSS_MARGIN:
+			# الماشي على خط العبور وفي جهة السيارة من الطريق (أو يكاد يبلغها)، لا في الاتجاه الآخر خلف الجزرة.
+			if absf(offset.dot(crossing.outward)) < 2.0 and absf(offset.dot(crossing.across)) < float(crossing.half) + CROSSING_ACROSS_MARGIN \
+					and absf((walker - o.position).dot(crossing.across)) < near:
 				_emit("pedestrian_priority", o)
 				break
 	for index: int in _inside_crossing.keys():
@@ -382,7 +385,8 @@ func _check_high_beam(o: DrivingObservation) -> void:
 		_emit("high_beam", o)
 
 
-## اجتياز من اليمين: كانت خلف مركبة ثم صارت أمامها، ومرّت بمحاذاتها عن يمينها.
+## اجتياز من اليمين: كانت خلف مركبة في خطها، ثم خرجت إلى يمينها ومرّت بمحاذاتها وصارت أمامها.
+## من يسير في مساره الأيمن أصلاً ويسبق مركبة أبطأ في المسار الأيسر لا يجتاز.
 func _check_overtaking(o: DrivingObservation) -> void:
 	var seen := {}
 	for other: Dictionary in o.vehicles:
@@ -398,9 +402,14 @@ func _check_overtaking(o: DrivingObservation) -> void:
 		var ahead := offset.dot(along)
 		var to_right := offset.dot(RoadNetwork.right_of(along))
 		seen[id] = true
-		var state: Dictionary = _passing.get(id, {"was_behind": false, "right": false})
+		var state: Dictionary = _passing.get(id, {"was_behind": false, "right": false, "since": 0.0})
+		if state.was_behind and o.time - float(state.since) > _p("overtaking_from_right", "window_s", 12.0):
+			state.was_behind = false
 		if ahead < -2.0:
-			state.was_behind = true
+			# الاجتياز يبدأ من خلف المركبة في خطها، لا من مسار مجاور يسير فيه اللاعب أصلاً.
+			if absf(to_right) < _p("overtaking_from_right", "in_line_m", 1.2):
+				state.was_behind = true
+				state.since = o.time
 			state.right = false
 		elif absf(ahead) <= 2.0 and state.was_behind:
 			if to_right > _p("overtaking_from_right", "side_min_m", 1.2) and to_right < _p("overtaking_from_right", "side_max_m", 4.5):

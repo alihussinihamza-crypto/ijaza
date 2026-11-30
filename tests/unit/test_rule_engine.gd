@@ -324,6 +324,20 @@ func test_an_empty_crossing_or_a_pedestrian_elsewhere_is_no_violation() -> void:
 	assert_eq(_count("pedestrian_priority"), 0, "the pedestrian is on a different crossing")
 
 
+func test_a_pedestrian_on_the_far_carriageway_of_a_divided_road_is_not_in_your_way() -> void:
+	var crossing := _crossing_of(2, 3, "w")
+	var lane := _lane(2, 3, "w", "in", 1)
+	var mine := lane.position_at(lane.stop_s)
+	var across: Vector2 = crossing.across
+	var far_side: Vector2 = (crossing.center as Vector2) - across * signf((mine - (crossing.center as Vector2)).dot(across)) * 6.0
+	assert_gt(absf((far_side - mine).dot(across)), 7.5)
+	_travel([lane, _connector(2, 3, "w", "e", 1)], 6.0, func(o: DrivingObservation) -> void: o.walkers = [far_side])
+	assert_eq(_count("pedestrian_priority"), 0, "beyond the median, 12 m away")
+	var refuge: Vector2 = crossing.center
+	_travel([lane, _connector(2, 3, "w", "e", 1)], 6.0, func(o: DrivingObservation) -> void: o.walkers = [refuge])
+	assert_eq(_count("pedestrian_priority"), 1, "on the median, about to step into your carriageway")
+
+
 # --- الضوء العالي --------------------------------------------------------------
 
 func test_high_beam_at_night_with_a_vehicle_ahead_is_detected() -> void:
@@ -354,19 +368,21 @@ func test_high_beam_is_fine_by_day_on_an_empty_road_or_when_dipped() -> void:
 # --- الاجتياز من اليمين ---------------------------------------------------------
 
 ## يمرّ اللاعب بجانب مركبة أبطأ. side موجب = عن يمينها.
-func _overtake(side: float, their_speed: float) -> void:
+## pulls_out: يبدأ خلفها في خطها ثم يخرج إلى جانبها. وإلا فهو في مسار مجاور من البداية.
+func _overtake(side: float, their_speed: float, pulls_out: bool = true) -> void:
 	var lane := _lane(2, 0, "w", "in", 0)
 	var along := lane.direction_at(1.0)
 	var them_start := lane.position_at(1.0) + along * 10.0
-	var me_start := lane.position_at(1.0) + RoadNetwork.right_of(along) * side
+	var me_start := lane.position_at(1.0)
 	for i in int(5.0 / STEP):
 		var elapsed := i * STEP
 		var o := DrivingObservation.new()
+		var shift := side * (minf(elapsed / 0.5, 1.0) if pulls_out else 1.0)
 		o.network = _network
 		o.delta = STEP
 		o.heading = along
 		o.velocity = along * 12.0
-		o.position = me_start + along * 12.0 * elapsed
+		o.position = me_start + along * 12.0 * elapsed + RoadNetwork.right_of(along) * shift
 		o.vehicles = [_vehicle(them_start + along * their_speed * elapsed, along * their_speed)]
 		_feed(o)
 
@@ -381,6 +397,8 @@ func test_passing_on_the_left_or_passing_a_parked_car_is_fine() -> void:
 	assert_eq(_count("overtaking_from_right"), 0, "overtaking on the left")
 	_overtake(3.5, 0.0)
 	assert_eq(_count("overtaking_from_right"), 0, "a parked car is not being overtaken")
+	_overtake(3.5, 6.0, false)
+	assert_eq(_count("overtaking_from_right"), 0, "keeping to the right lane past slower traffic on the left is not overtaking")
 
 
 # --- الإشارة -------------------------------------------------------------------
