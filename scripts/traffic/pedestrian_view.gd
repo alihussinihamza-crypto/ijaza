@@ -1,7 +1,7 @@
 class_name PedestrianView
 extends Node3D
-## رسم المشاة: مجسّمات بشرية منخفضة المضلعات بثلاثة أزياء (قميص وبنطال، دشداشة، عباءة)،
-## كل زيّ نداء رسم واحد (MultiMesh). المشي حركة أطراف تُحسب في مظلّل الرؤوس.
+## رسم المشاة. إن وُجدت نماذج الأشخاص (PeopleModels) فكل ماشٍ شخص بهيكل عظمي وحركة مشي مسجّلة.
+## وإن غابت: مجسّمات مبنية بالكود بثلاثة أزياء، كل زيّ نداء رسم واحد (MultiMesh) وحركته في مظلّل الرؤوس.
 
 const SKIN := Color("cda98c")
 const HAIR := Color("1d1712")
@@ -12,6 +12,8 @@ const ROBE_COLORS := [Color("f1efe8"), Color("d9d5c7"), Color("b8bcc2"), Color("
 const SHADER := "res://assets/shaders/people.gdshader"
 ## طور المشي يتقدم مع المسافة: خطوتان لكل 1.4 متر تقريباً.
 const STRIDE_PER_METRE := 4.4
+## ارتفاع الرصيف الذي يمشون عليه.
+const PERSON_GROUND := 0.09
 const LEG := 1.0
 const ARM := 3.0
 
@@ -21,11 +23,26 @@ var _members: Dictionary = {}
 var _phases := PackedFloat32Array()
 var _tints: Array[Color] = []
 var _scales := PackedFloat32Array()
+var _people: Array[Node3D] = []
+var _players: Array[AnimationPlayer] = []
 
 
 func setup(sim: PedestrianSim) -> void:
 	_sim = sim
 	name = "PedestrianView"
+	var records := PeopleModels.records()
+	if not records.is_empty():
+		for index in sim.walkers.size():
+			var person := PeopleModels.instance(records[index % records.size()])
+			add_child(person)
+			var player := person.find_child("Player", true, false) as AnimationPlayer
+			player.play("walk")
+			# كل ماشٍ في طور مختلف من خطوته.
+			player.seek(fmod(index * 0.37, 1.0), true)
+			_people.append(person)
+			_players.append(player)
+		_process(0.0)
+		return
 	var material := ShaderMaterial.new()
 	material.shader = load(SHADER)
 	_phases.resize(sim.walkers.size())
@@ -60,6 +77,21 @@ func setup(sim: PedestrianSim) -> void:
 
 
 func _process(delta: float) -> void:
+	for index in _people.size():
+		var person := _people[index]
+		if index >= _sim.walkers.size():
+			person.visible = false
+			continue
+		var walker := _sim.walkers[index]
+		var moving := not walker.waiting and walker.frozen <= 0.0
+		person.transform = Transform3D(Basis(Vector3.UP, atan2(walker.heading.x, walker.heading.y)),
+			Vector3(walker.position.x, PERSON_GROUND, walker.position.y))
+		var player := _players[index]
+		var wanted := "walk" if moving else "idle"
+		if player.current_animation != wanted:
+			player.play(wanted, 0.3)
+		# سرعة الحركة من سرعة الماشي: القدم لا تنزلق على الأرض.
+		player.speed_scale = walker.speed / PeopleModels.walk_speed() if moving else 1.0
 	for outfit: String in _crowds:
 		var crowd: MultiMesh = _crowds[outfit]
 		var members: Array = _members[outfit]

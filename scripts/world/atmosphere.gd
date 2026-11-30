@@ -55,7 +55,7 @@ func _init() -> void:
 	add_child(world)
 
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.directional_shadow_max_distance = 60.0
+	sun.directional_shadow_max_distance = 48.0
 	sun.shadow_bias = 0.06
 	sun.shadow_normal_bias = 1.4
 	add_child(sun)

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "note": "Pedestrian models from Microsoft Rocketbox (MIT, see CREDITS.md), copied by tools/make_people.py. gender picks the animation set. height is the height in metres the model is scaled to.",
+  "people": [
+    {"id": "Business_Male_02", "gender": "m", "height": 1.78},
+    {"id": "Male_Adult_05", "gender": "m", "height": 1.74},
+    {"id": "Male_Adult_14", "gender": "m", "height": 1.72},
+    {"id": "Male_Adult_09", "gender": "m", "height": 1.76},
+    {"id": "Delivery_Male_01", "gender": "m", "height": 1.8},
+    {"id": "Business_Female_02", "gender": "f", "height": 1.65}
+  ],
+  "animations": {
+    "m": {"walk": "m_walk_neutral_01", "idle": "m_idle_neutral_01"},
+    "f": {"walk": "f_walk_neutral_01", "idle": "f_idle_neutral_01"}
+  },
+  "walk_speed_ms": 1.35
+}

@@ -44,6 +44,21 @@ func test_every_vehicle_class_points_at_car_models_that_exist() -> void:
 		assert_has(models, str(record.body.get("model", "")), "player car %s" % record.id)
 
 
+func test_every_pedestrian_model_loads_with_its_walk_and_idle() -> void:
+	var listed: Array = ContentDB.get_doc("people_models").get("people", [])
+	assert_gt(listed.size(), 3)
+	assert_eq(PeopleModels.records().size(), listed.size(), "every listed person has its files")
+	for record: Dictionary in PeopleModels.records():
+		var person := PeopleModels.instance(record)
+		assert_not_null(person, str(record.id))
+		var player := person.find_child("Player", true, false) as AnimationPlayer
+		for action in PeopleModels.ANIMATIONS:
+			assert_true(player.has_animation(action), "%s can %s" % [record.id, action])
+			assert_eq(player.get_animation(action).loop_mode, Animation.LOOP_LINEAR)
+		assert_eq(person.find_children("*", "MeshInstance3D", true, false).size(), 1, "one mesh per person")
+		person.free()
+
+
 func test_shop_signs_have_both_languages() -> void:
 	var names: Array = ContentDB.get_doc("street_signs").get("shops", [])
 	assert_gt(names.size(), 8)

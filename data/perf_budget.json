@@ -25,7 +25,7 @@
       "max_static_mem_mb": 200
     },
     "residential": {
-      "note": "From 0.3.5 the map is one mesh per tile (culled by camera and by the 60 m shadow range). Build machine, 1600x720, 14 vehicles and 12 pedestrians: 260 to 305 draw calls and 90,000 to 115,000 primitives while driving in daylight with shadows, 200 to 235 calls and 60,000 to 75,000 primitives at night, up to 340 calls and 143,000 primitives from the cockpit view. Three mirror passes each draw the tiles they see. Not measured on a phone.",
+      "note": "From 0.3.6 the cars and pedestrians are real models with automatic LODs (cars about 7,000 triangles each at full detail, people about 7,400 with a skeleton). Build machine, 1600x720, 14 vehicles and 12 pedestrians: 255 to 295 draw calls and 95,000 to 152,000 primitives in daylight with shadows, 210 to 245 calls and 60,000 to 93,000 primitives at night. The map is one mesh per tile; the sun's shadow reaches 48 m. Not measured on a phone.",
       "min_fps": 30,
       "max_draw_calls": 340,
       "max_primitives": 160000,
