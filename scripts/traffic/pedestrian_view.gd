@@ -96,7 +96,10 @@ static func make_mesh(outfit: String, trousers: Color) -> ArrayMesh:
 			leg_color = cloth_shade
 		elif outfit == "abaya":
 			leg_color = black
-		builder.add_box(Transform3D(Basis(), Vector3(side * 0.095, 0.5, 0)), Vector3(0.15, 0.82, 0.17), leg_color)
+		# فخذ، ثم ساق وقدم تنثنيان عند الركبة (ارتفاعها 0.5 في people.gdshader).
+		builder.add_box(Transform3D(Basis(), Vector3(side * 0.095, 0.7, 0)), Vector3(0.155, 0.43, 0.175), leg_color)
+		builder.uv.x += 0.5
+		builder.add_box(Transform3D(Basis(), Vector3(side * 0.095, 0.3, 0)), Vector3(0.135, 0.42, 0.15), leg_color)
 		builder.add_box(Transform3D(Basis(), Vector3(side * 0.095, 0.05, 0.04)), Vector3(0.14, 0.1, 0.26), SHOE)
 	builder.uv = Vector2.ZERO
 	if long_robe:

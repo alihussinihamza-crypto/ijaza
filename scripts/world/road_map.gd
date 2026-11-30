@@ -16,6 +16,10 @@ const WHITE := Color("f5f5f2")
 const YELLOW := Color("f2b705")
 const POLE := Color("26282c")
 const LAMP_OFF := Color("15171a")
+const STREET_LAMP_POLE := Color("7d838a")
+const STREET_LAMP_LENS := Color("f6f1d6")
+const STREET_LAMP_HEIGHT := 6.2
+const STREET_LAMP_ARM := 1.7
 const CAMERA_POLE := Color("8d9299")
 const CAMERA_BODY := Color("ecebe6")
 const SCHOOL := Color("f2d27a")
@@ -247,6 +251,7 @@ func _build_arm(tile: Dictionary, arm: String, outward: Vector2, right: Vector2)
 		_add_solid_box(_pose(kerb, outward, KERB_HEIGHT * 0.5), Vector3(sidewalk, KERB_HEIGHT, reach), SIDEWALK)
 
 	_build_boundary(tile, arm, outward, right)
+	_build_street_lamp(tile, arm, outward, right)
 
 	var median_half: float = profile.median_half
 	var from_box := 0.0
@@ -294,6 +299,25 @@ func _build_arm(tile: Dictionary, arm: String, outward: Vector2, right: Vector2)
 			var post := center + outward * (half + reach - 1.0) + right * side * (road_half + sidewalk * 0.5)
 			_solid.add_box(_pose(post, outward, 0.6), Vector3(sidewalk * 0.8, 1.0, 0.5), BARRIER)
 			_solid.add_box(_pose(post, outward, 0.6), Vector3(sidewalk * 0.82, 0.3, 0.52), WHITE)
+
+
+## عمود إنارة ملاصق للسور، ذراعه فوق الرصيف. عمود لكل ذراع، والجهتان تتناوبان على طول الشارع.
+## بلا جسم صلب: ملاصق للسور فلا تبلغه السيارة، وما لا جسم له لا يعلّقها.
+func _build_street_lamp(tile: Dictionary, arm: String, outward: Vector2, right: Vector2) -> void:
+	var profile: Dictionary = network.profiles[tile.arms[arm].profile]
+	var side := 1.0 if arm == "n" or arm == "e" else -1.0
+	var reach := network.tile_size * 0.5 - float(tile.half)
+	var lateral := float(profile.half_width) + float(profile.sidewalk) - 0.2
+	var center: Vector2 = tile.center
+	var foot := center + outward * (float(tile.half) + reach * 0.55) + right * side * lateral
+	var inward := -right * side
+	_solid.add_box(_pose(foot, outward, KERB_HEIGHT + 0.22), Vector3(0.22, 0.44, 0.22), STREET_LAMP_POLE.darkened(0.25))
+	_solid.add_cylinder(_pose(foot, outward, STREET_LAMP_HEIGHT * 0.5), 0.075, STREET_LAMP_HEIGHT, 6, STREET_LAMP_POLE, 0.05)
+	_solid.add_box(_pose(foot + inward * STREET_LAMP_ARM * 0.5, outward, STREET_LAMP_HEIGHT),
+		Vector3(STREET_LAMP_ARM, 0.07, 0.07), STREET_LAMP_POLE)
+	var head := foot + inward * STREET_LAMP_ARM
+	_solid.add_box(_pose(head, outward, STREET_LAMP_HEIGHT - 0.02), Vector3(0.62, 0.12, 0.24), STREET_LAMP_POLE.darkened(0.15))
+	_solid.add_box(_pose(head, outward, STREET_LAMP_HEIGHT - 0.09), Vector3(0.46, 0.04, 0.16), STREET_LAMP_LENS)
 
 
 ## سور على الحافة الخارجية للرصيف في الجانبين: البيوت العراقية خلف أسوارها، والمحلات أمامها حاجز منخفض.

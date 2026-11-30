@@ -20,6 +20,8 @@ const KIND_SHOP := 0.6
 const KIND_GROUND := 0.5
 const KIND_PAINT := 0.4
 const KIND_WALL := 0.3
+const KIND_GLASS := 0.2
+const KIND_GLOSS := 0.1
 const WORLD_SHADER := "res://assets/shaders/world.gdshader"
 
 static var _shared_material: ShaderMaterial
@@ -137,6 +139,66 @@ func add_face(transform: Transform3D, points: PackedVector3Array, color: Color, 
 		_triangle(transform, ordered[0], ordered[i], ordered[i + 1], normal, color)
 
 
+## يمدّ سطحاً ناعماً بين حلقات متتالية (هيكل سيارة). كل حلقة مغلقة وبعدد النقاط نفسه.
+## colors: لون لكل ضلع من الحلقة (بين النقطة j والتي بعدها). العموديات تُحسب متوسطاً عند كل رأس،
+## فيظهر السطح منحنياً لا مضلّعاً.
+## skip: أضلاع لا تُبنى (بطن السيارة لا يراه أحد).
+func add_loft(transform: Transform3D, rings: Array, colors: Array, skip: Array = []) -> void:
+	var count: int = (rings[0] as PackedVector3Array).size()
+	var normals: Array = []
+	var centres: Array[Vector3] = []
+	for ring: PackedVector3Array in rings:
+		var blank := PackedVector3Array()
+		blank.resize(count)
+		normals.append(blank)
+		var centre := Vector3.ZERO
+		for point in ring:
+			centre += point
+		centres.append(centre / count)
+	var faces: Array = []
+	for i in rings.size() - 1:
+		var inside := (centres[i] + centres[i + 1]) * 0.5
+		for j in count:
+			var k := (j + 1) % count
+			var a: Vector3 = rings[i][j]
+			var b: Vector3 = rings[i][k]
+			var c: Vector3 = rings[i + 1][k]
+			var d: Vector3 = rings[i + 1][j]
+			var normal := (c - a).cross(d - b)
+			if normal.dot((a + b + c + d) * 0.25 - inside) < 0.0:
+				normal = -normal
+			faces.append(normal)
+			for corner: Array in [[i, j], [i, k], [i + 1, k], [i + 1, j]]:
+				normals[corner[0]][corner[1]] += normal
+	var face := 0
+	for i in rings.size() - 1:
+		for j in count:
+			var k := (j + 1) % count
+			var corners := [[i, j], [i, k], [i + 1, k], [i + 1, j]]
+			var outward: Vector3 = faces[face]
+			face += 1
+			if skip.has(j):
+				continue
+			for pick: Array in [[0, 1, 2], [0, 2, 3]]:
+				var points: Array[Vector3] = []
+				var smooth: Array[Vector3] = []
+				for index: int in pick:
+					var corner: Array = corners[index]
+					points.append(rings[corner[0]][corner[1]])
+					smooth.append((normals[corner[0]][corner[1]] as Vector3).normalized())
+				if (points[1] - points[0]).cross(points[2] - points[0]).dot(outward) < 0.0:
+					points.reverse()
+					smooth.reverse()
+				# الوجه الأمامي في Godot مع عقارب الساعة، فيُعكس ترتيب الرأسين الأخيرين.
+				for index: int in [0, 2, 1]:
+					_empty = false
+					_tool.set_color(colors[j])
+					_tool.set_normal((transform.basis * smooth[index]).normalized())
+					_tool.set_uv(uv)
+					_tool.set_uv2(uv2)
+					_tool.add_vertex(transform * points[index])
+
+
 ## شكل بيضوي منخفض المضلعات (رأس، كتف...).
 func add_ellipsoid(transform: Transform3D, radii: Vector3, color: Color, segments: int = 8, rings: int = 5) -> void:
 	for ring in rings:
@@ -184,7 +246,9 @@ func add_ground_line(from: Vector2, to: Vector2, width: float, height: float, co
 
 
 ## أسطوانة محورها Y المحلي.
-func add_cylinder(transform: Transform3D, radius: float, height: float, segments: int, color: Color, top_radius: float = -1.0) -> void:
+## bottom_cap = false يترك القاعدة السفلى مفتوحة (وجه الإطار الداخلي).
+func add_cylinder(transform: Transform3D, radius: float, height: float, segments: int, color: Color, top_radius: float = -1.0,
+		bottom_cap: bool = true) -> void:
 	if top_radius < 0.0:
 		top_radius = radius
 	var half := height * 0.5
@@ -199,7 +263,8 @@ func add_cylinder(transform: Transform3D, radius: float, height: float, segments
 		var t1 := d1 * top_radius + Vector3(0, half, 0)
 		_quad(transform, b0, t0, t1, b1, (d0 + d1).normalized(), color)
 		_triangle(transform, Vector3(0, half, 0), t1, t0, Vector3.UP, color)
-		_triangle(transform, Vector3(0, -half, 0), b0, b1, Vector3.DOWN, color)
+		if bottom_cap:
+			_triangle(transform, Vector3(0, -half, 0), b0, b1, Vector3.DOWN, color)
 
 
 func build() -> ArrayMesh:

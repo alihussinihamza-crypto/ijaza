@@ -1,7 +1,8 @@
 shader_type spatial;
 // مادة العالم المشتركة: اللون من الرؤوس، ونوع السطح في قناة ألفا من لون الرأس.
 // النوافذ والأبواب وبلاط الرصيف وحبيبات الإسفلت تُرسم هنا بالحساب، فلا تكلّف مضلعاً واحداً.
-// الأنواع: 1.0 عادي، 0.9 إسفلت، 0.8 واجهة بيت، 0.7 رصيف، 0.6 واجهة محل، 0.5 أرض ترابية، 0.4 دهان طريق، 0.3 سور بيت.
+// الأنواع: 1.0 عادي، 0.9 إسفلت، 0.8 واجهة بيت، 0.7 رصيف، 0.6 واجهة محل، 0.5 أرض ترابية، 0.4 دهان طريق، 0.3 سور بيت،
+// 0.2 زجاج سيارة، 0.1 طلاء سيارة لامع.
 
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 
@@ -23,6 +24,7 @@ void fragment() {
 	float kind = COLOR.a;
 	float rough = 0.82;
 	float spec = 0.25;
+	vec3 glow = vec3(0.0);
 	if (kind > 0.95) {
 		// سطح عادي: مركبات ومجسّمات.
 		rough = 0.7;
@@ -93,6 +95,23 @@ void fragment() {
 		}
 		rough = 0.95;
 		spec = 0.1;
+	} else if (kind < 0.25) {
+		// طلاء السيارة وزجاجها يعكسان السماء: انعكاس محسوب من اتجاه النظر، بلا خامة ولا مرور رسم إضافي.
+		vec3 normal = normalize(world_normal);
+		vec3 view = normalize(CAMERA_POSITION_WORLD - world_pos);
+		vec3 bounce = reflect(-view, normal);
+		float edge = pow(1.0 - clamp(dot(view, normal), 0.0, 1.0), 3.0);
+		vec3 sky = mix(vec3(0.5, 0.62, 0.76), vec3(0.09, 0.2, 0.5), clamp(bounce.y, 0.0, 1.0));
+		sky = mix(vec3(0.035, 0.034, 0.032), sky, smoothstep(-0.12, 0.08, bounce.y));
+		if (kind > 0.15) {
+			rough = 0.06;
+			spec = 0.85;
+			glow = sky * (0.2 + 0.65 * edge);
+		} else {
+			rough = 0.3;
+			spec = 0.65;
+			glow = sky * (0.05 + 0.3 * edge);
+		}
 	} else if (kind < 0.35) {
 		// سور بيت: لبخ، غطاء علوي أفتح، وباب حديدي كل بضعة أمتار.
 		float plaster = texture(noise_tex, vec2(world_pos.x + world_pos.z, world_pos.y) * 0.31).r;
@@ -124,5 +143,6 @@ void fragment() {
 	}
 	ALBEDO = base;
 	ROUGHNESS = rough;
+	EMISSION = glow;
 	SPECULAR = spec;
 }
