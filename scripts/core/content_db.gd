@@ -1,0 +1,98 @@
+extends Node
+## قاعدة المحتوى: تحمّل ملفات JSON من data/ وتقدّمها لبقية اللعبة.
+## المحتوى مفصول عن الكود: تعديل غرامة أو إضافة سؤال لا يحتاج تغيير هذا الملف.
+
+const DATA_DIR := "res://data/"
+
+## اسم المستند -> اسم الملف تحت data/.
+const FILES := {
+	"app_info": "app_info.json",
+	"perf_budget": "perf_budget.json",
+	"exam_config": "exam_config.json",
+	"violations": "violations.json",
+	"law": "law.json",
+	"signs": "signs.json",
+	"lessons": "lessons.json",
+	"questions": "questions.json",
+	"missions": "missions.json",
+}
+
+## الملفات التي تحمل سجلات قانونية وتخضع لقاعدة المصادر.
+const LEGAL_DOCS: PackedStringArray = ["violations", "law"]
+
+## الحقول الإلزامية في كل سجل قانوني.
+const LEGAL_REQUIRED_FIELDS: PackedStringArray = [
+	"id", "article", "source_url", "verified_date", "verified",
+]
+
+var load_errors: PackedStringArray = []
+
+var _docs: Dictionary = {}
+
+
+func _ready() -> void:
+	reload()
+
+
+func reload() -> void:
+	_docs.clear()
+	load_errors.clear()
+	for doc_name: String in FILES:
+		var path: String = DATA_DIR + FILES[doc_name]
+		var parsed: Variant = load_json(path)
+		if parsed is Dictionary:
+			_docs[doc_name] = parsed
+		else:
+			load_errors.append(path)
+			push_error("ContentDB: failed to load %s" % path)
+
+
+## يعيد المستند كاملاً، أو قاموساً فارغاً إن لم يُحمَّل.
+func get_doc(doc_name: String) -> Dictionary:
+	return _docs.get(doc_name, {})
+
+
+## يعيد قائمة السجلات في المستند.
+func get_records(doc_name: String) -> Array:
+	var records: Variant = get_doc(doc_name).get("records", [])
+	return records if records is Array else []
+
+
+## يختار النص بلغة الواجهة من حقل بالشكل {"ar": ..., "en": ...}، مع الرجوع إلى العربية.
+func localized(field: Variant) -> String:
+	if field is String:
+		return field
+	if field is Dictionary:
+		var locale := TranslationServer.get_locale().substr(0, 2)
+		var value: Variant = field.get(locale, field.get("ar", ""))
+		return str(value)
+	return ""
+
+
+## سجل قانوني مؤكد = verified صحيح، ومعه رابط مصدر وتاريخ تحقق. ما عداه يُعامَل كغير مؤكد.
+static func is_verified(record: Dictionary) -> bool:
+	return record.get("verified") == true \
+		and not str(record.get("source_url", "")).strip_edges().is_empty() \
+		and record.get("verified_date") != null \
+		and not str(record.get("verified_date")).strip_edges().is_empty()
+
+
+## عدد السجلات القانونية التي لم تُراجَع بعد على النص الرسمي.
+func count_unverified_legal_records() -> int:
+	var count := 0
+	for doc_name in LEGAL_DOCS:
+		for record: Variant in get_records(doc_name):
+			if record is Dictionary and not is_verified(record):
+				count += 1
+	return count
+
+
+static func load_json(path: String) -> Variant:
+	if not FileAccess.file_exists(path):
+		return null
+	var text := FileAccess.get_file_as_string(path)
+	var json := JSON.new()
+	if json.parse(text) != OK:
+		push_error("ContentDB: %s line %d: %s" % [path, json.get_error_line(), json.get_error_message()])
+		return null
+	return json.data

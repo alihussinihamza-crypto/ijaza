@@ -1,0 +1,220 @@
+extends Control
+## شاشة البداية للمرحلة 0.
+## تثبت سلامة الحروف العربية والاتجاه من اليمين إلى اليسار،
+## وتعرض بيانات المطوّر والتنبيهات الثلاثة كما وردت في الملخص.
+
+const NOTICE_KEYS: PackedStringArray = [
+	"NOTICE_TRAINING", "NOTICE_UNOFFICIAL", "NOTICE_LAW_CHANGES",
+]
+
+var _margin: MarginContainer
+var _version_label: Label
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	_build()
+	_apply_safe_area()
+	get_viewport().size_changed.connect(_apply_safe_area)
+	_refresh_dynamic_text()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh_dynamic_text()
+
+
+func _build() -> void:
+	var background := ColorRect.new()
+	background.color = UiTheme.ASPHALT_DARK
+	background.set_anchors_preset(Control.PRESET_FULL_RECT)
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(background)
+
+	_margin = MarginContainer.new()
+	_margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_margin)
+
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 16)
+	_margin.add_child(column)
+
+	column.add_child(_build_header())
+	column.add_child(_build_lane_line())
+
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 24)
+	column.add_child(body)
+	body.add_child(_build_about_card())
+	body.add_child(_build_notices_card())
+
+	column.add_child(_build_footer())
+
+
+func _build_header() -> Control:
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 24)
+
+	var titles := VBoxContainer.new()
+	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	titles.add_theme_constant_override("separation", -28)
+	header.add_child(titles)
+
+	var title := _label("APP_TITLE", UiTheme.SIZE_TITLE, UiTheme.TAXI_YELLOW, true)
+	titles.add_child(title)
+	titles.add_child(_label("APP_SUBTITLE", UiTheme.SIZE_SUBTITLE, UiTheme.LANE_WHITE))
+
+	var language := Button.new()
+	language.text = "LANG_SWITCH"
+	language.custom_minimum_size = Vector2(220, UiTheme.TOUCH_MIN)
+	language.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	language.pressed.connect(_on_language_pressed)
+	header.add_child(language)
+	return header
+
+
+## خط مسار متقطع، كالعلامة الأرضية وسط الشارع.
+func _build_lane_line() -> Control:
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 28)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for i in 14:
+		var dash := ColorRect.new()
+		dash.color = UiTheme.LANE_WHITE
+		dash.custom_minimum_size = Vector2(0, 6)
+		dash.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		dash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.add_child(dash)
+	return line
+
+
+func _build_about_card() -> Control:
+	var card := PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_theme_stylebox_override("panel", UiTheme.card_style(UiTheme.SIGN_BLUE))
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	card.add_child(box)
+	box.add_child(_label("ABOUT_HEADING", UiTheme.SIZE_HEADING, UiTheme.TAXI_YELLOW, true))
+
+	var developer: Dictionary = ContentDB.get_doc("app_info").get("developer", {})
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 20)
+	grid.add_theme_constant_override("v_separation", -4)
+	box.add_child(grid)
+
+	_add_row(grid, "DEV_LABEL_PRODUCED_BY", "DEV_NAME", false)
+	_add_row(grid, "DEV_LABEL_TITLE", "DEV_TITLE", false)
+	_add_row(grid, "DEV_LABEL_EMAIL", str(developer.get("email", "")), true)
+	_add_row(grid, "DEV_LABEL_PHONE", str(developer.get("phone", "")), true)
+	_add_row(grid, "DEV_LABEL_WEBSITE", str(developer.get("website", "")), true)
+	return card
+
+
+func _build_notices_card() -> Control:
+	var card := PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_theme_stylebox_override("panel", UiTheme.card_style(UiTheme.TAXI_YELLOW))
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	card.add_child(box)
+	box.add_child(_label("NOTICES_HEADING", UiTheme.SIZE_HEADING, UiTheme.TAXI_YELLOW, true))
+
+	for i in NOTICE_KEYS.size():
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 14)
+		box.add_child(row)
+
+		var number := _label(str(i + 1), UiTheme.SIZE_BODY, UiTheme.ASPHALT_DARK, true)
+		number.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		number.custom_minimum_size = Vector2(40, 40)
+		number.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		var badge := StyleBoxFlat.new()
+		badge.bg_color = UiTheme.TAXI_YELLOW
+		badge.set_corner_radius_all(20)
+		number.add_theme_stylebox_override("normal", badge)
+		row.add_child(number)
+
+		var text := _label(NOTICE_KEYS[i], UiTheme.SIZE_BODY, UiTheme.LANE_WHITE)
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text.add_theme_constant_override("line_spacing", -8)
+		row.add_child(text)
+	return card
+
+
+func _build_footer() -> Control:
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 24)
+
+	footer.add_child(_label("BUILD_PHASE", UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED))
+	_version_label = _label("", UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED)
+	_version_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	footer.add_child(_version_label)
+
+	var engine := Engine.get_version_info()
+	var engine_label := _label(
+		"Godot %d.%d.%d" % [engine.major, engine.minor, engine.patch],
+		UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED)
+	engine_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	engine_label.text_direction = Control.TEXT_DIRECTION_LTR
+	footer.add_child(engine_label)
+	return footer
+
+
+## صف في بطاقة «حول اللعبة». القيم اللاتينية (بريد، هاتف، موقع) تُعرض من اليسار إلى اليمين
+## حتى لا تنقلب علامة + أو النقاط داخل السياق العربي.
+func _add_row(grid: GridContainer, label_key: String, value: String, latin_value: bool) -> void:
+	grid.add_child(_label(label_key, UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED))
+	var value_label := _label(value, UiTheme.SIZE_VALUE, UiTheme.LANE_WHITE)
+	value_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# الالتفاف يمنع القيمة الطويلة من توسيع البطاقة على حساب جارتها.
+	value_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	value_label.custom_minimum_size.x = 160
+	value_label.add_theme_constant_override("line_spacing", -10)
+	if latin_value:
+		value_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		value_label.text_direction = Control.TEXT_DIRECTION_LTR
+	grid.add_child(value_label)
+
+
+func _label(text: String, font_size: int, color: Color, bold: bool = false) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	if bold:
+		label.add_theme_font_override("font", UiTheme.font_bold)
+	return label
+
+
+func _refresh_dynamic_text() -> void:
+	var version := str(ProjectSettings.get_setting("application/config/version", ""))
+	_version_label.text = tr("BUILD_VERSION") % version
+
+
+## يبعد المحتوى عن الحواف المنحنية وثقب الكاميرا في الهواتف.
+func _apply_safe_area() -> void:
+	var margins := {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
+	if OS.has_feature("mobile"):
+		var window := Vector2(DisplayServer.window_get_size())
+		var safe := Rect2(DisplayServer.get_display_safe_area())
+		if window.x > 0.0 and window.y > 0.0:
+			var scale := get_viewport_rect().size / window
+			margins.left = maxf(safe.position.x, 0.0) * scale.x
+			margins.top = maxf(safe.position.y, 0.0) * scale.y
+			margins.right = maxf(window.x - safe.end.x, 0.0) * scale.x
+			margins.bottom = maxf(window.y - safe.end.y, 0.0) * scale.y
+	for side: String in margins:
+		_margin.add_theme_constant_override(
+			"margin_" + side, int(margins[side]) + UiTheme.SCREEN_PADDING)
+
+
+func _on_language_pressed() -> void:
+	Localization.apply_locale(Localization.next_locale())

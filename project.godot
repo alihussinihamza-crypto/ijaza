@@ -1,0 +1,52 @@
+; Engine configuration file.
+; إعدادات مشروع «إجازة — مدرسة السياقة العراقية».
+; القرارات وأسبابها في docs/DECISIONS.md.
+
+config_version=5
+
+[application]
+
+config/name="Ijaza"
+config/name_localized={
+"ar": "إجازة"
+}
+config/description="Ijaza - Iraqi Driving School. A training aid, not a replacement for practical training or the official test."
+config/version="0.0.1"
+run/main_scene="res://scenes/ui/boot_screen.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0.117647, 0.129412, 0.145098, 1)
+boot_splash/show_image=false
+config/icon="res://assets/ui/icon.png"
+
+[autoload]
+
+SaveSystem="*res://scripts/core/save_system.gd"
+ContentDB="*res://scripts/core/content_db.gd"
+Localization="*res://scripts/core/localization.gd"
+UiTheme="*res://scripts/ui/ui_theme.gd"
+PerfHud="*res://scripts/ui/perf_hud.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://data/i18n/ui.ar.translation", "res://data/i18n/ui.en.translation")
+locale/fallback="ar"
+locale/include_text_server_data=true
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+common/physics_ticks_per_second=60
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
