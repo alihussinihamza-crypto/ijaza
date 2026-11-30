@@ -41,13 +41,8 @@ step "2/5 Import assets"
 "$GODOT" --headless --import >build/import.log 2>&1 || { tail -20 build/import.log; fail "import failed"; }
 if grep -E "SCRIPT ERROR|Parse Error" build/import.log; then fail "script errors during import"; fi
 
-step "3/5 Run unit tests"
-"$GODOT" --headless -s addons/gut/gut_cmdln.gd -gconfig=.gutconfig.json -gexit >build/tests.log 2>&1 \
-  || { tail -40 build/tests.log; fail "unit tests failed"; }
-grep -E "^(Scripts|Tests|Passing Tests|Failing Tests|Risky/Pending|Asserts) " build/tests.log || true
-if grep -qE "^Failing Tests +[1-9]" build/tests.log; then fail "unit tests failed"; fi
-if ! grep -qE "^Passing Tests +[1-9]" build/tests.log; then tail -40 build/tests.log; fail "no tests ran"; fi
-if grep -qE "^Risky/Pending +[1-9]" build/tests.log; then fail "risky or pending tests are not allowed"; fi
+step "3/5 Run tests"
+tools/test.sh || fail "tests failed"
 
 APK="build/ijaza-$VERSION-debug.apk"
 step "4/5 Export $APK"
@@ -64,7 +59,8 @@ MIN_SDK="$(sed -n "s/^\(sdkVersion\|minSdkVersion\):'\([0-9]*\)'.*/\2/p" <<<"$BA
 TARGET_SDK="$(sed -n "s/^targetSdkVersion:'\([0-9]*\)'.*/\1/p" <<<"$BADGING")"
 ABIS="$(sed -n "s/^native-code: //p" <<<"$BADGING")"
 LABEL="$(sed -n "s/^application-label:'\(.*\)'/\1/p" <<<"$BADGING")"
-PERMISSIONS="$(grep -c "^uses-permission" <<<"$BADGING" || true)"
+# الإذن الوحيد المسموح هو الاهتزاز. أي إذن آخر يُفشل البناء.
+PERMISSIONS="$(grep "^uses-permission" <<<"$BADGING" | grep -vc "android.permission.VIBRATE" || true)"
 SIZE_MB="$(( ($(stat -c %s "$APK") + 1048575) / 1048576 ))"
 
 echo "package:      $PACKAGE"
@@ -72,14 +68,14 @@ echo "label:        $LABEL"
 echo "version:      $VERSION"
 echo "minSdk:       $MIN_SDK   targetSdk: $TARGET_SDK"
 echo "native code:  $ABIS"
-echo "permissions:  $PERMISSIONS"
+echo "permissions:  VIBRATE only (extra: $PERMISSIONS)"
 echo "size:         ${SIZE_MB} MB (limit ${MAX_APK_MB} MB)"
 
 [[ "$PACKAGE" == "$PACKAGE_ID" ]] || fail "package id is '$PACKAGE', expected '$PACKAGE_ID'"
 [[ -n "$MIN_SDK" && "$MIN_SDK" -le "$MIN_SDK_REQUIRED" ]] || fail "minSdk is '$MIN_SDK', must be <= $MIN_SDK_REQUIRED (Android 7)"
 [[ "$ABIS" == *"arm64-v8a"* && "$ABIS" == *"armeabi-v7a"* ]] || fail "APK must contain arm64-v8a and armeabi-v7a"
 [[ "$ABIS" != *"x86"* ]] || fail "APK must not contain x86 libraries"
-[[ "$PERMISSIONS" -eq 0 ]] || { grep "^uses-permission" <<<"$BADGING"; fail "APK requests permissions"; }
+[[ "$PERMISSIONS" -eq 0 ]] || { grep "^uses-permission" <<<"$BADGING"; fail "APK requests a permission other than VIBRATE"; }
 [[ "$SIZE_MB" -le "$MAX_APK_MB" ]] || fail "APK is ${SIZE_MB} MB, over the ${MAX_APK_MB} MB limit"
 "$BUILD_TOOLS/apksigner" verify "$APK" 2>/dev/null || fail "APK signature does not verify"
 echo "signature:    OK"

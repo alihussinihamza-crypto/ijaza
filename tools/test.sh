@@ -6,6 +6,9 @@
 #
 # --fixed-fps 60 يجعل الفيزياء تتقدم بخطوة ثابتة وأسرع من الزمن الحقيقي.
 # السجل الكامل في build/tests.log.
+#
+# تحذيرات المحرك لا تُفشل الاختبار داخل GUT (failure_error_types في .gutconfig.json)، لأن Jolt يطبع
+# أحياناً تحذيراً عن عدد المهام حين تجري المحاكاة أسرع من الزمن الحقيقي. أخطاء السكربت تُلتقط هنا من السجل.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
@@ -14,6 +17,8 @@ LOG="build/tests.log"
 ARGS=(-gconfig=.gutconfig.json -gexit)
 if [[ -n "${1:-}" ]]; then ARGS+=("-gselect=$1"); fi
 
+# الاستيراد يحدّث سجل الأصناف (class_name) وملفات الترجمة قبل تشغيل الاختبارات.
+"$GODOT" --headless --import >build/import.log 2>&1
 "$GODOT" --headless --fixed-fps 60 -s addons/gut/gut_cmdln.gd "${ARGS[@]}" >"$LOG" 2>&1
 STATUS=$?
 # أسطر الألوان تُنظَّف ليسهل البحث.

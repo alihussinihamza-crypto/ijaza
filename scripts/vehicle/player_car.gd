@@ -85,6 +85,7 @@ var _last_vertical := 0.0
 var _was_running := false
 var _lamps: Dictionary = {}
 var _steering_visual: Node3D
+var _cabin_visual: MeshInstance3D
 
 
 static func create(vehicle_spec: Dictionary) -> PlayerCar:
@@ -124,6 +125,19 @@ func dashboard_state() -> Dictionary:
 		"coolant_c": drivetrain.coolant_c,
 		"damage": damage,
 	}
+
+
+## في منظور الداخل تُخفى المقصورة من الخارج ويبقى غطاء المحرك ولوحة القيادة.
+func set_interior_view(inside: bool) -> void:
+	if _cabin_visual != null:
+		_cabin_visual.visible = not inside
+
+
+## يغيّر معامل احتكاك السطح (جاف، مبتل...) للفرملة والانعطاف معاً.
+func set_surface_friction(friction: float) -> void:
+	surface_friction = friction
+	for wheel in _front + _rear:
+		wheel.wheel_friction_slip = friction
 
 
 ## يعيد السيارة سليمة وواقفة في موضع جديد.
@@ -286,6 +300,7 @@ func _build(vehicle_spec: Dictionary) -> void:
 	_build_wheels()
 	_build_lamps()
 	_build_interior()
+	_build_shadow()
 
 
 func _build_body(body: Dictionary) -> void:
@@ -308,18 +323,21 @@ func _build_body(body: Dictionary) -> void:
 
 	var builder := MeshBuilder.new()
 	builder.add_box(Transform3D(Basis(), lower_center), lower_size, color)
-	builder.add_box(Transform3D(Basis(), cabin_center), cabin_size, GLASS)
-	# السقف وأعمدة الزوايا بلون الجسم فوق الزجاج الداكن.
+	add_child(builder.build_instance("Body"))
+
+	# المقصورة (الزجاج والسقف والأعمدة) شبكة مستقلة تُخفى في منظور الداخل حتى لا تحجب الرؤية.
+	var cabin := MeshBuilder.new()
+	cabin.add_box(Transform3D(Basis(), cabin_center), cabin_size, GLASS)
 	var roof_size := Vector3(cabin_size.x + 0.02, 0.07, cabin_size.z + 0.02)
-	builder.add_box(Transform3D(Basis(), cabin_center + Vector3(0, cabin_height * 0.5, 0)), roof_size, color)
+	cabin.add_box(Transform3D(Basis(), cabin_center + Vector3(0, cabin_height * 0.5, 0)), roof_size, color)
 	for side: float in [-1.0, 1.0]:
 		for end: float in [-1.0, 1.0]:
 			var pillar := cabin_center + Vector3(side * cabin_size.x * 0.5, 0.0, end * cabin_size.z * 0.5)
-			builder.add_box(Transform3D(Basis(), pillar), Vector3(0.08, cabin_height, 0.08), color)
-		# المرآتان الجانبيتان.
+			cabin.add_box(Transform3D(Basis(), pillar), Vector3(0.08, cabin_height, 0.08), color)
 		var mirror := Vector3(side * (body_size.x * 0.5 + 0.09), cabin_bottom + 0.14, cabin_center.z + cabin_length * 0.5 - 0.25)
-		builder.add_box(Transform3D(Basis(), mirror), Vector3(0.18, 0.13, 0.08), color)
-	add_child(builder.build_instance("Body"))
+		cabin.add_box(Transform3D(Basis(), mirror), Vector3(0.18, 0.13, 0.08), color)
+	_cabin_visual = cabin.build_instance("Cabin")
+	add_child(_cabin_visual)
 
 
 func _add_collision_box(center: Vector3, size: Vector3) -> void:
@@ -420,6 +438,23 @@ func _build_interior() -> void:
 	# المقود أمام السائق في الجانب الأيسر.
 	_steering_visual.position = Vector3(driver_eye.x, dash_top - 0.06, dash_z - 0.22)
 	add_child(_steering_visual)
+
+
+## ظل بسيط تحت السيارة بدل الظلال الحية المكلفة على الهواتف الضعيفة.
+func _build_shadow() -> void:
+	var quad := QuadMesh.new()
+	quad.size = Vector2(body_size.x + 0.5, body_size.z + 0.5)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(0, 0, 0, 0.32)
+	quad.material = material
+	var shadow := MeshInstance3D.new()
+	shadow.name = "Shadow"
+	shadow.mesh = quad
+	shadow.rotation.x = -PI * 0.5
+	shadow.position = Vector3(0, 0.04, 0)
+	add_child(shadow)
 
 
 func _update_lamps() -> void:

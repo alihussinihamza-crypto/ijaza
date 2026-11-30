@@ -23,6 +23,7 @@ config/icon="res://assets/ui/icon.png"
 SaveSystem="*res://scripts/core/save_system.gd"
 ContentDB="*res://scripts/core/content_db.gd"
 Localization="*res://scripts/core/localization.gd"
+GameSettings="*res://scripts/core/game_settings.gd"
 UiTheme="*res://scripts/ui/ui_theme.gd"
 PerfHud="*res://scripts/ui/perf_hud.gd"
 

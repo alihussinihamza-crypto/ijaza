@@ -7,5 +7,9 @@
   "prefix": "test_",
   "suffix": ".gd",
   "should_exit": true,
-  "log_level": 1
+  "log_level": 1,
+  "failure_error_types": [
+    "gut",
+    "push_error"
+  ]
 }

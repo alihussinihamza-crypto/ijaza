@@ -38,13 +38,15 @@ func test_android_package_and_architectures() -> void:
 	assert_false(_option("architectures/x86_64", false))
 
 
-func test_android_build_requests_no_permissions() -> void:
+## الاهتزاز هو الإذن الوحيد المسموح: لا يسأل المستخدم ولا يمسّ بياناته.
+func test_android_build_requests_only_the_vibration_permission() -> void:
+	var granted: Array = []
 	for key in _preset.get_section_keys("preset.0.options"):
 		if key.begins_with(ANDROID_PERMISSION_PREFIX):
 			var value: Variant = _option(key)
-			var granted: bool = value == true or (value is PackedStringArray and not value.is_empty())
-			assert_false(granted, "%s must stay off" % key)
-	pass_test("no permission is switched on in the export preset")
+			if value == true or (value is PackedStringArray and not value.is_empty()):
+				granted.append(key)
+	assert_eq(granted, ["permissions/vibrate"])
 
 
 func test_dev_only_folders_are_excluded_from_the_build() -> void:

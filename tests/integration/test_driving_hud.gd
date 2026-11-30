@@ -1,0 +1,339 @@
+extends GutTest
+## واجهة القيادة وجلسة الساحة: اللمس المتعدد، فحص ما قبل الانطلاق، الركن، الأقماع، والإعدادات.
+
+const SESSION_SCENE := "res://scenes/world/driving_session.tscn"
+const Step := PreDriveChecklist.Step
+
+var _session: DrivingSession
+var _saved: Dictionary = {}
+
+
+func before_all() -> void:
+	for key: String in GameSettings.DEFAULTS:
+		_saved[key] = GameSettings.value(key)
+	# واجهة إطار الاختبارات نفسها تغطي جزءاً من الشاشة وتلتقط اللمس المحاكى، فتُخفى هنا.
+	_set_gut_layer_visible(false)
+
+
+func before_each() -> void:
+	for key: String in GameSettings.DEFAULTS:
+		SaveSystem.set_setting(key, GameSettings.DEFAULTS[key])
+	Localization.apply_locale("ar", false)
+	_session = load(SESSION_SCENE).instantiate()
+	add_child_autofree(_session)
+	await _frames(20)
+
+
+func after_each() -> void:
+	_release_all_touches()
+	get_tree().paused = false
+
+
+func after_all() -> void:
+	for key: String in _saved:
+		SaveSystem.set_setting(key, _saved[key])
+	_set_gut_layer_visible(true)
+
+
+func _set_gut_layer_visible(shown: bool) -> void:
+	var layer := get_tree().root.get_node_or_null("GutRunner/GutLayer") as CanvasLayer
+	if layer != null:
+		layer.visible = shown
+
+
+func _frames(count: int) -> void:
+	for i in count:
+		await get_tree().physics_frame
+
+
+var _touching: Dictionary = {}
+
+
+func _touch(index: int, at: Vector2, pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.position = _to_window(at)
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	if pressed:
+		_touching[index] = at
+	else:
+		_touching.erase(index)
+
+
+func _drag(index: int, to: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = index
+	event.position = _to_window(to)
+	event.relative = _to_window(to) - _to_window(_touching.get(index, to))
+	Input.parse_input_event(event)
+	_touching[index] = to
+
+
+## نافذة الاختبار بلا شاشة صغيرة جداً، فتُحوَّل مواضع اللوحة إلى بكسلات النافذة كما يرسلها الهاتف.
+func _to_window(canvas_position: Vector2) -> Vector2:
+	return get_viewport().get_final_transform() * canvas_position
+
+
+func _release_all_touches() -> void:
+	for index: int in _touching.keys():
+		_touch(index, _touching[index], false)
+
+
+func _center(control: Control) -> Vector2:
+	return control.global_position + control.size * 0.5
+
+
+func _hud() -> DrivingHud:
+	return _session.hud
+
+
+func test_three_fingers_work_at_once_on_wheel_pedal_and_signal() -> void:
+	var hud := _hud()
+	var wheel := hud._wheel
+	var rim_top := wheel.global_position + Vector2(wheel.size.x * 0.5, 16)
+	var rim_right := wheel.global_position + Vector2(wheel.size.x - 16, wheel.size.y * 0.5)
+	_touch(0, rim_top, true)
+	await _frames(2)
+	_drag(0, rim_right)
+	await _frames(2)
+	assert_lt(wheel.steer, -0.3, "dragging clockwise steers right")
+
+	_touch(1, hud._gas.global_position + Vector2(hud._gas.size.x * 0.5, 10), true)
+	await _frames(30)
+	assert_gt(_session.car.input.throttle, 0.8, "second finger presses the gas fully")
+	assert_lt(_session.car.input.steer, -0.3, "the wheel is still held by the first finger")
+
+	_touch(2, _center(hud._signal_left), true)
+	await _frames(2)
+	assert_eq(_session.car.controls.indicator, CarControls.Indicator.LEFT, "third finger works the indicator")
+	_touch(2, _center(hud._signal_left), false)
+
+	_touch(1, Vector2.ZERO, false)
+	_touch(0, rim_right, false)
+	await _frames(60)
+	assert_almost_eq(_session.car.input.throttle, 0.0, 0.01, "the pedal springs back")
+	assert_almost_eq(wheel.steer, 0.0, 0.05, "the wheel returns to centre")
+
+
+func test_pedal_pressure_follows_finger_height() -> void:
+	assert_eq(PedalControl.press_for(0.0, 200.0), 1.0, "top of the pedal is full pressure")
+	assert_almost_eq(PedalControl.press_for(100.0, 200.0), 0.5, 0.001)
+	assert_eq(PedalControl.press_for(195.0, 200.0), PedalControl.MIN_PRESS, "the bottom is a light press, never zero")
+	var brake := _hud()._brake
+	_touch(0, brake.global_position + Vector2(brake.size.x * 0.5, brake.size.y * 0.5), true)
+	await _frames(30)
+	assert_almost_eq(_session.car.input.brake, 0.5, 0.05)
+
+
+func test_a_touch_is_not_counted_twice_through_the_emulated_mouse() -> void:
+	var button := HudButton.new("HUD_ENGINE")
+	add_child_autofree(button)
+	watch_signals(button)
+	var emulated := InputEventMouseButton.new()
+	emulated.device = InputEvent.DEVICE_ID_EMULATION
+	emulated.button_index = MOUSE_BUTTON_LEFT
+	emulated.pressed = true
+	button._gui_input(emulated)
+	assert_signal_emit_count(button, "pressed", 0, "the emulated click is ignored")
+	var real := InputEventMouseButton.new()
+	real.button_index = MOUSE_BUTTON_LEFT
+	real.pressed = true
+	button._gui_input(real)
+	assert_signal_emit_count(button, "pressed", 1, "a real mouse click works on a computer")
+
+
+func test_horn_sounds_while_the_wheel_hub_is_held() -> void:
+	var wheel := _hud()._wheel
+	_touch(0, _center(wheel), true)
+	await _frames(2)
+	assert_true(_session.car.controls.horn)
+	assert_almost_eq(wheel.steer, 0.0, 0.001, "pressing the hub does not steer")
+	_touch(0, _center(wheel), false)
+	await _frames(2)
+	assert_false(_session.car.controls.horn)
+
+
+func test_steering_buttons_mode_replaces_the_wheel() -> void:
+	GameSettings.set_value("controls/steering_mode", "buttons")
+	await _frames(2)
+	var hud := _hud()
+	assert_false(hud._wheel.visible)
+	assert_true(hud._steer_left.visible)
+	_touch(0, _center(hud._steer_left), true)
+	await _frames(40)
+	assert_gt(_session.car.input.steer, 0.8, "holding the left button steers left")
+	_touch(0, _center(hud._steer_left), false)
+	await _frames(40)
+	assert_almost_eq(_session.car.input.steer, 0.0, 0.05)
+
+
+func test_left_handed_layout_swaps_sides_but_not_pedal_order() -> void:
+	var hud := _hud()
+	assert_lt(hud._wheel.position.x, hud._brake.position.x, "default: wheel on the left")
+	assert_lt(hud._brake.position.x, hud._gas.position.x, "brake is left of the gas")
+	GameSettings.set_value("controls/left_handed", true)
+	await _frames(2)
+	assert_gt(hud._wheel.position.x, hud._gas.position.x, "left-handed: wheel on the right")
+	assert_lt(hud._brake.position.x, hud._gas.position.x, "pedal order never flips")
+	assert_lt(hud._signal_left.position.x, hud._signal_right.position.x, "left indicator stays on the left")
+
+
+func test_layout_does_not_flip_with_language() -> void:
+	var hud := _hud()
+	var wheel_x := hud._wheel.position.x
+	var gas_x := hud._gas.position.x
+	var tile: HudButton = hud._dashboard._tiles["engine"]
+	var tile_x := tile.global_position.x
+	Localization.apply_locale("en", false)
+	await _frames(2)
+	assert_eq(hud._wheel.position.x, wheel_x)
+	assert_eq(hud._gas.position.x, gas_x)
+	assert_eq(tile.global_position.x, tile_x)
+	assert_gt(tile_x, hud._dashboard.global_position.x, "dashboard lights sit inside the dashboard")
+
+
+func test_full_pre_drive_check_in_order_is_reported_perfect() -> void:
+	var car := _session.car
+	var hud := _hud()
+	watch_signals(_session)
+	hud._toggle_adjust()
+	hud._toggle_adjust()
+	car.controls.toggle(&"seatbelt")
+	_session.toggle_engine()
+	assert_true(car.drivetrain.engine_running, "starts in P")
+	await _frames(int(DashboardLogic.BULB_CHECK_S * 60) + 10)
+	car.controls.toggle_indicator(CarControls.Indicator.LEFT)
+	await _frames(2)
+	_touch(0, _center(hud._mirror_views[MirrorSystem.Mirror.LEFT]), true)
+	await _frames(2)
+	_touch(0, Vector2.ZERO, false)
+	car.controls.toggle(&"handbrake")
+	hud._on_gear(Drivetrain.Selector.DRIVE)
+	await _frames(240)
+	assert_true(_session.checklist.is_finished, "the car has moved off")
+	assert_true(_session.checklist.result.perfect)
+	assert_signal_emitted_with_parameters(_session, "toast", [tr("TOAST_CHECK_PERFECT")])
+
+
+func test_moving_off_without_the_belt_is_reported() -> void:
+	var car := _session.car
+	_session.toggle_engine()
+	car.controls.toggle(&"handbrake")
+	_hud()._on_gear(Drivetrain.Selector.DRIVE)
+	await _frames(240)
+	var result := _session.checklist.result
+	assert_false(result.perfect)
+	assert_has(result.missed, Step.SEATBELT)
+	assert_has(result.missed, Step.SIGNAL)
+	assert_true(DashboardLogic.compute(car.dashboard_state())["seatbelt"], "belt warning is lit")
+
+
+func test_selecting_drive_while_reversing_is_refused_with_a_hint() -> void:
+	var car := _session.car
+	watch_signals(_hud())
+	_session.toggle_engine()
+	car.controls.handbrake = false
+	_hud()._on_gear(Drivetrain.Selector.REVERSE)
+	car.linear_velocity = -car.global_basis.z * 4.0
+	await _frames(3)
+	_hud()._on_gear(Drivetrain.Selector.PARK)
+	assert_eq(car.drivetrain.selector, Drivetrain.Selector.REVERSE, "P is refused while moving")
+	assert_true(_hud()._toast_panel.visible)
+	assert_eq(_hud()._toast_label.text, tr("HINT_STOP_BEFORE_PARK"))
+
+
+func test_parking_inside_a_bay_is_recognised() -> void:
+	var car := _session.car
+	for bay: Dictionary in _session.yard.bays():
+		car.reset_to(TrainingYard.pose_at(bay.center, bay.heading_deg, 0.05))
+		await _frames(60)
+		assert_eq(_session.parked_bay, bay.id, "%s is recognised with the handbrake on" % bay.id)
+	car.reset_to(_session.yard.spawn_pose)
+	await _frames(30)
+	assert_eq(_session.parked_bay, "", "the lane is not a parking bay")
+
+
+func test_hitting_a_cone_knocks_it_over_and_is_counted() -> void:
+	var car := _session.car
+	var slalom: Array = []
+	for group: Dictionary in _session.yard.layout.cone_groups:
+		if group.id == "slalom":
+			slalom = group.positions
+	var cone: Array = slalom[0]
+	car.reset_to(TrainingYard.pose_at([cone[0], cone[1] - 6.0], 0.0, 0.05))
+	car.controls.handbrake = false
+	car.drivetrain.selector = Drivetrain.Selector.NEUTRAL
+	await _frames(20)
+	car.linear_velocity = car.global_basis.z * 8.0
+	await _frames(90)
+	assert_gt(_session.yard.cones.knocked_count(), 0)
+	_session.restart()
+	await _frames(5)
+	assert_eq(_session.yard.cones.knocked_count(), 0, "restart stands the cones back up")
+	assert_false(_session.checklist.is_finished)
+
+
+func test_camera_modes_cycle_and_top_view_switches_mirrors_off() -> void:
+	var rig := _session.rig
+	var seen: Array = []
+	for i in CameraRig.Mode.size():
+		seen.append(rig.mode)
+		if rig.mode == CameraRig.Mode.TOP:
+			assert_false(_session.mirrors.enabled, "no mirrors from above")
+			assert_false(_hud()._mirror_views[MirrorSystem.Mirror.CENTER].visible)
+		else:
+			assert_true(_session.mirrors.enabled)
+		rig.cycle_mode()
+		await _frames(2)
+	assert_eq(seen.size(), 4)
+	assert_eq(rig.mode, seen[0], "cycles back to the first view")
+
+
+func test_mirror_setting_limits_how_many_mirrors_render() -> void:
+	var mirrors := _session.mirrors
+	assert_true(mirrors.is_active(MirrorSystem.Mirror.LEFT))
+	GameSettings.set_value("graphics/mirrors", 1)
+	assert_false(mirrors.is_active(MirrorSystem.Mirror.LEFT))
+	assert_true(mirrors.is_active(MirrorSystem.Mirror.CENTER))
+	GameSettings.set_value("graphics/mirrors", 0)
+	assert_false(mirrors.is_active(MirrorSystem.Mirror.CENTER))
+
+
+func test_wet_surface_setting_reaches_the_car() -> void:
+	var dry := _session.car.surface_friction
+	GameSettings.set_value("game/surface", "wet_asphalt")
+	assert_lt(_session.car.surface_friction, dry)
+	assert_eq(_session.car.surface_friction, ContentDB.get_doc("physics").surfaces.wet_asphalt.friction)
+
+
+func test_pause_freezes_the_car_and_resume_releases_it() -> void:
+	var hud := _hud()
+	hud._open_pause()
+	assert_true(get_tree().paused)
+	assert_true(hud._pause_menu.visible)
+	hud._close_pause()
+	assert_false(get_tree().paused)
+
+
+func test_warning_light_card_shows_meaning_and_action() -> void:
+	var hud := _hud()
+	hud._open_card("oil")
+	var record := ContentDB.find_record("dashboard_lights", "oil")
+	assert_true(hud._card.visible)
+	assert_true(get_tree().paused, "the game waits while the card is read")
+	assert_eq(hud._card_labels["meaning"].text, record.meaning.ar)
+	assert_eq(hud._card_labels["action"].text, record.action.ar)
+	hud._close_card()
+	assert_false(get_tree().paused)
+
+
+func test_manual_car_shows_a_clutch_and_numbered_gears() -> void:
+	SaveSystem.set_setting("game/vehicle", "sedan_manual")
+	var manual: DrivingSession = load(SESSION_SCENE).instantiate()
+	add_child_autofree(manual)
+	await _frames(10)
+	assert_true(manual.hud._clutch.visible)
+	assert_true(manual.hud._gear_buttons.has("5"))
+	assert_false(manual.hud._gear_buttons.has("P"))
+	assert_lt(manual.hud._clutch.position.x, manual.hud._brake.position.x, "clutch is left of the brake")

@@ -7,6 +7,8 @@ const NOTICE_KEYS: PackedStringArray = [
 	"NOTICE_TRAINING", "NOTICE_UNOFFICIAL", "NOTICE_LAW_CHANGES",
 ]
 
+const DRIVING_SCENE := "res://scenes/world/driving_session.tscn"
+
 var _margin: MarginContainer
 var _version_label: Label
 
@@ -48,6 +50,13 @@ func _build() -> void:
 	column.add_child(body)
 	body.add_child(_build_about_card())
 	body.add_child(_build_notices_card())
+
+	var start := Button.new()
+	start.text = "MENU_START_YARD"
+	start.custom_minimum_size = Vector2(0, UiTheme.TOUCH_MIN)
+	start.add_theme_font_size_override("font_size", UiTheme.SIZE_HEADING)
+	start.pressed.connect(_on_start_pressed)
+	column.add_child(start)
 
 	column.add_child(_build_footer())
 
@@ -214,6 +223,10 @@ func _apply_safe_area() -> void:
 	for side: String in margins:
 		_margin.add_theme_constant_override(
 			"margin_" + side, int(margins[side]) + UiTheme.SCREEN_PADDING)
+
+
+func _on_start_pressed() -> void:
+	get_tree().change_scene_to_file(DRIVING_SCENE)
 
 
 func _on_language_pressed() -> void:

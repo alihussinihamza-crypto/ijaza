@@ -56,6 +56,27 @@ func add_flat_quad(transform: Transform3D, size: Vector2, color: Color) -> void:
 	_quad(transform, Vector3(-hx, 0, -hz), Vector3(-hx, 0, hz), Vector3(hx, 0, hz), Vector3(hx, 0, -hz), Vector3.UP, color)
 
 
+## مضلّع محدّب أفقي وجهه للأعلى. النقاط (x, z) محلية ومرتبة مع عقارب الساعة عند النظر من الأعلى.
+func add_flat_polygon(transform: Transform3D, points: PackedVector2Array, color: Color) -> void:
+	for i in range(1, points.size() - 1):
+		_triangle(transform,
+			Vector3(points[0].x, 0, points[0].y), Vector3(points[i].x, 0, points[i].y),
+			Vector3(points[i + 1].x, 0, points[i + 1].y), Vector3.UP, color)
+
+
+## خط مرسوم على الأرض بين نقطتين في المستوى الأفقي.
+func add_ground_line(from: Vector2, to: Vector2, width: float, height: float, color: Color) -> void:
+	var along := to - from
+	var length := along.length()
+	if length < 0.001:
+		return
+	var heading := atan2(along.x, along.y)
+	var center := (from + to) * 0.5
+	add_flat_quad(
+		Transform3D(Basis(Vector3.UP, heading), Vector3(center.x, height, center.y)),
+		Vector2(width, length + width), color)
+
+
 ## أسطوانة محورها Y المحلي.
 func add_cylinder(transform: Transform3D, radius: float, height: float, segments: int, color: Color, top_radius: float = -1.0) -> void:
 	if top_radius < 0.0:

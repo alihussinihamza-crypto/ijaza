@@ -29,3 +29,83 @@ CHECK_WARNING_LIGHTS,افحص أضواء التحذير,Check the warning lights
 CHECK_SIGNAL,أعطِ إشارة,Signal
 CHECK_MIRROR,انظر في المرآة,Check your mirror
 CHECK_HANDBRAKE,حرّر فرامل اليد,Release the parking brake
+MENU_START_YARD,ابدأ القيادة — ساحة التدريب,Start driving — Training yard
+HUD_ENGINE,محرك,Engine
+HUD_SEATBELT,حزام,Belt
+HUD_SWITCHES,مفاتيح,Switches
+HUD_HANDBRAKE,فرامل يد,Handbrake
+HUD_LIGHTS,المصابيح,Lights
+HUD_HIGH_BEAM,ضوء عالٍ,High beam
+HUD_WIPERS,الماسحات,Wipers
+HUD_DEFOG,مزيل الضباب,Defog
+HUD_CABIN_LIGHT,إنارة المقصورة,Cabin light
+HUD_WINDOW,النافذة,Window
+HUD_ADJUST,ضبط المقعد والمرايا,Seat and mirrors
+HUD_HORN,منبّه,Horn
+HUD_LOOK_LEFT,نظرة يسار,Look left
+HUD_LOOK_RIGHT,نظرة يمين,Look right
+HUD_CAMERA,كاميرا,Camera
+HUD_PAUSE,إيقاف,Pause
+HUD_GAS,وقود,Gas
+HUD_BRAKE,فرامل,Brake
+HUD_CLUTCH,قابض,Clutch
+HUD_FUEL,وقود,Fuel
+HUD_TEMP,حرارة,Temp
+HUD_RPM,دورة ×1000,rpm ×1000
+UNIT_KMH,كم/س,km/h
+LIGHTS_OFF,مطفأة,Off
+LIGHTS_PARKING,صغيرة,Parking
+LIGHTS_LOW,واطئة,Low beam
+WIPERS_OFF,مطفأة,Off
+WIPERS_SLOW,بطيئة,Slow
+WIPERS_FAST,سريعة,Fast
+STATE_ON,يعمل,On
+STATE_OFF,مطفأ,Off
+STATE_OPEN,مفتوحة,Open
+STATE_CLOSED,مغلقة,Closed
+HINT_START_NEEDS_PARK,ضع الناقل على P أو N قبل التشغيل,Select P or N before starting
+HINT_START_NEEDS_CLUTCH,اضغط القابض قبل التشغيل,Press the clutch before starting
+HINT_NO_FUEL,نفد الوقود,Out of fuel
+HINT_STOP_BEFORE_PARK,توقف تماماً قبل وضع P,Stop completely before selecting P
+HINT_STOP_BEFORE_REVERSE,توقف قبل الرجوع إلى الخلف,Stop before selecting reverse
+HINT_STOP_BEFORE_DRIVE,توقف قبل وضع D,Stop before selecting D
+HINT_PRESS_CLUTCH,اضغط القابض لتغيير السرعة,Press the clutch to change gear
+HINT_STOP_BEFORE_ENGINE_OFF,توقف قبل إطفاء المحرك,Stop before switching the engine off
+HINT_HIGH_BEAM_NEEDS_LOW,شغّل الضوء الواطئ أولاً,Switch on low beam first
+HINT_ENGINE_OFF,المحرك مطفأ. شغّله أولاً,The engine is off. Start it first
+HINT_STALLED,انطفأ المحرك. اضغط القابض وشغّله من جديد,The engine stalled. Press the clutch and start again
+HINT_HANDBRAKE_ON,فرامل اليد مسحوبة,The parking brake is on
+TOAST_CONE,سقط قمع. المجموع: %d,Cone knocked over. Total: %d
+TOAST_CRASH,اصطدام بسرعة %d كم/س,Collision at %d km/h
+TOAST_PARKED,ركن صحيح: %s,Parked correctly: %s
+TOAST_CHECK_RESULT,أكملت %d من %d قبل التحرك,You completed %d of %d before moving off
+TOAST_CHECK_PERFECT,فحص كامل وبالترتيب الصحيح,"Full check, in the right order"
+YARD_CONES,أقماع ساقطة: %d,Cones down: %d
+PAUSE_TITLE,إيقاف مؤقت,Paused
+PAUSE_RESUME,متابعة,Resume
+PAUSE_RESTART,إعادة من البداية,Restart
+PAUSE_EXIT,القائمة الرئيسية,Main menu
+SETTING_STEERING,التوجيه,Steering
+STEERING_WHEEL,مقود,Wheel
+STEERING_TILT,إمالة الهاتف,Tilt the phone
+STEERING_BUTTONS,أزرار,Buttons
+SETTING_SENSITIVITY,حساسية المقود,Steering sensitivity
+LEVEL_LOW,منخفضة,Low
+LEVEL_MEDIUM,متوسطة,Medium
+LEVEL_HIGH,عالية,High
+SETTING_LEFT_HANDED,وضع الأعسر,Left-handed layout
+SETTING_VIBRATION,الاهتزاز,Vibration
+SETTING_MIRRORS,المرايا,Mirrors
+MIRRORS_ALL,ثلاث مرايا,All three
+MIRRORS_ONE,الوسطى فقط,Centre only
+MIRRORS_NONE,بلا مرايا,None
+SETTING_RESOLUTION,دقة العرض,3D resolution
+SETTING_VEHICLE,السيارة,Car
+SETTING_SURFACE,سطح الطريق,Road surface
+CARD_MEANING,ماذا يعني؟,What does it mean?
+CARD_ACTION,ماذا أفعل؟,What should I do?
+CARD_CLOSE,إغلاق,Close
+ADJUST_HINT,اسحب على أي مرآة لتغيير اتجاهها,Drag on a mirror to change its angle
+ADJUST_SEAT_UP,المقعد أعلى,Seat up
+ADJUST_SEAT_DOWN,المقعد أسفل,Seat down
+ADJUST_DONE,تم,Done

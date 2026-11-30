@@ -20,6 +20,7 @@ var _budget: Dictionary = {}
 var _labels: Dictionary = {}
 var _accumulated := 0.0
 var _expanded := true
+var _panel: PanelContainer
 
 
 func _ready() -> void:
@@ -53,17 +54,34 @@ func sample() -> Dictionary:
 		viewport_rid,
 		RenderingServer.VIEWPORT_RENDER_INFO_TYPE_CANVAS,
 		RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
-	var world_draw_calls := RenderingServer.get_rendering_info(
+	# المجموع يشمل نداءات الواجهة ثنائية الأبعاد، فلا تُجمع معه مرة ثانية.
+	var total_draw_calls := RenderingServer.get_rendering_info(
 		RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 	return {
 		"fps": Engine.get_frames_per_second(),
-		"draw_calls": world_draw_calls + canvas_draw_calls,
+		"draw_calls": maxi(total_draw_calls, canvas_draw_calls),
 		"primitives": RenderingServer.get_rendering_info(
 			RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 		"texture_mem_mb": RenderingServer.get_rendering_info(
 			RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / BYTES_PER_MB,
 		"static_mem_mb": OS.get_static_memory_usage() / BYTES_PER_MB,
 	}
+
+
+## في مشاهد القيادة ينتقل العدّاد إلى أعلى اليسار مطوياً، حتى لا يغطي المرايا. اللمس عليه يفتحه.
+func set_compact(compact: bool) -> void:
+	if _panel == null:
+		return
+	_expanded = not compact
+	if compact:
+		_panel.layout_direction = Control.LAYOUT_DIRECTION_LTR
+		_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 8)
+		_panel.position.y += 70.0
+	else:
+		_panel.layout_direction = Control.LAYOUT_DIRECTION_INHERITED
+		_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 8)
+	_refresh()
+	_panel.reset_size()
 
 
 ## هل القيمة خارج حدّ الميزانية؟
@@ -75,6 +93,7 @@ static func is_over_budget(value: float, limit: Variant, higher_is_better: bool)
 
 func _build() -> void:
 	var panel := PanelContainer.new()
+	_panel = panel
 	# السمة لا تنتقل عبر CanvasLayer، فتُسنَد هنا صراحةً ليُستخدم خط اللعبة.
 	panel.theme = get_tree().root.theme
 	# أعلى الوسط: منطقة فارغة في الاتجاهين العربي والإنجليزي.
@@ -139,3 +158,4 @@ func _on_panel_input(event: InputEvent) -> void:
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		_expanded = not _expanded
 		_refresh()
+		_panel.reset_size()

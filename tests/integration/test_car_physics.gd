@@ -41,10 +41,7 @@ func _frames(count: int) -> void:
 
 
 func _set_friction(car: PlayerCar, surface: String) -> void:
-	car.surface_friction = _physics.surfaces[surface].friction
-	for child in car.get_children():
-		if child is VehicleWheel3D:
-			child.wheel_friction_slip = car.surface_friction
+	car.set_surface_friction(_physics.surfaces[surface].friction)
 
 
 ## يسرّع السيارة فوراً إلى السرعة المطلوبة، يضغط الفرامل للآخر، ويعيد مسافة التوقف بالمتر.
