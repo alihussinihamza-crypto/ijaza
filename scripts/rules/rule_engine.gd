@@ -9,6 +9,9 @@ signal note(note_id: String)
 signal hint(hint_id: String)
 
 const KMH := 3.6
+## عرض الاقتراب من خط التوقف، وحدّ «في المسار نفسه» لمركبة خلفك.
+const APPROACH_LATERAL := 3.4
+const SAME_LANE_M := 1.2
 const CROSSING_ACROSS_MARGIN := 0.5
 
 var params: Dictionary = {}
@@ -25,6 +28,8 @@ var _approach_signals: Dictionary = {}
 var _approach_min_speed := INF
 var _approach_mirror := false
 var _speeding_time := 0.0
+var _arm_limit := 0.0
+var _rest_since := -INF
 var _speeding_reported := false
 var _reckless_time := 0.0
 var _reckless_reported := false
@@ -85,6 +90,10 @@ func forget_position() -> void:
 
 
 func observe(o: DrivingObservation) -> void:
+	if o.speed() > 0.5:
+		_rest_since = INF
+	elif o.speed() < 0.2 and _rest_since == INF:
+		_rest_since = o.time
 	if o.speed() > 2.8:
 		_has_driven = true
 	if o.indicator == -1 or o.hazards:
@@ -147,7 +156,8 @@ func _moving_forward_on(o: DrivingObservation, lane: LaneSegment) -> bool:
 
 func _check_junction_approach(o: DrivingObservation) -> void:
 	var lane := o.lane
-	var approaching := lane != null and lane.kind == LaneSegment.Kind.ARM_IN and o.lane_lateral < 2.0
+	# حتى حافة الإسفلت: من يلتزم اليمين داخل شريط الوقوف ما زال يقترب من الخط نفسه.
+	var approaching := lane != null and lane.kind == LaneSegment.Kind.ARM_IN and o.lane_lateral < APPROACH_LATERAL
 	if approaching and _same_approach(lane):
 		var front := o.front_s()
 		var to_line := lane.stop_s - front
@@ -245,14 +255,18 @@ func _left_junction(o: DrivingObservation, from: LaneSegment, to: LaneSegment) -
 func _check_speed(o: DrivingObservation) -> void:
 	var limit := 0.0
 	if o.lane != null and o.lane_lateral < 4.0:
-		limit = o.lane.posted_limit * KMH
+		# داخل صندوق التقاطع أقرب مسار قد يكون وصلة من شارع آخر بحدّ آخر:
+		# الحد هناك حدّ الشارع الذي جاءت منه السيارة.
+		if o.lane.kind != LaneSegment.Kind.CONNECTOR or _arm_limit <= 0.0:
+			_arm_limit = o.lane.posted_limit
+		limit = _arm_limit * KMH
 	var over := o.speed() * KMH - limit if limit > 0.0 else -1.0
 	if over > _p("speeding", "tolerance_kmh", 5.0):
 		_under_limit_time = 0.0
-		if not _speeding_reported:
+		_speeding_time += o.delta
+		if not _speeding_reported and _speeding_time >= _np("over_speed_limit", "sustain_s", 0.7):
 			# المدرّب ينبّه أولاً: للسائق مهلة ليخفّف قبل أن تصير مخالفة.
 			_note("over_speed_limit", o)
-		_speeding_time += o.delta
 		if _speeding_time >= _p("speeding", "sustain_s", 2.0) and not _speeding_reported:
 			_speeding_reported = true
 			_emit("speeding", o, {"speed_kmh": o.speed() * KMH, "limit_kmh": limit})
@@ -342,12 +356,18 @@ func _check_parking(o: DrivingObservation) -> void:
 		_excused = true
 	elif _excused and o.position.distance_to(_excused_at) > _p("illegal_parking", "excused_within_m", 3.0):
 		_excused = false
-	if not o.parked():
-		if _parked_time >= _p("moving_off_unsafely", "parked_s", 3.0) and o.speed() > 1.0:
-			_moved_off(o)
+	if not o.parked_on_purpose():
 		if o.speed() > 0.5:
+			# لحظة التحرك من الوقوف: هل قطع الطريق على قادم من الخلف؟
+			if _parked_time >= _p("moving_off_unsafely", "parked_s", 3.0) and _has_driven:
+				_moved_off(o)
 			_parked_time = 0.0
 			_parking_judged = false
+		return
+	if not _parking_judged and o.lane != null and o.lane_lateral <= _p("illegal_parking", "lane_lateral_m", 1.5) and _waiting_in_traffic(o):
+		# ينتظر إشارة حمراء أو دوره أو صفاً أمامه: سحب فرامل اليد أو وضع P هنا ليس وقوفاً ممنوعاً.
+		# المهلة تبدأ حين يزول السبب.
+		_parked_time = 0.0
 		return
 	_parked_time += o.delta
 	if _excused or not _has_driven:
@@ -360,7 +380,9 @@ func _check_parking(o: DrivingObservation) -> void:
 		return
 	var near_road := not o.network.locate(o.position, 6.0).is_empty()
 	var pulled_over := o.time - _last_moving_time < 12.0 + _parked_time
-	if near_road and pulled_over and o.time - _parked_time - _last_right_signal > _p("no_signal", "before_stop_s", 5.0):
+	# الإشارة تُحسب إلى لحظة وقوف السيارة، لا إلى لحظة سحب فرامل اليد: المؤشر ينطفئ وحده بعد الانعطاف إلى اليمين.
+	var rested := _rest_since if _rest_since != INF else o.time - _parked_time
+	if near_road and pulled_over and rested - _last_right_signal > _p("no_signal", "before_stop_s", 5.0):
 		_emit("no_signal", o, {"turn": -1})
 	var cell := o.network.cell_at(o.position)
 	var tile: Dictionary = o.network.tiles.get(cell, {})
@@ -391,6 +413,7 @@ func _moved_off(o: DrivingObservation) -> void:
 		var behind := offset.dot(back)
 		var closing := (other.velocity as Vector2).dot(o.heading)
 		if behind > 1.0 and behind < _p("moving_off_unsafely", "behind_m", 25.0) \
+				and absf(offset.dot(side)) > SAME_LANE_M \
 				and absf(offset.dot(side)) < _p("moving_off_unsafely", "side_m", 3.5) \
 				and closing > _p("moving_off_unsafely", "approach_speed_ms", 3.0):
 			_emit("moving_off_unsafely", o)
@@ -515,17 +538,20 @@ func _check_congestion(o: DrivingObservation) -> void:
 
 
 ## سبب مشروع للوقوف في المسار: إشارة غير خضراء، مركبة أو ماشٍ أمامك.
-func _has_cause_to_wait(o: DrivingObservation) -> bool:
+## واقف لأن السير يوقفه: إشارة غير خضراء، أو عند خط التوقف ينتظر دوره، أو خلف مركبة أو ماشٍ.
+## أضيق من _has_cause_to_wait: الوقوف بعيداً عن الخط في شارع بلا إشارة ليس انتظاراً.
+func _waiting_in_traffic(o: DrivingObservation) -> bool:
 	var lane := o.lane
 	if lane.kind == LaneSegment.Kind.ARM_IN and lane.junction != null:
-		if lane.junction.lights != null and lane.junction.lights.state_for(lane.arm) != SignalController.State.GREEN:
+		if lane.junction.lights != null:
+			if lane.junction.lights.state_for(lane.arm) != SignalController.State.GREEN:
+				return true
+		elif lane.stop_s - o.front_s() < _p("illegal_parking", "waiting_at_line_m", 10.0) and (lane.is_minor or o.indicator != 0):
 			return true
-		if lane.is_minor:
-			# الفرعي ينتظر خلوّ الرئيسي.
-			return true
-		if o.indicator != 0:
-			# ينتظر فجوة لينعطف وإشارته تعمل.
-			return true
+	return _blocked_ahead(o)
+
+
+func _blocked_ahead(o: DrivingObservation) -> bool:
 	var side := Vector2(-o.heading.y, o.heading.x)
 	for other: Dictionary in o.vehicles:
 		var offset: Vector2 = (other.position as Vector2) - o.position
@@ -537,6 +563,20 @@ func _has_cause_to_wait(o: DrivingObservation) -> bool:
 		if offset.dot(o.heading) > 0.0 and offset.length() < 12.0:
 			return true
 	return false
+
+
+func _has_cause_to_wait(o: DrivingObservation) -> bool:
+	var lane := o.lane
+	if lane.kind == LaneSegment.Kind.ARM_IN and lane.junction != null:
+		if lane.junction.lights != null and lane.junction.lights.state_for(lane.arm) != SignalController.State.GREEN:
+			return true
+		if lane.is_minor:
+			# الفرعي ينتظر خلوّ الرئيسي.
+			return true
+		if o.indicator != 0:
+			# ينتظر فجوة لينعطف وإشارته تعمل.
+			return true
+	return _blocked_ahead(o)
 
 
 # ---------------------------------------------------------------------------

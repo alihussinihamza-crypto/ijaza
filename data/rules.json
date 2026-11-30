@@ -151,12 +151,13 @@
   ],
   "hints": [
     {"id": "stop_line_ahead", "text": {"ar": "أمامك شارع رئيسي: خفّف وقف عند الخط، وانظر يساراً ويميناً قبل أن تدخل.", "en": "Main road ahead: slow down, stop at the line and look both ways before you enter."}},
-    {"id": "red_light_ahead", "text": {"ar": "الإشارة حمراء: خفّف وقف قبل خط التوقف.", "en": "The light is red: slow down and stop before the line."}}
+    {"id": "red_light_ahead", "text": {"ar": "الإشارة حمراء: خفّف وقف قبل خط التوقف.", "en": "The light is red: slow down and stop before the line."}},
+    {"id": "map_edge_ahead", "text": {"ar": "أمامك نهاية منطقة القيادة: خفّف واستدر من الفتحة وعُد.", "en": "The driving area ends ahead: slow down, turn round at the gap and come back."}}
   ],
   "notes": [
     {"id": "on_sidewalk", "unit": 4, "params": {"sustain_s": 0.8, "cooldown_s": 12.0},
       "text": {"ar": "خرجت عن الطريق إلى الرصيف. الرصيف للمشاة: عُد إلى مسارك.", "en": "You have left the road for the pavement. The pavement is for pedestrians: get back in your lane."}},
-    {"id": "over_speed_limit", "unit": 6, "params": {"cooldown_s": 10.0},
+    {"id": "over_speed_limit", "unit": 6, "params": {"cooldown_s": 10.0, "sustain_s": 0.7},
       "text": {"ar": "تجاوزت حد السرعة. خفّف الآن قبل أن تُسجَّل مخالفة.", "en": "You are over the speed limit. Slow down now before it becomes a violation."}},
     {"id": "tailgating", "unit": 6, "params": {"time_gap_s": 0.8, "min_speed_ms": 5.5, "sustain_s": 2.0, "cooldown_s": 30.0},
       "text": {"ar": "اترك مسافة أمان: ثانيتان على الأقل بينك وبين المركبة التي أمامك.", "en": "Leave a safe gap: at least two seconds behind the vehicle in front."}},

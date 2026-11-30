@@ -26,6 +26,7 @@ const STOPPED_SPEED := 0.3
 const STOPPED_FOR_S := 1.0
 ## بعد التوقف: الابتعاد هذه المسافة هروب.
 const LEAVE_DISTANCE := 6.0
+const STANDING_ORDER_M := 3.0
 
 var state: State = State.IDLE
 ## معرّفات القواعد التي أُوقف اللاعب بسببها، بلا تكرار.
@@ -137,9 +138,13 @@ func step(delta: float, context: Dictionary) -> void:
 				_walk += delta
 			if _walk >= officer_walk_s:
 				_on_officer_arrived(context)
-		State.TALKING, State.CARD, State.CLOSING:
+		State.TALKING, State.CARD:
 			if position.distance_to(stop_position) > LEAVE_DISTANCE:
 				_flee()
+		State.CLOSING:
+			# انتهت المحاسبة ورجل المرور يودّع: من تحرك دون أن يضغط الزر لم يهرب.
+			if position.distance_to(stop_position) > LEAVE_DISTANCE:
+				advance()
 
 
 ## اللاعب أنهى السطر الحالي (ضغط الزر تحته). سطر الزجاج لا يمرّ حتى يُنزَل الزجاج.
@@ -179,9 +184,11 @@ func reset() -> void:
 
 func _on_pulled_over(context: Dictionary) -> void:
 	stop_position = context.get("position", Vector2.ZERO)
-	if not _signalled:
+	# من جاءه الأمر وهو واقف أصلاً (عند إشارة مثلاً) لم يُتح له أن يؤشر ويتنحى: لا يُلام على ذلك.
+	var had_a_chance := distance_ordered > STANDING_ORDER_M
+	if not _signalled and had_a_chance:
 		notes.append("pull_over_no_signal")
-	if bool(context.get("in_lane", false)):
+	if bool(context.get("in_lane", false)) and had_a_chance:
 		notes.append("pull_over_in_lane")
 	state = State.OFFICER_WALKING
 	_walk = 0.0

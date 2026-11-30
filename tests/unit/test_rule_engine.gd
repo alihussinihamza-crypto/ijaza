@@ -105,9 +105,11 @@ func test_green_yellow_and_stopping_at_the_line_are_not_violations() -> void:
 
 func test_speeding_is_warned_first_and_detected_after_four_seconds_over_the_limit() -> void:
 	var lane := _lane(2, 0, "w", "in", 0)
-	_hold(_on(lane, 5.0, 70.0 * KMH), 0.2)
-	assert_eq(_engine.notes, ["over_speed_limit"] as Array[String], "the instructor warns at once")
-	_hold(_on(lane, 5.0, 70.0 * KMH), 3.3)
+	_hold(_on(lane, 5.0, 70.0 * KMH), 0.3)
+	assert_eq(_engine.notes, [] as Array[String], "a blink over the limit is not remarked on")
+	_hold(_on(lane, 5.0, 70.0 * KMH), 0.6)
+	assert_eq(_engine.notes, ["over_speed_limit"] as Array[String], "the instructor warns within a second")
+	_hold(_on(lane, 5.0, 70.0 * KMH), 2.6)
 	assert_eq(_count("speeding"), 0, "three and a half seconds: still time to slow down")
 	_hold(_on(lane, 5.0, 70.0 * KMH), 1.0)
 	assert_eq(_count("speeding"), 1, "70 on a 60 road")
@@ -335,10 +337,40 @@ func test_parking_on_a_crossing_or_inside_a_junction_is_detected() -> void:
 
 
 func test_parking_in_the_lane_close_to_a_junction_is_its_own_violation() -> void:
-	var lane := _lane(2, 3, "n", "in")
+	var lane := _lane(2, 3, "w", "in", 1)
+	assert_eq(_lights().state_for("w"), SignalController.State.GREEN)
 	_park(_on(lane, lane.length - 12.0))
 	assert_eq(_count("stopping_right_of_junction"), 1)
 	assert_eq(_count("illegal_parking"), 0)
+
+
+func test_pulling_the_handbrake_while_waiting_at_a_red_light_is_not_parking() -> void:
+	var lane := _lane(2, 3, "n", "in")
+	assert_eq(_lights().state_for("n"), SignalController.State.RED)
+	_park(_on(lane, lane.stop_s - 2.5))
+	assert_eq(_engine.detected, [] as Array[String], "handbrake or P at a red light is how a learner rests his foot")
+	# الإشارة تخضرّ وهو ما زال واقفاً: الآن يُحكم على وقوفه.
+	while _lights().state_for("n") != SignalController.State.GREEN:
+		_lights().advance(0.1)
+	_park(_on(lane, lane.stop_s - 2.5))
+	assert_gt(_engine.detected.size(), 0, "staying parked on green is judged")
+
+
+func test_a_stalled_engine_is_not_parking() -> void:
+	var lane := _lane(2, 3, "w", "in", 1)
+	var o := _on(lane, lane.length - 12.0)
+	o.engine_running = false
+	_engine._has_driven = true
+	_hold(o, 8.0)
+	assert_eq(_engine.detected, [] as Array[String])
+
+
+func test_the_limit_inside_a_junction_is_the_limit_of_the_road_you_came_from() -> void:
+	# على الرئيسي بسرعة 55 والحد 60، ثم داخل الصندوق أقرب مسار وصلة من الفرعي (حدّها 30).
+	_hold(_on(_lane(2, 3, "w", "in", 1), 10.0, 55.0 * KMH), 0.5)
+	_hold(_on(_connector(2, 3, "n", "s"), 5.0, 55.0 * KMH), 2.0)
+	assert_eq(_engine.notes, [] as Array[String], "crossing a junction on the main road is not speeding")
+
 
 
 # --- المشاة -------------------------------------------------------------------

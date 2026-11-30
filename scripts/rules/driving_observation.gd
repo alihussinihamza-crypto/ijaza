@@ -51,5 +51,10 @@ func parked() -> bool:
 	return speed() < 0.2 and (handbrake or in_park or not engine_running)
 
 
+## أوقفها السائق بقراره: فرامل اليد أو وضع P. محرك انطفأ وحده ليس وقوفاً.
+func parked_on_purpose() -> bool:
+	return speed() < 0.2 and (handbrake or in_park)
+
+
 func front_s() -> float:
 	return lane_s + car_length * 0.5

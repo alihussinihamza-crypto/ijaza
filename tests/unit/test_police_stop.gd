@@ -79,6 +79,35 @@ func test_the_officer_does_not_get_out_until_the_patrol_has_parked() -> void:
 	assert_eq(_stop.state, PoliceStop.State.TALKING)
 
 
+func test_driving_off_after_the_farewell_is_not_fleeing() -> void:
+	_stop.order(["speeding"])
+	var good := {"right_signal": true, "handbrake": true, "window_open": true}
+	var x := _pull_over(good)
+	_wait_for_officer(x, good)
+	_stop.advance()
+	_stop.advance()
+	_stop.advance()
+	assert_eq(_stop.state, PoliceStop.State.CARD)
+	_stop.close_card(false)
+	assert_eq(_stop.state, PoliceStop.State.CLOSING)
+	# لم يضغط زر الشكر، وتحرك.
+	for i in 30:
+		x += 5.0 * STEP
+		_stop.step(STEP, _context(5.0, x, good))
+	assert_false(_events.has("fled"), "he was already let go")
+	assert_has(_events, PoliceStop.OUTCOME_RELEASED)
+	assert_eq(_stop.state, PoliceStop.State.IDLE)
+
+
+func test_an_order_received_while_standing_brings_no_remarks_about_pulling_over() -> void:
+	_stop.order(["speeding"])
+	# واقف عند إشارة حمراء في مساره حين جاءه الأمر.
+	for i in 15:
+		_stop.step(STEP, _context(0.0, 0.0, {"in_lane": true}))
+	assert_eq(_stop.state, PoliceStop.State.OFFICER_WALKING)
+	assert_eq(_stop.notes, [] as Array[String], "he never had the chance to signal and move over")
+
+
 func test_the_way_the_player_stops_is_assessed() -> void:
 	_stop.order(["red_light"])
 	var x := _pull_over({"in_lane": true})
