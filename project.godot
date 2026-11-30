@@ -11,7 +11,7 @@ config/name_localized={
 "ar": "إجازة"
 }
 config/description="Ijaza - Iraqi Driving School. A training aid, not a replacement for practical training or the official test."
-config/version="0.3.3"
+config/version="0.3.4"
 run/main_scene="res://scenes/ui/boot_screen.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0.117647, 0.129412, 0.145098, 1)
