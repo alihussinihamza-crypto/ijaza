@@ -1,0 +1,25 @@
+# Godot: ملفات مولَّدة تُعاد بالاستيراد
+.godot/
+*.translation
+*.tmp
+
+# مخرجات البناء (ملفات APK و AAB لا تُحفظ في المستودع)
+build/*
+!build/.gdignore
+
+# مفاتيح التوقيع وأسرارها لا تدخل المستودع أبداً
+*.keystore
+*.jks
+release-signing.properties
+
+# أدوات وأنظمة
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# مواد مرجعية محمية الحقوق لأصحابها: تبقى محلية ولا تُرفع إلى المستودع (المستودع عام)
+docs/reference/*
+!docs/reference/README.md
