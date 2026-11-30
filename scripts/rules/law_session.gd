@@ -33,6 +33,7 @@ const TRIANGLE_BEHIND_M := 12.0
 const TRIANGLE_PICKUP_M := 30.0
 ## ضغط الوقود فوق هذا الحد ورجل المرور عند السيارة قرار بالتحرك، لا زحف.
 const HOLD_RELEASE_THROTTLE := 0.35
+const EDGE_WARNING_M := 45.0
 
 var session: DrivingSession
 var map: RoadMap
@@ -61,6 +62,7 @@ var clean_points_earned := 0
 var accidents_in_drive := 0
 var last_observation: DrivingObservation
 var patrol: PatrolView
+var _edge_cooldown := 0.0
 
 var _rules: Dictionary = {}
 var _notes: Dictionary = {}
@@ -208,9 +210,20 @@ func step(delta: float) -> void:
 	_step_phone(delta, o)
 	_step_accident(delta, o)
 	car.held = _should_hold()
+	_warn_before_edge(delta, o)
 	_step_clean_driving(delta, o)
 	if car.drivetrain.engine_running:
 		drive_seconds += delta
+
+
+## المدرّب ينبّه قبل حد منطقة القيادة: الشارع ينتهي هناك، والعودة من فتحة الجزرة.
+func _warn_before_edge(delta: float, o: DrivingObservation) -> void:
+	_edge_cooldown = maxf(_edge_cooldown - delta, 0.0)
+	if _edge_cooldown > 0.0 or o.speed() < 2.0:
+		return
+	if map.distance_to_edge(o.position, o.heading) < EDGE_WARNING_M:
+		_edge_cooldown = 25.0
+		toast.emit(ContentDB.localized(_hints.get("map_edge_ahead", {}).get("text", "")))
 
 
 func _observe(delta: float) -> DrivingObservation:
@@ -237,7 +250,7 @@ func _observe(delta: float) -> DrivingObservation:
 	o.in_park = car.drivetrain.is_parked()
 	o.engine_running = car.drivetrain.engine_running
 	o.phone_in_use = phone == Phone.IN_CALL
-	o.night = bool(map.layout.get("night", false))
+	o.night = session.atmosphere.is_night()
 	o.last_mirror_check = _last_mirror
 	# الفرملة العنيفة تُقاس والسائق يضغط الفرامل فقط: الاصطدام ليس فرملة.
 	var slowing := (_last_forward_speed - car.forward_speed) / delta
@@ -269,13 +282,20 @@ func _on_violation(rule_id: String, details: Dictionary) -> void:
 		return
 	_clean_time = 0.0
 	if _camera_sees(rule_id, details):
+		# المخالفة الأشد تغني عن الأخف في الفعل الواحد، أمام الكاميرا أيضاً.
+		for stronger: String in SUPERSEDES:
+			if stronger == rule_id:
+				camera_notices.erase(SUPERSEDES[stronger])
+				pending.erase(SUPERSEDES[stronger])
+			elif SUPERSEDES[stronger] == rule_id and camera_notices.has(stronger):
+				return
 		if not camera_notices.has(rule_id) or rule_id == "red_light":
 			camera_notices.append(rule_id)
 		camera_flashed.emit()
 		GameSettings.vibrate(30)
 		return
 	for stronger: String in SUPERSEDES:
-		if SUPERSEDES[stronger] == rule_id and (pending.has(stronger) or stop.violations.has(stronger)):
+		if SUPERSEDES[stronger] == rule_id and (pending.has(stronger) or stop.violations.has(stronger) or camera_notices.has(stronger)):
 			return
 		if stronger == rule_id and details.has("limit_kmh"):
 			pending.erase(SUPERSEDES[stronger])
@@ -300,6 +320,9 @@ func _camera_sees(rule_id: String, details: Dictionary) -> bool:
 
 
 func _on_note(note_id: String) -> void:
+	if note_id == "no_mirror_check" and session.rig.mode == CameraRig.Mode.TOP:
+		# المنظور العلوي بلا مرايا ولا زرّي النظرة: لا يُلام على ما لا يستطيعه.
+		return
 	_record_note(note_id)
 	toast.emit(note_text(note_id))
 
@@ -352,7 +375,7 @@ func accident_distance_left() -> float:
 	if accident.is_empty():
 		return 0.0
 	var position := Vector2(car.global_position.x, car.global_position.z)
-	return maxf(float(enforcement.get("accident_leave_m", 45.0)) - position.distance_to(accident.position), 0.0)
+	return maxf(float(accident.leave_m) - position.distance_to(accident.position), 0.0)
 
 
 ## السيارة تُثبَّت ما دام رجل المرور عندها أو الحادث قيد المعالجة، إلا إن ضغط اللاعب الوقود عمداً.
@@ -519,7 +542,10 @@ func _on_touched(body: Node, speed_kmh: float) -> void:
 func _start_accident() -> void:
 	if not accident.is_empty() or _accident_cooldown > 0.0 or stop.state > PoliceStop.State.ORDERED:
 		return
-	accident = {"position": Vector2(car.global_position.x, car.global_position.z)}
+	# من اصطدم مسرعاً يحتاج مسافة ليقف: مسافة «ترك الموقع» تزيد بمسافة الفرملة من سرعة الاصطدام.
+	var speed := car.linear_velocity.length()
+	accident = {"position": Vector2(car.global_position.x, car.global_position.z),
+		"leave_m": float(enforcement.get("accident_leave_m", 45.0)) + speed * 2.0 + speed * speed / 8.0}
 	for step_id in ACCIDENT_STEPS:
 		accident[step_id] = false
 	accidents_in_drive += 1
@@ -555,7 +581,7 @@ func _step_accident(delta: float, o: DrivingObservation) -> void:
 	if accident.hazards != o.hazards:
 		accident.hazards = o.hazards
 		changed = true
-	if o.position.distance_to(accident.position) > float(enforcement.get("accident_leave_m", 45.0)):
+	if o.position.distance_to(accident.position) > float(accident.leave_m):
 		issued.append(_issue("leaving_accident_scene", DriverRecord.SOURCE_ACCIDENT))
 		end_drive(REASON_LEFT_ACCIDENT)
 		return

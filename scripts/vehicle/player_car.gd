@@ -91,6 +91,7 @@ var _last_speed := 0.0
 var _last_vertical := 0.0
 var _was_running := false
 var _lamps: Dictionary = {}
+var _headlight: SpotLight3D
 var _steering_visual: Node3D
 var _cabin_visual: MeshInstance3D
 
@@ -297,6 +298,9 @@ func _on_body_entered(body: Node) -> void:
 	if body.is_in_group("cone"):
 		cone_hit.emit(body)
 		return
+	if body.is_in_group("map_edge"):
+		# حدّ منطقة القيادة ليس عائقاً في الشارع: يوقف السيارة ولا يُحسب اصطداماً ولا ضرراً.
+		return
 	var kmh := absf(_last_speed) * 3.6
 	touched.emit(body, kmh)
 	if kmh < CRASH_MIN_KMH:
@@ -421,9 +425,9 @@ func _make_wheel_mesh(radius: float) -> ArrayMesh:
 	# محور الأسطوانة Y، والعجلة تدور حول X: نديرها ربع دورة.
 	var axle := Transform3D(Basis(Vector3.FORWARD, PI * 0.5), Vector3.ZERO)
 	builder.add_cylinder(axle, radius, WHEEL_WIDTH, 14, TYRE)
-	builder.add_cylinder(axle, radius * 0.6, WHEEL_WIDTH + 0.02, 10, HUB)
-	# قضيب فاتح يُظهر دوران العجلة.
-	builder.add_box(Transform3D(), Vector3(WHEEL_WIDTH + 0.03, radius * 1.1, 0.06), TYRE)
+	# جنط بخمسة أذرع على الوجهين: دوران العجلة يُرى من أذرعه.
+	for side: float in [1.0, -1.0]:
+		CarMesh.add_rim(builder, Transform3D(Basis(), Vector3(side * (WHEEL_WIDTH * 0.5 - 0.105), 0, 0)), Vector3.ZERO, side, radius)
 	return builder.build()
 
 
@@ -441,6 +445,20 @@ func _build_lamps() -> void:
 		Vector3(outer, height, half_length), Vector3(outer, height, -half_length)], Vector3(0.16, 0.14, 0.05))
 	_lamps["right"] = _make_lamp("IndicatorsRight", LAMP_AMBER, [
 		Vector3(-outer, height, half_length), Vector3(-outer, height, -half_length)], Vector3(0.16, 0.14, 0.05))
+
+
+	# المصابيح الأمامية تضيء الطريق فعلاً: ضوء واحد بلا ظل، يكفي العارض الخفيف.
+	_headlight = SpotLight3D.new()
+	_headlight.name = "Headlight"
+	_headlight.position = Vector3(0, height + 0.1, half_length + 0.05)
+	_headlight.rotation = Vector3(deg_to_rad(-5.0), PI, 0)
+	_headlight.light_color = Color("fff0d2")
+	_headlight.spot_angle = 36.0
+	_headlight.spot_angle_attenuation = 0.8
+	_headlight.spot_attenuation = 0.7
+	_headlight.shadow_enabled = false
+	_headlight.visible = false
+	add_child(_headlight)
 
 
 func _make_lamp(node_name: String, color: Color, positions: Array, size: Vector3) -> StandardMaterial3D:
@@ -502,5 +520,8 @@ func _update_lamps() -> void:
 	_lamps["brake"].emission_energy_multiplier = 2.2 if braking else 0.6
 	_lamps["head"].emission_enabled = controls.lights != CarControls.Lights.OFF
 	_lamps["head"].emission_energy_multiplier = 2.4 if controls.high_beam else (1.6 if controls.lights == CarControls.Lights.LOW else 0.5)
+	_headlight.visible = controls.lights == CarControls.Lights.LOW
+	_headlight.spot_range = 62.0 if controls.high_beam else 34.0
+	_headlight.light_energy = 9.0 if controls.high_beam else 6.0
 	_lamps["left"].emission_enabled = controls.left_lamp_on()
 	_lamps["right"].emission_enabled = controls.right_lamp_on()

@@ -206,3 +206,10 @@ RECEIPT_STAMP,إجازة,Ijaza
 ACCIDENT_BANNER,حادث! قف فوراً ولا تغادر المكان,Accident! Stop at once and do not leave the scene
 ACCIDENT_BANNER_LEFT,بقي %d م قبل أن تُعدّ مغادراً,%d m left before you count as leaving the scene
 PATROL_SIDE_TEXT,المرور,TRAFFIC
+SETTING_GLOW,التوهج,Glow
+SETTING_TIME,وقت اليوم,Time of day
+TIME_MORNING,الصباح,Morning
+TIME_NOON,الظهر,Noon
+TIME_SUNSET,العصر,Late afternoon
+TIME_NIGHT,الليل,Night
+MAP_EDGE_SIGN,نهاية منطقة القيادة,End of driving area

@@ -98,6 +98,7 @@ func _physics_process(delta: float) -> void:
 	if active and not _was_active:
 		_gap = START_GAP
 		_leaving = -1.0
+		_walk_timed = false
 		visible = true
 	elif _was_active and not active:
 		_leaving = 0.0

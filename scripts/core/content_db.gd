@@ -23,6 +23,8 @@ const FILES := {
 	"road_pieces": "road_pieces.json",
 	"traffic_vehicles": "traffic_vehicles.json",
 	"rules": "rules.json",
+	"atmosphere": "atmosphere.json",
+	"street_signs": "street_signs.json",
 }
 
 ## الملفات التي تحمل سجلات قانونية وتخضع لقاعدة المصادر.

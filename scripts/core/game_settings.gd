@@ -16,6 +16,8 @@ const DEFAULTS := {
 	"graphics/mirrors": 3,
 	"graphics/resolution_scale": 1.0,
 	"graphics/shadows": true,
+	"graphics/glow": true,
+	"graphics/time_of_day": "",
 	"game/map": "training_yard",
 	"game/vehicle": "",
 	"game/surface": "",

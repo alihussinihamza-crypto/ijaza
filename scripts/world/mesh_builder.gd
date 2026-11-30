@@ -13,15 +13,25 @@ const _BOX_FACES := [
 ]
 
 ## نوع السطح يُحمل في قناة ألفا من لون الرأس، ومادة العالم ترسم تفاصيله (انظر world.gdshader).
+## مضاعفات 0.05، والمظلّل يقرّبها إلى عدد صحيح.
+const KIND_LIGHT := 0.95
 const KIND_ASPHALT := 0.9
-const KIND_FACADE := 0.8
+const KIND_FACADE := 0.85
+const KIND_BRICK := 0.8
+const KIND_SHOP := 0.75
 const KIND_SIDEWALK := 0.7
-const KIND_SHOP := 0.6
+const KIND_MEDIAN := 0.65
+const KIND_TRUNK := 0.55
 const KIND_GROUND := 0.5
+const KIND_LEAF := 0.45
 const KIND_PAINT := 0.4
+const KIND_AWNING := 0.35
 const KIND_WALL := 0.3
+const KIND_CONCRETE := 0.25
 const KIND_GLASS := 0.2
 const KIND_GLOSS := 0.1
+const TEXTURES := ["asphalt", "brick", "plaster", "paver", "shutter"]
+const TEXTURE_DIR := "res://assets/textures/world/"
 const WORLD_SHADER := "res://assets/shaders/world.gdshader"
 
 static var _shared_material: ShaderMaterial
@@ -54,6 +64,8 @@ static func shared_material() -> ShaderMaterial:
 		texture.generate_mipmaps = true
 		texture.noise = noise
 		_shared_material.set_shader_parameter("noise_tex", texture)
+		for id: String in TEXTURES:
+			_shared_material.set_shader_parameter(id + "_tex", load(TEXTURE_DIR + id + ".png"))
 	return _shared_material
 
 

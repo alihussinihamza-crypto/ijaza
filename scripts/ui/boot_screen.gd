@@ -28,6 +28,14 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_refresh_dynamic_text()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
+		# زر الرجوع يغلق ما فُتح فوق القائمة، ومن القائمة نفسها يخرج من التطبيق.
+		if _record_screen.visible:
+			_record_screen.visible = false
+		elif _suspended_dialog.visible:
+			_suspended_dialog.visible = false
+		else:
+			get_tree().quit()
 
 
 func _build() -> void:

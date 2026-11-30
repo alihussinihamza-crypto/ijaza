@@ -234,8 +234,10 @@ func _build_dialog() -> void:
 
 func _refresh_stop() -> void:
 	var stop := law.stop
-	var busy := is_blocking() or law.ended
-	_banner.visible = stop.state == PoliceStop.State.ORDERED and not busy
+	# قائمة الإيقاف فوق كل شيء: لوحات المحاسبة تختفي تحتها ولا تُلمس.
+	var busy := is_blocking() or law.ended or hud.pause_open()
+	# أثناء حادث، لافتة الحادث تكفي: لا لافتتان فوق بعضهما.
+	_banner.visible = stop.state == PoliceStop.State.ORDERED and not busy and law.accident.is_empty()
 	if _banner.visible:
 		_banner.modulate.a = 1.0 if fmod(_blink, 0.9) < 0.6 else 0.72
 		_megaphone.text = ContentDB.vo_line("officer_order_stop")
@@ -298,7 +300,7 @@ func _build_phone() -> void:
 
 
 func _refresh_phone() -> void:
-	_phone.visible = law.phone != LawSession.Phone.IDLE and not law.ended
+	_phone.visible = law.phone != LawSession.Phone.IDLE and not law.ended and not hud.pause_open()
 	_phone_text.text = "PHONE_RINGING" if law.phone == LawSession.Phone.RINGING else "PHONE_IN_CALL"
 	_phone_buttons.visible = law.phone == LawSession.Phone.RINGING
 	_phone.reset_size()
@@ -355,8 +357,10 @@ func _build_accident() -> void:
 func _refresh_accident() -> void:
 	var active := not law.accident.is_empty() and not law.ended
 	var moving := active and law.car.speed_kmh() > ACCIDENT_PANEL_MAX_KMH
-	_accident.visible = active and not moving
-	_accident_banner.visible = moving
+	# رجل المرور أولاً: لوحة الحادث تنتظر حتى ينتهي حواره، فلا تغطي زرّه.
+	var shown := not hud.pause_open() and not _dialog.visible
+	_accident.visible = active and not moving and shown
+	_accident_banner.visible = moving and shown
 	if moving:
 		_accident_left.text = tr("ACCIDENT_BANNER_LEFT") % ceili(law.accident_distance_left())
 		_place(_accident_banner)
@@ -542,7 +546,7 @@ func _meta_cell(parent: Control, key: String, numeric: bool) -> Label:
 	cell.add_child(hud.text_label(key, 14, INK_MUTED, true))
 	var value := _number_label(19, INK) if numeric else _value_label(18, INK, true)
 	if numeric:
-		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if is_layout_rtl() else HORIZONTAL_ALIGNMENT_LEFT
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if Localization.is_rtl() else HORIZONTAL_ALIGNMENT_LEFT
 	cell.add_child(value)
 	return value
 
@@ -622,7 +626,8 @@ func _next_card() -> void:
 		_fill_card()
 		return
 	_card.visible = false
-	get_tree().paused = false
+	# إن كانت قائمة الإيقاف مفتوحة فاللعبة تبقى واقفة.
+	get_tree().paused = hud.pause_open()
 	_card_done.call()
 
 
@@ -808,7 +813,7 @@ func _field_row(parent: Control, key: String, numeric: bool, ink: Color = UiThem
 	row.add_child(caption)
 	var value := _number_label(20 if on_paper else 22, ink) if numeric else _value_label(19 if on_paper else 20, ink)
 	if numeric and on_paper:
-		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if is_layout_rtl() else HORIZONTAL_ALIGNMENT_LEFT
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if Localization.is_rtl() else HORIZONTAL_ALIGNMENT_LEFT
 	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(value)
 	return value

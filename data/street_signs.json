@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "note": "Names on shop signs. Generic trades and invented names: no real business is meant.",
+  "shops": [
+    {"ar": "أسواق النخيل", "en": "Al-Nakheel Market"},
+    {"ar": "مخبز الرافدين", "en": "Rafidain Bakery"},
+    {"ar": "صيدلية الشفاء", "en": "Al-Shifa Pharmacy"},
+    {"ar": "حلاقة الشباب", "en": "Youth Barber"},
+    {"ar": "مطعم دجلة", "en": "Tigris Restaurant"},
+    {"ar": "موبايلات النور", "en": "Al-Noor Mobiles"},
+    {"ar": "قصابة البركة", "en": "Al-Baraka Butcher"},
+    {"ar": "مكتبة القلم", "en": "The Pen Bookshop"},
+    {"ar": "خياطة الأناقة", "en": "Elegance Tailor"},
+    {"ar": "كهربائيات", "en": "Electrics"},
+    {"ar": "فواكه وخضر", "en": "Fruit & Veg"},
+    {"ar": "مرطبات الربيع", "en": "Spring Ices"},
+    {"ar": "أفران الخير", "en": "Al-Khair Ovens"},
+    {"ar": "تصليح إطارات", "en": "Tyre Repair"},
+    {"ar": "عصائر طازجة", "en": "Fresh Juice"},
+    {"ar": "ملابس رجالية", "en": "Menswear"},
+    {"ar": "أحذية وحقائب", "en": "Shoes & Bags"},
+    {"ar": "أدوات منزلية", "en": "Housewares"},
+    {"ar": "ألبان وأجبان", "en": "Dairy"},
+    {"ar": "تصوير فوري", "en": "Instant Photo"},
+    {"ar": "حلويات بغداد", "en": "Baghdad Sweets"},
+    {"ar": "عطور وهدايا", "en": "Perfume & Gifts"},
+    {"ar": "قطع غيار", "en": "Spare Parts"},
+    {"ar": "شاي وقهوة", "en": "Tea & Coffee"}
+  ]
+}

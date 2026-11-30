@@ -15,6 +15,7 @@ const JUDGE_INTERVAL := 0.25
 const MIN_CRASH_VIBRATION_MS := 60
 ## السيارة عالقة إذا طُلب منها التحرك ولم تتحرك هذه المدة، أو بقيت مقلوبة.
 const STUCK_AFTER_S := 2.5
+const RESCUE_CLEARANCE := 5.5
 const STUCK_SPEED := 0.3
 const STUCK_THROTTLE := 0.3
 ## آخر مواضع آمنة تُسجَّل كل نصف ثانية، وعند الإنقاذ تعود السيارة إلى أقدمها.
@@ -43,7 +44,7 @@ var parked_bay := ""
 var stuck := false
 
 var _judge_timer := 0.0
-var _sun: DirectionalLight3D
+var atmosphere: Atmosphere
 var _hinted_handbrake := false
 var _stuck_time := 0.0
 var _safe_timer := 0.0
@@ -109,11 +110,14 @@ func _exit_tree() -> void:
 func apply_settings() -> void:
 	mirrors.active_count = int(GameSettings.value("graphics/mirrors"))
 	get_viewport().scaling_3d_scale = float(GameSettings.value("graphics/resolution_scale"))
-	var shadows: bool = GameSettings.value("graphics/shadows")
-	_sun.shadow_enabled = shadows
+	if atmosphere.time_id != time_of_day():
+		atmosphere.apply(time_of_day())
+	atmosphere.set_quality(bool(GameSettings.value("graphics/shadows")), bool(GameSettings.value("graphics/glow")))
+	if yard.has_method("set_night"):
+		yard.set_night(atmosphere.night)
 	var blob := car.get_node_or_null("Shadow") as Node3D
 	if blob != null:
-		blob.visible = not shadows
+		blob.visible = not atmosphere.shadows_active()
 	var surfaces: Dictionary = ContentDB.get_doc("physics").get("surfaces", {})
 	var surface: Dictionary = surfaces.get(GameSettings.surface_id(yard.layout.get("surface", "")), {})
 	car.set_surface_friction(surface.get("friction", 0.7))
@@ -171,9 +175,12 @@ func toggle_engine() -> void:
 
 ## يعيد السيارة العالقة إلى آخر موضع آمن كانت تسير فيه، دون إعادة الدرس من أوله.
 func recover_car() -> void:
+	# أقدم موضع آمن لا تقف فيه مركبة الآن. إن لم يوجد، فنقطة البداية.
 	var pose := yard.spawn_pose
-	if not _safe_poses.is_empty():
-		pose = _safe_poses[0]
+	for candidate: Transform3D in _safe_poses:
+		if _pose_is_free(candidate):
+			pose = candidate
+			break
 	_safe_poses.clear()
 	car.place_at(pose)
 	_set_stuck(false)
@@ -225,10 +232,19 @@ func _track_safe_pose(delta: float) -> void:
 			_safe_poses.pop_front()
 
 
+func _pose_is_free(pose: Transform3D) -> bool:
+	for body: Node in get_tree().get_nodes_in_group("traffic"):
+		if (body as Node3D).global_position.distance_to(pose.origin) < RESCUE_CLEARANCE:
+			return false
+	return true
+
+
 func _watch_for_stuck(delta: float) -> void:
 	var train := car.drivetrain
+	# القابض المضغوط يفصل المحرك: من يبحث عن نقطة التعشيق ليس عالقاً.
 	var wants_to_move := train.engine_running and train.direction() != 0 \
-		and car.input.throttle > STUCK_THROTTLE and car.input.brake < 0.1 and not car.controls.handbrake
+		and car.input.throttle > STUCK_THROTTLE and car.input.brake < 0.1 and not car.controls.handbrake \
+		and Drivetrain.clutch_engagement(car.input.clutch) > 0.0
 	var not_moving := absf(car.forward_speed) < STUCK_SPEED and car.linear_velocity.length() < STUCK_SPEED * 2.0
 	if (wants_to_move and not_moving) or not car.is_upright() and not_moving and car.wheels_on_ground() < 3:
 		_stuck_time += delta
@@ -332,44 +348,21 @@ func _on_bumped(strength: float) -> void:
 
 func _on_setting_changed(key: String) -> void:
 	if key == "game/vehicle":
+		# تبديل السيارة يبني الجلسة من جديد: القيادة الجارية تُحاسَب وتُحفظ أولاً، ولا يُمحى أمر توقف بالتبديل.
+		if law != null and not law.ended:
+			law.end_drive(LawSession.REASON_RESTART)
 		reload()
 	else:
 		apply_settings()
 
 
 func _build_environment() -> void:
-	# سماء بتدرّج وأفق مغبرّ، وضباب خفيف يعطي عمقاً للشارع. كلها رخيصة على العارض الخفيف.
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color("3f7cc4")
-	sky_material.sky_horizon_color = Color("c9d6de")
-	sky_material.ground_bottom_color = Color("8f8672")
-	sky_material.ground_horizon_color = Color("c9d6de")
-	sky_material.sun_angle_max = 12.0
-	sky_material.sun_curve = 0.08
-	var sky := Sky.new()
-	sky.sky_material = sky_material
-	var environment := Environment.new()
-	environment.background_mode = Environment.BG_SKY
-	environment.sky = sky
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("cfd9e6")
-	environment.ambient_light_energy = 0.55
-	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	environment.fog_enabled = true
-	environment.fog_light_color = Color("cdd5d6")
-	environment.fog_density = 0.0045
-	environment.fog_sky_affect = 0.0
-	var world := WorldEnvironment.new()
-	world.environment = environment
-	add_child(world)
-	# شمس واحدة. ظلالها الحية خيار في الإعدادات، وحين تُطفأ يبقى الظل المسطح تحت السيارة.
-	_sun = DirectionalLight3D.new()
-	_sun.rotation_degrees = Vector3(-48.0, 38.0, 0.0)
-	_sun.light_color = Color("fff3dc")
-	_sun.light_energy = 0.95
-	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	_sun.directional_shadow_max_distance = 60.0
-	_sun.shadow_bias = 0.06
-	_sun.shadow_normal_bias = 1.4
-	_sun.shadow_opacity = 0.62
-	add_child(_sun)
+	atmosphere = Atmosphere.new()
+	add_child(atmosphere)
+	atmosphere.apply(time_of_day())
+
+
+## وقت اليوم المختار، أو الافتراضي من ملف الجو.
+func time_of_day() -> String:
+	var chosen := str(GameSettings.value("graphics/time_of_day"))
+	return chosen if Atmosphere.time_ids().has(chosen) else Atmosphere.default_time()

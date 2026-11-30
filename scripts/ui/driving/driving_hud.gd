@@ -128,6 +128,24 @@ func show_toast(text: String) -> void:
 	_layout_toast()
 
 
+func pause_open() -> bool:
+	return _pause_menu.visible
+
+
+## زر الرجوع في أندرويد، وخروج التطبيق إلى الخلفية (مكالمة مثلاً): تتوقف اللعبة على قائمة الإيقاف.
+func _handle_app_event(what: int) -> void:
+	if _pause_menu == null or session == null:
+		return
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if _pause_menu.visible:
+			_close_pause()
+		elif not is_paused():
+			_open_pause()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		if not is_paused() and (session.law == null or not session.law.ended):
+			_open_pause()
+
+
 func is_paused() -> bool:
 	return _pause_menu.visible or _card.visible or _law_blocks()
 
@@ -479,6 +497,10 @@ func _build_pause_menu() -> void:
 		"mirrors": func() -> void: GameSettings.cycle("graphics/mirrors", GameSettings.MIRROR_COUNTS),
 		"resolution": func() -> void: GameSettings.cycle("graphics/resolution_scale", GameSettings.RESOLUTION_SCALES),
 		"shadows": func() -> void: GameSettings.set_value("graphics/shadows", not GameSettings.value("graphics/shadows")),
+		"glow": func() -> void: GameSettings.set_value("graphics/glow", not GameSettings.value("graphics/glow")),
+		"time": func() -> void:
+			var times := Atmosphere.time_ids()
+			GameSettings.set_value("graphics/time_of_day", times[(times.find(session.time_of_day()) + 1) % times.size()]),
 		"vehicle": _next_vehicle,
 		"surface": _next_surface,
 		"language": func() -> void: Localization.apply_locale(Localization.next_locale()),
@@ -624,7 +646,8 @@ func _layout() -> void:
 	_yard_label.position = Vector2(right - _yard_label.size.x, top + _checklist_panel.size.y + 6.0 if _checklist_panel.visible else top)
 	_adjust_panel.reset_size()
 	_adjust_panel.position = Vector2(middle - _adjust_panel.size.x * 0.5, top + 190.0)
-	_recover.position = Vector2(middle - _recover.size.x * 0.5, top + 236.0)
+	# تحت موضع لافتة أمر التوقف، فلا تغطيه وهو مطلوب.
+	_recover.position = Vector2(middle - _recover.size.x * 0.5, top + 396.0)
 	_layout_toast()
 
 
@@ -655,6 +678,8 @@ func safe_area() -> Rect2:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and _root != null:
 		_refresh_all()
+	else:
+		_handle_app_event(what)
 
 
 func _refresh_all() -> void:
@@ -735,6 +760,8 @@ func _refresh_pause_texts() -> void:
 	_set_pause_text("mirrors", "SETTING_MIRRORS", tr(MIRROR_KEYS.get(int(GameSettings.value("graphics/mirrors")), "MIRRORS_ALL")))
 	_set_pause_text("resolution", "SETTING_RESOLUTION", "%d%%" % roundi(float(GameSettings.value("graphics/resolution_scale")) * 100.0))
 	_set_pause_text("shadows", "SETTING_SHADOWS", on_off.call(GameSettings.value("graphics/shadows")))
+	_set_pause_text("glow", "SETTING_GLOW", on_off.call(GameSettings.value("graphics/glow")))
+	_set_pause_text("time", "SETTING_TIME", tr("TIME_" + session.time_of_day().to_upper()))
 	var vehicle := ContentDB.find_record("vehicles", GameSettings.vehicle_id())
 	_set_pause_text("vehicle", "SETTING_VEHICLE", ContentDB.localized(vehicle.get("name", "")))
 	var surfaces: Dictionary = ContentDB.get_doc("physics").get("surfaces", {})

@@ -118,7 +118,8 @@ static func _add_ends(body: MeshBuilder, pose: Transform3D, stations: Array, wid
 		_plate(body, pose, Vector3(0, bottom + 0.14, z + facing * SKIN), Vector2(0.48, 0.12), PLATE, inside)
 		for side: float in [1.0, -1.0]:
 			var lamp := Vector3(side * (half - 0.2), top - 0.2, z)
-			_plate(body, pose, lamp, Vector2(0.32, 0.15), LAMP_FRONT if facing > 0.0 else LAMP_REAR, inside)
+			# المصابيح تتوهج في الليل.
+			_plate(body, pose, lamp, Vector2(0.32, 0.15), MeshBuilder.surface(LAMP_FRONT if facing > 0.0 else LAMP_REAR, MeshBuilder.KIND_LIGHT), inside)
 		if facing > 0.0:
 			_plate(body, pose, Vector3(0, top - 0.21, z), Vector2(half * 2.0 - 0.86, 0.15), DARK, inside)
 
@@ -222,10 +223,15 @@ static func _add_wheels(body: MeshBuilder, pose: Transform3D, size: Vector3, opt
 	for side: float in [1.0, -1.0]:
 		for end: float in [1.0, -1.0]:
 			var hub := Vector3(side * half_track, radius, end * axle)
+			# علامة العجلة ومحورها: مادة العالم تديرها للمركبات المتحركة (wheel_turn).
+			body.uv = Vector2(9.0, 0.0)
+			body.uv2 = Vector2(hub.y, hub.z)
 			# الوجه الخارجي فقط: الداخلي تحت السيارة.
 			var outward := sideways if side > 0.0 else Basis(Vector3.FORWARD, -PI * 0.5)
 			body.add_cylinder(pose * Transform3D(outward, hub), radius, 0.21, 12, TYRE, -1.0, false)
 			add_rim(body, pose, hub, side, radius)
+	body.uv = Vector2.ZERO
+	body.uv2 = Vector2.ZERO
 
 
 ## جنط بخمسة أذرع: قرص فضي، بينه فراغات داكنة، ووسطه صرّة.

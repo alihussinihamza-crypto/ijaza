@@ -6,6 +6,7 @@ config_version=5
 
 [application]
 
+config/quit_on_go_back=false
 config/name="Ijaza"
 config/name_localized={
 "ar": "إجازة"
@@ -45,6 +46,13 @@ locale/include_text_server_data=true
 
 3d/physics_engine="Jolt Physics"
 common/physics_ticks_per_second=60
+
+[shader_globals]
+
+night_amount={
+"type": "float",
+"value": 0.0
+}
 
 [rendering]
 

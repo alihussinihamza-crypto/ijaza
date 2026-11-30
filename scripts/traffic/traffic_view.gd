@@ -3,12 +3,15 @@ extends Node3D
 ## الجانب المرئي والفيزيائي لمركبات المرور: لكل مركبة في المحاكاة جسم متحرك بمجسّم بسيط.
 ## الجسم كله شبكة واحدة (نداء رسم واحد)، وأضواء الفرامل والإشارات شبكات صغيرة تظهر عند الحاجة فقط.
 
+const WHEEL_RADIUS := 0.31
 const BLINK_PERIOD := 0.66
 const RED := Color("ff3b30")
 const AMBER := Color("ffa51f")
 
 var _sim: TrafficSim
 var _nodes: Dictionary = {}
+var _night_meshes: Dictionary = {}
+var _night := false
 var _meshes: Dictionary = {}
 var _lamp_meshes: Dictionary = {}
 var _red: StandardMaterial3D
@@ -41,6 +44,10 @@ func _physics_process(delta: float) -> void:
 		body.global_transform = Transform3D(Basis(Vector3.UP, atan2(heading.x, heading.y)), Vector3(point.x, 0.0, point.y))
 		var hazards := agent.hazards()
 		var indicator := agent.indicator()
+		# العجلات تدور بسرعة المركبة.
+		var spin: float = body.get_meta("spin", 0.0) + agent.speed * delta / WHEEL_RADIUS
+		body.set_meta("spin", fmod(spin, TAU))
+		(body.get_child(1) as MeshInstance3D).set_instance_shader_parameter("wheel_turn", spin)
 		body.get_child(2).visible = agent.braking()
 		body.get_child(3).visible = lit and (hazards or indicator == 1)
 		body.get_child(4).visible = lit and (hazards or indicator == -1)
@@ -70,6 +77,13 @@ func _on_added(agent: TrafficAgent) -> void:
 		lamp.material_override = _red if index == 0 else _amber
 		lamp.visible = false
 		body.add_child(lamp)
+	# مصابيح الليل: وهج أمامي وخلفي وحزمة ضوء على الطريق. تُخفى في النهار.
+	var night := MeshInstance3D.new()
+	night.mesh = _night_mesh(str(agent.spec.get("id", "car")), size)
+	night.material_override = GroundFx.pool_material()
+	night.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	night.visible = _night
+	body.add_child(night)
 	add_child(body)
 	var point := agent.position()
 	var heading := agent.direction()
@@ -113,6 +127,28 @@ func _lamps_for(spec_id: String, size: Vector3) -> Array:
 			sides.append(lamp.build())
 		_lamp_meshes[spec_id] = [brake.build(), sides[0], sides[1]]
 	return _lamp_meshes[spec_id]
+
+
+## مقدار الليل: مصابيح المركبات تُعرض في الليل فقط.
+func set_night(night: float) -> void:
+	_night = night > 0.5
+	for agent: TrafficAgent in _nodes:
+		(_nodes[agent] as Node).get_child(5).visible = _night
+
+
+func _night_mesh(spec_id: String, size: Vector3) -> ArrayMesh:
+	if not _night_meshes.has(spec_id):
+		var fx := GroundFx.new()
+		var half_x := size.x * 0.5
+		var half_z := size.z * 0.5
+		var height := 0.2 + (size.y - 0.2) * 0.36
+		fx.add_pool(Transform3D(Basis(), Vector3(0, 0.05, half_z + 6.5)), Vector2(5.2, 13.0), Color(1.0, 0.93, 0.78, 0.5), GroundFx.BEAM)
+		var upright := Basis(Vector3.RIGHT, PI * 0.5)
+		for side: float in [-1.0, 1.0]:
+			fx.add_pool(Transform3D(upright, Vector3(side * (half_x - 0.3), height, half_z + 0.03)), Vector2(0.9, 0.9), Color(1.0, 0.95, 0.8, 1.6))
+			fx.add_pool(Transform3D(upright, Vector3(side * (half_x - 0.3), height, -half_z - 0.03)), Vector2(0.7, 0.7), Color(1.0, 0.08, 0.04, 1.2))
+		_night_meshes[spec_id] = fx.build()[0].mesh
+	return _night_meshes[spec_id]
 
 
 func _lamp_material(color: Color) -> StandardMaterial3D:

@@ -626,8 +626,7 @@ func test_the_triangle_cannot_be_placed_from_a_moving_car() -> void:
 func test_leaving_the_scene_of_an_accident_ends_the_drive() -> void:
 	await _crash_into_a_vehicle()
 	# يرجع إلى الخلف مبتعداً عن موقع الحادث. الشارع قصير، فتُقصَّر مسافة «المغادرة» للاختبار.
-	_law.enforcement = _law.enforcement.duplicate()
-	_law.enforcement["accident_leave_m"] = 15.0
+	_law.accident.leave_m = 15.0
 	for i in 60 * 8:
 		_session.car.linear_velocity = -_session.car.global_basis.z * 7.0
 		await get_tree().physics_frame
