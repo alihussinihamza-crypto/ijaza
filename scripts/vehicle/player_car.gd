@@ -1,0 +1,434 @@
+class_name PlayerCar
+extends VehicleBody3D
+## سيارة اللاعب: جسم فيزيائي بتعليق وعجلات، يُبنى كله من مواصفات في data/vehicles.json.
+## المحاور: +Z للأمام، +X لليسار (المقود على اليسار)، +Y للأعلى. أصل الجسم على الأرض وسط المحورين.
+##
+## المحرك الجاهز لا يحدّ قوة الفرملة بقبضة الإطار، فالحدّ يُحسب هنا:
+## قوة كل محور لا تتجاوز (معامل احتكاك السطح × الحمل على المحور)، مع انتقال الوزن عند الفرملة.
+
+signal crashed(speed_kmh: float)
+signal cone_hit(cone: Node)
+signal bumped(strength: float)
+
+const AIR_DENSITY := 1.2
+## أقصى تباطؤ تطلبه دواسة الفرامل (م/ث²) قبل أن تحدّه قبضة الإطار.
+const MAX_BRAKE_DECEL := 12.0
+const HANDBRAKE_DECEL := 5.0
+const STEER_RATE := 1.9
+const STEER_FALLOFF_KMH := 120.0
+const STEER_MIN_FRACTION := 0.2
+const ACCEL_FILTER := 10.0
+const ABS_MIN_SPEED := 2.0
+const CRASH_MIN_KMH := 4.0
+const CRASH_FULL_DAMAGE_KMH := 90.0
+const BUMP_MIN_JOLT := 0.5
+const DAMAGE_POWER_LOSS := 0.5
+
+const SUSPENSION_STIFFNESS := 48.0
+const SUSPENSION_REST := 0.16
+const SUSPENSION_TRAVEL := 0.2
+const SUSPENSION_SAG := 0.06
+const WHEEL_WIDTH := 0.2
+const BODY_CLEARANCE := 0.2
+const LOWER_BODY_FRACTION := 0.42
+
+const GLASS := Color("1b232c")
+const TYRE := Color("17191c")
+const HUB := Color("9aa0a8")
+const INTERIOR := Color("23262b")
+const LAMP_WHITE := Color("f4f1e4")
+const LAMP_RED := Color("b3201b")
+const LAMP_AMBER := Color("e08a12")
+
+## نسب بداية المقصورة ونهايتها على طول السيارة (من -0.5 في الخلف إلى 0.5 في الأمام).
+const CABIN_SPAN := {
+	"hatchback": [-0.47, 0.14],
+	"sedan": [-0.27, 0.13],
+	"pickup": [-0.06, 0.22],
+	"suv": [-0.47, 0.16],
+}
+
+var spec: Dictionary = {}
+var drivetrain: Drivetrain
+var controls := CarControls.new()
+var input := DriverInput.new()
+
+## معامل احتكاك السطح تحت السيارة (جاف، مبتل...).
+var surface_friction := 0.7
+## السرعة للأمام بالمتر/ثانية (سالبة عند الرجوع).
+var forward_speed := 0.0
+var odometer_m := 0.0
+## الضرر الميكانيكي من 0 إلى 1.
+var damage := 0.0
+var abs_active := false
+var traction_limited := false
+var seconds_since_start := 99.0
+
+var wheelbase := 2.5
+var track := 1.4
+var body_size := Vector3(1.6, 1.5, 3.8)
+var max_steer := 0.6
+var driver_eye := Vector3(0.36, 1.16, 0.0)
+
+var _gravity := 9.81
+var _com_height := 0.5
+var _weight_front := 0.6
+var _bias_front := 0.66
+var _drag_area := 0.66
+var _rolling := 0.013
+var _front_share := 1.0
+var _front: Array[VehicleWheel3D] = []
+var _rear: Array[VehicleWheel3D] = []
+var _accel := 0.0
+var _last_speed := 0.0
+var _last_vertical := 0.0
+var _was_running := false
+var _lamps: Dictionary = {}
+var _steering_visual: Node3D
+
+
+static func create(vehicle_spec: Dictionary) -> PlayerCar:
+	var car := PlayerCar.new()
+	car._build(vehicle_spec)
+	return car
+
+
+func speed_kmh() -> float:
+	return absf(forward_speed) * 3.6
+
+
+func is_moving() -> bool:
+	return absf(forward_speed) > 0.3
+
+
+## يشغّل المحرك أو يطفئه. يعيد مفتاح تلميح إن رُفض الطلب.
+func toggle_engine() -> String:
+	if drivetrain.engine_running:
+		if is_moving():
+			return "HINT_STOP_BEFORE_ENGINE_OFF"
+		drivetrain.stop_engine()
+		return ""
+	return drivetrain.start_engine(input.clutch)
+
+
+func dashboard_state() -> Dictionary:
+	return {
+		"engine_running": drivetrain.engine_running,
+		"stalled": drivetrain.stalled,
+		"seconds_since_start": seconds_since_start,
+		"handbrake": controls.handbrake,
+		"seatbelt": controls.seatbelt,
+		"high_beam": controls.high_beam,
+		"door_open": false,
+		"fuel_fraction": drivetrain.fuel_l / drivetrain.fuel_tank_l,
+		"coolant_c": drivetrain.coolant_c,
+		"damage": damage,
+	}
+
+
+## يعيد السيارة سليمة وواقفة في موضع جديد.
+func reset_to(pose: Transform3D) -> void:
+	global_transform = pose
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	steering = 0.0
+	damage = 0.0
+	odometer_m = 0.0
+	forward_speed = 0.0
+	_last_speed = 0.0
+	_accel = 0.0
+	input.release_all()
+	controls = CarControls.new()
+	drivetrain = Drivetrain.new(spec)
+	seconds_since_start = 99.0
+	_was_running = false
+
+
+func _physics_process(delta: float) -> void:
+	forward_speed = linear_velocity.dot(global_basis.z)
+	_accel = lerpf(_accel, (forward_speed - _last_speed) / delta, clampf(ACCEL_FILTER * delta, 0.0, 1.0))
+	_last_speed = forward_speed
+	odometer_m += absf(forward_speed) * delta
+
+	var vertical := linear_velocity.y
+	if absf(vertical - _last_vertical) > BUMP_MIN_JOLT:
+		bumped.emit(absf(vertical - _last_vertical))
+	_last_vertical = vertical
+
+	controls.advance(delta)
+	controls.update_steering(input.steer)
+	_update_steering(delta)
+
+	drivetrain.health = 1.0 - damage * DAMAGE_POWER_LOSS
+	drivetrain.step(delta, input.throttle, input.clutch, forward_speed)
+	if drivetrain.engine_running and not _was_running:
+		seconds_since_start = 0.0
+	_was_running = drivetrain.engine_running
+	seconds_since_start += delta
+
+	_apply_wheel_forces(delta)
+	_apply_drag()
+
+
+func _process(_delta: float) -> void:
+	_update_lamps()
+	if _steering_visual != null:
+		_steering_visual.rotation.z = -input.steer * 2.4
+
+
+func _update_steering(delta: float) -> void:
+	var fade := clampf(speed_kmh() / STEER_FALLOFF_KMH, 0.0, 1.0)
+	var limit := max_steer * lerpf(1.0, STEER_MIN_FRACTION, fade)
+	steering = move_toward(steering, clampf(input.steer, -1.0, 1.0) * limit, STEER_RATE * delta)
+
+
+func _apply_wheel_forces(delta: float) -> void:
+	# الحمل على كل محور: الوزن الساكن، ناقص ما ينتقل للخلف عند التسارع (أو يزيد للأمام عند الفرملة).
+	var weight := mass * _gravity * maxf(global_basis.y.dot(Vector3.UP), 0.0)
+	var transfer := mass * _accel * _com_height / wheelbase
+	var load_front := clampf(weight * _weight_front - transfer, 0.0, weight)
+	var load_rear := weight - load_front
+	var grip_front := surface_friction * load_front
+	var grip_rear := surface_friction * load_rear
+
+	var pedal := clampf(input.brake, 0.0, 1.0)
+	var asked_front := pedal * mass * MAX_BRAKE_DECEL * _bias_front
+	var asked_rear := pedal * mass * MAX_BRAKE_DECEL * (1.0 - _bias_front)
+	abs_active = pedal > 0.1 and absf(forward_speed) > ABS_MIN_SPEED and asked_front > grip_front
+	var brake_front := minf(asked_front, grip_front)
+	var brake_rear := minf(asked_rear, grip_rear)
+	if controls.handbrake:
+		brake_rear = maxf(brake_rear, minf(mass * HANDBRAKE_DECEL, grip_rear))
+	if drivetrain.is_parked():
+		# وضع P يقفل العجلات الدافعة.
+		if _front_share > 0.0:
+			brake_front = grip_front
+		if _front_share < 1.0:
+			brake_rear = grip_rear
+	brake_front += _rolling * load_front + drivetrain.engine_brake_force * _front_share
+	brake_rear += _rolling * load_rear + drivetrain.engine_brake_force * (1.0 - _front_share)
+
+	traction_limited = false
+	_drive_axle(_front, drivetrain.drive_force * _front_share, brake_front, grip_front, delta)
+	_drive_axle(_rear, drivetrain.drive_force * (1.0 - _front_share), brake_rear, grip_rear, delta)
+
+
+## يوزّع الدفع والفرملة على عجلتَي المحور. المحرك الجاهز يتجاهل الفرملة على عجلة تدفع،
+## فتُطرح الفرملة من الدفع هنا ويُرسَل الصافي فقط.
+func _drive_axle(wheels: Array[VehicleWheel3D], drive: float, brake: float, grip: float, delta: float) -> void:
+	if absf(drive) > grip:
+		traction_limited = true
+		drive = signf(drive) * grip
+	var net := absf(drive) - minf(brake, grip)
+	for wheel in wheels:
+		if net > 0.0:
+			wheel.engine_force = signf(drive) * net / wheels.size()
+			wheel.brake = 0.0
+		else:
+			wheel.engine_force = 0.0
+			# قيمة brake في المحرك دفعة لكل خطوة فيزياء (نيوتن × ثانية)، لا قوة.
+			wheel.brake = -net / wheels.size() * delta
+
+func _apply_drag() -> void:
+	var speed := linear_velocity.length()
+	if speed > 0.1:
+		apply_central_force(-linear_velocity / speed * 0.5 * AIR_DENSITY * _drag_area * speed * speed)
+
+
+func _on_body_entered(body: Node) -> void:
+	if body.is_in_group("cone"):
+		cone_hit.emit(body)
+		return
+	var kmh := absf(_last_speed) * 3.6
+	if kmh < CRASH_MIN_KMH:
+		return
+	damage = minf(damage + kmh / CRASH_FULL_DAMAGE_KMH, 1.0)
+	crashed.emit(kmh)
+
+
+# ---------------------------------------------------------------------------
+# البناء من المواصفات
+# ---------------------------------------------------------------------------
+
+func _build(vehicle_spec: Dictionary) -> void:
+	spec = vehicle_spec
+	name = "PlayerCar"
+	var body: Dictionary = spec.get("body", {})
+	wheelbase = body.get("wheelbase", 2.5)
+	track = body.get("track", 1.4)
+	body_size = Vector3(body.get("width", 1.6), body.get("height", 1.5), body.get("length", 3.8))
+	max_steer = deg_to_rad(spec.get("max_steer_deg", 33.0))
+	var eye: Array = spec.get("driver_eye", [0.36, 1.16, 0.0])
+	driver_eye = Vector3(eye[0], eye[1], eye[2])
+
+	_gravity = ContentDB.get_doc("physics").get("gravity", 9.81)
+	_com_height = spec.get("com_height", 0.5)
+	_weight_front = spec.get("weight_front", 0.6)
+	_bias_front = spec.get("brake_bias_front", 0.66)
+	_drag_area = spec.get("drag_area", 0.66)
+	_rolling = spec.get("rolling_resistance", 0.013)
+	_front_share = {"fwd": 1.0, "rwd": 0.0, "awd": 0.5}.get(spec.get("drive", "fwd"), 1.0)
+
+	mass = spec.get("mass_kg", 1000.0)
+	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+	center_of_mass = Vector3(0.0, _com_height, wheelbase * (_weight_front - 0.5))
+	# التخميد الافتراضي للمحرك يعمل كفرملة وهمية. مقاومة الهواء تُحسب في _apply_drag.
+	linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
+	linear_damp = 0.0
+	angular_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
+	angular_damp = 0.2
+	contact_monitor = true
+	max_contacts_reported = 6
+	body_entered.connect(_on_body_entered)
+
+	drivetrain = Drivetrain.new(spec)
+	_build_body(body)
+	_build_wheels()
+	_build_lamps()
+	_build_interior()
+
+
+func _build_body(body: Dictionary) -> void:
+	var color := Color(str(body.get("color", "2f78cc")))
+	var style: String = body.get("style", "hatchback")
+	var span: Array = CABIN_SPAN.get(style, CABIN_SPAN["hatchback"])
+	var lower_height := body_size.y * LOWER_BODY_FRACTION
+	var lower_center := Vector3(0.0, BODY_CLEARANCE + lower_height * 0.5, 0.0)
+	var lower_size := Vector3(body_size.x, lower_height, body_size.z)
+	var cabin_bottom := BODY_CLEARANCE + lower_height
+	var cabin_height := body_size.y - cabin_bottom
+	var span_rear: float = span[0]
+	var span_front: float = span[1]
+	var cabin_length := (span_front - span_rear) * body_size.z
+	var cabin_center := Vector3(0.0, cabin_bottom + cabin_height * 0.5, (span_rear + span_front) * 0.5 * body_size.z)
+	var cabin_size := Vector3(body_size.x * 0.9, cabin_height, cabin_length)
+
+	_add_collision_box(lower_center, lower_size)
+	_add_collision_box(cabin_center, cabin_size)
+
+	var builder := MeshBuilder.new()
+	builder.add_box(Transform3D(Basis(), lower_center), lower_size, color)
+	builder.add_box(Transform3D(Basis(), cabin_center), cabin_size, GLASS)
+	# السقف وأعمدة الزوايا بلون الجسم فوق الزجاج الداكن.
+	var roof_size := Vector3(cabin_size.x + 0.02, 0.07, cabin_size.z + 0.02)
+	builder.add_box(Transform3D(Basis(), cabin_center + Vector3(0, cabin_height * 0.5, 0)), roof_size, color)
+	for side: float in [-1.0, 1.0]:
+		for end: float in [-1.0, 1.0]:
+			var pillar := cabin_center + Vector3(side * cabin_size.x * 0.5, 0.0, end * cabin_size.z * 0.5)
+			builder.add_box(Transform3D(Basis(), pillar), Vector3(0.08, cabin_height, 0.08), color)
+		# المرآتان الجانبيتان.
+		var mirror := Vector3(side * (body_size.x * 0.5 + 0.09), cabin_bottom + 0.14, cabin_center.z + cabin_length * 0.5 - 0.25)
+		builder.add_box(Transform3D(Basis(), mirror), Vector3(0.18, 0.13, 0.08), color)
+	add_child(builder.build_instance("Body"))
+
+
+func _add_collision_box(center: Vector3, size: Vector3) -> void:
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	shape.position = center
+	add_child(shape)
+
+
+func _build_wheels() -> void:
+	var radius: float = spec.get("wheel_radius", 0.3)
+	var wheel_mesh := _make_wheel_mesh(radius)
+	var damping := 2.0 * sqrt(SUSPENSION_STIFFNESS)
+	for end: float in [1.0, -1.0]:
+		for side: float in [1.0, -1.0]:
+			var wheel := VehicleWheel3D.new()
+			wheel.name = "Wheel%s%s" % ["Front" if end > 0.0 else "Rear", "Left" if side > 0.0 else "Right"]
+			wheel.position = Vector3(side * track * 0.5, radius + SUSPENSION_REST - SUSPENSION_SAG, end * wheelbase * 0.5)
+			wheel.wheel_radius = radius
+			wheel.wheel_rest_length = SUSPENSION_REST
+			wheel.suspension_travel = SUSPENSION_TRAVEL
+			wheel.suspension_stiffness = SUSPENSION_STIFFNESS
+			wheel.suspension_max_force = mass * _gravity * 1.6
+			wheel.damping_compression = 0.3 * damping
+			wheel.damping_relaxation = 0.5 * damping
+			wheel.wheel_friction_slip = surface_friction
+			wheel.wheel_roll_influence = 0.12
+			wheel.use_as_steering = end > 0.0
+			wheel.use_as_traction = false
+			var visual := MeshInstance3D.new()
+			visual.mesh = wheel_mesh
+			wheel.add_child(visual)
+			add_child(wheel)
+			if end > 0.0:
+				_front.append(wheel)
+			else:
+				_rear.append(wheel)
+
+
+func _make_wheel_mesh(radius: float) -> ArrayMesh:
+	var builder := MeshBuilder.new()
+	# محور الأسطوانة Y، والعجلة تدور حول X: نديرها ربع دورة.
+	var axle := Transform3D(Basis(Vector3.FORWARD, PI * 0.5), Vector3.ZERO)
+	builder.add_cylinder(axle, radius, WHEEL_WIDTH, 14, TYRE)
+	builder.add_cylinder(axle, radius * 0.6, WHEEL_WIDTH + 0.02, 10, HUB)
+	# قضيب فاتح يُظهر دوران العجلة.
+	builder.add_box(Transform3D(), Vector3(WHEEL_WIDTH + 0.03, radius * 1.1, 0.06), TYRE)
+	return builder.build()
+
+
+func _build_lamps() -> void:
+	var half_width := body_size.x * 0.5
+	var half_length := body_size.z * 0.5
+	var height := BODY_CLEARANCE + body_size.y * LOWER_BODY_FRACTION * 0.7
+	var inner := half_width - 0.42
+	var outer := half_width - 0.14
+	_lamps["head"] = _make_lamp("HeadLamps", LAMP_WHITE, [
+		Vector3(inner, height, half_length), Vector3(-inner, height, half_length)], Vector3(0.3, 0.14, 0.04))
+	_lamps["brake"] = _make_lamp("BrakeLamps", LAMP_RED, [
+		Vector3(inner, height, -half_length), Vector3(-inner, height, -half_length)], Vector3(0.3, 0.14, 0.04))
+	_lamps["left"] = _make_lamp("IndicatorsLeft", LAMP_AMBER, [
+		Vector3(outer, height, half_length), Vector3(outer, height, -half_length)], Vector3(0.16, 0.14, 0.05))
+	_lamps["right"] = _make_lamp("IndicatorsRight", LAMP_AMBER, [
+		Vector3(-outer, height, half_length), Vector3(-outer, height, -half_length)], Vector3(0.16, 0.14, 0.05))
+
+
+func _make_lamp(node_name: String, color: Color, positions: Array, size: Vector3) -> StandardMaterial3D:
+	var builder := MeshBuilder.new()
+	for position: Vector3 in positions:
+		builder.add_box(Transform3D(Basis(), position), size, Color.WHITE)
+	var instance := builder.build_instance(node_name)
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color.darkened(0.45)
+	material.emission = color
+	material.emission_energy_multiplier = 1.6
+	instance.material_override = material
+	add_child(instance)
+	return material
+
+
+func _build_interior() -> void:
+	var builder := MeshBuilder.new()
+	var dash_z := driver_eye.z + 0.62
+	var dash_top := driver_eye.y - 0.2
+	builder.add_box(
+		Transform3D(Basis(), Vector3(0.0, dash_top - 0.15, dash_z)),
+		Vector3(body_size.x * 0.86, 0.3, 0.3), INTERIOR)
+	add_child(builder.build_instance("Dashboard"))
+
+	var wheel_builder := MeshBuilder.new()
+	var rim := Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO)
+	wheel_builder.add_cylinder(rim, 0.18, 0.035, 14, TYRE)
+	wheel_builder.add_box(Transform3D(), Vector3(0.34, 0.05, 0.04), HUB)
+	wheel_builder.add_box(Transform3D(Basis(), Vector3(0, -0.08, 0)), Vector3(0.05, 0.16, 0.04), HUB)
+	_steering_visual = wheel_builder.build_instance("SteeringWheel")
+	# المقود أمام السائق في الجانب الأيسر.
+	_steering_visual.position = Vector3(driver_eye.x, dash_top - 0.06, dash_z - 0.22)
+	add_child(_steering_visual)
+
+
+func _update_lamps() -> void:
+	if _lamps.is_empty():
+		return
+	var braking := input.brake > 0.05
+	_lamps["brake"].emission_enabled = braking or controls.lights != CarControls.Lights.OFF
+	_lamps["brake"].emission_energy_multiplier = 2.2 if braking else 0.6
+	_lamps["head"].emission_enabled = controls.lights != CarControls.Lights.OFF
+	_lamps["head"].emission_energy_multiplier = 2.4 if controls.high_beam else (1.6 if controls.lights == CarControls.Lights.LOW else 0.5)
+	_lamps["left"].emission_enabled = controls.left_lamp_on()
+	_lamps["right"].emission_enabled = controls.right_lamp_on()
