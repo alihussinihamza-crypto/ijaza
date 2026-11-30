@@ -17,6 +17,7 @@
 
 | الأصل | كيف صُنع | الملفات |
 |---|---|---|
+| شواخص المرور (39) | مرسومة بسكربت `tools/make_signs.py` من أشكال هندسية وفق الاتفاقية الدولية للشواخص؛ حروفها من خط Cairo (OFL) محوَّلة إلى مسارات | `assets/signs/*.svg` |
 | خامات العالم: إسفلت، طابوق، لبخ، مقرنص، باب محل | محسوبة بسكربت `tools/make_textures.py` من ضجيج وأشكال هندسية. بلا صورة ولا مصدر خارجي | `assets/textures/world/*.png` |
 | لافتات المحلات | تُرسم داخل اللعبة بخط Cairo من أسماء مؤلَّفة في `data/street_signs.json` | تُولَّد عند بدء الخريطة |
 | المجسّمات والمظلّلات كلها | مكتوبة بالكود في `scripts/world/` و `assets/shaders/` | — |
@@ -25,6 +26,7 @@
 
 | الأداة | المصدر | الرخصة | الملفات |
 |---|---|---|---|
+| fontTools | https://github.com/fonttools/fonttools | MIT. يحوّل حروف خط Cairo إلى مسارات داخل رسوم الشواخص (`tools/make_signs.py`). لا يدخل التطبيق | يُثبَّت على جهاز البناء بـ `pip install fonttools` عند إعادة رسم الشواخص فقط |
 | GUT 9.7.1 (Godot Unit Test) | https://github.com/bitwes/Gut | MIT. حقوق النشر: Tom "Butch" Wesley | `addons/gut/`، مستثنى من التصدير |
 
 ## من صاحب المشروع

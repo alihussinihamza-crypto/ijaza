@@ -653,6 +653,14 @@ func test_the_map_is_built_in_pieces_so_that_what_is_off_screen_is_not_drawn() -
 	assert_not_null(_map.get_node_or_null("LightPools"), "lamp pools for the night")
 
 
+func test_the_signs_from_the_guide_stand_in_the_street() -> void:
+	var posts: SignPosts = _map._posts
+	assert_gt(posts.count, 10, "signs stand along the streets")
+	for sign_id in ["stop", "speed_limit_30", "speed_limit_60", "pedestrian_crossing", "no_u_turn"]:
+		assert_not_null(_map.get_node_or_null("Sign_" + sign_id), "%s is on a post somewhere" % sign_id)
+		assert_false(ContentDB.find_record("signs", sign_id).is_empty(), "and it is explained in the guide")
+
+
 func test_the_plots_beside_the_pavement_are_walled_off() -> void:
 	# من شارع الحي، السيارة تتجه إلى الرصيف وما وراءه بسرعة: السور يوقفها عند حافة الرصيف.
 	var lane := _lane(1, 1, "n", "in")

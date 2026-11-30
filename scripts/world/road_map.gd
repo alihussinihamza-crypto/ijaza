@@ -69,6 +69,7 @@ var _detail := MeshBuilder.new()
 var _fx := GroundFx.new()
 var _signs := SignAtlas.new()
 var _sign_index := 0
+var _posts := SignPosts.new()
 var _shown_limit := 0.0
 var _rng := RandomNumberGenerator.new()
 var _traffic_view: TrafficView
@@ -104,6 +105,8 @@ func setup(map_layout: Dictionary) -> void:
 	add_child(paint)
 	for effect in _fx.build():
 		add_child(effect)
+	for post in _posts.build():
+		add_child(post)
 	add_child(_signs)
 	var signs := _signs.build_instance()
 	if signs != null:
@@ -311,6 +314,7 @@ func _build_arm(tile: Dictionary, arm: String, outward: Vector2, right: Vector2)
 
 	_build_boundary(tile, arm, outward, right)
 	_build_street_lamp(tile, arm, outward, right)
+	_build_traffic_signs(tile, arm, outward, right)
 
 	var median_half: float = profile.median_half
 	var from_box := 0.0
@@ -374,6 +378,34 @@ func _build_arm(tile: Dictionary, arm: String, outward: Vector2, right: Vector2)
 			var post := center + outward * (half + reach - 1.0) + right * side * (road_half + sidewalk * 0.5)
 			_solid.add_box(_pose(post, outward, 0.6), Vector3(sidewalk * 0.8, 1.0, 0.5), BARRIER)
 			_solid.add_box(_pose(post, outward, 0.6), Vector3(sidewalk * 0.82, 0.3, 0.52), WHITE)
+
+
+## شواخص هذا الذراع، بالرسوم نفسها التي في «دليل السائق»:
+## «قف» للخارج من فرعي، حد السرعة لمن يدخل الشارع، وعبور المشاة عند خطوطه.
+## القادم إلى التقاطع يسير على جهة -right، والخارج منه على جهة +right. الشاخصة على يمين من تخاطبه.
+func _build_traffic_signs(tile: Dictionary, arm: String, outward: Vector2, right: Vector2) -> void:
+	var center: Vector2 = tile.center
+	var half: float = tile.half
+	var profile: Dictionary = network.profiles[tile.arms[arm].profile]
+	var kerb := float(profile.half_width) + 0.55
+	var reach := network.tile_size * 0.5 - half
+	var first_in: LaneSegment = tile.arms[arm]["in"][0]
+	var lights := (tile.junction as RoadJunction).lights != null
+	if first_in.is_minor and not lights:
+		var back := first_in.length - first_in.stop_s
+		_posts.add("stop", _flat(center + outward * (half + back + 0.4) - right * kerb, KERB_HEIGHT), outward, _solid)
+	elif lights and reach > 16.0:
+		_posts.add("warn_traffic_signals", _flat(center + outward * (half + reach - 2.5) - right * kerb, KERB_HEIGHT), outward, _solid)
+	if tile.piece.get("uturn_forbidden", false) and tile.arms[arm].profile == "main":
+		# حيث تعدّ اللعبة الاستدارة ممنوعة تقول ذلك شاخصة.
+		_posts.add("no_u_turn", _flat(center + outward * (half + 4.0) - right * kerb, KERB_HEIGHT), outward, _solid)
+	if tile.piece.get("crossings", []).has(arm):
+		_posts.add("pedestrian_crossing", _flat(center + outward * (half + RoadNetwork.CROSSING_OFFSET + 3.4) - right * kerb, KERB_HEIGHT), outward, _solid)
+	# حد السرعة لمن خرج من التقاطع إلى هذا الشارع. الرقم من بيانات القطعة (مؤقت حتى يصل الحد الرسمي).
+	var first_out: LaneSegment = tile.arms[arm]["out"][0]
+	var limit := "speed_limit_%d" % roundi(first_out.posted_limit * 3.6)
+	if reach > 10.0 and (tile.arms as Dictionary).size() >= 3:
+		_posts.add(limit, _flat(center + outward * (half + 7.0) + right * kerb, KERB_HEIGHT), -outward, _solid)
 
 
 ## قوس فوق الشارع عند حد منطقة القيادة، عليه لافتة تقول ذلك. المرور يمرّ من تحته، وسيارة اللاعب تعود.
@@ -768,3 +800,8 @@ func _build_school(center: Vector2) -> void:
 		_add_solid_box(Transform3D(Basis(), _flat(center + Vector2(0, side * wall), 1.0)), Vector3(wall * 2.0, 2.0, 0.3), SCHOOL.darkened(0.08))
 	WorldProps.add_palm(_solid, _flat(center + Vector2(-8, -8)), 6.0)
 	WorldProps.add_palm(_solid, _flat(center + Vector2(8, -8)), 5.5)
+	# شاخصة الأطفال عند أركان المدرسة، تواجه الشوارع حولها.
+	var corner := size * 0.5 - 0.6
+	for facing: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+		var along := Vector2(facing.y, -facing.x)
+		_posts.add("warn_children", _flat(center + facing * corner + along * (corner - 3.0), 0.0), facing, _solid, 2.6)

@@ -13,23 +13,24 @@
 | 1. نواة القيادة | مقبولة ومدموجة في `main`. 60 إطاراً ثابتة على هاتف صاحب المشروع |
 | 2. الطريق والمرور | مدموجة في `main` (قال صاحب المشروع «استمر»). لم تصل ملاحظات تجربتها على الهاتف بعد |
 | 3. القانون | بُنيت في 2026-11-30 على الفرع `phase-3-law`. صاحب المشروع جرّب 0.3.0 وأرسل تسجيلاً كشف أخطاء، فصدرت 0.3.1 بإصلاحها وبتحسين الشكل، ثم 0.3.2 و 0.3.3 لرجل المرور (صار الصورة المرجعية نفسها)، ثم 0.3.4 بعد تسجيلين للنسخة 0.3.3 (القرارات 85 إلى 88). ثم 0.3.5 (جو وليل وخامات وقائمة حيّة وإصلاح 16 خطأ لعب، القرارات 89 إلى 94)، ثم 0.3.6 بنماذج حقيقية للسيارات والمشاة (القرارات 95 إلى 98). **قال «استمر للمراحل المتبقية»: مدموجة في `main`.** لم تصل أرقام الإطارات على هاتفه بعد 0.3.5 |
-| 4. الأكاديمية | **التالية.** تبدأ بقراءة `docs/BRIEF.md` وخطة قصيرة |
+| 4. الأكاديمية | بُنيت على الفرع `phase-4-academy` (0.4.0): 39 شاخصة SVG في الدليل وفي الشارع، الوحدات 1 إلى 7 (دروس، أسئلة، مهمة عملية)، دليل السائق، اختبار نظري تجريبي، ومدرّب نصّي في المهمات (القرارات 99 إلى 103). اختبار آلي يُنهي مهمة الوحدة الأولى من تعليمات الشاشة وحدها. **تنتظر تجربة صاحب المشروع.** ما نقص عن الملخص في `TODO_CONTENT.md` |
 | 5 إلى 7 | لم تبدأ |
 
-الإصدار الحالي: `0.3.6`. Android 7 فما فوق، arm64-v8a و armeabi-v7a، وإذن واحد هو الاهتزاز.
+الإصدار الحالي: `0.4.0`. Android 7 فما فوق، arm64-v8a و armeabi-v7a، وإذن واحد هو الاهتزاز.
 
 ## الأوامر
 
 ```bash
 bash tools/setup_env.sh          # مرة لكل جهاز بناء جديد: Godot + قوالب أندرويد + SDK + مفتاح debug
 tools/build.sh                   # فحص البيانات -> استيراد -> اختبارات -> تصدير APK -> فحص الناتج
-tools/test.sh [ملف_اختبار.gd]    # الاختبارات وحدها بملخص قصير (277 اختباراً، نحو دقيقة). السجل في build/tests.log
+tools/test.sh [ملف_اختبار.gd]    # الاختبارات وحدها بملخص قصير (290 اختباراً، نحو دقيقة). السجل في build/tests.log
 python3 tools/make_training_yard.py   # يعيد توليد تخطيط ساحة التدريب
 python3 tools/validate_data.py   # فحص ملفات data/ وحده (أضف --release لبوابة الإصدار)
 godot --headless --import        # بعد تعديل ui.csv أو إضافة أصل
 python3 tools/make_textures.py   # يعيد توليد خامات العالم الخمس (يحتاج numpy و Pillow)، ثم godot --headless --import
 python3 tools/make_vehicles.py <حزمة.glb>   # يحوّل حزمة السيارات إلى assets/vehicles (الأصل خارج المستودع، رابطه في CREDITS.md)
 python3 tools/make_people.py <مجلد>         # ينسخ أشخاص Rocketbox إلى assets/people بخامات مصغّرة
+python3 tools/make_signs.py      # يعيد رسم الشواخص الـ 39 في assets/signs (يحتاج: pip install fonttools)
 python3 tools/make_icons.py      # إعادة توليد مقاسات الأيقونة من docs/brand/icon_source.webp (يحتاج Pillow)
 python3 tools/make_officer_photo.py <صورة>   # قصاصات صورة رجل المرور (خارج المستودع). بدونها يُبنى زيّه بالكود
 ```
@@ -89,6 +90,10 @@ xvfb-run -a -s "-screen 0 1280x720x24" bash -c 'godot --rendering-driver opengl3
 - **اللعبة تعلّم قبل أن تعاقب:** تنبيه من المدرّب يسبق المخالفة حيث أمكن (السرعة)، والعقوبات القاسية (سحب الإجازة) لها طريق خروج واضح مكتوب على الشاشة.
 - نقل السيارة قفزاً يُبلَّغ بإشارة `teleported`، ومحرك القواعد ينسى الموضع السابق عندها.
 - **اختبر كما يلعب اللاعب، لا كما يقود السائق الآلي:** اللاعب يجلس عند البداية يفحص ويتردد، يرفع إصبعه عن الفرامل، ويضغط أزرار الواجهة. كل قاعدة جديدة تُجرَّب أيضاً على «لاعب لا يفعل شيئاً» عند البداية (اختبار `test_taking_your_time_before_moving_off_brings_no_patrol`).
+- **الأكاديمية ثلاث طبقات مثل القانون:** المحتوى في `data/` (`lessons.json` الوحدات ودروسها، `questions.json` البنك، `missions.json` المهمات، `signs.json` الشواخص، `academy.json` الأرقام)، المنطق الخالص في `scripts/academy/` (`AcademyProgress` يحفظ في `user://academy.json` **والاختبارات تغيّر `save_path`**، `QuizSession`، `MissionRunner`)، والشاشات (`AcademyScreen` فوق القائمة، `MissionHud` في القيادة).
+- **المهمة شروط على حقائق:** `DrivingSession.mission_facts()` يبلّغ الحقائق المسماة في `MISSION_FACTS`، وخطوات `missions.json` لا تستعمل غيرها (اختبار يتحقق). حقيقة جديدة تُضاف في الموضعين. المهمة تُطلب بإعداد `academy/mission` يُقرأ مرة ويُمحى.
+- **نص المدرّب يجب أن يطابق أسماء الأزرار في `ui.csv`** (مثل «مفاتيح» ثم «ضبط المقعد والمرايا» ثم «تم»). راجعها عند تغيير أي اسم زر.
+- **لا مبلغ ولا مادة ولا رقم قانوني في الدروس والأسئلة** (اختبار `test_lessons_and_questions_state_no_fines`). جدول الغرامات في الدليل يُقرأ من `violations.json`.
 - **السيارات والمشاة نماذج حقيقية** (القرارات 95 إلى 97): `VehicleModels` (تسع سيارات عامة CC BY في `assets/vehicles`، مادة `vehicle.gdshader`: لون الطلاء ودوران العجلات والمصابيح والفرامل والإشارات متغيرات لكل نسخة) و `PeopleModels` (ستة أشخاص من Microsoft Rocketbox، MIT، بهيكل عظمي وحركتَي walk و idle). الملفات الأصلية خارج المستودع، والمحوَّلة داخله. **إن غاب نموذج تعود الهيئة المبنية بالكود** (`CarMesh`، ومجسّمات `PedestrianView`): لا تحذف البديل.
 - **مصدر النماذج Sketchfab** بمفتاح صاحب المشروع المحفوظ في بيئة `ijaza` (يُحقن في الطلبات إلى `api.sketchfab.com`، لا يُرى ولا يُكتب). البحث: `/v3/search?type=models&downloadable=true&license=by`، والتنزيل: `/v3/models/<uid>/download`. **لا يدخل نموذج إلا برخصة CC0 أو CC BY أو MIT، مسجَّلاً في `CREDITS.md`، وبلا علامة تجارية.** مكتبة Rocketbox تُجلب من GitHub بنسخ جزئي (`git clone --filter=blob:none --no-checkout` ثم `git show HEAD:<مسار>`؛ لا تستعمل `ls-tree -l` فهو يجلب كل الملفات).
 - **العالم يُبنى بالكود:** `CarMesh` بديل فقط، وكل تفصيل في العالم يرسمه `assets/shaders/world.gdshader` بحسب نوع السطح المحمول في ألفا لون الرأس (`MeshBuilder.KIND_*`، **مضاعفات 0.05** يقرّبها المظلّل إلى عدد صحيح) وبخمس خامات مولَّدة (`tools/make_textures.py`). المشاة يتحركون في `people.gdshader`. ألوان الرؤوس تُكتب بقيم sRGB والمظلّل يحوّلها.
@@ -114,14 +119,15 @@ scripts/ui/driving/  واجهة القيادة: TouchControl, HudButton, PedalCo
 scripts/vehicle/     Drivetrain, CarControls, PreDriveChecklist, DashboardLogic (منطق خالص)، PlayerCar, CameraRig, MirrorSystem, CarAudio
 scripts/traffic/     RoadNetwork, LaneSegment, RoadJunction, SignalController, TrafficSim, TrafficAgent, PedestrianSim (منطق خالص)، TrafficView, PedestrianView
 scripts/rules/       RuleEngine, DrivingObservation, PoliceStop, DriverRecord (منطق خالص)، LawSession, PatrolView, LawAudio
-scripts/world/       MeshBuilder, CarMesh, WorldProps, Atmosphere, GroundFx, SignAtlas, MenuBackdrop, DrivingWorld, TrainingYard, RoadMap, ConeField, ParkingJudge, DrivingSession
-scripts/ui/          + driving/law_hud.gd (واجهة المحاسبة)، driver_record_screen.gd (سجل السائق في القائمة)
+scripts/academy/     AcademyProgress, QuizSession, MissionRunner (منطق خالص)
+scripts/world/       MeshBuilder, CarMesh, WorldProps, VehicleModels, PeopleModels, SignPosts, Atmosphere, GroundFx, SignAtlas, MenuBackdrop, DrivingWorld, TrainingYard, RoadMap, ConeField, ParkingJudge, DrivingSession
+scripts/ui/          + driving/law_hud.gd (واجهة المحاسبة)، driving/mission_hud.gd (المدرّب)، driver_record_screen.gd (سجل السائق)، academy_screen.gd (الأكاديمية)
 data/                JSON للمحتوى (vehicles, physics, dashboard_lights, violations, law, rules, plates, road_pieces, traffic_vehicles, maps/...)، i18n/ui.csv لنصوص الواجهة، vo_script.csv للجمل المنطوقة
 docs/sources/        نصوص قانونية زوّدها صاحب المشروع (تُرفع، لأنها نصوص عامة)
 tests/unit/          اختبارات المنطق الخالص
 tests/integration/   اختبارات على عالم حقيقي: فيزياء السيارة، واجهة القيادة، الجلسة، المحاسبة
 tests/support/       auto_driver.gd: سائق آلي يقود السيارة الحقيقية على سلسلة مسارات (للاختبارات واللقطات)
-tools/               setup_env.sh, build.sh, test.sh, validate_data.py, make_icons.py, make_textures.py, make_training_yard.py
+tools/               setup_env.sh, build.sh, test.sh, validate_data.py, make_icons.py, make_textures.py, make_vehicles.py, make_people.py, make_signs.py, make_training_yard.py
 docs/           لا يدخل التطبيق (.gdignore)
 addons/gut/     إطار الاختبارات 9.7.1، لا يدخل التطبيق
 ```
@@ -146,6 +152,8 @@ addons/gut/     إطار الاختبارات 9.7.1، لا يدخل التطبي
 
 ## مشاكل مفتوحة وما ننتظره من صاحب المشروع
 
+- **تجربة الأكاديمية (0.4.0):** هل يُنهي الوحدة الأولى دون شرح من خارج اللعبة (معيار القبول)، هل كلام المدرّب واضح، وهل الدروس والأسئلة صحيحة وبلهجة مناسبة. وقرار: هل تُعفى المخالفات داخل المهمات من الغرامة.
+- دليل الشواخص الرسمي العراقي (الشواخص الـ 39 غير مؤكدة)، ومراجعة مدرّب سياقة لمحتوى الدروس والأسئلة.
 - **تجربة النسخة 0.3.6:** كم الإطارات في العصر وفي الليل (**لم يُقَس شيء على هاتف منذ 0.3.4**: المظلّل الجديد والتوهج والنماذج الحقيقية وهياكل المشاة كلها كلفة جديدة؛ إن نزلت فليجرّب إطفاء التوهج ثم الظلال ثم دقة العرض 75% ويخبرنا بالأرقام)، وهل تُحتسب مخالفة لم يرتكبها، وهل يظهر سطح أسود أو وردي (مظلّلات لم تُجرَّب على بطاقة هاتف).
 - لباس محلي للمشاة (دشداشة، عباءة) وأطفال: النماذج الحالية بلباس غربي.
 - شاشة «حول اللعبة» يجب أن تعرض إسناد النماذج ونص رخصة MIT قبل أي إصدار.
