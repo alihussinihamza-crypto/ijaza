@@ -5,39 +5,114 @@ extends RefCounted
 const GLASS := Color("1b232c")
 const TYRE := Color("17191c")
 const TRUNK := Color("7a5a3a")
-const FROND := Color("2e7d4f")
+const FROND := Color("3f8a45")
 const TANK := Color("d9d9d4")
+const DATES := Color("a8641c")
+const BARK := Color("5b4632")
+const CANOPY := Color("3f7a3a")
+const POLE_GREY := Color("6d7278")
+const WIRE := Color("17181b")
+const BIN := Color("2f6b45")
 
 
-## جسم سيارة مبسّط: صندوق سفلي ومقصورة وأربع عجلات، كله في الشبكة نفسها.
-## cabin: نسبتا بداية المقصورة ونهايتها على طول السيارة (من -0.5 في الخلف إلى 0.5 في الأمام).
-static func add_car(builder: MeshBuilder, pose: Transform3D, size: Vector3, color: Color, cabin: Array = [-0.3, 0.12]) -> void:
-	var clearance := 0.2
-	var lower_height := (size.y - clearance) * 0.48
-	var lower := Vector3(size.x, lower_height, size.z)
-	builder.add_box(pose * Transform3D(Basis(), Vector3(0, clearance + lower_height * 0.5, 0)), lower, color)
-	var rear: float = cabin[0]
-	var front: float = cabin[1]
-	var cabin_height := size.y - clearance - lower_height
-	var cabin_size := Vector3(size.x * 0.9, cabin_height, (front - rear) * size.z)
-	var cabin_center := Vector3(0, clearance + lower_height + cabin_height * 0.5, (front + rear) * 0.5 * size.z)
-	builder.add_box(pose * Transform3D(Basis(), cabin_center), cabin_size, GLASS)
-	builder.add_box(pose * Transform3D(Basis(), cabin_center + Vector3(0, cabin_height * 0.5, 0)),
-		Vector3(cabin_size.x + 0.02, 0.06, cabin_size.z + 0.02), color)
-	var axle := Basis(Vector3.FORWARD, PI * 0.5)
-	for side: float in [-1.0, 1.0]:
-		for end: float in [-1.0, 1.0]:
-			var wheel := Vector3(side * (size.x * 0.5 - 0.08), 0.3, end * size.z * 0.31)
-			builder.add_cylinder(pose * Transform3D(axle, wheel), 0.3, 0.2, 8, TYRE)
+## سيارة واقفة أو مركبة مرور في الشبكة نفسها. style: hatchback, sedan, suv, pickup, minibus.
+static func add_car(builder: MeshBuilder, pose: Transform3D, size: Vector3, color: Color, style: String = "sedan",
+		lamps_lit: bool = true) -> void:
+	CarMesh.build(builder, builder, pose, size, color, style, {"lamps_lit": lamps_lit})
 
 
-## نخلة: جذع وسعف.
+## سيارة واقفة من النماذج الحقيقية: مصابيحها مطفأة، بلا ظل حي (لها ظل ناعم مرسوم)، وتختفي من بعيد.
+## تعيد null إن غاب النموذج.
+static func parked_model(model: String, color: Color, pose: Transform3D, length: float = 0.0) -> MeshInstance3D:
+	if not VehicleModels.has(model):
+		return null
+	var node := VehicleModels.instance(model, color, "Full", length)
+	node.transform = pose * Transform3D(Basis().scaled(node.scale), Vector3.ZERO)
+	node.set_instance_shader_parameter("lamps", 0.0)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# الواقفة خلفية للمشهد: تنزل إلى تفاصيل أقل أبكر من السائرة.
+	node.lod_bias = 0.3
+	node.visibility_range_end = 130.0
+	node.visibility_range_end_margin = 10.0
+	return node
+
+
+## نخلة: جذع يضيق إلى الأعلى، تاج من سعف يرتفع ثم يتدلى، وعذوق تمر تحته.
 static func add_palm(builder: MeshBuilder, base: Vector3, height: float) -> void:
-	builder.add_cylinder(Transform3D(Basis(), base + Vector3(0, height * 0.5, 0)), 0.22, height, 6, TRUNK, 0.16)
-	for i in 6:
-		var around := Basis(Vector3.UP, TAU * i / 6.0)
-		var droop := around * Basis(Vector3.RIGHT, 0.45)
-		builder.add_box(Transform3D(droop, base + Vector3(0, height, 0) + droop.z * 1.2), Vector3(0.5, 0.05, 2.4), FROND)
+	var trunk := MeshBuilder.surface(TRUNK, MeshBuilder.KIND_TRUNK)
+	builder.add_cylinder(Transform3D(Basis(), base + Vector3(0, height * 0.5, 0)), 0.24, height, 7, trunk, 0.17)
+	var crown := base + Vector3(0, height, 0)
+	var fronds := 11
+	for i in fronds:
+		var around := Basis(Vector3.UP, TAU * (i + 0.37 * (i % 2)) / fronds)
+		var out := around.z
+		var side := around.x
+		var lift := 0.55 if i % 2 == 0 else 0.15
+		var spine := [
+			crown, crown + out * 1.1 + Vector3(0, lift + 0.35, 0),
+			crown + out * 2.3 + Vector3(0, lift, 0), crown + out * 3.2 + Vector3(0, lift - 0.95, 0),
+		]
+		var widths := [0.16, 0.46, 0.36, 0.04]
+		var green := MeshBuilder.surface(FROND.lightened(0.08 * (i % 3)), MeshBuilder.KIND_LEAF)
+		for part in 3:
+			var a0: Vector3 = spine[part] + side * float(widths[part])
+			var a1: Vector3 = spine[part] - side * float(widths[part])
+			var b0: Vector3 = spine[part + 1] + side * float(widths[part + 1])
+			var b1: Vector3 = spine[part + 1] - side * float(widths[part + 1])
+			var points := PackedVector3Array([a0, a1, b1, b0])
+			var middle := (a0 + a1 + b0 + b1) * 0.25
+			# السعفة تُرى من الوجهين.
+			builder.add_face(Transform3D(), points, green, middle + Vector3.DOWN)
+			builder.add_face(Transform3D(), points, green.darkened(0.12), middle + Vector3.UP)
+	for i in 2:
+		var hang := Basis(Vector3.UP, PI * i + 0.6).z
+		builder.add_ellipsoid(Transform3D(Basis(), crown + hang * 0.4 + Vector3(0, -0.42, 0)), Vector3(0.16, 0.3, 0.16), DATES, 4, 2)
+
+
+## شجرة شارع: جذع وتاج من ثلاث كتل.
+static func add_tree(builder: MeshBuilder, base: Vector3, height: float, turn: float = 0.0) -> void:
+	builder.add_cylinder(Transform3D(Basis(), base + Vector3(0, height * 0.28, 0)), 0.15, height * 0.56, 6, BARK, 0.1)
+	var around := Basis(Vector3.UP, turn)
+	var blobs := [
+		[Vector3(0, height * 0.72, 0), Vector3(1.5, 1.15, 1.45), 0.0],
+		[Vector3(0.75, height * 0.62, 0.3), Vector3(1.05, 0.85, 1.0), 0.1],
+		[Vector3(-0.6, height * 0.84, -0.4), Vector3(0.95, 0.8, 0.95), 0.18],
+	]
+	for blob: Array in blobs:
+		var green := MeshBuilder.surface(CANOPY.darkened(float(blob[2])), MeshBuilder.KIND_LEAF)
+		builder.add_ellipsoid(Transform3D(around, base + around * (blob[0] as Vector3)), blob[1], green, 6, 3)
+
+
+## طبق استقبال على السطح.
+static func add_dish(builder: MeshBuilder, base: Vector3, turn: float) -> void:
+	builder.add_cylinder(Transform3D(Basis(), base + Vector3(0, 0.35, 0)), 0.03, 0.7, 4, POLE_GREY)
+	var tilt := Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, -0.9)
+	builder.add_ellipsoid(Transform3D(tilt, base + Vector3(0, 0.75, 0)), Vector3(0.48, 0.07, 0.48), TANK, 6, 2)
+	builder.add_box(Transform3D(tilt, base + Vector3(0, 0.75, 0) + tilt.y * 0.3), Vector3(0.05, 0.36, 0.05), POLE_GREY)
+
+
+## سلك متدلٍّ بين نقطتين: شريط رفيع يُرى من الجانبين.
+static func add_wire(builder: MeshBuilder, from: Vector3, to: Vector3, sag: float) -> void:
+	var pieces := 5
+	var previous := from
+	for i in range(1, pieces + 1):
+		var t := float(i) / pieces
+		var point := from.lerp(to, t) - Vector3(0, sag * 4.0 * t * (1.0 - t), 0)
+		var strip := PackedVector3Array([
+			previous + Vector3(0, 0.02, 0), point + Vector3(0, 0.02, 0),
+			point - Vector3(0, 0.02, 0), previous - Vector3(0, 0.02, 0),
+		])
+		var across := (point - previous).cross(Vector3.UP).normalized()
+		var middle := (previous + point) * 0.5
+		builder.add_face(Transform3D(), strip, WIRE, middle + across)
+		builder.add_face(Transform3D(), strip, WIRE, middle - across)
+		previous = point
+
+
+## حاوية نفايات على الرصيف.
+static func add_bin(builder: MeshBuilder, pose: Transform3D) -> void:
+	builder.add_box(pose * Transform3D(Basis(), Vector3(0, 0.55, 0)), Vector3(1.2, 0.9, 0.8), BIN)
+	builder.add_box(pose * Transform3D(Basis(Vector3.RIGHT, 0.12), Vector3(0, 1.04, 0)), Vector3(1.26, 0.08, 0.86), BIN.darkened(0.25))
 
 
 ## خزان ماء على السطح.

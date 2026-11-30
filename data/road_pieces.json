@@ -1,10 +1,12 @@
 {
   "schema_version": 1,
-  "note": "Road pieces. Every piece is a square tile with up to four arms (n, e, s, w) meeting at a junction box in the middle. Lanes, asphalt and markings are generated from this description. Speed limits are game design placeholders shown on signs; the traffic law does not state numeric limits (see docs/LEGAL_REVIEW.md).",
+  "note": "Road pieces. Every piece is a square tile with up to four arms (n, e, s, w) meeting at a junction box in the middle. Lanes, asphalt and markings are generated from this description. Speed limits are game design placeholders shown on signs; the traffic law does not state numeric limits (see docs/LEGAL_REVIEW.md). uturn_forbidden marks pieces where the game treats a U-turn as forbidden; it is a design choice until real signs are placed.",
   "tile_size": 44.0,
   "profiles": {
     "residential": {
-      "lane_offsets": [1.6],
+      "lane_offsets": [
+        1.6
+      ],
       "half_width": 5.4,
       "parking_strip": 2.2,
       "median_half": 0.0,
@@ -13,7 +15,10 @@
       "centre_line": "dashed"
     },
     "main": {
-      "lane_offsets": [2.75, 6.25],
+      "lane_offsets": [
+        2.75,
+        6.25
+      ],
       "half_width": 8.0,
       "parking_strip": 0.0,
       "median_half": 1.0,
@@ -23,21 +28,142 @@
     }
   },
   "pieces": {
-    "res_ns": {"arms": {"n": "residential", "s": "residential"}, "control": "none"},
-    "res_ew": {"arms": {"e": "residential", "w": "residential"}, "control": "none"},
-    "res_ns_bump": {"arms": {"n": "residential", "s": "residential"}, "control": "none", "bumps": ["n"]},
-    "res_ew_bump": {"arms": {"e": "residential", "w": "residential"}, "control": "none", "bumps": ["w"]},
-    "res_ns_school": {"arms": {"n": "residential", "s": "residential"}, "control": "none", "bumps": ["n", "s"], "crossings": ["s"]},
-    "res_se": {"arms": {"s": "residential", "e": "residential"}, "control": "none"},
-    "res_sw": {"arms": {"s": "residential", "w": "residential"}, "control": "none"},
-    "res_ne": {"arms": {"n": "residential", "e": "residential"}, "control": "none"},
-    "res_nw": {"arms": {"n": "residential", "w": "residential"}, "control": "none"},
-    "res_t_s": {"arms": {"e": "residential", "w": "residential", "s": "residential"}, "control": "none"},
-    "res_t_n": {"arms": {"e": "residential", "w": "residential", "n": "residential"}, "control": "none"},
-    "main_ew": {"arms": {"e": "main", "w": "main"}, "control": "none", "median_through": true},
-    "main_ew_uturn": {"arms": {"e": "main", "w": "main"}, "control": "none", "uturn": true},
-    "main_t_n": {"arms": {"e": "main", "w": "main", "n": "residential"}, "control": "stop_minor", "crossings": ["n"]},
-    "main_x": {"arms": {"e": "main", "w": "main", "n": "residential", "s": "residential"}, "control": "signals", "crossings": ["n", "s", "e", "w"]}
+    "res_ns": {
+      "arms": {
+        "n": "residential",
+        "s": "residential"
+      },
+      "control": "none"
+    },
+    "res_ew": {
+      "arms": {
+        "e": "residential",
+        "w": "residential"
+      },
+      "control": "none"
+    },
+    "res_ns_bump": {
+      "arms": {
+        "n": "residential",
+        "s": "residential"
+      },
+      "control": "none",
+      "bumps": [
+        "n"
+      ]
+    },
+    "res_ew_bump": {
+      "arms": {
+        "e": "residential",
+        "w": "residential"
+      },
+      "control": "none",
+      "bumps": [
+        "w"
+      ]
+    },
+    "res_ns_school": {
+      "arms": {
+        "n": "residential",
+        "s": "residential"
+      },
+      "control": "none",
+      "bumps": [
+        "n",
+        "s"
+      ],
+      "crossings": [
+        "s"
+      ]
+    },
+    "res_se": {
+      "arms": {
+        "s": "residential",
+        "e": "residential"
+      },
+      "control": "none"
+    },
+    "res_sw": {
+      "arms": {
+        "s": "residential",
+        "w": "residential"
+      },
+      "control": "none"
+    },
+    "res_ne": {
+      "arms": {
+        "n": "residential",
+        "e": "residential"
+      },
+      "control": "none"
+    },
+    "res_nw": {
+      "arms": {
+        "n": "residential",
+        "w": "residential"
+      },
+      "control": "none"
+    },
+    "res_t_s": {
+      "arms": {
+        "e": "residential",
+        "w": "residential",
+        "s": "residential"
+      },
+      "control": "none"
+    },
+    "res_t_n": {
+      "arms": {
+        "e": "residential",
+        "w": "residential",
+        "n": "residential"
+      },
+      "control": "none"
+    },
+    "main_ew": {
+      "arms": {
+        "e": "main",
+        "w": "main"
+      },
+      "control": "none",
+      "median_through": true
+    },
+    "main_ew_uturn": {
+      "arms": {
+        "e": "main",
+        "w": "main"
+      },
+      "control": "none",
+      "uturn": true
+    },
+    "main_t_n": {
+      "arms": {
+        "e": "main",
+        "w": "main",
+        "n": "residential"
+      },
+      "control": "stop_minor",
+      "crossings": [
+        "n"
+      ],
+      "uturn_forbidden": true
+    },
+    "main_x": {
+      "arms": {
+        "e": "main",
+        "w": "main",
+        "n": "residential",
+        "s": "residential"
+      },
+      "control": "signals",
+      "crossings": [
+        "n",
+        "s",
+        "e",
+        "w"
+      ],
+      "uturn_forbidden": true
+    }
   },
   "signals": {
     "main_green_s": 22.0,

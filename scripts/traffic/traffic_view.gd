@@ -3,12 +3,15 @@ extends Node3D
 ## الجانب المرئي والفيزيائي لمركبات المرور: لكل مركبة في المحاكاة جسم متحرك بمجسّم بسيط.
 ## الجسم كله شبكة واحدة (نداء رسم واحد)، وأضواء الفرامل والإشارات شبكات صغيرة تظهر عند الحاجة فقط.
 
+const WHEEL_RADIUS := 0.31
 const BLINK_PERIOD := 0.66
 const RED := Color("ff3b30")
 const AMBER := Color("ffa51f")
 
 var _sim: TrafficSim
 var _nodes: Dictionary = {}
+var _night_meshes: Dictionary = {}
+var _night := false
 var _meshes: Dictionary = {}
 var _lamp_meshes: Dictionary = {}
 var _red: StandardMaterial3D
@@ -41,6 +44,16 @@ func _physics_process(delta: float) -> void:
 		body.global_transform = Transform3D(Basis(Vector3.UP, atan2(heading.x, heading.y)), Vector3(point.x, 0.0, point.y))
 		var hazards := agent.hazards()
 		var indicator := agent.indicator()
+		# العجلات تدور بسرعة المركبة.
+		var spin: float = body.get_meta("spin", 0.0) + agent.speed * delta / WHEEL_RADIUS
+		body.set_meta("spin", fmod(spin, TAU))
+		(body.get_child(1) as MeshInstance3D).set_instance_shader_parameter("wheel_turn", spin)
+		var visual := body.get_child(1) as MeshInstance3D
+		if visual.has_meta("model"):
+			# مصابيح النموذج نفسها: فرامل وإشارات.
+			visual.set_instance_shader_parameter("brake", 1.0 if agent.braking() else 0.0)
+			visual.set_instance_shader_parameter("turn", (2.0 if hazards else float(indicator)) if lit else 0.0)
+			continue
 		body.get_child(2).visible = agent.braking()
 		body.get_child(3).visible = lit and (hazards or indicator == 1)
 		body.get_child(4).visible = lit and (hazards or indicator == -1)
@@ -59,8 +72,7 @@ func _on_added(agent: TrafficAgent) -> void:
 	collider.shape = box
 	collider.position = Vector3(0, 0.25 + box.size.y * 0.5, 0)
 	body.add_child(collider)
-	var visual := MeshInstance3D.new()
-	visual.mesh = _body_mesh(agent, size)
+	var visual := _visual_for(agent, size)
 	body.add_child(visual)
 	# الترتيب ثابت: 2 فرامل، 3 إشارة يسار، 4 إشارة يمين.
 	var lamps := _lamps_for(str(agent.spec.get("id", "car")), size)
@@ -70,6 +82,13 @@ func _on_added(agent: TrafficAgent) -> void:
 		lamp.material_override = _red if index == 0 else _amber
 		lamp.visible = false
 		body.add_child(lamp)
+	# مصابيح الليل: وهج أمامي وخلفي وحزمة ضوء على الطريق. تُخفى في النهار.
+	var night := MeshInstance3D.new()
+	night.mesh = _night_mesh(str(agent.spec.get("id", "car")), size)
+	night.material_override = GroundFx.pool_material()
+	night.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	night.visible = _night
+	body.add_child(night)
 	add_child(body)
 	var point := agent.position()
 	var heading := agent.direction()
@@ -84,15 +103,37 @@ func _on_removed(agent: TrafficAgent) -> void:
 		body.queue_free()
 
 
+## نموذج سيارة حقيقي من النماذج المسموحة لهذا الصنف، بلون المركبة ومقاسها.
+## إن غاب النموذج (ملفاته لم تُستورد) تُبنى الهيئة بالكود كما كانت.
+func _visual_for(agent: TrafficAgent, size: Vector3) -> MeshInstance3D:
+	var choices: Array = agent.spec.get("models", [])
+	var usable: Array = choices.filter(func(id: Variant) -> bool: return VehicleModels.has(str(id)))
+	if usable.is_empty():
+		var built := MeshInstance3D.new()
+		built.mesh = _body_mesh(agent, size)
+		return built
+	var model := str(usable[absi(hash(agent.color.to_html() + str(agent.get_instance_id()))) % usable.size()])
+	var visual := VehicleModels.instance(model, agent.color, "Full", size.z)
+	visual.set_meta("model", model)
+	visual.lod_bias = 0.5
+	visual.visibility_range_end = 190.0
+	if agent.spec.get("id", "") == "taxi":
+		# علامة التاكسي على السقف.
+		var sign := MeshBuilder.new()
+		sign.add_box(Transform3D(Basis(), Vector3(0, VehicleModels.size(model).y + 0.08, -0.15)), Vector3(0.46, 0.16, 0.2), Color("f5f5f2"))
+		visual.add_child(sign.build_instance("TaxiSign"))
+	return visual
+
+
 ## شبكة واحدة لكل نوع ولون، تتشاركها المركبات المتشابهة.
 func _body_mesh(agent: TrafficAgent, size: Vector3) -> ArrayMesh:
 	var key := "%s/%s" % [agent.spec.get("id", "car"), agent.color.to_html(false)]
 	if not _meshes.has(key):
 		var builder := MeshBuilder.new()
-		WorldProps.add_car(builder, Transform3D(), size, agent.color, agent.spec.get("cabin", [-0.3, 0.12]))
+		WorldProps.add_car(builder, Transform3D(), size, agent.color, str(agent.spec.get("style", "sedan")))
 		if agent.spec.get("id", "") == "taxi":
 			# علامة التاكسي على السقف.
-			builder.add_box(Transform3D(Basis(), Vector3(0, size.y + 0.1, -size.z * 0.08)), Vector3(0.5, 0.16, 0.22), Color("f5f5f2"))
+			builder.add_box(Transform3D(Basis(), Vector3(0, size.y + 0.09, -size.z * 0.04)), Vector3(0.46, 0.16, 0.2), Color("f5f5f2"))
 		_meshes[key] = builder.build()
 	return _meshes[key]
 
@@ -113,6 +154,28 @@ func _lamps_for(spec_id: String, size: Vector3) -> Array:
 			sides.append(lamp.build())
 		_lamp_meshes[spec_id] = [brake.build(), sides[0], sides[1]]
 	return _lamp_meshes[spec_id]
+
+
+## مقدار الليل: مصابيح المركبات تُعرض في الليل فقط.
+func set_night(night: float) -> void:
+	_night = night > 0.5
+	for agent: TrafficAgent in _nodes:
+		(_nodes[agent] as Node).get_child(5).visible = _night
+
+
+func _night_mesh(spec_id: String, size: Vector3) -> ArrayMesh:
+	if not _night_meshes.has(spec_id):
+		var fx := GroundFx.new()
+		var half_x := size.x * 0.5
+		var half_z := size.z * 0.5
+		var height := 0.2 + (size.y - 0.2) * 0.36
+		fx.add_pool(Transform3D(Basis(), Vector3(0, 0.05, half_z + 6.5)), Vector2(5.2, 13.0), Color(1.0, 0.93, 0.78, 0.5), GroundFx.BEAM)
+		var upright := Basis(Vector3.RIGHT, PI * 0.5)
+		for side: float in [-1.0, 1.0]:
+			fx.add_pool(Transform3D(upright, Vector3(side * (half_x - 0.3), height, half_z + 0.03)), Vector2(0.9, 0.9), Color(1.0, 0.95, 0.8, 1.6))
+			fx.add_pool(Transform3D(upright, Vector3(side * (half_x - 0.3), height, -half_z - 0.03)), Vector2(0.7, 0.7), Color(1.0, 0.08, 0.04, 1.2))
+		_night_meshes[spec_id] = fx.build()[0].mesh
+	return _night_meshes[spec_id]
 
 
 func _lamp_material(color: Color) -> StandardMaterial3D:

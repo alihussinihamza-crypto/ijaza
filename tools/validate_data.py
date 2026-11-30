@@ -119,6 +119,64 @@ def check_simple_json(report):
         load_json(path, report)
 
 
+def check_rules(report):
+    """قواعد الكشف: كل قاعدة تشير إلى سجل قانوني موجود، وتشرح نفسها باللغتين. لا مبلغ ولا مادة هنا."""
+    doc = load_json(DATA / "rules.json", report)
+    if doc is None:
+        return
+    legal = {}
+    for name in LEGAL_FILES:
+        records = (load_json(DATA / f"{name}.json", report) or {}).get("records", [])
+        legal[name] = {record.get("id") for record in records if isinstance(record, dict)}
+    seen = set()
+    for rule in doc.get("records", []):
+        rule_id = rule.get("id", "?")
+        label = f"rules.json:{rule_id}"
+        if rule_id in seen:
+            report.error(f"rules.json: duplicate id '{rule_id}'")
+        seen.add(rule_id)
+        source = rule.get("violation_doc", "violations")
+        if rule.get("violation_id") not in legal.get(source, set()):
+            report.error(f"{label}: violation_id '{rule.get('violation_id')}' is not in {source}.json")
+        for field in ("definition", "why", "correct"):
+            for language in UI_LANGUAGES:
+                if not str((rule.get(field) or {}).get(language, "")).strip():
+                    report.error(f"{label}: '{field}' has no {language} text")
+        for forbidden in ("fine_iqd", "article"):
+            if forbidden in rule:
+                report.error(f"{label}: '{forbidden}' belongs in the legal record, not in the detection rule")
+    for note in doc.get("notes", []):
+        for language in UI_LANGUAGES:
+            if not str((note.get("text") or {}).get(language, "")).strip():
+                report.error(f"rules.json note '{note.get('id')}': no {language} text")
+
+
+def check_vo_script(report):
+    path = DATA / "vo_script.csv"
+    try:
+        with open(path, encoding="utf-8", newline="") as handle:
+            rows = list(csv.reader(handle))
+    except FileNotFoundError:
+        report.error("vo_script.csv: file is missing")
+        return
+    header = ["id", "speaker", "context", "text_ar", "text_en", "audio_file", "status"]
+    if not rows or rows[0] != header:
+        report.error(f"vo_script.csv: header must be {','.join(header)}")
+        return
+    seen = set()
+    for line, row in enumerate(rows[1:], start=2):
+        if not any(cell.strip() for cell in row):
+            continue
+        if len(row) != len(header):
+            report.error(f"vo_script.csv line {line}: expected {len(header)} columns, found {len(row)}")
+            continue
+        if row[0] in seen:
+            report.error(f"vo_script.csv line {line}: duplicate id '{row[0]}'")
+        seen.add(row[0])
+        if not row[3].strip():
+            report.error(f"vo_script.csv line {line}: '{row[0]}' has no Arabic text")
+
+
 def check_ui_strings(report):
     path = DATA / "i18n" / "ui.csv"
     try:
@@ -156,6 +214,8 @@ def main():
     check_simple_json(report)
     unverified = check_record_files(report) + check_exam_config(report)
     check_ui_strings(report)
+    check_rules(report)
+    check_vo_script(report)
 
     if unverified:
         message = f"{len(unverified)} legal record(s) not verified against the official text"

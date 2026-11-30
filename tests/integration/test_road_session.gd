@@ -6,10 +6,14 @@ const SESSION_SCENE := "res://scenes/world/driving_session.tscn"
 var _session: DrivingSession
 var _map: RoadMap
 var _saved_map: Variant
+var _saved_record_path := ""
 
 
 func before_all() -> void:
 	_saved_map = GameSettings.value("game/map")
+	# سجل السائق في الاختبارات ملف مستقل، حتى لا يُمَسّ سجل اللاعب.
+	_saved_record_path = DriverRecord.save_path
+	DriverRecord.save_path = "user://test_driver_record.json"
 
 
 func before_each() -> void:
@@ -24,6 +28,9 @@ func before_each() -> void:
 
 func after_all() -> void:
 	SaveSystem.set_setting("game/map", _saved_map)
+	if FileAccess.file_exists(DriverRecord.save_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(DriverRecord.save_path))
+	DriverRecord.save_path = _saved_record_path
 
 
 func _frames(count: int) -> void:

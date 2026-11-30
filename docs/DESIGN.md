@@ -38,13 +38,14 @@ scripts/ui/driving/ واجهة القيادة: TouchControl وما بُني عل
 scripts/vehicle/    Drivetrain  CarControls  PlayerCar  CameraRig  MirrorSystem  CarAudio
 scripts/traffic/    RoadNetwork  LaneSegment  RoadJunction  SignalController  TrafficSim  PedestrianSim + العرض
 scripts/world/      MeshBuilder  DrivingWorld  TrainingYard  RoadMap  ConeField  ParkingJudge  DrivingSession
-scripts/traffic/    المرحلة 2
-scripts/rules/      المرحلة 3
+scripts/rules/      RuleEngine  DrivingObservation  PoliceStop  DriverRecord (منطق خالص)  LawSession  PatrolView  LawAudio
 scripts/academy/    المرحلة 4
 data/               محتوى JSON + نصوص الواجهة (i18n/ui.csv)
 scenes/             world  vehicles  ui  characters
 assets/             fonts  ui  models  textures  audio  signs_svg
-tests/unit/         اختبارات GUT
+tests/unit/         اختبارات المنطق الخالص (GUT)
+tests/integration/  اختبارات على جلسة قيادة حقيقية
+tests/support/      سائق آلي للاختبارات يقود السيارة الحقيقية على المسارات
 tools/              setup_env.sh  build.sh  test.sh  validate_data.py  make_icons.py  make_training_yard.py
 ```
 
@@ -107,6 +108,31 @@ TrafficView                PedestrianView      أجسام ورسم تتبع ال
 - سيارة اللاعب تُعطى للمحاكاة عائقاً في كل خطوة. المرور لا يعرف غير موضعها وسرعتها.
 - `DrivingWorld` أساس الخرائط: الجلسة تتعامل مع الساحة ومع خرائط الطرق بالطريقة نفسها.
 
+## القانون (المرحلة 3)
+
+```
+violations.json / law.json     النص والمادة والمبلغ (لا تُؤلَّف، غير مؤكدة حتى تُطابَق)
+rules.json                     كيف تُكشف كل مخالفة + لماذا هي خطرة + السلوك الصحيح + أرقام المحاسبة
+vo_script.csv                  جمل رجل المرور
+        |
+   LawSession  -- يبني DrivingObservation 30 مرة/ث من السيارة والخريطة والمرور
+        |
+   RuleEngine  -- violation(rule) / note(id)            منطق خالص
+        |
+   +----+--------------------+
+   |                         |
+ كاميرا في القطعة؟        وإلا: رجل المرور
+ وميض، وإشعار في          PoliceStop: أمر ← وقوف ← مشي ← حوار ← بطاقة ← انصراف (أو هروب)
+ نهاية القيادة                 |
+        \                    /
+         DriverRecord (ملف محلي): الرصيد، المخالفات، الحوادث، النقاط، نقاط الضعف
+```
+
+- `PatrolView` (الدورية ورجل المرور) و `LawAudio` و `LawHud` تتبع المنطق ولا تقرر شيئاً.
+- `LawSession` يدير أيضاً الهاتف، وإجراءات الحادث، ونقاط القيادة النظيفة، وملخص نهاية القيادة.
+- المحاسبة في خرائط الطرق فقط. ساحة التدريب بلا مخالفات، وفيها تُستعاد الإجازة المسحوبة.
+- ممنوع في التصميم ومثبَّت باختبار: الحوار مع رجل المرور لا خيار فيه غير الامتثال، والهروب لا يُكافأ.
+
 ## الواجهة
 
 - عربية من اليمين إلى اليسار. الاتجاه يتبع اللغة تلقائياً لأن العناصر ترث الاتجاه من النافذة.
@@ -134,8 +160,8 @@ TrafficView                PedestrianView      أجسام ورسم تتبع ال
 |---|---|
 | 0. التأسيس | مقبولة: جُرّبت على الهاتف بـ 60 إطاراً |
 | 1. نواة القيادة | مقبولة: 60 إطاراً على هاتف صاحب المشروع |
-| 2. الطريق والمرور | بُنيت، تنتظر التجربة على الهاتف |
-| 3. القانون | لم تبدأ |
+| 2. الطريق والمرور | مدموجة، ولم تصل ملاحظات تجربتها على الهاتف بعد |
+| 3. القانون | بُنيت، تنتظر التجربة على الهاتف |
 | 4. الأكاديمية | لم تبدأ |
 | 5. العراق الحي | لم تبدأ |
 | 6. الاختبار والتقدّم | لم تبدأ |

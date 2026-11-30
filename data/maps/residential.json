@@ -2,17 +2,79 @@
   "schema_version": 1,
   "id": "residential",
   "note": "Residential quarter with a main street. Rows run north to south, columns west to east. '.' is a block of buildings. The layout is our own design in a Baghdad spirit, not a copy of a real place.",
-  "name": {"ar": "الحي السكني والشارع الرئيسي", "en": "Residential quarter and main street"},
+  "name": {
+    "ar": "الحي السكني والشارع الرئيسي",
+    "en": "Residential quarter and main street"
+  },
   "surface": "dry_asphalt",
   "grid": [
-    [".", "res_se", "res_ew_bump", "res_t_s", "res_ew", "res_sw", "."],
-    [".", "res_ns", ".", "res_ns_school", ".", "res_ns_bump", "."],
-    ["main_ew", "main_t_n", "main_ew_uturn", "main_x", "main_ew_uturn", "main_t_n", "main_ew"],
-    [".", ".", ".", "res_ns", ".", ".", "."]
+    [
+      ".",
+      "res_se",
+      "res_ew_bump",
+      "res_t_s",
+      "res_ew",
+      "res_sw",
+      "."
+    ],
+    [
+      ".",
+      "res_ns",
+      ".",
+      "res_ns_school",
+      ".",
+      "res_ns_bump",
+      "."
+    ],
+    [
+      "main_ew",
+      "main_t_n",
+      "main_ew_uturn",
+      "main_x",
+      "main_ew_uturn",
+      "main_t_n",
+      "main_ew"
+    ],
+    [
+      ".",
+      ".",
+      ".",
+      "res_ns",
+      ".",
+      ".",
+      "."
+    ]
   ],
   "blocks": {
     "1,2": "school"
   },
-  "spawn": {"cell": [1, 1], "arm": "n", "direction": "in"},
-  "traffic": {"vehicles": 14, "pedestrians": 12, "chaos": 0.25}
+  "spawn": {
+    "cell": [
+      1,
+      1
+    ],
+    "arm": "n",
+    "direction": "in"
+  },
+  "traffic": {
+    "vehicles": 14,
+    "pedestrians": 12,
+    "chaos": 0.25
+  },
+  "cameras": [
+    {
+      "cell": [
+        2,
+        3
+      ],
+      "type": "red_light"
+    },
+    {
+      "cell": [
+        2,
+        4
+      ],
+      "type": "speed"
+    }
+  ]
 }

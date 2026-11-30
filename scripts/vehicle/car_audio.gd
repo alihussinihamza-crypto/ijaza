@@ -83,7 +83,7 @@ static func make_engine_loop() -> AudioStreamWAV:
 		peak = maxf(peak, absf(value))
 	for i in frames:
 		samples[i] = samples[i] / peak * 0.8
-	return _to_stream(samples, true)
+	return to_stream(samples, true)
 
 
 static func make_tick() -> AudioStreamWAV:
@@ -93,7 +93,7 @@ static func make_tick() -> AudioStreamWAV:
 	for i in frames:
 		var fade := 1.0 - float(i) / frames
 		samples[i] = sin(TAU * 1900.0 * i / MIX_RATE) * fade * fade * 0.7
-	return _to_stream(samples, false)
+	return to_stream(samples, false)
 
 
 ## منبّه بنغمتين معاً.
@@ -107,10 +107,10 @@ static func make_horn_loop() -> AudioStreamWAV:
 		for tone: float in [400.0, 500.0]:
 			value += sin(TAU * tone * time) + 0.4 * sin(TAU * tone * 2.0 * time) + 0.2 * sin(TAU * tone * 3.0 * time)
 		samples[i] = value * 0.2
-	return _to_stream(samples, true)
+	return to_stream(samples, true)
 
 
-static func _to_stream(samples: PackedFloat32Array, looped: bool) -> AudioStreamWAV:
+static func to_stream(samples: PackedFloat32Array, looped: bool) -> AudioStreamWAV:
 	var bytes := PackedByteArray()
 	bytes.resize(samples.size() * 2)
 	for i in samples.size():

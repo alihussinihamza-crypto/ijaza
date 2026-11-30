@@ -36,7 +36,7 @@ func setup(player_car: PlayerCar) -> void:
 	car = player_car
 	name = "CameraRig"
 	camera.near = 0.12
-	camera.far = 400.0
+	camera.far = 5000.0
 	add_child(camera)
 	camera.make_current()
 	_chase_yaw = car.global_rotation.y

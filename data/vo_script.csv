@@ -1,1 +1,9 @@
-id,speaker,context,text_ar,audio_file,status
+id,speaker,context,text_ar,text_en,audio_file,status
+officer_order_stop,officer,بمكبّر الصوت من الدورية عند أمر التوقف,صاحب السيارة، على جهة اليمين رجاءً.,"Driver, pull over to the right, please.",,draft_text
+officer_greeting,officer,عند نافذة السائق بعد الوقوف,السلام عليكم. الله يساعدك.,Peace be upon you. Good day.,,draft_text
+officer_window,officer,الزجاج مغلق,نزّل الجامة رجاءً.,"Lower the window, please.",,draft_text
+officer_documents,officer,طلب الأوراق,إجازة السوق والسنوية رجاءً.,"Driving licence and registration, please.",,draft_text
+officer_explain,officer,قبل بطاقة الغرامة,عندك مخالفة، وراح أوضّحها إلك.,You have committed a violation. Let me explain it.,,draft_text
+officer_farewell,officer,بعد بطاقة الغرامة,تفضّل أوراقك. دير بالك على نفسك وعلى الناس. الله وياك.,Here are your papers. Take care of yourself and of others. Go safely.,,draft_text
+officer_impound,officer,مخالفة جسيمة تُحجز بها المركبة,المخالفة جسيمة، والسيارة تنحجز حسب القانون. تراجع دائرة المرور.,This is a grave violation and the car is impounded under the law. Report to the traffic office.,,draft_text
+officer_salute,officer,تحية لسائق ملتزم,عاشت إيدك، سياقتك مرتّبة.,Well done. You drive properly.,,draft_text

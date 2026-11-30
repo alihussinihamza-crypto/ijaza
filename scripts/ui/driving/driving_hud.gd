@@ -97,6 +97,7 @@ var _button_steer := 0.0
 var _hint_cooldown := 0.0
 var _was_stalled := false
 var _camera_before_adjust: CameraRig.Mode = CameraRig.Mode.CHASE
+var _law: LawHud
 
 
 func setup(driving_session: DrivingSession) -> void:
@@ -127,8 +128,30 @@ func show_toast(text: String) -> void:
 	_layout_toast()
 
 
+func pause_open() -> bool:
+	return _pause_menu.visible
+
+
+## زر الرجوع في أندرويد، وخروج التطبيق إلى الخلفية (مكالمة مثلاً): تتوقف اللعبة على قائمة الإيقاف.
+func _handle_app_event(what: int) -> void:
+	if _pause_menu == null or session == null:
+		return
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if _pause_menu.visible:
+			_close_pause()
+		elif not is_paused():
+			_open_pause()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		if not is_paused() and (session.law == null or not session.law.ended):
+			_open_pause()
+
+
 func is_paused() -> bool:
-	return _pause_menu.visible or _card.visible
+	return _pause_menu.visible or _card.visible or _law_blocks()
+
+
+func _law_blocks() -> bool:
+	return _law != null and _law.is_blocking()
 
 
 # ---------------------------------------------------------------------------
@@ -305,6 +328,12 @@ func _build() -> void:
 	_build_adjust_panel()
 	_build_pause_menu()
 	_build_card()
+	if session.law != null:
+		# فوق كل ما سبق: بطاقة الغرامة وملخص القيادة يغطيان الشاشة.
+		_law = LawHud.new()
+		_root.add_child(_law)
+		_law.setup(self, session.law)
+		_law.summary_closed.connect(_on_summary_closed)
 	_layout()
 
 
@@ -371,13 +400,13 @@ func _build_checklist() -> void:
 	_checklist_panel = PanelContainer.new()
 	_checklist_panel.layout_direction = Control.LAYOUT_DIRECTION_APPLICATION_LOCALE
 	_checklist_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_checklist_panel.add_theme_stylebox_override("panel", _panel_style(0.74))
+	_checklist_panel.add_theme_stylebox_override("panel", panel_style(0.74))
 	_root.add_child(_checklist_panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", -6)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_checklist_panel.add_child(box)
-	var title := _text_label("CHECK_TITLE", 18, UiTheme.TAXI_YELLOW, true)
+	var title := text_label("CHECK_TITLE", 18, UiTheme.TAXI_YELLOW, true)
 	box.add_child(title)
 	for step in PreDriveChecklist.ORDER:
 		var row := HBoxContainer.new()
@@ -386,14 +415,14 @@ func _build_checklist() -> void:
 		var tick := TickBox.new()
 		tick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(tick)
-		row.add_child(_text_label(PreDriveChecklist.LABEL_KEYS[step], 16, UiTheme.LANE_WHITE))
+		row.add_child(text_label(PreDriveChecklist.LABEL_KEYS[step], 16, UiTheme.LANE_WHITE))
 		box.add_child(row)
 		_ticks[step] = tick
-	_yard_label = _text_label("", 17, UiTheme.LANE_WHITE, true)
+	_yard_label = text_label("", 17, UiTheme.LANE_WHITE, true)
 	_yard_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_yard_label.layout_direction = Control.LAYOUT_DIRECTION_APPLICATION_LOCALE
 	# خلفية داكنة حتى يُقرأ النص فوق الجدار والسماء.
-	var yard_style := _panel_style(0.74)
+	var yard_style := panel_style(0.74)
 	yard_style.set_content_margin_all(8)
 	_yard_label.add_theme_stylebox_override("normal", yard_style)
 	_root.add_child(_yard_label)
@@ -404,9 +433,9 @@ func _build_toast() -> void:
 	_toast_panel.visible = false
 	_toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toast_panel.layout_direction = Control.LAYOUT_DIRECTION_APPLICATION_LOCALE
-	_toast_panel.add_theme_stylebox_override("panel", _panel_style(0.9))
+	_toast_panel.add_theme_stylebox_override("panel", panel_style(0.9))
 	_root.add_child(_toast_panel)
-	_toast_label = _text_label("", 22, UiTheme.LANE_WHITE, true)
+	_toast_label = text_label("", 22, UiTheme.LANE_WHITE, true)
 	_toast_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_toast_panel.add_child(_toast_label)
 
@@ -415,13 +444,13 @@ func _build_adjust_panel() -> void:
 	_adjust_panel = PanelContainer.new()
 	_adjust_panel.visible = false
 	_adjust_panel.layout_direction = Control.LAYOUT_DIRECTION_APPLICATION_LOCALE
-	_adjust_panel.add_theme_stylebox_override("panel", _panel_style(0.92))
+	_adjust_panel.add_theme_stylebox_override("panel", panel_style(0.92))
 	_root.add_child(_adjust_panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	_adjust_panel.add_child(box)
-	box.add_child(_text_label("HUD_ADJUST", 20, UiTheme.TAXI_YELLOW, true))
-	box.add_child(_text_label("ADJUST_HINT", 16, UiTheme.LANE_WHITE))
+	box.add_child(text_label("HUD_ADJUST", 20, UiTheme.TAXI_YELLOW, true))
+	box.add_child(text_label("ADJUST_HINT", 16, UiTheme.LANE_WHITE))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	box.add_child(row)
@@ -438,10 +467,10 @@ func _build_adjust_panel() -> void:
 
 
 func _build_pause_menu() -> void:
-	_pause_menu = _overlay()
+	_pause_menu = overlay()
 	var panel := PanelContainer.new()
 	panel.layout_direction = Control.LAYOUT_DIRECTION_APPLICATION_LOCALE
-	panel.add_theme_stylebox_override("panel", _panel_style(0.97))
+	panel.add_theme_stylebox_override("panel", panel_style(0.97))
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -449,7 +478,7 @@ func _build_pause_menu() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
 	panel.add_child(box)
-	var title := _text_label("PAUSE_TITLE", 30, UiTheme.TAXI_YELLOW, true)
+	var title := text_label("PAUSE_TITLE", 30, UiTheme.TAXI_YELLOW, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var grid := GridContainer.new()
@@ -460,13 +489,18 @@ func _build_pause_menu() -> void:
 	var actions := {
 		"resume": _close_pause,
 		"restart": _restart_from_pause,
-		"exit": session.exit_to_menu,
+		"exit": _exit_from_pause,
 		"steering": func() -> void: GameSettings.cycle("controls/steering_mode", Array(GameSettings.STEERING_MODES)),
 		"sensitivity": func() -> void: GameSettings.cycle("controls/sensitivity", GameSettings.SENSITIVITY_LEVELS),
 		"left_handed": func() -> void: GameSettings.set_value("controls/left_handed", not GameSettings.value("controls/left_handed")),
 		"vibration": func() -> void: GameSettings.set_value("controls/vibration", not GameSettings.value("controls/vibration")),
 		"mirrors": func() -> void: GameSettings.cycle("graphics/mirrors", GameSettings.MIRROR_COUNTS),
 		"resolution": func() -> void: GameSettings.cycle("graphics/resolution_scale", GameSettings.RESOLUTION_SCALES),
+		"shadows": func() -> void: GameSettings.set_value("graphics/shadows", not GameSettings.value("graphics/shadows")),
+		"glow": func() -> void: GameSettings.set_value("graphics/glow", not GameSettings.value("graphics/glow")),
+		"time": func() -> void:
+			var times := Atmosphere.time_ids()
+			GameSettings.set_value("graphics/time_of_day", times[(times.find(session.time_of_day()) + 1) % times.size()]),
 		"vehicle": _next_vehicle,
 		"surface": _next_surface,
 		"language": func() -> void: Localization.apply_locale(Localization.next_locale()),
@@ -481,10 +515,10 @@ func _build_pause_menu() -> void:
 
 
 func _build_card() -> void:
-	_card = _overlay()
+	_card = overlay()
 	var panel := PanelContainer.new()
 	panel.layout_direction = Control.LAYOUT_DIRECTION_APPLICATION_LOCALE
-	panel.add_theme_stylebox_override("panel", _panel_style(0.97))
+	panel.add_theme_stylebox_override("panel", panel_style(0.97))
 	panel.custom_minimum_size = Vector2(680, 0)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -493,13 +527,13 @@ func _build_card() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	panel.add_child(box)
-	_card_labels["name"] = _text_label("", 30, UiTheme.TAXI_YELLOW, true)
+	_card_labels["name"] = text_label("", 30, UiTheme.TAXI_YELLOW, true)
 	box.add_child(_card_labels["name"])
-	box.add_child(_text_label("CARD_MEANING", 18, UiTheme.TEXT_MUTED, true))
-	_card_labels["meaning"] = _text_label("", 22, UiTheme.LANE_WHITE)
+	box.add_child(text_label("CARD_MEANING", 18, UiTheme.TEXT_MUTED, true))
+	_card_labels["meaning"] = text_label("", 22, UiTheme.LANE_WHITE)
 	box.add_child(_card_labels["meaning"])
-	box.add_child(_text_label("CARD_ACTION", 18, UiTheme.TEXT_MUTED, true))
-	_card_labels["action"] = _text_label("", 22, UiTheme.LANE_WHITE)
+	box.add_child(text_label("CARD_ACTION", 18, UiTheme.TEXT_MUTED, true))
+	_card_labels["action"] = text_label("", 22, UiTheme.LANE_WHITE)
 	box.add_child(_card_labels["action"])
 	for id: String in _card_labels:
 		var label: Label = _card_labels[id]
@@ -515,17 +549,17 @@ func _build_card() -> void:
 
 
 ## طبقة داكنة تغطي الشاشة وتمنع اللمس عمّا تحتها.
-func _overlay() -> Control:
+func overlay(parent: Control = null) -> Control:
 	var overlay := ColorRect.new()
 	overlay.color = Color(0, 0, 0, 0.62)
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	overlay.visible = false
-	_root.add_child(overlay)
+	(parent if parent != null else _root).add_child(overlay)
 	return overlay
 
 
-func _panel_style(opacity: float) -> StyleBoxFlat:
+func panel_style(opacity: float) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.09, 0.1, 0.12, opacity)
 	style.set_corner_radius_all(14)
@@ -533,7 +567,7 @@ func _panel_style(opacity: float) -> StyleBoxFlat:
 	return style
 
 
-func _text_label(key: String, font_size: int, color: Color, bold: bool = false) -> Label:
+func text_label(key: String, font_size: int, color: Color, bold: bool = false) -> Label:
 	var label := Label.new()
 	label.text = key
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -551,7 +585,7 @@ func _text_label(key: String, font_size: int, color: Color, bold: bool = false) 
 func _layout() -> void:
 	if _root == null:
 		return
-	var area := _safe_area()
+	var area := safe_area()
 	var left := area.position.x + EDGE
 	var right := area.end.x - EDGE
 	var top := area.position.y + 10.0
@@ -612,17 +646,18 @@ func _layout() -> void:
 	_yard_label.position = Vector2(right - _yard_label.size.x, top + _checklist_panel.size.y + 6.0 if _checklist_panel.visible else top)
 	_adjust_panel.reset_size()
 	_adjust_panel.position = Vector2(middle - _adjust_panel.size.x * 0.5, top + 190.0)
-	_recover.position = Vector2(middle - _recover.size.x * 0.5, top + 236.0)
+	# تحت موضع لافتة أمر التوقف، فلا تغطيه وهو مطلوب.
+	_recover.position = Vector2(middle - _recover.size.x * 0.5, top + 396.0)
 	_layout_toast()
 
 
 func _layout_toast() -> void:
-	var area := _safe_area()
+	var area := safe_area()
 	_toast_panel.position = Vector2(area.get_center().x - _toast_panel.size.x * 0.5, area.position.y + 184.0)
 
 
 ## المساحة الآمنة بوحدات اللوحة، بعيداً عن ثقب الكاميرا والحواف المنحنية.
-func _safe_area() -> Rect2:
+func safe_area() -> Rect2:
 	var view := _root.get_viewport_rect().size
 	var area := Rect2(Vector2.ZERO, view)
 	if OS.has_feature("mobile"):
@@ -643,6 +678,8 @@ func _safe_area() -> Rect2:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and _root != null:
 		_refresh_all()
+	else:
+		_handle_app_event(what)
 
 
 func _refresh_all() -> void:
@@ -722,6 +759,9 @@ func _refresh_pause_texts() -> void:
 	_set_pause_text("vibration", "SETTING_VIBRATION", on_off.call(GameSettings.value("controls/vibration")))
 	_set_pause_text("mirrors", "SETTING_MIRRORS", tr(MIRROR_KEYS.get(int(GameSettings.value("graphics/mirrors")), "MIRRORS_ALL")))
 	_set_pause_text("resolution", "SETTING_RESOLUTION", "%d%%" % roundi(float(GameSettings.value("graphics/resolution_scale")) * 100.0))
+	_set_pause_text("shadows", "SETTING_SHADOWS", on_off.call(GameSettings.value("graphics/shadows")))
+	_set_pause_text("glow", "SETTING_GLOW", on_off.call(GameSettings.value("graphics/glow")))
+	_set_pause_text("time", "SETTING_TIME", tr("TIME_" + session.time_of_day().to_upper()))
 	var vehicle := ContentDB.find_record("vehicles", GameSettings.vehicle_id())
 	_set_pause_text("vehicle", "SETTING_VEHICLE", ContentDB.localized(vehicle.get("name", "")))
 	var surfaces: Dictionary = ContentDB.get_doc("physics").get("surfaces", {})
@@ -756,6 +796,8 @@ func _refresh_yard() -> void:
 		for bay: Dictionary in session.yard.bays():
 			if bay.id == session.parked_bay:
 				text += "\n" + tr("TOAST_PARKED") % ContentDB.localized(bay.name)
+	if session.licence_goal:
+		text += "\n" + tr("YARD_LICENCE_GOAL")
 	_yard_label.text = text.strip_edges()
 	_yard_label.visible = not _yard_label.text.is_empty()
 	_layout()
@@ -775,6 +817,8 @@ func _on_restarted() -> void:
 	_checklist_panel.visible = true
 	if _adjusting:
 		_toggle_adjust()
+	if _law != null:
+		_law.rebind()
 	_refresh_all()
 
 
@@ -845,7 +889,21 @@ func _next_surface() -> void:
 
 func _restart_from_pause() -> void:
 	_close_pause()
-	session.restart()
+	session.request_restart()
+
+
+func _exit_from_pause() -> void:
+	_close_pause()
+	session.request_exit()
+
+
+## اللاعب أغلق ملخص نهاية القيادة.
+func _on_summary_closed(action: String) -> void:
+	get_tree().paused = false
+	if action == LawSession.REASON_RESTART:
+		session.restart()
+	else:
+		session.exit_to_menu()
 
 
 func _open_pause() -> void:
@@ -856,7 +914,7 @@ func _open_pause() -> void:
 
 func _close_pause() -> void:
 	_pause_menu.visible = false
-	get_tree().paused = _card.visible
+	get_tree().paused = _card.visible or _law_blocks()
 
 
 func _open_card(id: String) -> void:

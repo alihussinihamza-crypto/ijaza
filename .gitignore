@@ -23,3 +23,7 @@ Thumbs.db
 # مواد مرجعية محمية الحقوق لأصحابها: تبقى محلية ولا تُرفع إلى المستودع (المستودع عام)
 docs/reference/*
 !docs/reference/README.md
+
+# قصاصات صورة رجل المرور: صورة شخص حقيقي، لا تُرفع إلى المستودع العام (انظر README في المجلد).
+assets/characters/officer_photo/*.png
+assets/characters/officer_photo/*.import

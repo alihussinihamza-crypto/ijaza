@@ -1,47 +1,170 @@
 class_name PedestrianView
 extends Node3D
-## رسم المشاة: مجسّم بسيط واحد يتكرر بنداء رسم واحد (MultiMesh)، ولكل ماشٍ لون ثيابه.
+## رسم المشاة. إن وُجدت نماذج الأشخاص (PeopleModels) فكل ماشٍ شخص بهيكل عظمي وحركة مشي مسجّلة.
+## وإن غابت: مجسّمات مبنية بالكود بثلاثة أزياء، كل زيّ نداء رسم واحد (MultiMesh) وحركته في مظلّل الرؤوس.
 
-const SKIN := Color("d9a679")
+const SKIN := Color("cda98c")
+const HAIR := Color("1d1712")
+const SHOE := Color("1a1a1c")
+const TROUSERS := [Color("2a3142"), Color("3b3a36"), Color("23262b"), Color("4a5568")]
+const OUTFITS := ["shirt", "dishdasha", "shirt", "abaya", "shirt"]
+const ROBE_COLORS := [Color("f1efe8"), Color("d9d5c7"), Color("b8bcc2"), Color("e7dcc3")]
+const SHADER := "res://assets/shaders/people.gdshader"
+## طور المشي يتقدم مع المسافة: خطوتان لكل 1.4 متر تقريباً.
+const STRIDE_PER_METRE := 4.4
+## ارتفاع الرصيف الذي يمشون عليه.
+const PERSON_GROUND := 0.09
+const LEG := 1.0
+const ARM := 3.0
 
 var _sim: PedestrianSim
-var _multimesh := MultiMesh.new()
-var _time := 0.0
+var _crowds: Dictionary = {}
+var _members: Dictionary = {}
+var _phases := PackedFloat32Array()
+var _tints: Array[Color] = []
+var _scales := PackedFloat32Array()
+var _people: Array[Node3D] = []
+var _players: Array[AnimationPlayer] = []
 
 
 func setup(sim: PedestrianSim) -> void:
 	_sim = sim
 	name = "PedestrianView"
-	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	_multimesh.use_colors = true
-	_multimesh.mesh = _make_mesh()
-	_multimesh.instance_count = sim.walkers.size()
+	var records := PeopleModels.records()
+	if not records.is_empty():
+		for index in sim.walkers.size():
+			var person := PeopleModels.instance(records[index % records.size()])
+			add_child(person)
+			var player := person.find_child("Player", true, false) as AnimationPlayer
+			player.play("walk")
+			# كل ماشٍ في طور مختلف من خطوته.
+			player.seek(fmod(index * 0.37, 1.0), true)
+			_people.append(person)
+			_players.append(player)
+		_process(0.0)
+		return
+	var material := ShaderMaterial.new()
+	material.shader = load(SHADER)
+	_phases.resize(sim.walkers.size())
+	_scales.resize(sim.walkers.size())
 	for index in sim.walkers.size():
-		_multimesh.set_instance_color(index, sim.walkers[index].color)
-	var visual := MultiMeshInstance3D.new()
-	visual.multimesh = _multimesh
-	add_child(visual)
+		var outfit: String = OUTFITS[index % OUTFITS.size()]
+		if not _members.has(outfit):
+			_members[outfit] = []
+		(_members[outfit] as Array).append(index)
+		_phases[index] = index * 1.7
+		# طفل بين كل سبعة، وتفاوت خفيف في الطول.
+		_scales[index] = 0.68 if index % 7 == 5 and outfit == "shirt" else 0.94 + fmod(index * 0.37, 0.12)
+		var tint: Color = sim.walkers[index].color
+		if outfit == "dishdasha":
+			tint = ROBE_COLORS[index % ROBE_COLORS.size()]
+		_tints.append(tint)
+	for outfit: String in _members:
+		var crowd := MultiMesh.new()
+		crowd.transform_format = MultiMesh.TRANSFORM_3D
+		crowd.use_custom_data = true
+		# لون النسخة أبيض ثابت: بدونه يصل لون الرؤوس إلى المظلّل أسود على العارض الخفيف.
+		crowd.use_colors = true
+		crowd.mesh = make_mesh(outfit, TROUSERS[_members.size() % TROUSERS.size()])
+		crowd.mesh.surface_set_material(0, material)
+		crowd.instance_count = (_members[outfit] as Array).size()
+		var visual := MultiMeshInstance3D.new()
+		visual.name = outfit.capitalize()
+		visual.multimesh = crowd
+		add_child(visual)
+		_crowds[outfit] = crowd
 	_process(0.0)
 
 
 func _process(delta: float) -> void:
-	_time += delta
-	for index in _sim.walkers.size():
+	for index in _people.size():
+		var person := _people[index]
+		if index >= _sim.walkers.size():
+			person.visible = false
+			continue
 		var walker := _sim.walkers[index]
 		var moving := not walker.waiting and walker.frozen <= 0.0
-		# اهتزاز خفيف مع الخطوات.
-		var bob := absf(sin(_time * 7.0 + index)) * 0.05 if moving else 0.0
-		var basis := Basis(Vector3.UP, atan2(walker.heading.x, walker.heading.y))
-		_multimesh.set_instance_transform(index,
-			Transform3D(basis, Vector3(walker.position.x, 0.09 + bob, walker.position.y)))
+		person.transform = Transform3D(Basis(Vector3.UP, atan2(walker.heading.x, walker.heading.y)),
+			Vector3(walker.position.x, PERSON_GROUND, walker.position.y))
+		var player := _players[index]
+		var wanted := "walk" if moving else "idle"
+		if player.current_animation != wanted:
+			player.play(wanted, 0.3)
+		# سرعة الحركة من سرعة الماشي: القدم لا تنزلق على الأرض.
+		player.speed_scale = walker.speed / PeopleModels.walk_speed() if moving else 1.0
+	for outfit: String in _crowds:
+		var crowd: MultiMesh = _crowds[outfit]
+		var members: Array = _members[outfit]
+		for slot in members.size():
+			var index: int = members[slot]
+			if index >= _sim.walkers.size():
+				# الماشي أُزيل من المحاكاة: نسخته تُصغَّر إلى لا شيء.
+				crowd.set_instance_transform(slot, Transform3D(Basis().scaled(Vector3.ZERO), Vector3.ZERO))
+				continue
+			var walker := _sim.walkers[index]
+			var moving := not walker.waiting and walker.frozen <= 0.0
+			if moving:
+				_phases[index] = fmod(_phases[index] + walker.speed * delta * STRIDE_PER_METRE, TAU)
+			var size := _scales[index]
+			var basis := Basis(Vector3.UP, atan2(walker.heading.x, walker.heading.y)).scaled(Vector3(size, size, size))
+			crowd.set_instance_transform(slot, Transform3D(basis, Vector3(walker.position.x, 0.09, walker.position.y)))
+			var tint := _tints[index]
+			crowd.set_instance_color(slot, Color.WHITE)
+			crowd.set_instance_custom_data(slot, Color(tint.r, tint.g, tint.b, _phases[index] if moving else -1.0))
 
 
-func _make_mesh() -> ArrayMesh:
+## مجسّم شخص واقف، وجهه نحو +Z وقدماه عند y = 0.
+static func make_mesh(outfit: String, trousers: Color) -> ArrayMesh:
 	var builder := MeshBuilder.new()
-	# الأبيض يأخذ لون الماشي، ولون البشرة يبقى قريباً من نفسه.
-	builder.add_box(Transform3D(Basis(), Vector3(-0.1, 0.4, 0)), Vector3(0.16, 0.8, 0.2), Color(0.35, 0.35, 0.4))
-	builder.add_box(Transform3D(Basis(), Vector3(0.1, 0.4, 0)), Vector3(0.16, 0.8, 0.2), Color(0.35, 0.35, 0.4))
-	builder.add_box(Transform3D(Basis(), Vector3(0, 1.1, 0)), Vector3(0.46, 0.62, 0.26), Color.WHITE)
-	builder.add_box(Transform3D(Basis(), Vector3(0, 1.56, 0)), Vector3(0.22, 0.26, 0.22), SKIN)
-	var mesh := builder.build()
-	return mesh
+	var cloth := Color(1, 1, 1, 0)
+	var cloth_shade := Color(0.86, 0.86, 0.86, 0)
+	var black := Color("141416")
+	var long_robe := outfit != "shirt"
+	# الرجلان: تدوران حول الورك.
+	for side: float in [1.0, -1.0]:
+		builder.uv = Vector2(LEG if side > 0.0 else LEG + 1.0, 0.9)
+		var leg_color := trousers
+		if outfit == "dishdasha":
+			leg_color = cloth_shade
+		elif outfit == "abaya":
+			leg_color = black
+		# فخذ، ثم ساق وقدم تنثنيان عند الركبة (ارتفاعها 0.5 في people.gdshader).
+		builder.add_box(Transform3D(Basis(), Vector3(side * 0.095, 0.7, 0)), Vector3(0.155, 0.43, 0.175), leg_color)
+		builder.uv.x += 0.5
+		builder.add_box(Transform3D(Basis(), Vector3(side * 0.095, 0.3, 0)), Vector3(0.135, 0.42, 0.15), leg_color)
+		builder.add_box(Transform3D(Basis(), Vector3(side * 0.095, 0.05, 0.04)), Vector3(0.14, 0.1, 0.26), SHOE)
+	builder.uv = Vector2.ZERO
+	if long_robe:
+		# ثوب طويل ثابت يغطي الرجلين إلا القدمين.
+		var robe := black if outfit == "abaya" else cloth
+		builder.add_box(Transform3D(Basis(), Vector3(0, 0.82, 0)), Vector3(0.44, 1.36, 0.3), robe)
+		builder.add_box(Transform3D(Basis(), Vector3(0, 1.36, 0)), Vector3(0.48, 0.3, 0.28), robe)
+	else:
+		builder.add_box(Transform3D(Basis(), Vector3(0, 1.2, 0)), Vector3(0.42, 0.62, 0.24), cloth)
+		builder.add_box(Transform3D(Basis(), Vector3(0, 0.92, 0)), Vector3(0.4, 0.1, 0.23), trousers)
+	# الذراعان: كمّ بلون الثوب، وساعد ويد بلون البشرة.
+	for side: float in [1.0, -1.0]:
+		builder.uv = Vector2(ARM if side > 0.0 else ARM + 1.0, 1.46)
+		var sleeve := black if outfit == "abaya" else cloth_shade
+		var long_sleeve := long_robe
+		builder.add_box(Transform3D(Basis(), Vector3(side * 0.27, 1.3 if not long_sleeve else 1.2, 0)),
+			Vector3(0.12, 0.34 if not long_sleeve else 0.54, 0.13), sleeve)
+		if not long_sleeve:
+			builder.add_box(Transform3D(Basis(), Vector3(side * 0.27, 1.0, 0)), Vector3(0.09, 0.28, 0.1), SKIN)
+		builder.add_box(Transform3D(Basis(), Vector3(side * 0.27, 0.86, 0.01)), Vector3(0.09, 0.11, 0.11), SKIN)
+	builder.uv = Vector2.ZERO
+	builder.add_box(Transform3D(Basis(), Vector3(0, 1.55, 0)), Vector3(0.11, 0.1, 0.11), SKIN)
+	builder.add_ellipsoid(Transform3D(Basis(), Vector3(0, 1.68, 0.005)), Vector3(0.105, 0.128, 0.115), SKIN, 8, 5)
+	match outfit:
+		"abaya":
+			# حجاب يغطي الرأس والرقبة ويُظهر الوجه.
+			builder.add_ellipsoid(Transform3D(Basis(), Vector3(0, 1.69, -0.025)), Vector3(0.13, 0.15, 0.125), black, 8, 5)
+			builder.add_box(Transform3D(Basis(), Vector3(0, 1.5, -0.01)), Vector3(0.3, 0.16, 0.24), black)
+		"dishdasha":
+			# غترة بيضاء وعقال.
+			builder.add_ellipsoid(Transform3D(Basis(), Vector3(0, 1.71, -0.02)), Vector3(0.125, 0.115, 0.125), Color("f4f2ec"), 8, 4)
+			builder.add_box(Transform3D(Basis(), Vector3(0, 1.56, -0.07)), Vector3(0.26, 0.2, 0.1), Color("f4f2ec"))
+			builder.add_cylinder(Transform3D(Basis(), Vector3(0, 1.775, -0.005)), 0.112, 0.025, 8, black)
+		_:
+			builder.add_ellipsoid(Transform3D(Basis(), Vector3(0, 1.725, -0.02)), Vector3(0.112, 0.095, 0.122), HAIR, 8, 4)
+	return builder.build()

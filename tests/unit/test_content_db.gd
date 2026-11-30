@@ -13,6 +13,60 @@ func test_all_data_files_load() -> void:
 		assert_false(ContentDB.get_doc(doc_name).is_empty(), "%s loaded" % doc_name)
 
 
+func test_every_time_of_day_is_complete_and_named() -> void:
+	var doc := ContentDB.get_doc("atmosphere")
+	var presets: Dictionary = doc.get("presets", {})
+	assert_has(presets, str(doc.get("default", "")), "the default time exists")
+	for id: String in doc.get("order", []):
+		assert_has(presets, id)
+		var preset: Dictionary = presets[id]
+		for key in ["label_key", "night", "sun_pitch", "sun_yaw", "sun_color", "sun_energy", "sky_top", "sky_horizon",
+				"ambient_color", "ambient_energy", "fog_color", "fog_density", "cloud_cover"]:
+			assert_has(preset, key, "%s.%s" % [id, key])
+		assert_ne(tr(str(preset.label_key)), str(preset.label_key), "%s has a name in ui.csv" % id)
+		assert_lt(float(preset.sun_pitch), 0.0, "the light comes from above")
+
+
+func test_every_vehicle_class_points_at_car_models_that_exist() -> void:
+	var models: Dictionary = ContentDB.get_doc("vehicle_models").get("models", {})
+	assert_gt(models.size(), 5, "the converted car models are listed")
+	for id: String in models:
+		assert_true(ResourceLoader.exists(VehicleModels.DIR + id + ".gltf"), "%s has its mesh" % id)
+		assert_true(ResourceLoader.exists(VehicleModels.DIR + id + ".png"), "%s has its texture" % id)
+		for part in ["Full", "Body", "Wheel"]:
+			assert_not_null(VehicleModels.mesh(id, part), "%s.%s" % [id, part])
+		assert_gt(float(models[id].wheelbase), 1.5)
+	for record: Dictionary in ContentDB.get_records("traffic_vehicles"):
+		assert_gt((record.get("models", []) as Array).size(), 0, "%s names its models" % record.id)
+		for model: String in record.models:
+			assert_has(models, model, "traffic class %s" % record.id)
+	for record: Dictionary in ContentDB.get_records("vehicles"):
+		assert_has(models, str(record.body.get("model", "")), "player car %s" % record.id)
+
+
+func test_every_pedestrian_model_loads_with_its_walk_and_idle() -> void:
+	var listed: Array = ContentDB.get_doc("people_models").get("people", [])
+	assert_gt(listed.size(), 3)
+	assert_eq(PeopleModels.records().size(), listed.size(), "every listed person has its files")
+	for record: Dictionary in PeopleModels.records():
+		var person := PeopleModels.instance(record)
+		assert_not_null(person, str(record.id))
+		var player := person.find_child("Player", true, false) as AnimationPlayer
+		for action in PeopleModels.ANIMATIONS:
+			assert_true(player.has_animation(action), "%s can %s" % [record.id, action])
+			assert_eq(player.get_animation(action).loop_mode, Animation.LOOP_LINEAR)
+		assert_eq(person.find_children("*", "MeshInstance3D", true, false).size(), 1, "one mesh per person")
+		person.free()
+
+
+func test_shop_signs_have_both_languages() -> void:
+	var names: Array = ContentDB.get_doc("street_signs").get("shops", [])
+	assert_gt(names.size(), 8)
+	for entry: Dictionary in names:
+		assert_ne(str(entry.get("ar", "")), "")
+		assert_ne(str(entry.get("en", "")), "")
+
+
 func test_missing_document_returns_empty() -> void:
 	assert_eq(ContentDB.get_doc("no_such_document"), {})
 	assert_eq(ContentDB.get_records("no_such_document"), [])
@@ -114,3 +168,39 @@ func test_localized_picks_current_language_and_falls_back_to_arabic() -> void:
 	assert_eq(ContentDB.localized("plain"), "plain")
 	assert_eq(ContentDB.localized(null), "")
 	TranslationServer.set_locale(original)
+
+
+func test_every_line_the_officer_says_is_in_the_voice_script() -> void:
+	for line_id: String in [PoliceStop.LINE_GREETING, PoliceStop.LINE_WINDOW, PoliceStop.LINE_DOCUMENTS,
+			PoliceStop.LINE_EXPLAIN, PoliceStop.LINE_FAREWELL, PoliceStop.LINE_IMPOUND,
+			"officer_order_stop", "officer_salute"]:
+		assert_false(ContentDB.vo_line(line_id).is_empty(), "%s has text" % line_id)
+	assert_eq(ContentDB.vo_line("no_such_line"), "")
+
+
+func test_voice_lines_follow_the_language_and_fall_back_to_arabic() -> void:
+	var before := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	assert_eq(ContentDB.vo_line("officer_window"), "Lower the window, please.")
+	TranslationServer.set_locale("ar")
+	assert_ne(ContentDB.vo_line("officer_window"), "Lower the window, please.")
+	TranslationServer.set_locale(before)
+
+
+## الرشوة والسخرية من رجل المرور ممنوعتان في التصميم: الحوار لا خيار فيه غير الامتثال.
+func test_the_stop_dialogue_offers_only_compliance() -> void:
+	assert_eq(LawHud.OFFICER_BUTTONS.size(), 6, "one polite answer per line, no alternatives")
+	for line_id: String in LawHud.OFFICER_BUTTONS:
+		assert_false(tr(LawHud.OFFICER_BUTTONS[line_id]).is_empty())
+
+
+func test_fines_shown_to_the_player_come_from_the_legal_records() -> void:
+	for rule: Dictionary in ContentDB.get_records("rules"):
+		assert_false(rule.has("fine_iqd"), "%s carries no amount of its own" % rule.id)
+		assert_false(rule.has("article"), "%s carries no article of its own" % rule.id)
+	assert_eq(LawHud.format_iqd(200000), "200,000")
+	assert_eq(LawHud.format_iqd(1000000), "1,000,000")
+	assert_eq(LawHud.format_iqd(950), "950")
+	assert_eq(LawHud.format_iqd(-50000), "-50,000")
+	var payment := ContentDB.find_record("law", "fine_payment_rule")
+	assert_string_contains(LawHud.payment_rule_text(), str(int(payment.early_payment_window_hours)))

@@ -15,6 +15,8 @@ const JUDGE_INTERVAL := 0.25
 const MIN_CRASH_VIBRATION_MS := 60
 ## السيارة عالقة إذا طُلب منها التحرك ولم تتحرك هذه المدة، أو بقيت مقلوبة.
 const STUCK_AFTER_S := 2.5
+const RESCUE_CLEARANCE := 5.5
+const MESH_LOD_PIXELS := 3.0
 const STUCK_SPEED := 0.3
 const STUCK_THROTTLE := 0.3
 ## آخر مواضع آمنة تُسجَّل كل نصف ثانية، وعند الإنقاذ تعود السيارة إلى أقدمها.
@@ -31,7 +33,11 @@ var rig: CameraRig
 var mirrors: MirrorSystem
 var hud: DrivingHud
 var audio: CarAudio
+## محاسبة المخالفات. موجودة في خرائط الطرق فقط، وفارغة في ساحة التدريب.
+var law: LawSession
 var checklist := PreDriveChecklist.new()
+## الإجازة مسحوبة واللاعب في الساحة ليستعيدها: الواجهة تعرض المطلوب منه.
+var licence_goal := false
 ## معرّف الموقف الذي رُكنت فيه السيارة الآن، أو نص فارغ.
 var parked_bay := ""
 
@@ -39,6 +45,7 @@ var parked_bay := ""
 var stuck := false
 
 var _judge_timer := 0.0
+var atmosphere: Atmosphere
 var _hinted_handbrake := false
 var _stuck_time := 0.0
 var _safe_timer := 0.0
@@ -65,6 +72,15 @@ func _ready() -> void:
 	car.crashed.connect(_on_crashed)
 	car.bumped.connect(_on_bumped)
 	yard.attach_player(car)
+
+	if yard is RoadMap:
+		law = LawSession.new()
+		add_child(law)
+		law.setup(self)
+		law.toast.connect(func(text: String) -> void: toast.emit(text))
+
+	if law == null and yard.cones != null:
+		licence_goal = DriverRecord.load_saved(ContentDB.get_doc("rules").get("enforcement", {})).suspended
 
 	rig = CameraRig.new()
 	add_child(rig)
@@ -94,7 +110,17 @@ func _exit_tree() -> void:
 
 func apply_settings() -> void:
 	mirrors.active_count = int(GameSettings.value("graphics/mirrors"))
+	# نماذج السيارات تحمل مستويات تفصيل: ما صغر على الشاشة يُرسم بمضلعات أقل.
+	get_viewport().mesh_lod_threshold = MESH_LOD_PIXELS
 	get_viewport().scaling_3d_scale = float(GameSettings.value("graphics/resolution_scale"))
+	if atmosphere.time_id != time_of_day():
+		atmosphere.apply(time_of_day())
+	atmosphere.set_quality(bool(GameSettings.value("graphics/shadows")), bool(GameSettings.value("graphics/glow")))
+	if yard.has_method("set_night"):
+		yard.set_night(atmosphere.night)
+	var blob := car.get_node_or_null("Shadow") as Node3D
+	if blob != null:
+		blob.visible = not atmosphere.shadows_active()
 	var surfaces: Dictionary = ContentDB.get_doc("physics").get("surfaces", {})
 	var surface: Dictionary = surfaces.get(GameSettings.surface_id(yard.layout.get("surface", "")), {})
 	car.set_surface_friction(surface.get("friction", 0.7))
@@ -111,6 +137,8 @@ func restart() -> void:
 	_safe_poses.clear()
 	_set_stuck(false)
 	apply_settings()
+	if law != null:
+		law.reset()
 	restarted.emit()
 	checklist_changed.emit()
 	yard_changed.emit()
@@ -119,6 +147,21 @@ func restart() -> void:
 func exit_to_menu() -> void:
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MENU_SCENE)
+
+
+## الخروج من قائمة الإيقاف: في خرائط الطرق يُعرض ملخص القيادة أولاً، وهو الذي يكمل الخروج.
+func request_exit() -> void:
+	if law == null:
+		exit_to_menu()
+	elif not law.ended:
+		law.end_drive(LawSession.REASON_EXIT)
+
+
+func request_restart() -> void:
+	if law == null:
+		restart()
+	elif not law.ended:
+		law.end_drive(LawSession.REASON_RESTART)
 
 
 ## تغيير السيارة يحتاج بناء الجلسة من جديد.
@@ -135,9 +178,12 @@ func toggle_engine() -> void:
 
 ## يعيد السيارة العالقة إلى آخر موضع آمن كانت تسير فيه، دون إعادة الدرس من أوله.
 func recover_car() -> void:
+	# أقدم موضع آمن لا تقف فيه مركبة الآن. إن لم يوجد، فنقطة البداية.
 	var pose := yard.spawn_pose
-	if not _safe_poses.is_empty():
-		pose = _safe_poses[0]
+	for candidate: Transform3D in _safe_poses:
+		if _pose_is_free(candidate):
+			pose = candidate
+			break
 	_safe_poses.clear()
 	car.place_at(pose)
 	_set_stuck(false)
@@ -155,6 +201,8 @@ func _warn(key: String) -> void:
 
 func note_mirror_checked() -> void:
 	_mark(PreDriveChecklist.Step.MIRROR)
+	if law != null:
+		law.mirror_checked()
 
 
 func note_adjusted() -> void:
@@ -187,10 +235,19 @@ func _track_safe_pose(delta: float) -> void:
 			_safe_poses.pop_front()
 
 
+func _pose_is_free(pose: Transform3D) -> bool:
+	for body: Node in get_tree().get_nodes_in_group("traffic"):
+		if (body as Node3D).global_position.distance_to(pose.origin) < RESCUE_CLEARANCE:
+			return false
+	return true
+
+
 func _watch_for_stuck(delta: float) -> void:
 	var train := car.drivetrain
+	# القابض المضغوط يفصل المحرك: من يبحث عن نقطة التعشيق ليس عالقاً.
 	var wants_to_move := train.engine_running and train.direction() != 0 \
-		and car.input.throttle > STUCK_THROTTLE and car.input.brake < 0.1 and not car.controls.handbrake
+		and car.input.throttle > STUCK_THROTTLE and car.input.brake < 0.1 and not car.controls.handbrake \
+		and Drivetrain.clutch_engagement(car.input.clutch) > 0.0
 	var not_moving := absf(car.forward_speed) < STUCK_SPEED and car.linear_velocity.length() < STUCK_SPEED * 2.0
 	if (wants_to_move and not_moving) or not car.is_upright() and not_moving and car.wheels_on_ground() < 3:
 		_stuck_time += delta
@@ -257,9 +314,24 @@ func _judge_parking() -> void:
 			if parked_bay != bay.id:
 				toast.emit(tr("TOAST_PARKED") % ContentDB.localized(bay.name))
 				GameSettings.vibrate(80)
+				_restore_licence()
 	if now_parked != parked_bay:
 		parked_bay = now_parked
 		yard_changed.emit()
+
+
+## الإجازة المسحوبة تُستعاد بركن صحيح في ساحة التدريب دون إسقاط قمع.
+## (حتى تُبنى الدروس في المرحلة 4، فيصير الشرط إعادة دروس محددة.)
+func _restore_licence() -> void:
+	if law != null or yard.cones == null or yard.cones.knocked_count() > 0:
+		return
+	var record := DriverRecord.load_saved(ContentDB.get_doc("rules").get("enforcement", {}))
+	if record.suspended:
+		record.lift_suspension()
+		record.save()
+		toast.emit(tr("TOAST_LICENCE_RESTORED"))
+	licence_goal = false
+	yard_changed.emit()
 
 
 func _on_cone_knocked(total: int) -> void:
@@ -279,24 +351,21 @@ func _on_bumped(strength: float) -> void:
 
 func _on_setting_changed(key: String) -> void:
 	if key == "game/vehicle":
+		# تبديل السيارة يبني الجلسة من جديد: القيادة الجارية تُحاسَب وتُحفظ أولاً، ولا يُمحى أمر توقف بالتبديل.
+		if law != null and not law.ended:
+			law.end_drive(LawSession.REASON_RESTART)
 		reload()
 	else:
 		apply_settings()
 
 
 func _build_environment() -> void:
-	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = SKY
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("dfe7f0")
-	environment.ambient_light_energy = 0.75
-	var world := WorldEnvironment.new()
-	world.environment = environment
-	add_child(world)
-	# ضوء اتجاهي واحد بلا ظلال حية: ظل السيارة مسطح مرسوم تحتها.
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-52.0, 38.0, 0.0)
-	sun.light_energy = 1.15
-	sun.shadow_enabled = false
-	add_child(sun)
+	atmosphere = Atmosphere.new()
+	add_child(atmosphere)
+	atmosphere.apply(time_of_day())
+
+
+## وقت اليوم المختار، أو الافتراضي من ملف الجو.
+func time_of_day() -> String:
+	var chosen := str(GameSettings.value("graphics/time_of_day"))
+	return chosen if Atmosphere.time_ids().has(chosen) else Atmosphere.default_time()

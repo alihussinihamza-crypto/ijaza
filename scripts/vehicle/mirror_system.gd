@@ -34,6 +34,8 @@ func setup(player_car: PlayerCar) -> void:
 	for mirror: Mirror in [Mirror.LEFT, Mirror.CENTER, Mirror.RIGHT]:
 		var viewport := SubViewport.new()
 		viewport.size = SIZES[mirror]
+		# المرآة صغيرة: نماذج السيارات فيها بأقل تفاصيلها.
+		viewport.mesh_lod_threshold = 8.0
 		viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		viewport.msaa_3d = Viewport.MSAA_DISABLED
 		viewport.positional_shadow_atlas_size = 0
@@ -42,7 +44,8 @@ func setup(player_car: PlayerCar) -> void:
 		var camera := Camera3D.new()
 		camera.fov = FOVS[mirror]
 		camera.near = 0.3
-		camera.far = 220.0
+		# ما بعد 110 متراً لا يُميَّز في مرآة صغيرة، وقطع الخريطة الأبعد لا تُرسم لها.
+		camera.far = 110.0
 		viewport.add_child(camera)
 		_viewports[mirror] = viewport
 		_cameras[mirror] = camera

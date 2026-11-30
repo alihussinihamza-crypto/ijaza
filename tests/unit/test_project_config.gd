@@ -55,6 +55,12 @@ func test_dev_only_folders_are_excluded_from_the_build() -> void:
 		assert_string_contains(excluded, folder)
 
 
+## جمل رجل المرور تُقرأ من ملف CSV خام، فيجب أن يدخل التطبيق صراحةً.
+func test_the_voice_script_ships_with_the_build() -> void:
+	assert_string_contains(str(_preset.get_value("preset.0", "include_filter", "")), "data/vo_script.csv")
+	assert_false(str(_preset.get_value("preset.0", "exclude_filter", "")).contains("vo_script"))
+
+
 func test_perf_budget_exists_for_every_planned_scene() -> void:
 	var scenes: Dictionary = ContentDB.get_doc("perf_budget").get("scenes", {})
 	for scene_id in ["boot", "training_yard", "residential", "downtown", "highway"]:

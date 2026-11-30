@@ -9,27 +9,27 @@
   },
   "scenes": {
     "boot": {
-      "note": "2D menu screen. First measurement of the Phase 0 screen: 84 draw calls including the HUD itself. Texture memory includes framebuffers, so it grows with screen resolution: 11 MB at 1280x720, 25 MB at 2400x1080.",
+      "note": "From 0.3.5 the menu shows the residential quarter live behind it (traffic, pedestrians, a slowly orbiting camera), so its cost is that of the map without the driving HUD and mirrors. Build-machine figures at 1600x720: about 110 draw calls and 80,000 to 100,000 primitives with shadows on. Not measured on a phone.",
       "min_fps": 30,
-      "max_draw_calls": 120,
-      "max_primitives": 5000,
-      "max_texture_mem_mb": 32,
-      "max_static_mem_mb": 120
+      "max_draw_calls": 220,
+      "max_primitives": 130000,
+      "max_texture_mem_mb": 96,
+      "max_static_mem_mb": 250
     },
     "training_yard": {
-      "note": "Measured on the build machine in Phase 1: about 200 draw calls while driving, of which about 180 are the 2D driving HUD and about 20 are the 3D scene with one mirror pass. 17,000 primitives.",
+      "note": "Measured on the build machine in Phase 1: about 200 draw calls while driving, of which about 180 are the 2D driving HUD and about 20 are the 3D scene with one mirror pass. 17,000 primitives. After the 0.3.1 visual pass: 160 draw calls and 28,000 primitives with sun shadows on.",
       "min_fps": 30,
       "max_draw_calls": 240,
-      "max_primitives": 30000,
-      "max_texture_mem_mb": 48,
+      "max_primitives": 45000,
+      "max_texture_mem_mb": 80,
       "max_static_mem_mb": 200
     },
     "residential": {
-      "note": "Measured on the build machine in Phase 2: 125 to 160 draw calls while driving with 14 vehicles and 12 pedestrians, of which about 20 are the 3D scene. 40,000 primitives.",
+      "note": "From 0.3.6 the cars and pedestrians are real models with automatic LODs (cars about 7,000 triangles each at full detail, people about 7,400 with a skeleton). Build machine, 1600x720, 14 vehicles and 12 pedestrians: 255 to 295 draw calls and 95,000 to 152,000 primitives in daylight with shadows, 210 to 245 calls and 60,000 to 93,000 primitives at night. The map is one mesh per tile; the sun's shadow reaches 48 m. Not measured on a phone.",
       "min_fps": 30,
-      "max_draw_calls": 220,
-      "max_primitives": 60000,
-      "max_texture_mem_mb": 64,
+      "max_draw_calls": 340,
+      "max_primitives": 160000,
+      "max_texture_mem_mb": 96,
       "max_static_mem_mb": 250
     },
     "downtown": {

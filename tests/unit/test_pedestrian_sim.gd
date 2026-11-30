@@ -1,4 +1,5 @@
 extends GutTest
+# ملاحظة: اختبار وقوف الماشي أمام سيارة واقفة في آخر الملف.
 ## المشاة: الانتظار عند الحافة، العبور حين يخلو الطريق، وإيقاف المرور لهم.
 
 const STEP := 1.0 / 20.0
@@ -153,3 +154,26 @@ func test_traffic_and_pedestrians_share_the_road_for_five_minutes() -> void:
 	assert_gt(totals.closest, 2.0, "no moving vehicle comes within two metres of a pedestrian on the road")
 	assert_eq(_traffic.gridlock_removals, 0)
 	assert_gt(_traffic.exited, 20, "traffic still flows with pedestrians about")
+
+
+func test_a_walker_waits_rather_than_walk_into_a_standing_car() -> void:
+	var network := RoadNetwork.new()
+	network.build(ContentDB.get_doc("residential"), ContentDB.get_doc("road_pieces"))
+	var traffic := TrafficSim.new()
+	traffic.setup(network, ContentDB.get_records("traffic_vehicles"), 0, 0.0, 3)
+	var sim := PedestrianSim.new()
+	sim.setup(network, traffic, 4, 5)
+	var walker := sim.walkers[0]
+	var start := walker.position
+	var target := walker.points[walker.target_index()]
+	var along := (target - start).normalized()
+	# سيارة واقفة على الرصيف أمامه بمترين.
+	traffic.obstacles = [{"position": start + along * 2.2, "velocity": Vector2.ZERO, "radius": 2.3}]
+	for i in 120:
+		sim.step(1.0 / 30.0)
+	assert_lt(walker.position.distance_to(start), 0.6, "he stops short of the car")
+	assert_true(walker.waiting)
+	traffic.obstacles = []
+	for i in 60:
+		sim.step(1.0 / 30.0)
+	assert_gt(walker.position.distance_to(start), 1.5, "and walks on when it has gone")

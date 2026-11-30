@@ -13,6 +13,9 @@ const MAPS := [["training_yard", "MENU_START_YARD"], ["residential", "MENU_START
 
 var _margin: MarginContainer
 var _version_label: Label
+var _record_screen: DriverRecordScreen
+var _suspended_dialog: ColorRect
+var _about_card: Control
 
 
 func _ready() -> void:
@@ -26,14 +29,28 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_refresh_dynamic_text()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
+		# زر الرجوع يغلق ما فُتح فوق القائمة، ومن القائمة نفسها يخرج من التطبيق.
+		if _record_screen.visible:
+			_record_screen.visible = false
+		elif _suspended_dialog.visible:
+			_suspended_dialog.visible = false
+		else:
+			get_tree().quit()
 
 
 func _build() -> void:
-	var background := ColorRect.new()
-	background.color = UiTheme.ASPHALT_DARK
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
+	var live := DisplayServer.get_name() != "headless"
+	if live:
+		# خلف القائمة: الحي نفسه حيّاً، وكاميرا تدور فوقه. بلا شاشة (الاختبارات) تبقى الخلفية لوناً.
+		add_child(MenuBackdrop.new())
+		add_child(_build_veil())
+	else:
+		var background := ColorRect.new()
+		background.color = UiTheme.ASPHALT_DARK
+		background.set_anchors_preset(Control.PRESET_FULL_RECT)
+		background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(background)
 
 	_margin = MarginContainer.new()
 	_margin.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -44,16 +61,29 @@ func _build() -> void:
 	_margin.add_child(column)
 
 	column.add_child(_build_header())
-	column.add_child(_build_lane_line())
 
+	# المشهد يملأ وسط الشاشة. البطاقتان في الأسفل: التنبيهات دائماً، و«حول اللعبة» تُفتح بزرّها.
+	var gap := Control.new()
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(gap)
 	var body := HBoxContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 24)
 	column.add_child(body)
-	body.add_child(_build_about_card())
+	_about_card = _build_about_card()
+	_about_card.visible = false
+	body.add_child(_about_card)
+	var room := Control.new()
+	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.add_child(room)
 	body.add_child(_build_notices_card())
 
 	column.add_child(_build_footer())
+
+	_record_screen = DriverRecordScreen.new()
+	add_child(_record_screen)
+	_build_suspended_dialog()
 
 
 func _build_header() -> Control:
@@ -67,7 +97,14 @@ func _build_header() -> Control:
 
 	var title := _label("APP_TITLE", UiTheme.SIZE_TITLE, UiTheme.TAXI_YELLOW, true)
 	titles.add_child(title)
-	titles.add_child(_label("APP_SUBTITLE", UiTheme.SIZE_SUBTITLE, UiTheme.LANE_WHITE))
+	var subtitle := _label("APP_SUBTITLE", UiTheme.SIZE_SUBTITLE, UiTheme.LANE_WHITE)
+	titles.add_child(subtitle)
+	for heading: Label in [title, subtitle]:
+		# ظل تحت العنوان: يُقرأ فوق أي مشهد.
+		heading.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+		heading.add_theme_constant_override("shadow_offset_x", 0)
+		heading.add_theme_constant_override("shadow_offset_y", 4)
+		heading.add_theme_constant_override("shadow_outline_size", 10)
 
 	var maps := VBoxContainer.new()
 	maps.add_theme_constant_override("separation", 8)
@@ -84,13 +121,53 @@ func _build_header() -> Control:
 		start.pressed.connect(_on_start_pressed.bind(entry[0]))
 		maps.add_child(start)
 
+	var side := VBoxContainer.new()
+	side.add_theme_constant_override("separation", 8)
+	side.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header.add_child(side)
+	var record := Button.new()
+	record.text = "MENU_RECORD"
+	record.custom_minimum_size = Vector2(190, 70)
+	record.pressed.connect(func() -> void: _record_screen.open())
+	side.add_child(record)
+	var about := Button.new()
+	about.text = "ABOUT_HEADING"
+	about.custom_minimum_size = Vector2(190, 70)
+	about.pressed.connect(func() -> void: _about_card.visible = not _about_card.visible)
+	side.add_child(about)
 	var language := Button.new()
 	language.text = "LANG_SWITCH"
-	language.custom_minimum_size = Vector2(170, UiTheme.TOUCH_MIN)
-	language.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	language.custom_minimum_size = Vector2(190, 70)
 	language.pressed.connect(_on_language_pressed)
-	header.add_child(language)
+	side.add_child(language)
 	return header
+
+
+## ستار داكن فوق المشهد: أغمق في الأعلى والأسفل حيث النص، وشفاف في الوسط.
+func _build_veil() -> Control:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.34, 0.62, 1.0])
+	gradient.colors = PackedColorArray([Color(0.04, 0.05, 0.08, 0.82), Color(0.04, 0.05, 0.08, 0.12),
+		Color(0.04, 0.05, 0.08, 0.1), Color(0.04, 0.05, 0.08, 0.86)])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill_from = Vector2(0, 0)
+	texture.fill_to = Vector2(0, 1)
+	texture.width = 8
+	texture.height = 256
+	var veil := TextureRect.new()
+	veil.texture = texture
+	veil.stretch_mode = TextureRect.STRETCH_SCALE
+	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return veil
+
+
+## بطاقة شبه شفافة: المشهد يُرى من خلفها.
+func _glass(style: StyleBoxFlat) -> StyleBoxFlat:
+	var glass := style.duplicate() as StyleBoxFlat
+	glass.bg_color = Color(glass.bg_color, 0.84)
+	return glass
 
 
 func _start_style(color: Color) -> StyleBoxFlat:
@@ -121,7 +198,7 @@ func _build_lane_line() -> Control:
 func _build_about_card() -> Control:
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override("panel", UiTheme.card_style(UiTheme.SIGN_BLUE))
+	card.add_theme_stylebox_override("panel", _glass(UiTheme.card_style(UiTheme.SIGN_BLUE)))
 
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
@@ -145,24 +222,25 @@ func _build_about_card() -> Control:
 
 func _build_notices_card() -> Control:
 	var card := PanelContainer.new()
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override("panel", UiTheme.card_style(UiTheme.TAXI_YELLOW))
+	card.custom_minimum_size = Vector2(560, 0)
+	card.size_flags_vertical = Control.SIZE_SHRINK_END
+	card.add_theme_stylebox_override("panel", _glass(UiTheme.card_style(UiTheme.TAXI_YELLOW)))
 
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
+	box.add_theme_constant_override("separation", 4)
 	card.add_child(box)
-	box.add_child(_label("NOTICES_HEADING", UiTheme.SIZE_HEADING, UiTheme.TAXI_YELLOW, true))
+	box.add_child(_label("NOTICES_HEADING", UiTheme.SIZE_BODY, UiTheme.TAXI_YELLOW, true))
 
 	for i in NOTICE_KEYS.size():
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
 		box.add_child(row)
 
-		var number := _label(str(i + 1), UiTheme.SIZE_BODY, UiTheme.ASPHALT_DARK, true)
+		var number := _label(str(i + 1), UiTheme.SIZE_SMALL, UiTheme.ASPHALT_DARK, true)
 		number.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		number.custom_minimum_size = Vector2(40, 40)
+		number.custom_minimum_size = Vector2(30, 30)
 		number.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		var badge := StyleBoxFlat.new()
 		badge.bg_color = UiTheme.TAXI_YELLOW
@@ -170,7 +248,7 @@ func _build_notices_card() -> Control:
 		number.add_theme_stylebox_override("normal", badge)
 		row.add_child(number)
 
-		var text := _label(NOTICE_KEYS[i], UiTheme.SIZE_BODY, UiTheme.LANE_WHITE)
+		var text := _label(NOTICE_KEYS[i], UiTheme.SIZE_SMALL, UiTheme.LANE_WHITE)
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text.add_theme_constant_override("line_spacing", -8)
@@ -246,8 +324,54 @@ func _apply_safe_area() -> void:
 
 
 func _on_start_pressed(map_id: String) -> void:
+	# الإجازة المسحوبة تمنع القيادة في الشارع حتى تُستعاد في ساحة التدريب.
+	if ContentDB.get_doc(map_id).has("grid") \
+			and DriverRecord.load_saved(ContentDB.get_doc("rules").get("enforcement", {})).suspended:
+		_suspended_dialog.visible = true
+		return
 	GameSettings.set_value("game/map", map_id)
 	get_tree().change_scene_to_file(DRIVING_SCENE)
+
+
+## رسالة قصيرة تقول ما حدث وما المطلوب، وزر يأخذ اللاعب إلى حيث يستعيد إجازته.
+func _build_suspended_dialog() -> void:
+	_suspended_dialog = ColorRect.new()
+	_suspended_dialog.color = Color(0, 0, 0, 0.72)
+	_suspended_dialog.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_suspended_dialog.visible = false
+	add_child(_suspended_dialog)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UiTheme.card_style(UiTheme.WARNING_RED))
+	panel.custom_minimum_size = Vector2(820, 0)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_suspended_dialog.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	panel.add_child(box)
+	box.add_child(_label("SUSPENDED_TITLE", UiTheme.SIZE_HEADING, UiTheme.WARNING_RED, true))
+	var text := _label("SUMMARY_SUSPENDED", UiTheme.SIZE_BODY, UiTheme.LANE_WHITE)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.add_theme_constant_override("line_spacing", -8)
+	box.add_child(text)
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 16)
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(buttons)
+	var yard := Button.new()
+	yard.text = "SUSPENDED_GO_YARD"
+	yard.custom_minimum_size = Vector2(340, 72)
+	yard.add_theme_stylebox_override("normal", _start_style(UiTheme.PALM_GREEN))
+	yard.add_theme_stylebox_override("hover", _start_style(UiTheme.PALM_GREEN.lightened(0.12)))
+	yard.add_theme_stylebox_override("pressed", _start_style(UiTheme.PALM_GREEN.darkened(0.2)))
+	yard.pressed.connect(_on_start_pressed.bind("training_yard"))
+	buttons.add_child(yard)
+	var close := Button.new()
+	close.text = "CARD_CLOSE"
+	close.custom_minimum_size = Vector2(200, 72)
+	close.pressed.connect(func() -> void: _suspended_dialog.visible = false)
+	buttons.add_child(close)
 
 
 func _on_language_pressed() -> void:
