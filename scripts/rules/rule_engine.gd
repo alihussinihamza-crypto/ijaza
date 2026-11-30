@@ -57,6 +57,25 @@ func _init(rules_doc: Dictionary = {}) -> void:
 		note_params[record.id] = record.get("params", {})
 
 
+## السيارة نُقلت قفزاً (زر الإنقاذ): ما كان يُتتبَّع من موضعها السابق يُنسى،
+## حتى لا تُحسب القفزة عبوراً لخط توقف أو سيراً عكس الاتجاه.
+func forget_position() -> void:
+	_approach_lane = null
+	_approach_front = 0.0
+	_approach_signals = {}
+	_approach_min_speed = INF
+	_approach_mirror = false
+	_wrong_way_distance = 0.0
+	_heading_marks.clear()
+	_inside_crossing.clear()
+	_passing.clear()
+	_parked_time = 0.0
+	_parking_judged = false
+	_still_time = 0.0
+	_speeding_time = 0.0
+	_reckless_time = 0.0
+
+
 func observe(o: DrivingObservation) -> void:
 	if o.indicator == -1 or o.hazards:
 		_last_right_signal = o.time

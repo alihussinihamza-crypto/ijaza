@@ -11,6 +11,8 @@ signal crashed(speed_kmh: float)
 signal touched(body: Node, speed_kmh: float)
 signal cone_hit(cone: Node)
 signal bumped(strength: float)
+## نُقلت السيارة قفزاً (إنقاذ من علقة، أو إعادة إلى البداية): موضعها السابق لا يُقارَن بالجديد.
+signal teleported
 
 const AIR_DENSITY := 1.2
 ## أقصى تباطؤ تطلبه دواسة الفرامل (م/ث²) قبل أن تحدّه قبضة الإطار.
@@ -192,6 +194,7 @@ func _teleport(pose: Transform3D) -> void:
 		PhysicsServer3D.body_set_state(body, PhysicsServer3D.BODY_STATE_TRANSFORM, pose)
 		PhysicsServer3D.body_set_state(body, PhysicsServer3D.BODY_STATE_LINEAR_VELOCITY, Vector3.ZERO)
 		PhysicsServer3D.body_set_state(body, PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY, Vector3.ZERO)
+	teleported.emit()
 
 
 func _physics_process(delta: float) -> void:
@@ -363,21 +366,13 @@ func _build_body(body: Dictionary) -> void:
 	_add_collision_box(lower_center, lower_size)
 	_add_collision_box(cabin_center, cabin_size)
 
+	# الهيكل والمقصورة شبكتان: المقصورة (الزجاج والسقف والأعمدة) تُخفى في منظور الداخل حتى لا تحجب الرؤية.
 	var builder := MeshBuilder.new()
-	builder.add_box(Transform3D(Basis(), lower_center), lower_size, color)
-	add_child(builder.build_instance("Body"))
-
-	# المقصورة (الزجاج والسقف والأعمدة) شبكة مستقلة تُخفى في منظور الداخل حتى لا تحجب الرؤية.
 	var cabin := MeshBuilder.new()
-	cabin.add_box(Transform3D(Basis(), cabin_center), cabin_size, GLASS)
-	var roof_size := Vector3(cabin_size.x + 0.02, 0.07, cabin_size.z + 0.02)
-	cabin.add_box(Transform3D(Basis(), cabin_center + Vector3(0, cabin_height * 0.5, 0)), roof_size, color)
-	for side: float in [-1.0, 1.0]:
-		for end: float in [-1.0, 1.0]:
-			var pillar := cabin_center + Vector3(side * cabin_size.x * 0.5, 0.0, end * cabin_size.z * 0.5)
-			cabin.add_box(Transform3D(Basis(), pillar), Vector3(0.08, cabin_height, 0.08), color)
-		var mirror := Vector3(side * (body_size.x * 0.5 + 0.09), cabin_bottom + 0.14, cabin_center.z + cabin_length * 0.5 - 0.25)
-		cabin.add_box(Transform3D(Basis(), mirror), Vector3(0.18, 0.13, 0.08), color)
+	CarMesh.build(builder, cabin, Transform3D(), body_size, color, style, {
+		"wheels": false, "wheelbase": wheelbase, "wheel_radius": float(spec.get("wheel_radius", 0.3)),
+	})
+	add_child(builder.build_instance("Body"))
 	_cabin_visual = cabin.build_instance("Cabin")
 	add_child(_cabin_visual)
 

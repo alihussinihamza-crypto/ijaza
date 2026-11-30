@@ -96,6 +96,7 @@ func setup(driving_session: DrivingSession) -> void:
 	_rng.randomize()
 	car.crashed.connect(_on_crashed)
 	car.touched.connect(_on_touched)
+	car.teleported.connect(_on_teleported)
 	_begin()
 	patrol = PatrolView.new()
 	map.add_child(patrol)
@@ -145,6 +146,15 @@ func _begin() -> void:
 	_remove_triangle()
 	phone_changed.emit()
 	accident_changed.emit()
+
+
+func _on_teleported() -> void:
+	var position := Vector2(car.global_position.x, car.global_position.z)
+	engine.forget_position()
+	stop.forget_position(position)
+	trail.clear()
+	if not accident.is_empty():
+		accident.position = position
 
 
 func rule(rule_id: String) -> Dictionary:

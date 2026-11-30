@@ -76,6 +76,13 @@ func walk_fraction() -> float:
 	return clampf(_walk / officer_walk_s, 0.0, 1.0) if officer_walk_s > 0.0 else 1.0
 
 
+## السيارة نُقلت قفزاً: القفزة ليست مسافة مقطوعة ولا ابتعاداً عن رجل المرور.
+func forget_position(position: Vector2) -> void:
+	_has_last = false
+	if state > State.ORDERED:
+		stop_position = position
+
+
 ## يبدأ الإيقاف. يعيد false إن كان إيقاف آخر جارياً.
 func order(rule_ids: Array) -> bool:
 	if state != State.IDLE:

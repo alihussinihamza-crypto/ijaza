@@ -15,6 +15,7 @@ const DEFAULTS := {
 	"controls/vibration": true,
 	"graphics/mirrors": 3,
 	"graphics/resolution_scale": 1.0,
+	"graphics/shadows": true,
 	"game/map": "training_yard",
 	"game/vehicle": "",
 	"game/surface": "",

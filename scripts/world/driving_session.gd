@@ -43,6 +43,7 @@ var parked_bay := ""
 var stuck := false
 
 var _judge_timer := 0.0
+var _sun: DirectionalLight3D
 var _hinted_handbrake := false
 var _stuck_time := 0.0
 var _safe_timer := 0.0
@@ -108,6 +109,11 @@ func _exit_tree() -> void:
 func apply_settings() -> void:
 	mirrors.active_count = int(GameSettings.value("graphics/mirrors"))
 	get_viewport().scaling_3d_scale = float(GameSettings.value("graphics/resolution_scale"))
+	var shadows: bool = GameSettings.value("graphics/shadows")
+	_sun.shadow_enabled = shadows
+	var blob := car.get_node_or_null("Shadow") as Node3D
+	if blob != null:
+		blob.visible = not shadows
 	var surfaces: Dictionary = ContentDB.get_doc("physics").get("surfaces", {})
 	var surface: Dictionary = surfaces.get(GameSettings.surface_id(yard.layout.get("surface", "")), {})
 	car.set_surface_friction(surface.get("friction", 0.7))
@@ -332,18 +338,38 @@ func _on_setting_changed(key: String) -> void:
 
 
 func _build_environment() -> void:
+	# سماء بتدرّج وأفق مغبرّ، وضباب خفيف يعطي عمقاً للشارع. كلها رخيصة على العارض الخفيف.
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color("3f7cc4")
+	sky_material.sky_horizon_color = Color("c9d6de")
+	sky_material.ground_bottom_color = Color("8f8672")
+	sky_material.ground_horizon_color = Color("c9d6de")
+	sky_material.sun_angle_max = 12.0
+	sky_material.sun_curve = 0.08
+	var sky := Sky.new()
+	sky.sky_material = sky_material
 	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = SKY
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("dfe7f0")
-	environment.ambient_light_energy = 0.75
+	environment.ambient_light_color = Color("cfd9e6")
+	environment.ambient_light_energy = 0.55
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.fog_enabled = true
+	environment.fog_light_color = Color("cdd5d6")
+	environment.fog_density = 0.0045
+	environment.fog_sky_affect = 0.0
 	var world := WorldEnvironment.new()
 	world.environment = environment
 	add_child(world)
-	# ضوء اتجاهي واحد بلا ظلال حية: ظل السيارة مسطح مرسوم تحتها.
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-52.0, 38.0, 0.0)
-	sun.light_energy = 1.15
-	sun.shadow_enabled = false
-	add_child(sun)
+	# شمس واحدة. ظلالها الحية خيار في الإعدادات، وحين تُطفأ يبقى الظل المسطح تحت السيارة.
+	_sun = DirectionalLight3D.new()
+	_sun.rotation_degrees = Vector3(-48.0, 38.0, 0.0)
+	_sun.light_color = Color("fff3dc")
+	_sun.light_energy = 1.0
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	_sun.directional_shadow_max_distance = 60.0
+	_sun.shadow_bias = 0.06
+	_sun.shadow_normal_bias = 1.4
+	_sun.shadow_opacity = 0.62
+	add_child(_sun)

@@ -478,6 +478,7 @@ func _build_pause_menu() -> void:
 		"vibration": func() -> void: GameSettings.set_value("controls/vibration", not GameSettings.value("controls/vibration")),
 		"mirrors": func() -> void: GameSettings.cycle("graphics/mirrors", GameSettings.MIRROR_COUNTS),
 		"resolution": func() -> void: GameSettings.cycle("graphics/resolution_scale", GameSettings.RESOLUTION_SCALES),
+		"shadows": func() -> void: GameSettings.set_value("graphics/shadows", not GameSettings.value("graphics/shadows")),
 		"vehicle": _next_vehicle,
 		"surface": _next_surface,
 		"language": func() -> void: Localization.apply_locale(Localization.next_locale()),
@@ -733,6 +734,7 @@ func _refresh_pause_texts() -> void:
 	_set_pause_text("vibration", "SETTING_VIBRATION", on_off.call(GameSettings.value("controls/vibration")))
 	_set_pause_text("mirrors", "SETTING_MIRRORS", tr(MIRROR_KEYS.get(int(GameSettings.value("graphics/mirrors")), "MIRRORS_ALL")))
 	_set_pause_text("resolution", "SETTING_RESOLUTION", "%d%%" % roundi(float(GameSettings.value("graphics/resolution_scale")) * 100.0))
+	_set_pause_text("shadows", "SETTING_SHADOWS", on_off.call(GameSettings.value("graphics/shadows")))
 	var vehicle := ContentDB.find_record("vehicles", GameSettings.vehicle_id())
 	_set_pause_text("vehicle", "SETTING_VEHICLE", ContentDB.localized(vehicle.get("name", "")))
 	var surfaces: Dictionary = ContentDB.get_doc("physics").get("surfaces", {})

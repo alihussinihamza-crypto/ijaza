@@ -497,14 +497,47 @@ func test_the_triangle_cannot_be_placed_from_a_moving_car() -> void:
 
 func test_leaving_the_scene_of_an_accident_ends_the_drive() -> void:
 	await _crash_into_a_vehicle()
-	var away := _lane(0, 2, "e", "in")
-	_put_on(away, 2.0)
-	await _frames(10)
+	# يرجع إلى الخلف مبتعداً عن موقع الحادث. الشارع قصير، فتُقصَّر مسافة «المغادرة» للاختبار.
+	_law.enforcement = _law.enforcement.duplicate()
+	_law.enforcement["accident_leave_m"] = 15.0
+	for i in 60 * 8:
+		_session.car.linear_velocity = -_session.car.global_basis.z * 7.0
+		await get_tree().physics_frame
+		if _law.ended:
+			break
 	assert_true(_law.ended)
 	assert_eq(_endings[0].reason, LawSession.REASON_LEFT_ACCIDENT)
 	assert_eq(_law.record.entries.back().rule, "leaving_accident_scene")
 	assert_eq(_law.record.entries.back().fine_iqd, 0, "no amount is invented where the data has none")
 	assert_eq(_hud._summary_fields["title"].text, "SUMMARY_TITLE_LEFT_ACCIDENT")
+
+
+# --- الإنقاذ من العلقة ---------------------------------------------------------------
+
+func test_putting_the_car_back_on_track_is_never_read_as_a_violation() -> void:
+	assert_eq(_lights().state_for("n"), SignalController.State.RED)
+	# السيارة قبل خط التوقف والإشارة حمراء، ثم تُنقل قفزاً إلى ما بعد التقاطع وتكمل سيرها.
+	var approach := _lane(2, 3, "n", "in")
+	_put_on(approach, 2.0)
+	await _frames(20)
+	var beyond := _lane(2, 3, "s", "out")
+	_put_on(beyond, 1.0)
+	_session.car.controls.handbrake = false
+	_session.car.controls.seatbelt = true
+	for i in 90:
+		_session.car.linear_velocity = _session.car.global_basis.z * 6.0
+		await get_tree().physics_frame
+	assert_eq(_law.engine.detected, [] as Array[String], "a jump is not a crossing of the stop line")
+	assert_eq(_law.camera_notices, [] as Array[String])
+	# وأثناء أمر التوقف لا تُحسب القفزة مسافة هروب.
+	_law.pending.append("no_signal")
+	_law._officer_wait = 99.0
+	await _frames(4)
+	assert_eq(_law.stop.state, PoliceStop.State.ORDERED)
+	_put_on(_lane(0, 1, "e", "in"), 2.0)
+	await _frames(10)
+	assert_lt(_law.stop.distance_ordered, 20.0)
+	assert_false(_law.ended)
 
 
 # --- اللمس -----------------------------------------------------------------------

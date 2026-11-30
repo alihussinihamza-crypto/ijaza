@@ -12,7 +12,20 @@ const _BOX_FACES := [
 	[Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0)],
 ]
 
-static var _shared_material: StandardMaterial3D
+## نوع السطح يُحمل في قناة ألفا من لون الرأس، ومادة العالم ترسم تفاصيله (انظر world.gdshader).
+const KIND_ASPHALT := 0.9
+const KIND_FACADE := 0.8
+const KIND_SIDEWALK := 0.7
+const KIND_SHOP := 0.6
+const KIND_GROUND := 0.5
+const KIND_PAINT := 0.4
+const WORLD_SHADER := "res://assets/shaders/world.gdshader"
+
+static var _shared_material: ShaderMaterial
+
+## إحداثيات الخامة للرؤوس التالية. تستعملها مادة المشاة (رقم الطرف ومفصله) ومادة الواجهات.
+var uv := Vector2.ZERO
+var uv2 := Vector2.ZERO
 
 var _tool := SurfaceTool.new()
 var _empty := true
@@ -23,13 +36,27 @@ func _init() -> void:
 
 
 ## مادة واحدة مشتركة لكل المجسّمات المبنية هنا: اللون يأتي من الرؤوس.
-static func shared_material() -> StandardMaterial3D:
+static func shared_material() -> ShaderMaterial:
 	if _shared_material == null:
-		_shared_material = StandardMaterial3D.new()
-		_shared_material.vertex_color_use_as_albedo = true
-		_shared_material.roughness = 0.85
-		_shared_material.metallic_specular = 0.2
+		_shared_material = ShaderMaterial.new()
+		_shared_material.shader = load(WORLD_SHADER)
+		var noise := FastNoiseLite.new()
+		noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		noise.frequency = 0.035
+		noise.fractal_octaves = 4
+		var texture := NoiseTexture2D.new()
+		texture.width = 256
+		texture.height = 256
+		texture.seamless = true
+		texture.generate_mipmaps = true
+		texture.noise = noise
+		_shared_material.set_shader_parameter("noise_tex", texture)
 	return _shared_material
+
+
+## لون يحمل نوع السطح.
+static func surface(color: Color, kind: float) -> Color:
+	return Color(color.r, color.g, color.b, kind)
 
 
 func is_empty() -> bool:
@@ -47,6 +74,84 @@ func add_box(transform: Transform3D, size: Vector3, color: Color) -> void:
 		var du := u * half
 		var dv := v * half
 		_quad(transform, center - du - dv, center + du - dv, center + du + dv, center - du + dv, normal, color)
+
+
+## مبنى: أربعة جدران تحمل إحداثيات بالمتر (لترسم المادة نوافذها وأبوابها) وسطح.
+## kind: KIND_FACADE للبيوت أو KIND_SHOP للمحلات.
+func add_building(transform: Transform3D, size: Vector3, color: Color, kind: float) -> void:
+	var half := size * 0.5
+	var wall := surface(color, kind)
+	var sides := [
+		[Vector3(0, 0, 1), Vector3(1, 0, 0), size.x, half.z],
+		[Vector3(0, 0, -1), Vector3(-1, 0, 0), size.x, half.z],
+		[Vector3(1, 0, 0), Vector3(0, 0, -1), size.z, half.x],
+		[Vector3(-1, 0, 0), Vector3(0, 0, 1), size.z, half.x],
+	]
+	for side: Array in sides:
+		var normal: Vector3 = side[0]
+		var along: Vector3 = side[1]
+		var width: float = side[2]
+		var center := normal * float(side[3])
+		var corners := [
+			[center - along * width * 0.5 - Vector3(0, half.y, 0), Vector2(0, 0)],
+			[center + along * width * 0.5 - Vector3(0, half.y, 0), Vector2(width, 0)],
+			[center + along * width * 0.5 + Vector3(0, half.y, 0), Vector2(width, size.y)],
+			[center - along * width * 0.5 + Vector3(0, half.y, 0), Vector2(0, size.y)],
+		]
+		uv2 = Vector2(width, size.y)
+		var world_normal := (transform.basis * normal).normalized()
+		for index: int in [0, 2, 1, 0, 3, 2]:
+			_empty = false
+			_tool.set_color(wall)
+			_tool.set_normal(world_normal)
+			_tool.set_uv(corners[index][1])
+			_tool.set_uv2(uv2)
+			_tool.add_vertex(transform * (corners[index][0] as Vector3))
+	uv2 = Vector2.ZERO
+	var roof := color.darkened(0.25)
+	_quad(transform, Vector3(-half.x, half.y, -half.z), Vector3(-half.x, half.y, half.z),
+		Vector3(half.x, half.y, half.z), Vector3(half.x, half.y, -half.z), Vector3.UP, roof)
+
+
+## وجه مستوٍ محدّب من نقاط محلية، يتجه بعيداً عن نقطة داخل المجسّم. يُحسب عموديّه من نقاطه.
+func add_face(transform: Transform3D, points: PackedVector3Array, color: Color, inside: Vector3) -> void:
+	if points.size() < 3:
+		return
+	var normal := Vector3.ZERO
+	for i in range(1, points.size() - 1):
+		normal += (points[i] - points[0]).cross(points[i + 1] - points[0])
+	if normal.length_squared() < 0.0000001:
+		return
+	normal = normal.normalized()
+	var centre := Vector3.ZERO
+	for point in points:
+		centre += point
+	centre /= points.size()
+	var ordered := points
+	if normal.dot(centre - inside) < 0.0:
+		ordered = points.duplicate()
+		ordered.reverse()
+		normal = -normal
+	for i in range(1, ordered.size() - 1):
+		_triangle(transform, ordered[0], ordered[i], ordered[i + 1], normal, color)
+
+
+## شكل بيضوي منخفض المضلعات (رأس، كتف...).
+func add_ellipsoid(transform: Transform3D, radii: Vector3, color: Color, segments: int = 8, rings: int = 5) -> void:
+	for ring in rings:
+		var v0 := PI * ring / rings - PI * 0.5
+		var v1 := PI * (ring + 1) / rings - PI * 0.5
+		for segment in segments:
+			var u0 := TAU * segment / segments
+			var u1 := TAU * (segment + 1) / segments
+			var corners := PackedVector3Array()
+			for pair: Array in [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]:
+				var around: float = pair[0]
+				var up: float = pair[1]
+				var point := Vector3(cos(up) * cos(around), sin(up), cos(up) * sin(around)) * radii
+				if corners.is_empty() or corners[corners.size() - 1].distance_to(point) > 0.0005:
+					corners.append(point)
+			add_face(transform, corners, color, Vector3.ZERO)
 
 
 ## مسطح أفقي (مثل خط على الأرض) مركزه عند أصل transform، وجهه للأعلى.
@@ -122,4 +227,6 @@ func _triangle(transform: Transform3D, a: Vector3, b: Vector3, c: Vector3, norma
 	for point: Vector3 in [a, c, b]:
 		_tool.set_color(color)
 		_tool.set_normal(world_normal)
+		_tool.set_uv(uv)
+		_tool.set_uv2(uv2)
 		_tool.add_vertex(transform * point)

@@ -3,7 +3,7 @@ extends DrivingWorld
 ## ساحة التدريب: تُبنى كلها من data/maps/training_yard.json بمجسّمات بسيطة.
 ## الأرض والجدران والخطوط والمنحدر والسيارات الواقفة تُدمج في شبكتين، فتكلّف نداءَي رسم فقط.
 
-const ASPHALT := Color("3a3d42")
+const ASPHALT := Color("3a3d42", MeshBuilder.KIND_ASPHALT)
 const WALL := Color("b9c2cc")
 const WALL_BASE := Color("5d87b5")
 const RAMP := Color("8d9096")
@@ -40,6 +40,10 @@ func setup(yard_layout: Dictionary) -> void:
 
 func _add_solid_box(transform: Transform3D, size: Vector3, color: Color) -> void:
 	_solid.add_box(transform, size, color)
+	_add_collider(transform, size)
+
+
+func _add_collider(transform: Transform3D, size: Vector3) -> void:
 	var collider := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = size
@@ -100,11 +104,10 @@ func _build_parked_cars() -> void:
 		var pose := pose_at(parked.center, parked.get("heading_deg", 0.0))
 		var size: Array = parked.get("size", [1.7, 4.2])
 		var color := Color(str(parked.get("color", "8a8f98")))
-		var lower := Vector3(size[0], 0.62, size[1])
-		_add_solid_box(pose * Transform3D(Basis(), Vector3(0, 0.2 + lower.y * 0.5, 0)), lower, color)
-		var cabin := Vector3(size[0] * 0.9, 0.55, size[1] * 0.5)
-		_add_solid_box(pose * Transform3D(Basis(), Vector3(0, 0.82 + cabin.y * 0.5, -size[1] * 0.08)), cabin, GLASS)
-		_solid.add_box(pose * Transform3D(Basis(), Vector3(0, 0.82 + cabin.y, -size[1] * 0.08)), Vector3(cabin.x, 0.06, cabin.z), color)
+		WorldProps.add_car(_solid, pose, Vector3(size[0], 1.45, size[1]), color, str(parked.get("style", "sedan")))
+		# جسم التصادم صندوقان: الهيكل والمقصورة.
+		_add_collider(pose * Transform3D(Basis(), Vector3(0, 0.5, 0)), Vector3(size[0], 0.66, size[1]))
+		_add_collider(pose * Transform3D(Basis(), Vector3(0, 1.12, -size[1] * 0.06)), Vector3(size[0] * 0.9, 0.6, size[1] * 0.5))
 
 
 func _build_ramps() -> void:

@@ -89,10 +89,10 @@ func _body_mesh(agent: TrafficAgent, size: Vector3) -> ArrayMesh:
 	var key := "%s/%s" % [agent.spec.get("id", "car"), agent.color.to_html(false)]
 	if not _meshes.has(key):
 		var builder := MeshBuilder.new()
-		WorldProps.add_car(builder, Transform3D(), size, agent.color, agent.spec.get("cabin", [-0.3, 0.12]))
+		WorldProps.add_car(builder, Transform3D(), size, agent.color, str(agent.spec.get("style", "sedan")))
 		if agent.spec.get("id", "") == "taxi":
 			# علامة التاكسي على السقف.
-			builder.add_box(Transform3D(Basis(), Vector3(0, size.y + 0.1, -size.z * 0.08)), Vector3(0.5, 0.16, 0.22), Color("f5f5f2"))
+			builder.add_box(Transform3D(Basis(), Vector3(0, size.y + 0.09, -size.z * 0.04)), Vector3(0.46, 0.16, 0.2), Color("f5f5f2"))
 		_meshes[key] = builder.build()
 	return _meshes[key]
 

@@ -7,11 +7,11 @@ extends DrivingWorld
 signal pedestrian_endangered
 signal traffic_hit
 
-const GROUND := Color("b9a98a")
-const ASPHALT := Color("3a3d42")
-const BUMP := Color("4a4d52")
-const SIDEWALK := Color("c2c2bd")
-const MEDIAN := Color("9a9c9f")
+const GROUND := Color("b9a98a", MeshBuilder.KIND_GROUND)
+const ASPHALT := Color("3a3d42", MeshBuilder.KIND_ASPHALT)
+const BUMP := Color("4a4d52", MeshBuilder.KIND_ASPHALT)
+const SIDEWALK := Color("c2c2bd", MeshBuilder.KIND_SIDEWALK)
+const MEDIAN := Color("9a9c9f", MeshBuilder.KIND_SIDEWALK)
 const WHITE := Color("f5f5f2")
 const YELLOW := Color("f2b705")
 const POLE := Color("26282c")
@@ -22,7 +22,8 @@ const SCHOOL := Color("f2d27a")
 const BARRIER := Color("c8372d")
 const HOUSE_COLORS := ["e8dcc0", "d9c7a3", "f0e6d2", "c9b28a", "e3d5bd", "d6cfc2"]
 const AWNING_COLORS := ["1f5fa8", "f2b705", "c8372d", "2e7d4f"]
-const PARKED_COLORS := ["8a8f98", "c9ccd1", "f5f5f2", "23262b", "7b2d26"]
+const PARKED_COLORS := ["8a8f98", "c9ccd1", "f5f5f2", "23262b", "7b2d26", "2e4a6b", "a8a39a"]
+const PARKED_STYLES := ["sedan", "sedan", "hatchback", "suv", "pickup"]
 const SIGNAL_COLORS := {
 	SignalController.State.GREEN: Color("3fd46b"),
 	SignalController.State.YELLOW: Color("f2b705"),
@@ -165,6 +166,17 @@ func _add_solid_box(transform: Transform3D, size: Vector3, color: Color, visible
 	_static_body.add_child(collider)
 
 
+## مبنى له جسم تصادم، وواجهاته تُرسم بنوافذها وأبوابها في مادة العالم.
+func _add_building(transform: Transform3D, size: Vector3, color: Color, shop: bool = false) -> void:
+	_solid.add_building(transform, size, color, MeshBuilder.KIND_SHOP if shop else MeshBuilder.KIND_FACADE)
+	var collider := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	collider.shape = box
+	collider.transform = transform
+	_static_body.add_child(collider)
+
+
 func _build_ground() -> void:
 	var area := network.bounds()
 	var margin := 30.0
@@ -268,7 +280,8 @@ func _build_arm(tile: Dictionary, arm: String, outward: Vector2, right: Vector2)
 		var crossing := center + outward * (half + RoadNetwork.CROSSING_OFFSET)
 		var across := -road_half + 0.6
 		while across < road_half - 0.3:
-			_paint.add_flat_quad(_pose(crossing + right * across, outward, PAINT_HEIGHT), Vector2(0.55, 3.0), WHITE)
+			_paint.add_flat_quad(_pose(crossing + right * across, outward, PAINT_HEIGHT), Vector2(0.55, 3.0),
+				MeshBuilder.surface(WHITE, MeshBuilder.KIND_PAINT))
 			across += 1.1
 	if first_in.is_entry:
 		# حافة الخريطة: حاجزان على الرصيفين يدلّان على نهاية منطقة القيادة.
@@ -279,7 +292,7 @@ func _build_arm(tile: Dictionary, arm: String, outward: Vector2, right: Vector2)
 
 
 func _line(from: Vector2, to: Vector2, width: float, color: Color) -> void:
-	_paint.add_ground_line(from, to, width, PAINT_HEIGHT, color)
+	_paint.add_ground_line(from, to, width, PAINT_HEIGHT, MeshBuilder.surface(color, MeshBuilder.KIND_PAINT))
 
 
 func _dashes(from: Vector2, to: Vector2) -> void:
@@ -304,9 +317,12 @@ func _build_parked_cars(tile: Dictionary, arm: String, outward: Vector2, right: 
 		var point := center + outward * (half + along) + right * side * lateral
 		# السيارة الواقفة تتجه مع سير جهتها: جهة +right خارجة، وجهة -right داخلة.
 		var facing := outward * side
+		var style: String = PARKED_STYLES[_rng.randi() % PARKED_STYLES.size()]
 		var size := Vector3(1.72, 1.45, 4.3)
+		if style == "suv" or style == "pickup":
+			size = Vector3(1.8, 1.72, 4.6)
 		var color := Color(PARKED_COLORS[_rng.randi() % PARKED_COLORS.size()])
-		WorldProps.add_car(_solid, _pose(point, facing), size, color)
+		WorldProps.add_car(_solid, _pose(point, facing), size, color, style)
 		_add_solid_box(_pose(point, facing, 0.75), Vector3(size.x, 1.3, size.z), color, false)
 
 
@@ -438,7 +454,7 @@ func _build_house(at: Vector2, lot: float, shop: bool) -> void:
 	var depth := lot * _rng.randf_range(0.72, 0.95)
 	var height := 4.4 if shop else _rng.randf_range(3.6, 7.4)
 	var color := Color(HOUSE_COLORS[_rng.randi() % HOUSE_COLORS.size()])
-	_add_solid_box(Transform3D(Basis(), _flat(at, height * 0.5)), Vector3(width, height, depth), color)
+	_add_building(Transform3D(Basis(), _flat(at, height * 0.5)), Vector3(width, height, depth), color, shop)
 	# حافة السطح.
 	_solid.add_box(Transform3D(Basis(), _flat(at, height + 0.2)), Vector3(width + 0.3, 0.4, depth + 0.3), color.darkened(0.12))
 	if shop:
@@ -454,7 +470,7 @@ func _build_house(at: Vector2, lot: float, shop: bool) -> void:
 func _build_row(at: Vector2, size: Vector2, shop: bool) -> void:
 	var height := 4.4 if shop else _rng.randf_range(3.6, 6.4)
 	var color := Color(HOUSE_COLORS[_rng.randi() % HOUSE_COLORS.size()])
-	_add_solid_box(Transform3D(Basis(), _flat(at, height * 0.5)), Vector3(size.x, height, size.y), color)
+	_add_building(Transform3D(Basis(), _flat(at, height * 0.5)), Vector3(size.x, height, size.y), color, shop)
 	_solid.add_box(Transform3D(Basis(), _flat(at, height + 0.2)), Vector3(size.x + 0.3, 0.4, size.y + 0.3), color.darkened(0.12))
 	if shop:
 		var awning := Color(AWNING_COLORS[_rng.randi() % AWNING_COLORS.size()])
@@ -463,7 +479,7 @@ func _build_row(at: Vector2, size: Vector2, shop: bool) -> void:
 
 func _build_school(center: Vector2) -> void:
 	var size := network.tile_size
-	_add_solid_box(Transform3D(Basis(), _flat(center + Vector2(0, size * 0.18), 4.0)),
+	_add_building(Transform3D(Basis(), _flat(center + Vector2(0, size * 0.18), 4.0)),
 		Vector3(size * 0.7, 8.0, size * 0.28), SCHOOL)
 	_solid.add_box(Transform3D(Basis(), _flat(center + Vector2(0, size * 0.18), 8.2)),
 		Vector3(size * 0.72, 0.4, size * 0.3), SCHOOL.darkened(0.15))

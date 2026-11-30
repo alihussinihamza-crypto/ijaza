@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "note": "Generic traffic vehicle classes drawn from primitives. No real makes or models. size is [width, height, length] in metres.",
+  "note": "Generic traffic vehicle classes built in code (see CarMesh). style picks the body shape. No real makes or models. size is [width, height, length] in metres.",
   "records": [
-    {"id": "saloon", "name": {"ar": "سيارة صالون", "en": "Saloon car"}, "size": [1.72, 1.45, 4.4], "cabin": [-0.3, 0.12], "colors": ["c9ccd1", "8a8f98", "f5f5f2", "23262b", "7b2d26", "2e4a6b"], "weight": 5, "speed_factor": 1.0},
-    {"id": "taxi", "name": {"ar": "تاكسي", "en": "Taxi"}, "size": [1.72, 1.5, 4.4], "cabin": [-0.3, 0.12], "colors": ["f2b705"], "weight": 3, "speed_factor": 1.05, "stops_for_passengers": true},
-    {"id": "minibus", "name": {"ar": "حافلة صغيرة", "en": "Minibus"}, "size": [1.9, 2.2, 5.4], "cabin": [-0.47, 0.42], "colors": ["f5f5f2", "c9ccd1"], "weight": 2, "speed_factor": 0.9, "stops_for_passengers": true},
-    {"id": "pickup", "name": {"ar": "بيك أب", "en": "Pickup"}, "size": [1.8, 1.7, 5.1], "cabin": [-0.05, 0.22], "colors": ["f5f5f2", "8a8f98", "2e7d4f"], "weight": 2, "speed_factor": 0.95}
+    {"id": "saloon", "name": {"ar": "سيارة صالون", "en": "Saloon car"}, "size": [1.72, 1.45, 4.4], "style": "sedan", "colors": ["c9ccd1", "8a8f98", "f5f5f2", "23262b", "7b2d26", "2e4a6b"], "weight": 5, "speed_factor": 1.0},
+    {"id": "taxi", "name": {"ar": "تاكسي", "en": "Taxi"}, "size": [1.72, 1.5, 4.4], "style": "sedan", "colors": ["f2b705"], "weight": 3, "speed_factor": 1.05, "stops_for_passengers": true},
+    {"id": "minibus", "name": {"ar": "حافلة صغيرة", "en": "Minibus"}, "size": [1.9, 2.2, 5.4], "style": "minibus", "colors": ["f5f5f2", "c9ccd1"], "weight": 2, "speed_factor": 0.9, "stops_for_passengers": true},
+    {"id": "pickup", "name": {"ar": "بيك أب", "en": "Pickup"}, "size": [1.8, 1.7, 5.1], "style": "pickup", "colors": ["f5f5f2", "8a8f98", "2e7d4f"], "weight": 2, "speed_factor": 0.95}
   ]
 }
