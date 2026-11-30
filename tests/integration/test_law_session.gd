@@ -121,6 +121,21 @@ func _balance_at_start() -> int:
 
 # --- لا مخالفة على القيادة السليمة ------------------------------------------------
 
+func test_taking_your_time_before_moving_off_brings_no_patrol() -> void:
+	# كما يبدأ اللاعب فعلاً: السيارة في المسار، المحرك مطفأ، فرامل اليد مسحوبة، والمرور حوله.
+	# جلسة التهيئة تُزال أولاً: سيارتان في نقطة البداية نفسها تتدافعان.
+	_session.free()
+	await _frames(2)
+	var fresh: DrivingSession = load(SESSION_SCENE).instantiate()
+	add_child_autofree(fresh)
+	_session = fresh
+	assert_true(fresh.car.controls.handbrake)
+	await _frames(60 * 30)
+	assert_eq(fresh.law.engine.detected, [] as Array[String], "thirty seconds on the pre-drive check")
+	assert_false(fresh.law.stop.is_active())
+	assert_eq(fresh.law.pending, [] as Array[String])
+
+
 func test_a_careful_lap_of_the_quarter_is_charged_with_nothing() -> void:
 	# من شارع الحي إلى الرئيسي (توقف ثم يسار)، عبر الإشارة الضوئية، يسار إلى الحي، ثم دورة كاملة إلى البداية.
 	var driver := _driver(_lane(1, 1, "n", "in"), ["s", "e", "e", "e", "e", "n", "n", "w", "w", "w", "w", "s"])

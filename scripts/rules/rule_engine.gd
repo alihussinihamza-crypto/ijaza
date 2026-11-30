@@ -38,6 +38,8 @@ var _parking_judged := false
 ## حيث أُمر اللاعب بالوقوف (رجل مرور أو حادث): الوقوف هناك معذور حتى يبتعد.
 var _excused_at := Vector2.ZERO
 var _excused := false
+## هل قاد اللاعب منذ وُضعت السيارة في مكانها؟ الوقوف حيث بدأت القيادة ليس وقوفاً اختاره.
+var _has_driven := false
 var _last_moving_time := -INF
 var _last_right_signal := -INF
 var _inside_crossing: Dictionary = {}
@@ -74,9 +76,12 @@ func forget_position() -> void:
 	_still_time = 0.0
 	_speeding_time = 0.0
 	_reckless_time = 0.0
+	_has_driven = false
 
 
 func observe(o: DrivingObservation) -> void:
+	if o.speed() > 2.8:
+		_has_driven = true
 	if o.indicator == -1 or o.hazards:
 		_last_right_signal = o.time
 	if o.speed() > 2.8:
@@ -319,8 +324,8 @@ func _check_parking(o: DrivingObservation) -> void:
 			_parking_judged = false
 		return
 	_parked_time += o.delta
-	if _excused:
-		# أوقفه رجل المرور أو حادث هنا: هذه الوقفة لا يُحكم عليها حتى بعد انصرافه، إلى أن يبتعد.
+	if _excused or not _has_driven:
+		# أوقفه رجل المرور أو حادث هنا، أو لم يتحرك بعد من حيث بدأ: هذه الوقفة لا يُحكم عليها.
 		_parking_judged = true
 	if _parking_judged or _parked_time < _p("illegal_parking", "after_s", 4.0):
 		return
@@ -462,7 +467,7 @@ func _check_overtaking(o: DrivingObservation) -> void:
 func _check_congestion(o: DrivingObservation) -> void:
 	var lane := o.lane
 	var blocking := o.speed() < 0.3 and lane != null and lane.kind != LaneSegment.Kind.CONNECTOR \
-		and o.lane_lateral < 1.5 and not o.stop_is_required and not _has_cause_to_wait(o)
+		and o.lane_lateral < 1.5 and not o.stop_is_required and _has_driven and not _has_cause_to_wait(o)
 	if not blocking:
 		_still_time = 0.0
 		_congestion_reported = false

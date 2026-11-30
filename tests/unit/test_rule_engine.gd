@@ -268,9 +268,25 @@ func test_stopping_at_the_line_first_is_correct_and_main_road_needs_no_stop() ->
 
 # --- الوقوف -------------------------------------------------------------------
 
+## يقف وفرامل اليد مسحوبة، بعد أن كان يسير (الوقوف حيث بدأت القيادة لا يُحكم عليه).
 func _park(o: DrivingObservation, seconds: float = 5.0) -> void:
+	_engine._has_driven = true
 	o.handbrake = true
 	_hold(o, seconds)
+
+
+func test_sitting_where_the_drive_begins_is_not_parking_or_blocking() -> void:
+	# اللاعب يبدأ في المسار وفرامل اليد مسحوبة، ويأخذ وقته في فحص ما قبل الانطلاق.
+	var start := _on(_lane(1, 1, "n", "in"), 3.0)
+	start.handbrake = true
+	start.vehicles = _queue_behind(start, 3)
+	_hold(start, 40.0)
+	assert_eq(_engine.detected, [] as Array[String], "he has not driven yet")
+	_hold(_on(_lane(1, 1, "n", "in"), 5.0, 6.0), 1.0)
+	var later := _on(_lane(1, 1, "n", "in"), 9.0)
+	later.handbrake = true
+	_hold(later, 5.0)
+	assert_eq(_count("illegal_parking"), 1, "after driving, parking in the lane counts")
 
 
 func test_parking_in_a_traffic_lane_is_detected() -> void:
@@ -500,6 +516,7 @@ func _queue_behind(o: DrivingObservation, count: int) -> Array:
 
 
 func test_standing_in_the_lane_with_a_queue_behind_is_detected() -> void:
+	_engine._has_driven = true
 	var o := _on(_lane(2, 0, "w", "in", 0), 6.0)
 	o.vehicles = _queue_behind(o, 2)
 	_hold(o, 19.0)
