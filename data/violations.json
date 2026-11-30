@@ -1,333 +1,854 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "content_updated": "2026-11-30",
-  "status_note_ar": "بيانات أولية من نسخة غير رسمية لنص القانون كما وردت في ملخص المشروع. كل سجل غير مؤكد حتى يُراجَع على النص الرسمي. انظر docs/LEGAL_REVIEW.md.",
+  "status_note_ar": "جدول العقوبات (59 بنداً) كما زوّده صاحب المشروع في 30 تشرين الثاني 2026: نص مستخرج من ملف بعنوان «جدول العقوبات من الفصل العاشر من قانون المرور رقم 8 لسنة 2019»، محفوظ في docs/sources/. النصوص منقولة حرفياً. لا رابط لمصدر رسمي بعد، فكل سجل غير مؤكد. انظر docs/LEGAL_REVIEW.md.",
+  "fields_note_ar": "table_no رقم البند في الجدول. article رقم المادة كما في الجدول (الجدول لا يذكر الفقرة). tier تصنيف داخلي حسب مبلغ الغرامة في المادة 25. fine_iqd للغرامة الثابتة فقط، وما عداها في penalty_text حرفياً.",
+  "bus_section_heading_ar": "تنظيم عمل حافلات نقل الركاب ويعاقب السائق بالغرامة اذا ارتكب احد الافعال التالية :",
   "records": [
     {
       "id": "signal_or_officer_disobeyed",
+      "table_no": 1,
       "title": {
-        "ar": "عدم الامتثال للإشارة الضوئية أو لإشارة رجل المرور"
+        "ar": "عدم الامتثال لإشارات المرور الضوئية او إشارات رجل المرور التنظيمية ."
       },
       "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / أولاً",
+      "article": "25",
       "fine_iqd": 200000,
+      "tier": "25-1",
       "source_url": "",
       "verified_date": null,
-      "verified": false,
-      "tier": "25-1"
+      "verified": false
     },
     {
       "id": "reckless_driving",
+      "table_no": 2,
       "title": {
-        "ar": "القيادة بإهمال ورعونة"
+        "ar": "قيادة المركبة بإهمال ورعونة ."
       },
       "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / أولاً",
+      "article": "25",
       "fine_iqd": 200000,
+      "tier": "25-1",
       "source_url": "",
       "verified_date": null,
-      "verified": false,
-      "tier": "25-1"
+      "verified": false
     },
     {
       "id": "speeding",
+      "table_no": 3,
       "title": {
-        "ar": "تجاوز السرعة المقررة"
+        "ar": "قيادة مركبة بسرعة تزيد على السرعة المقررة قانونا ."
       },
       "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / أولاً",
+      "article": "25",
       "fine_iqd": 200000,
+      "tier": "25-1",
       "source_url": "",
       "verified_date": null,
-      "verified": false,
-      "tier": "25-1"
+      "verified": false
     },
     {
       "id": "highway_rules",
+      "table_no": 4,
       "title": {
-        "ar": "مخالفة قواعد الطريق السريع"
+        "ar": "مخالفة قواعد السير والمرور على الطريق السريع ."
       },
       "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / أولاً",
+      "article": "25",
       "fine_iqd": 200000,
+      "tier": "25-1",
       "source_url": "",
       "verified_date": null,
-      "verified": false,
-      "tier": "25-1"
+      "verified": false
     },
     {
       "id": "wrong_way",
+      "table_no": 5,
       "title": {
-        "ar": "السير عكس الاتجاه"
+        "ar": "قيادة مركبة بصورة معاكسة لوجهة المرور المقررة من سلطات المرور ."
       },
       "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / أولاً",
+      "article": "25",
       "fine_iqd": 200000,
+      "tier": "25-1",
       "source_url": "",
       "verified_date": null,
-      "verified": false,
-      "tier": "25-1"
+      "verified": false
     },
     {
       "id": "tinted_glass",
+      "table_no": 6,
       "title": {
-        "ar": "الزجاج المظلل"
+        "ar": "قيادة عجلة ذات زجاج مظلل او تحمل ستائر وتحجز لحين رفع التظليل والستائر ."
       },
       "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / أولاً",
+      "article": "25",
       "fine_iqd": 200000,
+      "tier": "25-1",
       "source_url": "",
       "verified_date": null,
-      "verified": false,
-      "tier": "25-1"
+      "verified": false
     },
     {
       "id": "no_plates",
+      "table_no": 7,
       "title": {
-        "ar": "القيادة بلا لوحات"
+        "ar": "قاد مركبته بدون لوحات تسجيل وتحجز العجلة لحين اكمال اللوحات ."
       },
       "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / أولاً",
+      "article": "25",
       "fine_iqd": 200000,
+      "tier": "25-1",
       "source_url": "",
       "verified_date": null,
-      "verified": false,
-      "tier": "25-1"
+      "verified": false
+    },
+    {
+      "id": "uncovered_load",
+      "table_no": 8,
+      "title": {
+        "ar": "عدم تغطية حمولة مركبات الحمل بصورة محكمة وبشكل يؤمن عدم تطاير او تناثر او تساقط الحمولة اثناء سيرها او ارتجاجها ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 200000,
+      "tier": "25-1",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "overheight_load",
+      "table_no": 9,
+      "title": {
+        "ar": "تجاوز الارتفاع المقرر لحمل المواد او زيادة الحمولة على جوانب سيارات الحمل وفقا لما تحدده شرطة المرور ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 200000,
+      "tier": "25-1",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "ownership_transfer_late",
+      "table_no": 10,
+      "title": {
+        "ar": "البائع او المشتري الذي لم يراجع دائرة المرور لنقل ملكية المركبة خلال ( ٣٠ ) ثلاثين يوما من تاريخ توقيع العقد"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 200000,
+      "tier": "25-1",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "multiple_sale_contracts",
+      "table_no": 11,
+      "title": {
+        "ar": "البائع اذا نظم اكثر من عقد واحد للمركبة ذاتها ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 200000,
+      "tier": "25-1",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "directorate_instructions",
+      "table_no": 12,
+      "title": {
+        "ar": "مخالفة البيانات والتعليمات الصادرة عن مديرية المرور العامة ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 100000,
+      "tier": "25-2",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
     },
     {
       "id": "phone_use",
+      "table_no": 13,
       "title": {
-        "ar": "استعمال الهاتف أثناء القيادة"
+        "ar": "استعمال السائق لجهاز الهاتف النقال اثناء قيادة المركبة ."
       },
       "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / ثانياً",
+      "article": "25",
       "fine_iqd": 100000,
+      "tier": "25-2",
       "source_url": "",
       "verified_date": null,
-      "verified": false,
-      "tier": "25-2"
-    },
-    {
-      "id": "illegal_u_turn",
-      "title": {
-        "ar": "الاستدارة من مكان ممنوع"
-      },
-      "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / ثانياً",
-      "fine_iqd": 100000,
-      "source_url": "",
-      "verified_date": null,
-      "verified": false,
-      "tier": "25-2"
-    },
-    {
-      "id": "no_stop_minor_to_major",
-      "title": {
-        "ar": "عدم التوقف عند الخروج من فرعي إلى رئيسي"
-      },
-      "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / ثانياً",
-      "fine_iqd": 100000,
-      "source_url": "",
-      "verified_date": null,
-      "verified": false,
-      "tier": "25-2"
-    },
-    {
-      "id": "stopping_right_of_junction",
-      "title": {
-        "ar": "الوقوف يمين التقاطع"
-      },
-      "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / ثانياً",
-      "fine_iqd": 100000,
-      "source_url": "",
-      "verified_date": null,
-      "verified": false,
-      "tier": "25-2"
-    },
-    {
-      "id": "unroadworthy_vehicle",
-      "title": {
-        "ar": "مركبة بلا شروط المتانة والأمان"
-      },
-      "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / ثانياً",
-      "fine_iqd": 100000,
-      "source_url": "",
-      "verified_date": null,
-      "verified": false,
-      "tier": "25-2"
+      "verified": false
     },
     {
       "id": "unclear_plate",
+      "table_no": 14,
       "title": {
-        "ar": "لوحة غير واضحة"
+        "ar": "قيادة مركبة ذات لوحة او لوحتي تسجيل غير واضحة او تالفة او مخفية يصعب رؤيتها ."
       },
       "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / ثانياً",
+      "article": "25",
       "fine_iqd": 100000,
+      "tier": "25-2",
       "source_url": "",
       "verified_date": null,
-      "verified": false,
-      "tier": "25-2"
+      "verified": false
     },
     {
-      "id": "no_seatbelt",
+      "id": "illegal_u_turn",
+      "table_no": 15,
       "title": {
-        "ar": "عدم ربط الحزام للسائق والراكب المجاور"
+        "ar": "الاستدارة من الاماكن غير المسموح الاستدارة فيها ."
       },
       "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / ثالثاً",
-      "fine_iqd": 50000,
+      "article": "25",
+      "fine_iqd": 100000,
+      "tier": "25-2",
       "source_url": "",
       "verified_date": null,
-      "verified": false,
-      "tier": "25-3"
+      "verified": false
     },
     {
-      "id": "child_front_seat",
+      "id": "no_stop_minor_to_major",
+      "table_no": 16,
       "title": {
-        "ar": "طفل حتى 8 سنوات في المقعد الأمامي"
+        "ar": "عدم التوقف عند الخروج من شارع فرعي الى شارع رئيسي ."
       },
       "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / ثالثاً",
-      "fine_iqd": 50000,
+      "article": "25",
+      "fine_iqd": 100000,
+      "tier": "25-2",
       "source_url": "",
       "verified_date": null,
-      "verified": false,
-      "tier": "25-3"
+      "verified": false
     },
     {
-      "id": "illegal_parking",
+      "id": "stopping_right_of_junction",
+      "table_no": 17,
       "title": {
-        "ar": "الوقوف في مكان ممنوع"
+        "ar": "الوقوف في جهة اليمين عند التقاطعات ومنع انسيابية حركة المرور ."
       },
       "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / ثالثاً",
-      "fine_iqd": 50000,
+      "article": "25",
+      "fine_iqd": 100000,
+      "tier": "25-2",
       "source_url": "",
       "verified_date": null,
-      "verified": false,
-      "tier": "25-3"
+      "verified": false
     },
     {
-      "id": "pedestrian_priority",
+      "id": "unroadworthy_vehicle",
+      "table_no": 18,
       "title": {
-        "ar": "عدم إعطاء الأسبقية للمشاة"
+        "ar": "قيادة مركبة لا تتوفر فيها شروط المتانة والامان المنصوص عليها في هذا القانون ."
       },
       "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / ثالثاً",
-      "fine_iqd": 50000,
+      "article": "25",
+      "fine_iqd": 100000,
+      "tier": "25-2",
       "source_url": "",
       "verified_date": null,
-      "verified": false,
-      "tier": "25-3"
+      "verified": false
     },
     {
-      "id": "high_beam",
+      "id": "wrong_license_category",
+      "table_no": 19,
       "title": {
-        "ar": "الضوء العالي"
+        "ar": "قيادة مركبة باجازة سوق غير مختصة بنوع المركبة ."
       },
       "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / ثالثاً",
+      "article": "25",
       "fine_iqd": 50000,
+      "tier": "25-3",
       "source_url": "",
       "verified_date": null,
-      "verified": false,
-      "tier": "25-3"
+      "verified": false
     },
     {
-      "id": "overtaking_from_right",
+      "id": "registration_late",
+      "table_no": 20,
       "title": {
-        "ar": "الاجتياز من اليمين"
+        "ar": "عدم مراجعة دائرة التسجيل المختصة لغرض تسجيل المركبة او تثبيت موقفها بعد مدة ( 30 ) ثلاثين يوما على كتاب بيع او تسجيل المركبة ."
       },
       "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / ثالثاً",
+      "article": "25",
       "fine_iqd": 50000,
+      "tier": "25-3",
       "source_url": "",
       "verified_date": null,
-      "verified": false,
-      "tier": "25-3"
-    },
-    {
-      "id": "no_signal",
-      "title": {
-        "ar": "عدم الإشارة"
-      },
-      "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / ثالثاً",
-      "fine_iqd": 50000,
-      "source_url": "",
-      "verified_date": null,
-      "verified": false,
-      "tier": "25-3"
-    },
-    {
-      "id": "sign_violation",
-      "title": {
-        "ar": "مخالفة الشواخص"
-      },
-      "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / ثالثاً",
-      "fine_iqd": 50000,
-      "source_url": "",
-      "verified_date": null,
-      "verified": false,
-      "tier": "25-3"
+      "verified": false
     },
     {
       "id": "license_not_carried",
+      "table_no": 21,
       "title": {
-        "ar": "عدم حمل الإجازة"
+        "ar": "عدم حمل اجازة السوق او اجازة التسجيل او الامتناع عن اعطائها عند طلبها من رجل المرور ."
       },
       "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / ثالثاً",
+      "article": "25",
       "fine_iqd": 50000,
+      "tier": "25-3",
       "source_url": "",
       "verified_date": null,
-      "verified": false,
-      "tier": "25-3"
+      "verified": false
+    },
+    {
+      "id": "illegal_parking",
+      "table_no": 22,
+      "title": {
+        "ar": "ايقاف مركبة في مكان يمنع فيه وقوف المركبات ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "pedestrian_priority",
+      "table_no": 23,
+      "title": {
+        "ar": "عدم اعطاء الاسبقية للمشاة الذين وطاوا منطقة العبور."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "no_seatbelt",
+      "table_no": 24,
+      "title": {
+        "ar": "عدم ربط السائق والراكب الذي بجانبه لحزام الامان اثناء قيادة المركبة ويمنع جلوس الاطفال حتى سن ( 8 ) سنوات في المقعد الامامي للسيارة بجانب السائق ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "high_beam",
+      "table_no": 25,
+      "title": {
+        "ar": "استعمال الضوء العالي والاضوية المبهرة ليلا بما يؤثر سلبا على مستخدمي الطريق ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "illegal_horn",
+      "table_no": 26,
+      "title": {
+        "ar": "استعمال جهاز التنبيه الهوائي او المتعدد النغمات او المشابه لاصوات الحيوانات او وضع مكبرات الصوت او الصافرات التي تزعج مستخدمي الطريق ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "overtaking_from_right",
+      "table_no": 27,
+      "title": {
+        "ar": "الاجتياز الخاطئ من جهة اليمين ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "windscreen_stickers",
+      "table_no": 28,
+      "title": {
+        "ar": "وضع ملصقات الزينة والاعلان او الكتابة والرسم على زجاج العجلة الامامي و الخلفي ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "passengers_outside",
+      "table_no": 29,
+      "title": {
+        "ar": "نقل ركاب على جوانب العجلة او على جزء خارجي منها او اكثر من استيعابها ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "small_motorcycle_main_road",
+      "table_no": 30,
+      "title": {
+        "ar": "قيادة دراجة نارية تقل سعة محركها عنه ( 40 ) سي سي في الشوارع الرئيسية ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "license_renewal_late",
+      "table_no": 31,
+      "title": {
+        "ar": "عدم تجديد اجازة السوق او التسجيل بعد مهلة الشهر الممنوحة له بموجب هذا القانون ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "sign_violation",
+      "table_no": 32,
+      "title": {
+        "ar": "مخالفة العلامات المرورية الشاخصة والارضية ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "no_signal",
+      "table_no": 33,
+      "title": {
+        "ar": "عدم التنبيه بالاشارة قبل مسافة كافية عند الاستدارة او الوقوف ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "moving_off_unsafely",
+      "table_no": 34,
+      "title": {
+        "ar": "تحريك المركبة قبل التاكد من خلو جهة المرور من المركبات ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "heavy_vehicle_left_lane",
+      "table_no": 35,
+      "title": {
+        "ar": "عجلة الحمل والاليات الزراعية والدراجات النارية المحورة التي تسير على الجانب الايسر من الطريق ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
     },
     {
       "id": "causing_congestion",
+      "table_no": 36,
       "title": {
-        "ar": "التسبب في الازدحام"
+        "ar": "التسبب في الازدحام وقطع الطريق لاي سبب كان ."
       },
       "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / ثالثاً",
+      "article": "25",
       "fine_iqd": 50000,
+      "tier": "25-3",
       "source_url": "",
       "verified_date": null,
-      "verified": false,
-      "tier": "25-3"
+      "verified": false
     },
     {
       "id": "littering",
+      "table_no": 37,
       "title": {
-        "ar": "رمي النفايات"
+        "ar": "رمي النفايات والاوراق والسكائر في الشارع ."
       },
       "law": "قانون المرور رقم (8) لسنة 2019",
-      "article": "25 / ثالثاً",
+      "article": "25",
       "fine_iqd": 50000,
+      "tier": "25-3",
       "source_url": "",
       "verified_date": null,
-      "verified": false,
-      "tier": "25-3"
+      "verified": false
+    },
+    {
+      "id": "bus_overcapacity",
+      "table_no": 38,
+      "title": {
+        "ar": "تجاوز عدد الركاب المرخص به من سلطة الترخيص ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "applies_to": "bus_driver",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "bus_heads_out",
+      "table_no": 39,
+      "title": {
+        "ar": "اخراج الرؤوس والابدان من النوافذ ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "applies_to": "bus_driver",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "bus_no_interior_light",
+      "table_no": 40,
+      "title": {
+        "ar": "عدم انارة الحافلة من الداخل بين غروب الشمس وشروقها وعند الضرورة ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "applies_to": "bus_driver",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "bus_stopping_outside_stops",
+      "table_no": 41,
+      "title": {
+        "ar": "الوقوف لاخذ الركاب او انزالهم في الأماكن غير المخصصة للوقوف ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "applies_to": "bus_driver",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "bus_talking_to_passengers",
+      "table_no": 42,
+      "title": {
+        "ar": "التحدث مع الركاب اثناء سير الحافلة او يسمح لهم بالوقوف بجانبه ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "applies_to": "bus_driver",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "bus_refusing_passenger",
+      "table_no": 43,
+      "title": {
+        "ar": "رفض ركوب اي شخص يبدي استعداده لدفع التعريفة المقررة اذا لم تكن المركبة مستكملة عدد الركاب المرخص بنقلهم ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "applies_to": "bus_driver",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "bus_no_hire_sign",
+      "table_no": 44,
+      "title": {
+        "ar": "عدم تثبيته اعلانا يدل على ان المركبة للاجرة وعدد الركاب المرخص به ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "applies_to": "bus_driver",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "bus_lost_property",
+      "table_no": 45,
+      "title": {
+        "ar": "عدم تفتيش مركبته بعد انتهاء كل رحلة بحثا عما يكون قد ترك من الاشياء وان يسلم ما يجده خلال ( ٢٤ ساعة ) الى اقرب مركز شرطة بموجب ايصال بذلك ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "25",
+      "fine_iqd": 50000,
+      "tier": "25-3",
+      "applies_to": "bus_driver",
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
     },
     {
       "id": "pedestrian_jaywalking",
+      "table_no": 46,
       "title": {
-        "ar": "عبور المشاة من غير الأماكن المخصصة"
+        "ar": "كل من يعبر الشارع من غير المناطق المخصصة للعبور ."
       },
       "law": "قانون المرور رقم (8) لسنة 2019",
       "article": "26",
       "fine_iqd": 25000,
+      "applies_to": "pedestrian",
       "source_url": "",
       "verified_date": null,
-      "verified": false,
-      "tier": "26",
-      "applies_to": "pedestrian"
+      "verified": false
+    },
+    {
+      "id": "unlicensed_driving_school",
+      "table_no": 47,
+      "title": {
+        "ar": "كل من مارس مهنة تعليم السياقة او فتح مكتبا لفحص شروط المتانة والأمان دون استحصال الموافقات الأصولية ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "27",
+      "fine_iqd": 1000000,
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "driving_without_license",
+      "table_no": 48,
+      "title": {
+        "ar": "كل من قاد مركبة بدون إجازة سوق او إجازة سوق مسحوبة او ملغاة وحجز المركبة مدة لا تزيد على ( 10 ) عشرة أيام ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "32",
+      "penalty_text": {
+        "ar": "الحبس مدة لا تقل عن (1) شهر واحد ولا تزيد على (3) ثلاثة أشهر او بغرامة مقدارها (200,000 د.ع.)"
+      },
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "allowing_unlicensed_driver",
+      "table_no": 49,
+      "title": {
+        "ar": "مالك المركبة او حائزها اذا سمح لشخص غير مجاز بالسوق بقيادة تلك المركبة ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "33",
+      "penalty_text": {
+        "ar": "الحبس مدة لا تقل عن شهر واحد ولا تزيد على (3) ثلاثة اشهر او بغرامة لا تقل عن ( 100,000 د.ع.) ولا تزيد على ( 150,000) او بكلتا العقوبتين"
+      },
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "driving_under_influence",
+      "table_no": 50,
+      "title": {
+        "ar": "كل من قاد مركبته تحت تاثير مسكر او مخدر ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "34",
+      "penalty_text": {
+        "ar": "الحبس مدة لا تقل عن (3) ثلاثة اشهر ولا تزيد عن (1) سنة واحدة او بغرامة لا تقل عن (200,000 د.ع.) ولا تزيد على (500,000 د.ع.) او بكلتا العقوبتين"
+      },
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "driving_under_influence_repeat",
+      "table_no": 51,
+      "title": {
+        "ar": "في حالة العود الى ارتكاب الجريمة المنصوص عليها في البند ( كل من قاد مركبته تحت تاثير مسكر او مخدر ) (1) سنة واحدة من تاريخ صدور حكم نهائي بحقه ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "34",
+      "penalty_text": {
+        "ar": "الحبس مدة لا تقل عن (6) ستة اشهر ولا لاتزيد على (1) سنة واحدة او بغرامة لا تزيد على (1000,000 د.ع.) او بكلتا العقوبتين"
+      },
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "causing_serious_injury",
+      "table_no": 52,
+      "title": {
+        "ar": "كل من احدث بالغير اذى جسيم او عاهة مستديمة بسبب قيادته مركبته دون مراعاة القوانين والانظمة والبيانات وتعليمات المرور او بسبب عدم توافر شروط المتانة والامان في المركبة ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "35",
+      "penalty_text": {
+        "ar": "الحبس مدة لا تقل عن (6) ستة اشهر ولا تزيد على (2) سنتين او بغرامة لا تزيد على (1000,000 د.ع.) او بكلتا العقوبتين"
+      },
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "causing_serious_injury_aggravated",
+      "table_no": 53,
+      "title": {
+        "ar": "اذا وقعت الجريمة المنصوص عليها في البند ( كل من احدث بالغير اذى جسيم او عاهة مستديمة بسبب قيادته مركبته دون مراعاة القوانين والانظمة والبيانات وتعليمات المرور او بسبب عدم توافر شروط المتانة والامان في المركبة ) من اثناء قيادة المركبة برعونة او كان السائق تحت تاثير مسكر او مخدر او لم يقم بمساعدة من وقعت عليه الجريمة او لم يطلب المساعدة له مع تمكنه من ذلك ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "35",
+      "penalty_text": {
+        "ar": "الحبس مدة لا تقل عن (1) سنة واحدة ولا تزيد على (3) ثلاث سنوات او بغرامة لا تزيد على (1000,000 د.ع.) او بكلتا العقوبتين"
+      },
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "causing_death",
+      "table_no": 54,
+      "title": {
+        "ar": "كل من تسبب في موت شخص نتيجة قيادته مركبة دون مراعاة القوانين والتعليمات والانظمة المرورية او نقص في شروط المتانة والامان في مركبته وتسقط عقوبة السجن في حالة التنازل والتراضي ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "36",
+      "penalty_text": {
+        "ar": "السجن مدة لا تزيد على (7) سبع سنوات وبغرامة لا تقل عن (3000,000 د.ع.) ولا تزيد على ( 6000,000 د.ع.)"
+      },
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "causing_multiple_deaths",
+      "table_no": 55,
+      "title": {
+        "ar": "اذا نشا عن الجريمة المنصوص عليها في البند ( اولا ) من هذه المادة موت اكثر من شخص واحد او موت شخص والحاق اذى جسيم او عاهة مستديمة بشخص او اكثر وتسقط عقوبة السجن في حالة التنازل والتراضي ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "36",
+      "penalty_text": {
+        "ar": "السجن مدة لا تقل عن (7) سبع سنوات ولا تزيد على (10) عشر سنوات وبغرامة لا تقل عن (4000,000 د.ع.) ولا تزيد على (7000,000 د.ع.)"
+      },
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "causing_death_aggravated",
+      "table_no": 56,
+      "title": {
+        "ar": "كل من تسبب في موت شخص نتيجة قيادته مركبة باهمال او رعونة او كان تحت تاثير مسكر او مخدر او هرب دون اخبار السلطات المختصة بالحادث وتسقط عقوبة السجن في حالة التنازل والتراضي ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "36",
+      "penalty_text": {
+        "ar": "السجن مدة لا تقل عن (7) سبع سنوات ولا تزيد على (10) عشر سنوات وبغرامة لا تقل عن (5000,000 د.ع.) ولا تزيد على (9000,000 د.ع.)"
+      },
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "causing_multiple_deaths_aggravated",
+      "table_no": 57,
+      "title": {
+        "ar": "اذا نشا عن الجريمة المنصوص عليها في البند ( ثالثا ) من هذه المادة موت اكثر من شخص واحد او موت شخص والحاق اذى جسيم او عاهة مستديمة بشخص واحد او اكثر وتسقط عقوبة السجن في حالة التنازل والتراضي"
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "36",
+      "penalty_text": {
+        "ar": "السجن مدة لا تقل عن (10) عشر سنوات وبغرامة لا تقل عن (5000,000 د.ع.) خمسة ملايين دينار ولا تزيد على (10,000,000 د.ع.)"
+      },
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "insulting_traffic_officer",
+      "table_no": 58,
+      "title": {
+        "ar": "كل من اهان او هدد رجل المرور اثناء تأدية واجبه او بسبب ذلك بوجود شهود محايدين او دليل اثبات ملموس ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "38",
+      "penalty_text": {
+        "ar": "الحبس مدة لا تزيد على (3) ثلاثة اشهر"
+      },
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
+    },
+    {
+      "id": "assaulting_traffic_officer",
+      "table_no": 59,
+      "title": {
+        "ar": "كل من اعتدى على رجل المرور اثناء تادية واجبه او بسبب ذلك وتكون العقوبة الحبس الشديد اذا حصل نتيجة الاعتداء والمقاومة جرح او اذى او تمزيق الملابس الرسمية ."
+      },
+      "law": "قانون المرور رقم (8) لسنة 2019",
+      "article": "38",
+      "penalty_text": {
+        "ar": "الحبس مدة لا تزيد على (1) سنة واحدة"
+      },
+      "source_url": "",
+      "verified_date": null,
+      "verified": false
     }
   ]
 }

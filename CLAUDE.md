@@ -21,7 +21,7 @@
 ```bash
 bash tools/setup_env.sh          # مرة لكل جهاز بناء جديد: Godot + قوالب أندرويد + SDK + مفتاح debug
 tools/build.sh                   # فحص البيانات -> استيراد -> اختبارات -> تصدير APK -> فحص الناتج
-tools/test.sh [ملف_اختبار.gd]    # الاختبارات وحدها بملخص قصير (116 اختباراً). السجل في build/tests.log
+tools/test.sh [ملف_اختبار.gd]    # الاختبارات وحدها بملخص قصير (117 اختباراً). السجل في build/tests.log
 python3 tools/make_training_yard.py   # يعيد توليد تخطيط ساحة التدريب
 python3 tools/validate_data.py   # فحص ملفات data/ وحده (أضف --release لبوابة الإصدار)
 godot --headless --import        # بعد تعديل ui.csv أو إضافة أصل
@@ -64,6 +64,7 @@ xvfb-run -a -s "-screen 0 1280x720x24" bash -c 'godot --rendering-driver opengl3
 - **أزرار Godot العادية لا تصلح لواجهة القيادة** (إصبع واحد فقط). استعمل `HudButton` وما يرث من `TouchControl`.
 - فرامل `VehicleBody3D` الجاهزة لا تحترم قبضة الإطار، وقيمة `brake` دفعة لكل خطوة لا قوة. الحدّ يُحسب في `player_car.gd`. لا تعدّله دون تشغيل اختبارات مسافة التوقف.
 - المحاور: `+Z` أمام السيارة، `+X` يسار السائق. المقود الموجب يسار.
+- فئة الإصدار الأول (أ): السيارة الخصوصي. الاختبارات ثلاثة: نظري، مناورة، ميداني (تعليمات 2009، غير مؤكدة النفاذ).
 - تسمية مفاتيح الترجمة: أحرف كبيرة بشرطات سفلية، مثل `NOTICE_TRAINING`.
 
 ## البنية
@@ -74,7 +75,8 @@ scripts/ui/          UiTheme, PerfHud (autoload), boot_screen
 scripts/ui/driving/  واجهة القيادة: TouchControl, HudButton, PedalControl, SteeringControl, Gauge, DashboardPanel, MirrorView, DrivingHud
 scripts/vehicle/     Drivetrain, CarControls, PreDriveChecklist, DashboardLogic (منطق خالص)، PlayerCar, CameraRig, MirrorSystem, CarAudio
 scripts/world/       MeshBuilder, TrainingYard, ConeField, ParkingJudge, DrivingSession
-data/                JSON للمحتوى (vehicles, physics, dashboard_lights, maps/training_yard...)، i18n/ui.csv لنصوص الواجهة
+data/                JSON للمحتوى (vehicles, physics, dashboard_lights, violations, law, plates, maps/training_yard...)، i18n/ui.csv لنصوص الواجهة
+docs/sources/        نصوص قانونية زوّدها صاحب المشروع (تُرفع، لأنها نصوص عامة)
 tests/unit/          اختبارات المنطق الخالص
 tests/integration/   اختبارات على عالم حقيقي: فيزياء السيارة، واجهة القيادة، الجلسة
 tools/               setup_env.sh, build.sh, test.sh, validate_data.py, make_icons.py, make_training_yard.py
@@ -99,8 +101,9 @@ addons/gut/     إطار الاختبارات 9.7.1، لا يدخل التطبي
 
 - تجربة نسخة المرحلة 1 على الهاتف: الإطارات أثناء القيادة، الإحساس بالمقود والدواسات، المرايا، والتوجيه بالإمالة (لم يُجرَّب، وقد يكون معكوساً).
 - طراز هاتف التجربة (لمعايرة ميزانية الأداء).
-- نص قانون المرور رقم 8 لسنة 2019 من الوقائع العراقية. الملف الذي وصل (العدد 4162 لسنة 2010) تعليمات قديمة لا تؤكد جدول الغرامات. 38 سجلاً قانونياً ما زالت غير مؤكدة (`docs/LEGAL_REVIEW.md`).
-- وصلت صور: زي ضابط المرور، لوحتا أرقام، ساحة الاختبار (وصفها في `docs/reference/README.md`، والملفات لا تُرفع). ما زال مطلوباً: صور الشواخص، ورموز المحافظات على اللوحات.
+- نص قانون المرور رقم 8 لسنة 2019 من الوقائع العراقية (عدد 2019) أو رابط رسمي لجدول العقوبات. وصل جدول العقوبات كاملاً (59 بنداً) ونص تعليمات 2009، وأُدخلا في `data/`، لكن بلا مصدر رسمي يؤكدهما: 72 سجلاً قانونياً غير مؤكد (`docs/LEGAL_REVIEW.md`). النص الأصلي في `docs/sources/`.
+- بيان مدير المرور العام عن الاختبارات ودرجات النجاح (المادة 101 من تعليمات 2009 تحيل إليه).
+- وصلت صور: زي ضابط المرور، لوحتا أرقام، رموز المحافظات (غير رسمية، في `data/plates.json`)، ساحة الاختبار. وصفها في `docs/reference/README.md`، والملفات لا تُرفع. ما زال مطلوباً: صور الشواخص.
 - مخطط رسمي أو قياسات لساحة الاختبار ومناوراتها (الأبعاد الحالية تقديرية).
 - مصدر رسمي لأسئلة الاختبار النظري وتفاصيل الاختبارين.
 - تأكيد الاسم والصفة بالإنجليزية (`docs/TODO_CONTENT.md`).

@@ -74,15 +74,33 @@ func test_no_record_claims_verified_without_source_and_date() -> void:
 	assert_eq(ContentDB.count_unverified_legal_records(), total - verified)
 
 
-func test_violation_ids_are_unique_and_fines_are_whole_dinars() -> void:
+## لكل مخالفة عقوبة: غرامة ثابتة بدنانير صحيحة، أو نص العقوبة حرفياً (حبس، غرامة بين حدّين...).
+func test_violation_ids_are_unique_and_every_one_states_its_penalty() -> void:
 	var seen := {}
-	for record: Dictionary in ContentDB.get_records("violations"):
+	var records := ContentDB.get_records("violations")
+	for record: Dictionary in records:
 		var id: String = record.get("id", "")
 		assert_false(seen.has(id), "duplicate violation id %s" % id)
 		seen[id] = true
-		var fine: float = record.get("fine_iqd", 0)
-		assert_gt(fine, 0.0, "%s has a fine" % id)
-		assert_eq(fine, floorf(fine), "%s fine is a whole number" % id)
+		assert_false(str(record.get("title", {}).get("ar", "")).is_empty(), "%s has its Arabic wording" % id)
+		if record.has("fine_iqd"):
+			var fine: float = record.fine_iqd
+			assert_gt(fine, 0.0, "%s has a positive fine" % id)
+			assert_eq(fine, floorf(fine), "%s fine is a whole number" % id)
+		else:
+			assert_false(str(record.get("penalty_text", {}).get("ar", "")).is_empty(), "%s states its penalty" % id)
+	assert_eq(records.size(), 59, "the penalty table has 59 items")
+	assert_eq(records[records.size() - 1].get("table_no"), 59.0, "items keep their table order")
+
+
+func test_licence_category_definitions_cover_every_category() -> void:
+	var definitions: Dictionary = ContentDB.find_record("law", "license_category_definitions").get("definitions_ar", {})
+	var categories: Array = ContentDB.find_record("law", "license_categories_ages").get("categories", [])
+	assert_eq(categories.size(), 7)
+	for category: String in categories:
+		assert_false(str(definitions.get(category, "")).is_empty(), "category %s is defined" % category)
+	var target: String = ContentDB.get_doc("exam_config").get("target_license_category", {}).get("category", "")
+	assert_true(definitions.has(target), "the game's target category is one of them")
 
 
 func test_localized_picks_current_language_and_falls_back_to_arabic() -> void:

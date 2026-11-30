@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "content_updated": "2026-11-30",
+  "note": "Reference data for drawing number plates with random numbers. Not verified against an official source. Never reproduce a real plate number.",
+  "current_design": {
+    "source_note_ar": "من ثلاث صور زوّدها صاحب المشروع: لوحتان مصوَّرتان، وصورة متداولة لرموز المحافظات مصدرها غير رسمي.",
+    "description_ar": "لوحة بيضاء بإطار أسود وحروف وأرقام سوداء بارزة. شريط جانبي أيسر مكتوب فيه عمودياً IRAQ (وفي اللوحتين المصوَّرتين IRQ وتحته KR). ثم رمز المحافظة من رقمين، فحرف لاتيني، فخمسة أرقام. في صورة الرموز يظهر اسم المحافظة بالعربية والإنجليزية على اللوحة. شكلان: صف واحد طويل، وصفّان للوحة المربعة.",
+    "pattern": "NN L NNNNN",
+    "governorate_codes": [
+      {
+        "code": 11,
+        "name": {
+          "ar": "بغداد",
+          "en": "Baghdad"
+        }
+      },
+      {
+        "code": 12,
+        "name": {
+          "ar": "نينوى",
+          "en": "Ninawa"
+        }
+      },
+      {
+        "code": 13,
+        "name": {
+          "ar": "ميسان",
+          "en": "Maysan"
+        }
+      },
+      {
+        "code": 14,
+        "name": {
+          "ar": "البصرة",
+          "en": "Basrah"
+        }
+      },
+      {
+        "code": 15,
+        "name": {
+          "ar": "الانبار",
+          "en": "Al Anbar"
+        }
+      },
+      {
+        "code": 16,
+        "name": {
+          "ar": "القادسية",
+          "en": "Al-Qadisiyyah"
+        }
+      },
+      {
+        "code": 17,
+        "name": {
+          "ar": "المثنى",
+          "en": "Al Muthanna"
+        }
+      },
+      {
+        "code": 18,
+        "name": {
+          "ar": "بابل",
+          "en": "Babylon"
+        }
+      },
+      {
+        "code": 19,
+        "name": {
+          "ar": "كربلاء",
+          "en": "Karbala"
+        }
+      },
+      {
+        "code": 20,
+        "name": {
+          "ar": "ديالى",
+          "en": "Diyala"
+        }
+      },
+      {
+        "code": 21,
+        "name": {
+          "ar": "سليمانية",
+          "en": "Sulaymaniyah"
+        }
+      },
+      {
+        "code": 22,
+        "name": {
+          "ar": "اربيل",
+          "en": "Erbil"
+        }
+      },
+      {
+        "code": 23,
+        "name": {
+          "ar": "حلبجة",
+          "en": "Halabja"
+        }
+      },
+      {
+        "code": 24,
+        "name": {
+          "ar": "دهوك",
+          "en": "Dohuk"
+        }
+      },
+      {
+        "code": 25,
+        "name": {
+          "ar": "كركوك",
+          "en": "Kirkuk"
+        }
+      },
+      {
+        "code": 26,
+        "name": {
+          "ar": "صلاح الدين",
+          "en": "Salah Al-Din"
+        }
+      },
+      {
+        "code": 27,
+        "name": {
+          "ar": "ذي قار",
+          "en": "Dhi Qar"
+        }
+      },
+      {
+        "code": 28,
+        "name": {
+          "ar": "النجف",
+          "en": "Najaf"
+        }
+      },
+      {
+        "code": 29,
+        "name": {
+          "ar": "واسط",
+          "en": "Wasit"
+        }
+      }
+    ],
+    "verified": false
+  },
+  "design_2009": {
+    "law": "تعليمات تحديد أشكال وألوان وأحجام ومحتويات لوحات ووثائق تسجيل المركبات وإجازات السياقة رقم (2) لسنة 2009",
+    "source_url": "https://www.moj.gov.iq/uploaded/4162.pdf",
+    "note_ar": "مواصفات اللوحات في تعليمات 2009، وهي أقدم من التصميم الحالي الظاهر في الصور. تُذكر للمقارنة فقط.",
+    "class_colours_private_vehicles_ar": {
+      "خصوصي": "ابيض",
+      "أجرة": "احمر",
+      "حمل ، تخصصية": "اصفر",
+      "زراعية ، إنشائية": "اخضر",
+      "دراجة ، فحص مؤقت": "ابيض"
+    },
+    "class_colours_other_vehicles_ar": {
+      "حكومية ، منظمات وطنية ، شركات": "ازرق",
+      "إدخال كمركي مؤقت": "برتقالي"
+    },
+    "verified": false
+  }
+}

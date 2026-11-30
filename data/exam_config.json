@@ -1,19 +1,32 @@
 {
   "schema_version": 1,
-  "note": "Official exam details are not in the law text reviewed. Every null here is waiting for an official source. See docs/LEGAL_REVIEW.md.",
+  "note": "Official exam details are only partly known. Values filled here come from the 2009 instructions and stay unverified until confirmed in force. Every null is waiting for an official source. See docs/LEGAL_REVIEW.md.",
   "theory_exam": {
     "question_count": null,
     "pass_mark": null,
     "time_limit_minutes": null,
-    "source_url": "",
+    "source_url": "https://www.moj.gov.iq/uploaded/4162.pdf",
     "verified_date": null,
-    "verified": false
+    "verified": false,
+    "name_ar": "اختبار المعلومات النظرية",
+    "topics_ar": [
+      "تنظيم المرور",
+      "ميكانيك المركبة",
+      "قواعد السير",
+      "إشارات وعلامات المرور"
+    ],
+    "note_ar": "الموضوعات من المادة 100 من تعليمات رقم (1) لسنة 2009. عدد الأسئلة ودرجة النجاح والوقت تُحدَّد ببيان من مدير المرور العام (المادة 101) ولم يصلنا."
   },
   "practical_exam": {
     "maneuvers": [],
-    "source_url": "",
+    "source_url": "https://www.moj.gov.iq/uploaded/4162.pdf",
     "verified_date": null,
-    "verified": false
+    "verified": false,
+    "stages_ar": [
+      "اختبار المناورة: كفاءة القيادة والمناورة وفق منظومة فنية متكاملة",
+      "اختبار السياقة الميداني"
+    ],
+    "note_ar": "المرحلتان من المادة 100 من تعليمات رقم (1) لسنة 2009. تفاصيل المناورات ودرجات النجاح ببيان من مدير المرور العام (المادة 101) ولم يصلنا."
   },
   "emergency_numbers": {
     "traffic_police": null,
@@ -24,9 +37,9 @@
     "verified": false
   },
   "target_license_category": {
-    "category": null,
-    "note_ar": "الإصدار الأول يستهدف إجازة السيارة الخصوصي، وتُثبَّت فئتها بعد المراجعة.",
-    "source_url": "",
+    "category": "أ",
+    "note_ar": "فئة (أ) تخوّل قيادة السيارة الخصوصي بحسب المادة 99 من تعليمات رقم (1) لسنة 2009. تحتاج تأكيد أن التعريف نفسه نافذ مع قانون 2019.",
+    "source_url": "https://www.moj.gov.iq/uploaded/4162.pdf",
     "verified_date": null,
     "verified": false
   }
