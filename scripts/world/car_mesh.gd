@@ -94,7 +94,7 @@ static func build(body: MeshBuilder, cabin: MeshBuilder, pose: Transform3D, size
 			Vector3(-(width * 0.5 - 0.14), deck + SKIN, bed_front), Vector3(width * 0.5 - 0.14, deck + SKIN, bed_front),
 		]), DARK, core)
 
-	_add_ends(body, pose, stations, width)
+	_add_ends(body, pose, stations, width, bool(options.get("lamps_lit", true)))
 	_add_sides(body, pose, size, belt, shape, options, style)
 	_add_cabin(cabin, pose, size, color, belt, shape, style)
 	# المرآتان الجانبيتان مع المقصورة: تُخفيان معها في منظور الداخل (مرايا الواجهة تقوم مقامهما).
@@ -106,7 +106,7 @@ static func build(body: MeshBuilder, cabin: MeshBuilder, pose: Transform3D, size
 
 
 ## المقدمة والمؤخرة: مصابيح، شبك، صدّام داكن، لوحة.
-static func _add_ends(body: MeshBuilder, pose: Transform3D, stations: Array, width: float) -> void:
+static func _add_ends(body: MeshBuilder, pose: Transform3D, stations: Array, width: float, lit: bool = true) -> void:
 	for facing: float in [1.0, -1.0]:
 		var end: Array = stations[stations.size() - 1] if facing > 0.0 else stations[0]
 		var z := float(end[0]) + facing * SKIN
@@ -118,8 +118,9 @@ static func _add_ends(body: MeshBuilder, pose: Transform3D, stations: Array, wid
 		_plate(body, pose, Vector3(0, bottom + 0.14, z + facing * SKIN), Vector2(0.48, 0.12), PLATE, inside)
 		for side: float in [1.0, -1.0]:
 			var lamp := Vector3(side * (half - 0.2), top - 0.2, z)
-			# المصابيح تتوهج في الليل.
-			_plate(body, pose, lamp, Vector2(0.32, 0.15), MeshBuilder.surface(LAMP_FRONT if facing > 0.0 else LAMP_REAR, MeshBuilder.KIND_LIGHT), inside)
+			# مصابيح المركبة السائرة تتوهج في الليل. الواقفة مطفأة.
+			var lens := LAMP_FRONT if facing > 0.0 else LAMP_REAR
+			_plate(body, pose, lamp, Vector2(0.32, 0.15), MeshBuilder.surface(lens, MeshBuilder.KIND_LIGHT) if lit else lens, inside)
 		if facing > 0.0:
 			_plate(body, pose, Vector3(0, top - 0.21, z), Vector2(half * 2.0 - 0.86, 0.15), DARK, inside)
 

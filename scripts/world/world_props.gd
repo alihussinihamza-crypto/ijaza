@@ -16,8 +16,9 @@ const BIN := Color("2f6b45")
 
 
 ## سيارة واقفة أو مركبة مرور في الشبكة نفسها. style: hatchback, sedan, suv, pickup, minibus.
-static func add_car(builder: MeshBuilder, pose: Transform3D, size: Vector3, color: Color, style: String = "sedan") -> void:
-	CarMesh.build(builder, builder, pose, size, color, style)
+static func add_car(builder: MeshBuilder, pose: Transform3D, size: Vector3, color: Color, style: String = "sedan",
+		lamps_lit: bool = true) -> void:
+	CarMesh.build(builder, builder, pose, size, color, style, {"lamps_lit": lamps_lit})
 
 
 ## نخلة: جذع يضيق إلى الأعلى، تاج من سعف يرتفع ثم يتدلى، وعذوق تمر تحته.

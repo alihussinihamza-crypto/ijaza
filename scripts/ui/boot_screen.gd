@@ -15,6 +15,7 @@ var _margin: MarginContainer
 var _version_label: Label
 var _record_screen: DriverRecordScreen
 var _suspended_dialog: ColorRect
+var _about_card: Control
 
 
 func _ready() -> void:
@@ -39,11 +40,17 @@ func _notification(what: int) -> void:
 
 
 func _build() -> void:
-	var background := ColorRect.new()
-	background.color = UiTheme.ASPHALT_DARK
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
+	var live := DisplayServer.get_name() != "headless"
+	if live:
+		# خلف القائمة: الحي نفسه حيّاً، وكاميرا تدور فوقه. بلا شاشة (الاختبارات) تبقى الخلفية لوناً.
+		add_child(MenuBackdrop.new())
+		add_child(_build_veil())
+	else:
+		var background := ColorRect.new()
+		background.color = UiTheme.ASPHALT_DARK
+		background.set_anchors_preset(Control.PRESET_FULL_RECT)
+		background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(background)
 
 	_margin = MarginContainer.new()
 	_margin.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -54,13 +61,22 @@ func _build() -> void:
 	_margin.add_child(column)
 
 	column.add_child(_build_header())
-	column.add_child(_build_lane_line())
 
+	# المشهد يملأ وسط الشاشة. البطاقتان في الأسفل: التنبيهات دائماً، و«حول اللعبة» تُفتح بزرّها.
+	var gap := Control.new()
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(gap)
 	var body := HBoxContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 24)
 	column.add_child(body)
-	body.add_child(_build_about_card())
+	_about_card = _build_about_card()
+	_about_card.visible = false
+	body.add_child(_about_card)
+	var room := Control.new()
+	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.add_child(room)
 	body.add_child(_build_notices_card())
 
 	column.add_child(_build_footer())
@@ -81,7 +97,14 @@ func _build_header() -> Control:
 
 	var title := _label("APP_TITLE", UiTheme.SIZE_TITLE, UiTheme.TAXI_YELLOW, true)
 	titles.add_child(title)
-	titles.add_child(_label("APP_SUBTITLE", UiTheme.SIZE_SUBTITLE, UiTheme.LANE_WHITE))
+	var subtitle := _label("APP_SUBTITLE", UiTheme.SIZE_SUBTITLE, UiTheme.LANE_WHITE)
+	titles.add_child(subtitle)
+	for heading: Label in [title, subtitle]:
+		# ظل تحت العنوان: يُقرأ فوق أي مشهد.
+		heading.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+		heading.add_theme_constant_override("shadow_offset_x", 0)
+		heading.add_theme_constant_override("shadow_offset_y", 4)
+		heading.add_theme_constant_override("shadow_outline_size", 10)
 
 	var maps := VBoxContainer.new()
 	maps.add_theme_constant_override("separation", 8)
@@ -107,12 +130,44 @@ func _build_header() -> Control:
 	record.custom_minimum_size = Vector2(190, 70)
 	record.pressed.connect(func() -> void: _record_screen.open())
 	side.add_child(record)
+	var about := Button.new()
+	about.text = "ABOUT_HEADING"
+	about.custom_minimum_size = Vector2(190, 70)
+	about.pressed.connect(func() -> void: _about_card.visible = not _about_card.visible)
+	side.add_child(about)
 	var language := Button.new()
 	language.text = "LANG_SWITCH"
 	language.custom_minimum_size = Vector2(190, 70)
 	language.pressed.connect(_on_language_pressed)
 	side.add_child(language)
 	return header
+
+
+## ستار داكن فوق المشهد: أغمق في الأعلى والأسفل حيث النص، وشفاف في الوسط.
+func _build_veil() -> Control:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.34, 0.62, 1.0])
+	gradient.colors = PackedColorArray([Color(0.04, 0.05, 0.08, 0.82), Color(0.04, 0.05, 0.08, 0.12),
+		Color(0.04, 0.05, 0.08, 0.1), Color(0.04, 0.05, 0.08, 0.86)])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill_from = Vector2(0, 0)
+	texture.fill_to = Vector2(0, 1)
+	texture.width = 8
+	texture.height = 256
+	var veil := TextureRect.new()
+	veil.texture = texture
+	veil.stretch_mode = TextureRect.STRETCH_SCALE
+	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return veil
+
+
+## بطاقة شبه شفافة: المشهد يُرى من خلفها.
+func _glass(style: StyleBoxFlat) -> StyleBoxFlat:
+	var glass := style.duplicate() as StyleBoxFlat
+	glass.bg_color = Color(glass.bg_color, 0.84)
+	return glass
 
 
 func _start_style(color: Color) -> StyleBoxFlat:
@@ -143,7 +198,7 @@ func _build_lane_line() -> Control:
 func _build_about_card() -> Control:
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override("panel", UiTheme.card_style(UiTheme.SIGN_BLUE))
+	card.add_theme_stylebox_override("panel", _glass(UiTheme.card_style(UiTheme.SIGN_BLUE)))
 
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
@@ -167,24 +222,25 @@ func _build_about_card() -> Control:
 
 func _build_notices_card() -> Control:
 	var card := PanelContainer.new()
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override("panel", UiTheme.card_style(UiTheme.TAXI_YELLOW))
+	card.custom_minimum_size = Vector2(560, 0)
+	card.size_flags_vertical = Control.SIZE_SHRINK_END
+	card.add_theme_stylebox_override("panel", _glass(UiTheme.card_style(UiTheme.TAXI_YELLOW)))
 
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
+	box.add_theme_constant_override("separation", 4)
 	card.add_child(box)
-	box.add_child(_label("NOTICES_HEADING", UiTheme.SIZE_HEADING, UiTheme.TAXI_YELLOW, true))
+	box.add_child(_label("NOTICES_HEADING", UiTheme.SIZE_BODY, UiTheme.TAXI_YELLOW, true))
 
 	for i in NOTICE_KEYS.size():
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
 		box.add_child(row)
 
-		var number := _label(str(i + 1), UiTheme.SIZE_BODY, UiTheme.ASPHALT_DARK, true)
+		var number := _label(str(i + 1), UiTheme.SIZE_SMALL, UiTheme.ASPHALT_DARK, true)
 		number.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		number.custom_minimum_size = Vector2(40, 40)
+		number.custom_minimum_size = Vector2(30, 30)
 		number.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		var badge := StyleBoxFlat.new()
 		badge.bg_color = UiTheme.TAXI_YELLOW
@@ -192,7 +248,7 @@ func _build_notices_card() -> Control:
 		number.add_theme_stylebox_override("normal", badge)
 		row.add_child(number)
 
-		var text := _label(NOTICE_KEYS[i], UiTheme.SIZE_BODY, UiTheme.LANE_WHITE)
+		var text := _label(NOTICE_KEYS[i], UiTheme.SIZE_SMALL, UiTheme.LANE_WHITE)
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text.add_theme_constant_override("line_spacing", -8)

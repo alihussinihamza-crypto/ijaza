@@ -316,10 +316,11 @@ func _build_arm(tile: Dictionary, arm: String, outward: Vector2, right: Vector2)
 		var length := reach - from_box
 		if first_in.is_entry:
 			# عند حافة الخريطة تنتهي الجزرة قبل الحد: فتحة يستدير منها السائق ويعود.
-			length -= EDGE_TURN_GAP
-		var median := center + outward * (half + from_box + length * 0.5)
-		_add_solid_box(_pose(median, outward, MEDIAN_HEIGHT * 0.5),
-			Vector3(median_half * 2.0, MEDIAN_HEIGHT, length), MEDIAN)
+			length = maxf(length - EDGE_TURN_GAP, 0.0)
+		if length > 1.0:
+			var median := center + outward * (half + from_box + length * 0.5)
+			_add_solid_box(_pose(median, outward, MEDIAN_HEIGHT * 0.5),
+				Vector3(median_half * 2.0, MEDIAN_HEIGHT, length), MEDIAN)
 		# نخيل على الجزرة الوسطية.
 		var planted := from_box + 4.0
 		while planted < from_box + length - 2.0:
@@ -505,7 +506,7 @@ func _build_parked_cars(tile: Dictionary, arm: String, outward: Vector2, right: 
 		if style == "suv" or style == "pickup":
 			size = Vector3(1.8, 1.72, 4.6)
 		var color := Color(PARKED_COLORS[_rng.randi() % PARKED_COLORS.size()])
-		WorldProps.add_car(_detail, _pose(point, facing), size, color, style)
+		WorldProps.add_car(_detail, _pose(point, facing), size, color, style, false)
 		_fx.add_shadow(_pose(point, facing, PAINT_HEIGHT + 0.01), Vector2(size.x + 0.7, size.z + 0.7))
 		_add_solid_box(_pose(point, facing, 0.75), Vector3(size.x, 1.3, size.z), color, false)
 

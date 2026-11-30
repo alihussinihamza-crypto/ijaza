@@ -70,8 +70,8 @@ def asphalt() -> None:
     warp = tile_noise(8, 3)
     ridge = np.abs(tile_noise(6, 4) - 0.5) * 2.0
     cracks = np.clip(1.0 - ridge * 26.0 - (warp < 0.52) * 2.0, 0, 1)
-    detail = 0.5 + (stones - 0.5) * 0.34 + speck * 0.22 + (blotch - 0.5) * 0.16 - cracks * 0.22
-    height = stones * 0.6 + fine * 0.4 - cracks * 1.5
+    detail = 0.5 + (stones - 0.5) * 0.34 + speck * 0.22 + (blotch - 0.5) * 0.16 - cracks * 0.1
+    height = stones * 0.6 + fine * 0.4 - cracks * 0.6
     save("asphalt", detail, height, cracks, 1.6)
 
 

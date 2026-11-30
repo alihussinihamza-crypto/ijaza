@@ -9,12 +9,12 @@
   },
   "scenes": {
     "boot": {
-      "note": "2D menu screen. First measurement of the Phase 0 screen: 84 draw calls including the HUD itself. Texture memory includes framebuffers, so it grows with screen resolution: 11 MB at 1280x720, 25 MB at 2400x1080.",
+      "note": "From 0.3.5 the menu shows the residential quarter live behind it (traffic, pedestrians, a slowly orbiting camera), so its cost is that of the map without the driving HUD and mirrors. Build-machine figures at 1600x720: about 110 draw calls and 80,000 to 100,000 primitives with shadows on. Not measured on a phone.",
       "min_fps": 30,
-      "max_draw_calls": 120,
-      "max_primitives": 5000,
-      "max_texture_mem_mb": 32,
-      "max_static_mem_mb": 120
+      "max_draw_calls": 220,
+      "max_primitives": 130000,
+      "max_texture_mem_mb": 96,
+      "max_static_mem_mb": 250
     },
     "training_yard": {
       "note": "Measured on the build machine in Phase 1: about 200 draw calls while driving, of which about 180 are the 2D driving HUD and about 20 are the 3D scene with one mirror pass. 17,000 primitives. After the 0.3.1 visual pass: 160 draw calls and 28,000 primitives with sun shadows on.",

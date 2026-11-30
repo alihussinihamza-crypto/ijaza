@@ -453,9 +453,9 @@ func _build_lamps() -> void:
 	_headlight.position = Vector3(0, height + 0.1, half_length + 0.05)
 	_headlight.rotation = Vector3(deg_to_rad(-5.0), PI, 0)
 	_headlight.light_color = Color("fff0d2")
-	_headlight.spot_angle = 36.0
-	_headlight.spot_angle_attenuation = 0.8
-	_headlight.spot_attenuation = 0.7
+	_headlight.spot_angle = 42.0
+	_headlight.spot_angle_attenuation = 0.7
+	_headlight.spot_attenuation = 0.45
 	_headlight.shadow_enabled = false
 	_headlight.visible = false
 	add_child(_headlight)
@@ -521,7 +521,7 @@ func _update_lamps() -> void:
 	_lamps["head"].emission_enabled = controls.lights != CarControls.Lights.OFF
 	_lamps["head"].emission_energy_multiplier = 2.4 if controls.high_beam else (1.6 if controls.lights == CarControls.Lights.LOW else 0.5)
 	_headlight.visible = controls.lights == CarControls.Lights.LOW
-	_headlight.spot_range = 62.0 if controls.high_beam else 34.0
-	_headlight.light_energy = 9.0 if controls.high_beam else 6.0
+	_headlight.spot_range = 75.0 if controls.high_beam else 40.0
+	_headlight.light_energy = 26.0 if controls.high_beam else 17.0
 	_lamps["left"].emission_enabled = controls.left_lamp_on()
 	_lamps["right"].emission_enabled = controls.right_lamp_on()

@@ -580,6 +580,79 @@ func test_the_triangle_is_picked_up_once_the_player_has_driven_on() -> void:
 	assert_null(_law._triangle, "it does not stay in the road for ever")
 
 
+func test_reaching_the_edge_of_the_map_is_not_a_crash() -> void:
+	# الشارع الرئيسي ينتهي عند حد الخريطة. من يبلغه مسرعاً يقف، ولا يُحسب عليه اصطدام ولا حادث.
+	var exit_lane: LaneSegment
+	for arm: String in ["w", "e"]:
+		for cell: Vector2i in _map.network.tiles:
+			var arms: Dictionary = _map.network.tiles[cell].arms
+			if arms.has(arm) and arms[arm].profile == "main" and (arms[arm]["in"][0] as LaneSegment).is_entry:
+				exit_lane = arms[arm]["out"][0]
+	assert_not_null(exit_lane, "the main road reaches the edge of the map")
+	_put_on(exit_lane, 0.5)
+	var car := _session.car
+	car.controls.handbrake = false
+	car.drivetrain.selector = Drivetrain.Selector.NEUTRAL
+	await _frames(5)
+	var warned: Array = []
+	_law.toast.connect(func(text: String) -> void: warned.append(text))
+	car.controls.seatbelt = true
+	for i in 300:
+		# تسارع تدريجي، والسرعة الأفقية فقط: السقوط والتعليق لهما الفيزياء.
+		var push := car.global_basis.z * minf(9.0, i * 0.12)
+		car.linear_velocity = Vector3(push.x, car.linear_velocity.y, push.z)
+		await get_tree().physics_frame
+	var edge := _map.network.bounds().size * 0.5
+	assert_lt(absf(car.global_position.x), edge.x + 1.5, "the boundary still holds the car in")
+	assert_true(_law.accident.is_empty(), "the edge of the map is not an accident")
+	# دفع السيارة بالسرعة في الاختبار يحكّ بطنها بالأرض قليلاً عند الانطلاق. ضربة الحد بهذه السرعة كانت تساوي 0.3 وأكثر.
+	assert_lt(car.damage, 0.1, "nor damage")
+	assert_eq(_law.engine.detected, [] as Array[String], "nor a violation")
+	assert_has(warned, ContentDB.localized(_law._hints["map_edge_ahead"].text), "the instructor warned before it")
+
+
+func test_the_pause_menu_covers_the_law_panels_and_closing_a_card_does_not_unpause_it() -> void:
+	_set_gut_layer_visible(false)
+	_law.stop.order(["no_signal"])
+	await _frames(3)
+	assert_true(_hud._banner.visible)
+	_session.hud._open_pause()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_false(_hud._banner.visible, "nothing of the stop shows over the pause menu")
+	_hud._card_queue = []
+	_hud._card_index = 0
+	_hud._card_done = func() -> void: pass
+	_hud._next_card()
+	assert_true(get_tree().paused, "the game stays paused under the pause menu")
+	_session.hud._close_pause()
+	_set_gut_layer_visible(true)
+
+
+func test_night_is_a_setting_and_the_law_knows_it() -> void:
+	assert_false(_session.atmosphere.is_night(), "the default time of day is daylight")
+	assert_false(_law.last_observation != null and _law.last_observation.night)
+	GameSettings.set_value("graphics/time_of_day", "night")
+	await _frames(4)
+	assert_true(_session.atmosphere.is_night())
+	assert_false(_session.atmosphere.sun.shadow_enabled, "no sun shadows at night")
+	assert_true(_law.last_observation.night, "the high-beam rule can now apply")
+	GameSettings.set_value("graphics/time_of_day", "")
+	await _frames(2)
+	assert_false(_session.atmosphere.is_night())
+
+
+func test_the_map_is_built_in_pieces_so_that_what_is_off_screen_is_not_drawn() -> void:
+	var solid := 0
+	for child in _map.get_children():
+		if str(child.name).begins_with("Solid_"):
+			solid += 1
+			assert_gt(((child as MeshInstance3D).mesh as ArrayMesh).get_surface_count(), 0)
+	assert_gt(solid, 10, "one mesh per tile, not one for the whole map")
+	assert_not_null(_map.get_node_or_null("Signs"), "shop signs are one mesh")
+	assert_not_null(_map.get_node_or_null("LightPools"), "lamp pools for the night")
+
+
 func test_the_plots_beside_the_pavement_are_walled_off() -> void:
 	# من شارع الحي، السيارة تتجه إلى الرصيف وما وراءه بسرعة: السور يوقفها عند حافة الرصيف.
 	var lane := _lane(1, 1, "n", "in")

@@ -13,6 +13,28 @@ func test_all_data_files_load() -> void:
 		assert_false(ContentDB.get_doc(doc_name).is_empty(), "%s loaded" % doc_name)
 
 
+func test_every_time_of_day_is_complete_and_named() -> void:
+	var doc := ContentDB.get_doc("atmosphere")
+	var presets: Dictionary = doc.get("presets", {})
+	assert_has(presets, str(doc.get("default", "")), "the default time exists")
+	for id: String in doc.get("order", []):
+		assert_has(presets, id)
+		var preset: Dictionary = presets[id]
+		for key in ["label_key", "night", "sun_pitch", "sun_yaw", "sun_color", "sun_energy", "sky_top", "sky_horizon",
+				"ambient_color", "ambient_energy", "fog_color", "fog_density", "cloud_cover"]:
+			assert_has(preset, key, "%s.%s" % [id, key])
+		assert_ne(tr(str(preset.label_key)), str(preset.label_key), "%s has a name in ui.csv" % id)
+		assert_lt(float(preset.sun_pitch), 0.0, "the light comes from above")
+
+
+func test_shop_signs_have_both_languages() -> void:
+	var names: Array = ContentDB.get_doc("street_signs").get("shops", [])
+	assert_gt(names.size(), 8)
+	for entry: Dictionary in names:
+		assert_ne(str(entry.get("ar", "")), "")
+		assert_ne(str(entry.get("en", "")), "")
+
+
 func test_missing_document_returns_empty() -> void:
 	assert_eq(ContentDB.get_doc("no_such_document"), {})
 	assert_eq(ContentDB.get_records("no_such_document"), [])
