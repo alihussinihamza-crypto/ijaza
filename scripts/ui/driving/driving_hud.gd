@@ -526,13 +526,13 @@ func _build_card() -> void:
 
 
 ## طبقة داكنة تغطي الشاشة وتمنع اللمس عمّا تحتها.
-func overlay() -> Control:
+func overlay(parent: Control = null) -> Control:
 	var overlay := ColorRect.new()
 	overlay.color = Color(0, 0, 0, 0.62)
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	overlay.visible = false
-	_root.add_child(overlay)
+	(parent if parent != null else _root).add_child(overlay)
 	return overlay
 
 

@@ -13,6 +13,7 @@ const MAPS := [["training_yard", "MENU_START_YARD"], ["residential", "MENU_START
 
 var _margin: MarginContainer
 var _version_label: Label
+var _record_screen: DriverRecordScreen
 
 
 func _ready() -> void:
@@ -55,6 +56,9 @@ func _build() -> void:
 
 	column.add_child(_build_footer())
 
+	_record_screen = DriverRecordScreen.new()
+	add_child(_record_screen)
+
 
 func _build_header() -> Control:
 	var header := HBoxContainer.new()
@@ -84,12 +88,20 @@ func _build_header() -> Control:
 		start.pressed.connect(_on_start_pressed.bind(entry[0]))
 		maps.add_child(start)
 
+	var side := VBoxContainer.new()
+	side.add_theme_constant_override("separation", 8)
+	side.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header.add_child(side)
+	var record := Button.new()
+	record.text = "MENU_RECORD"
+	record.custom_minimum_size = Vector2(190, 70)
+	record.pressed.connect(func() -> void: _record_screen.open())
+	side.add_child(record)
 	var language := Button.new()
 	language.text = "LANG_SWITCH"
-	language.custom_minimum_size = Vector2(170, UiTheme.TOUCH_MIN)
-	language.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	language.custom_minimum_size = Vector2(190, 70)
 	language.pressed.connect(_on_language_pressed)
-	header.add_child(language)
+	side.add_child(language)
 	return header
 
 
@@ -246,6 +258,11 @@ func _apply_safe_area() -> void:
 
 
 func _on_start_pressed(map_id: String) -> void:
+	# الإجازة المسحوبة تمنع القيادة في الشارع حتى تُستعاد في ساحة التدريب.
+	if ContentDB.get_doc(map_id).has("grid") \
+			and DriverRecord.load_saved(ContentDB.get_doc("rules").get("enforcement", {})).suspended:
+		_record_screen.open()
+		return
 	GameSettings.set_value("game/map", map_id)
 	get_tree().change_scene_to_file(DRIVING_SCENE)
 

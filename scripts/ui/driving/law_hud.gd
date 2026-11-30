@@ -64,7 +64,8 @@ func setup(driving_hud: DrivingHud, law_session: LawSession) -> void:
 	hud = driving_hud
 	law = law_session
 	name = "LawHud"
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# الطبقة تملأ الشاشة: الإزاحات تُصفَّر مع المراسي، وإلا بقي حجمها صفراً وانزاحت لوحاتها.
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layout_direction = Control.LAYOUT_DIRECTION_LTR
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -113,14 +114,14 @@ func _process(delta: float) -> void:
 # ---------------------------------------------------------------------------
 
 func _build_banner() -> void:
-	_banner = _panel(Color(0.45, 0.07, 0.07, 0.92))
-	var box := _column(_banner, 0)
-	box.add_child(_centered(hud.text_label("STOP_BANNER_TITLE", 26, UiTheme.LANE_WHITE, true)))
-	_megaphone = _value_label(22, UiTheme.TAXI_YELLOW)
+	_banner = _panel(Color(0.45, 0.07, 0.07, 0.9), 620.0)
+	var box := _column(_banner, -8)
+	box.add_child(_centered(hud.text_label("STOP_BANNER_TITLE", 22, UiTheme.LANE_WHITE, true)))
+	_megaphone = _value_label(20, UiTheme.TAXI_YELLOW)
 	_megaphone.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_megaphone)
-	box.add_child(_centered(hud.text_label("STOP_BANNER_HINT", 18, UiTheme.LANE_WHITE)))
-	_banner_left = _value_label(18, UiTheme.TEXT_MUTED)
+	box.add_child(_centered(hud.text_label("STOP_BANNER_HINT", 16, UiTheme.LANE_WHITE)))
+	_banner_left = _value_label(16, UiTheme.LANE_WHITE)
 	_banner_left.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_banner_left)
 
@@ -159,7 +160,7 @@ func _refresh_stop() -> void:
 	else:
 		_dialog_text.text = tr("STOP_OFFICER_COMING")
 	_dialog_button.visible = talking
-	_place(_dialog)
+	_place_low(_dialog)
 
 
 func _on_dialog_button() -> void:
@@ -203,8 +204,9 @@ func _refresh_phone() -> void:
 	_phone_text.text = "PHONE_RINGING" if law.phone == LawSession.Phone.RINGING else "PHONE_IN_CALL"
 	_phone_buttons.visible = law.phone == LawSession.Phone.RINGING
 	_phone.reset_size()
+	# يسار الوسط: بعيداً عن قائمة الفحص وفرامل اليد والناقل.
 	var area := hud.safe_area()
-	_phone.position = Vector2(area.end.x - DrivingHud.EDGE - _phone.size.x, area.position.y + 150.0)
+	_phone.position = Vector2(area.position.x + DrivingHud.EDGE + 140.0, area.position.y + 190.0)
 
 
 # ---------------------------------------------------------------------------
@@ -212,25 +214,33 @@ func _refresh_phone() -> void:
 # ---------------------------------------------------------------------------
 
 func _build_accident() -> void:
-	_accident = _panel(Color(0.09, 0.1, 0.12, 0.94), 560.0)
+	_accident = _panel(Color(0.09, 0.1, 0.12, 0.96), 690.0)
 	_accident.mouse_filter = Control.MOUSE_FILTER_STOP
-	var box := _column(_accident, -4)
-	box.add_child(hud.text_label("ACCIDENT_TITLE", 24, UiTheme.WARNING_RED, true))
+	var box := _column(_accident, -2)
+	box.add_child(hud.text_label("ACCIDENT_TITLE", 22, UiTheme.WARNING_RED, true))
+	var steps := GridContainer.new()
+	steps.columns = 2
+	steps.add_theme_constant_override("h_separation", 18)
+	steps.add_theme_constant_override("v_separation", -8)
+	box.add_child(steps)
 	for step_id: String in LawSession.ACCIDENT_STEPS:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var tick := DrivingHud.TickBox.new()
 		tick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(tick)
-		row.add_child(hud.text_label(ACCIDENT_KEYS[step_id], 20, UiTheme.LANE_WHITE))
-		box.add_child(row)
+		row.add_child(hud.text_label(ACCIDENT_KEYS[step_id], 18, UiTheme.LANE_WHITE))
+		steps.add_child(row)
 		_accident_ticks[step_id] = tick
+	# اللوحة تغطي لوحة العدادات وأزرار الإشارة، فزر أضواء التحذير يتكرر هنا.
 	var buttons := HBoxContainer.new()
+	buttons.layout_direction = Control.LAYOUT_DIRECTION_APPLICATION_LOCALE
 	buttons.add_theme_constant_override("separation", 10)
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(buttons)
-	for step_id: String in ["triangle", "help"]:
-		var button := HudButton.new("ACCIDENT_DO_" + step_id.to_upper(), Vector2(230, 60))
+	for step_id: String in ["hazards", "triangle", "help"]:
+		var button := HudButton.new("ACCIDENT_DO_" + step_id.to_upper(), Vector2(206, 60))
 		button.accent = Color("f2b705")
 		button.pressed.connect(_on_accident_button.bind(step_id))
 		buttons.add_child(button)
@@ -246,12 +256,14 @@ func _refresh_accident() -> void:
 		_accident_ticks[step_id].done = law.accident[step_id]
 	for step_id: String in _accident_buttons:
 		_accident_buttons[step_id].lit = not law.accident[step_id]
-		_accident_buttons[step_id].disabled = law.accident[step_id]
-	_place(_accident)
+		_accident_buttons[step_id].disabled = law.accident[step_id] and step_id != "hazards"
+	_place_low(_accident)
 
 
 func _on_accident_button(step_id: String) -> void:
-	if not law.accident_action(step_id):
+	if step_id == "hazards":
+		law.car.controls.toggle_hazards()
+	elif not law.accident_action(step_id):
 		hud.show_toast(tr("ACCIDENT_STOP_FIRST"))
 
 
@@ -260,8 +272,7 @@ func _on_accident_button(step_id: String) -> void:
 # ---------------------------------------------------------------------------
 
 func _build_card() -> void:
-	_card = hud.overlay()
-	_card.reparent(self)
+	_card = hud.overlay(self)
 	var panel := _center_panel(_card, 780.0)
 	var box := _column(panel, 2)
 	var header := HBoxContainer.new()
@@ -399,8 +410,7 @@ static func format_iqd(amount: int) -> String:
 # ---------------------------------------------------------------------------
 
 func _build_summary() -> void:
-	_summary = hud.overlay()
-	_summary.reparent(self)
+	_summary = hud.overlay(self)
 	var panel := _center_panel(_summary, 820.0)
 	var box := _column(panel, 0)
 	_summary_fields["title"] = hud.text_label("", 30, UiTheme.TAXI_YELLOW, true)
@@ -460,7 +470,7 @@ func _show_summary() -> void:
 	_summary_fields["officer"].text = _fines_text(summary.officer)
 	_summary_fields["camera"].text = _fines_text(summary.camera)
 	_summary_fields["accidents"].text = str(int(summary.accidents))
-	_summary_fields["points"].text = "+%d" % int(summary.clean_points)
+	_summary_fields["points"].text = str(int(summary.clean_points))
 	_summary_fields["balance"].text = format_iqd(int(summary.balance_iqd))
 	var lines: PackedStringArray = []
 	for note_id: String in summary.notes:
@@ -556,6 +566,13 @@ func _field_row(parent: Control, key: String, numeric: bool) -> Label:
 	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(value)
 	return value
+
+
+## يضع اللوحة أسفل الوسط فوق لوحة العدادات: السيارة واقفة، والمشهد (رجل المرور والسيارة) يبقى ظاهراً.
+func _place_low(panel: Control) -> void:
+	panel.reset_size()
+	var area := hud.safe_area()
+	panel.position = Vector2(area.get_center().x - panel.size.x * 0.5, area.end.y - 12.0 - panel.size.y)
 
 
 ## يضع اللوحة وسط الشاشة تحت المرايا والتنبيهات.

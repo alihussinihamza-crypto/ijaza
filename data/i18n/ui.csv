@@ -186,3 +186,4 @@ RECORD_WEAK_HINT,تكرر %d مرة. راجع الوحدة %d,Repeated %d times.
 RECORD_LAST,آخر المخالفات,Latest violations
 RECORD_NONE,لا مخالفات مسجّلة,No violations recorded
 RECORD_LOCAL,السجل محفوظ على هذا الهاتف فقط,The record is stored on this phone only
+ACCIDENT_DO_HAZARDS,أضواء التحذير,Hazard lights
