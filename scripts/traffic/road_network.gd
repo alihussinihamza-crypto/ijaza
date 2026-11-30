@@ -302,4 +302,6 @@ func _link_tiles() -> void:
 				errors.append("road types differ across the edge %s of row %d col %d" % [arm, cell.x, cell.y])
 				continue
 			for lane: LaneSegment in lanes_out:
-				lane.next = [facing["in"][lane.lane_index]]
+				var joined: LaneSegment = facing["in"][lane.lane_index]
+				lane.next = [joined]
+				joined.feeders.append(lane)

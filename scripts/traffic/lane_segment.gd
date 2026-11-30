@@ -17,6 +17,8 @@ var speed_limit := 8.0
 var next: Array[LaneSegment] = []
 ## للوصلة: المسار الداخل الذي تبدأ منه.
 var previous: LaneSegment
+## المقاطع التي تصبّ في هذا المقطع (للنظر إلى القادمين من القطعة السابقة).
+var feeders: Array[LaneSegment] = []
 var junction: RoadJunction
 ## اسم الذراع (n, e, s, w) ورقم المسار فيها (0 الأقرب للوسط).
 var arm := ""
