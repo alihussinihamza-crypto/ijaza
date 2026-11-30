@@ -14,6 +14,8 @@ const HEAD_CENTRE := Vector3(0, 1.625, 0.005)
 const HEAD_RADII := Vector3(0.104, 0.135, 0.115)
 ## الصورة الواقفة محفوظة بنصف مقاس الأصل: 600 بكسل لكل متر.
 const STANDEE_PIXELS_PER_METRE := 600.0
+## آخر صف من الصورة الأصلية في الخامة: ما تحته ساقان مكمَّلتان.
+const STANDEE_HIP_PIXEL := 754.0
 const WHITE := Color("f5f5f2")
 const BLACK := Color("121316")
 const SILVER := Color("b9bec6")
@@ -25,7 +27,11 @@ const START_GAP := 26.0
 const FOLLOW_GAP := 9.5
 const CLOSE_SPEED := 7.0
 const BLINK_HZ := 3.5
-const WALK_BACK_S := 3.0
+## سرعة مشي رجل المرور، وإيقاع خطوته، وكم ترتفع القدم.
+const WALK_SPEED := 1.25
+const STEP_RATE := 5.6
+const STEP_LIFT := 0.085
+const DOOR_OPEN := 1.15
 const LINGER_S := 5.0
 const RADIUS := 2.3
 ## أقرب ما يمرّ رجل المرور من جسم السيارة وهو يدور حولها.
@@ -50,6 +56,15 @@ var _stride := 0.0
 var _salute := 0.0
 var _was_active := false
 var _return_path := PackedVector3Array()
+var _return_s := 3.0
+var _walk_timed := false
+var _walk_shown := 0.0
+var _door: Node3D
+var _door_open := 0.0
+var _block: CollisionShape3D
+var _photo_body: MeshInstance3D
+var _photo_legs: Array[MeshInstance3D] = []
+var _breath := 0.0
 
 
 func setup(law_session: LawSession) -> void:
@@ -72,6 +87,11 @@ func officer_position() -> Vector3:
 	return _officer.global_position
 
 
+## الدورية وصلت موضع وقوفها خلف اللاعب. قبل ذلك لا ينزل رجل المرور منها.
+func is_parked() -> bool:
+	return _gap <= FOLLOW_GAP + 0.01
+
+
 func _physics_process(delta: float) -> void:
 	var stop := law.stop
 	var active := stop.is_active() and not law.ended
@@ -83,12 +103,17 @@ func _physics_process(delta: float) -> void:
 		_leaving = 0.0
 		_return_path = _path_to_window()
 		_return_path.reverse()
+		_return_s = clampf(_length(_return_path) / WALK_SPEED, 2.5, 12.0)
 	_was_active = active
 	if not visible:
+		# دورية غائبة لا تترك جسماً في الشارع.
+		_block.disabled = true
 		return
 	_blink += delta
 	var phase := int(_blink * BLINK_HZ * 2.0) % 2
-	var lights_on := active or _leaving < WALK_BACK_S
+	var lights_on := active or _leaving < _return_s
+	_update_door(stop, delta)
+	_update_block()
 	_lamps[0].visible = lights_on and phase == 0
 	_lamps[1].visible = lights_on and phase == 1
 	if active:
@@ -99,12 +124,42 @@ func _physics_process(delta: float) -> void:
 		return
 	# انتهى الإيقاف: رجل المرور يعود إلى الدورية، ثم تغيب بعد قليل.
 	_leaving += delta
-	var back := clampf(_leaving / WALK_BACK_S, 0.0, 1.0)
-	var step := _along(_return_path, back)
+	var back := clampf(_leaving / _return_s, 0.0, 1.0)
+	var step := _along(_return_path, _eased(back))
 	_move_officer(step[0], step[1], back < 1.0, delta)
 	_officer.visible = back < 1.0
-	if _leaving > WALK_BACK_S + LINGER_S or law.ended:
+	if _leaving > _return_s + LINGER_S or law.ended:
 		visible = false
+
+
+## باب الدورية يُفتح حين ينزل رجل المرور منها وحين يعود إليها.
+func _update_door(stop: PoliceStop, delta: float) -> void:
+	var wanted := 0.0
+	if stop.state == PoliceStop.State.OFFICER_WALKING and is_parked() and stop.walk_fraction() < 0.3:
+		wanted = 1.0
+	elif _leaving >= 0.0 and _leaving > _return_s * 0.75 and _leaving < _return_s + 0.8:
+		wanted = 1.0
+	_door_open = move_toward(_door_open, wanted, delta * 2.5)
+	_door.rotation.y = -DOOR_OPEN * _door_open
+
+
+## الدورية الواقفة جسم صلب لا يُمَرّ خلاله. وهي تتحرك بلا جسم، حتى لا تدفع سيارة اللاعب.
+func _update_block() -> void:
+	var parked := (law.stop.state > PoliceStop.State.ORDERED and is_parked()) or _leaving >= 0.0
+	var clear := _car.global_position.distance_to(law.car.global_position) > CAR_SIZE.z * 0.5 + law.car.body_size.z * 0.5 + 0.4
+	_block.disabled = not (visible and parked and clear)
+
+
+func _length(points: PackedVector3Array) -> float:
+	var total := 0.0
+	for i in points.size() - 1:
+		total += points[i].distance_to(points[i + 1])
+	return total
+
+
+## بداية ونهاية هادئتان للمشي.
+func _eased(fraction: float) -> float:
+	return lerpf(fraction, fraction * fraction * (3.0 - 2.0 * fraction), 0.6)
 
 
 ## يضع الدورية على أثر اللاعب، على بُعد _gap خلفه.
@@ -188,13 +243,23 @@ func _window_point() -> Vector3:
 
 
 func _place_officer(stop: PoliceStop, delta: float) -> void:
-	_officer.visible = stop.state != PoliceStop.State.ORDERED
+	# ما دامت الدورية تتحرك فهو فيها.
+	_officer.visible = stop.state != PoliceStop.State.ORDERED and (stop.state != PoliceStop.State.OFFICER_WALKING or is_parked())
 	if not _officer.visible:
 		return
 	if stop.state == PoliceStop.State.OFFICER_WALKING:
-		var step := _along(_path_to_window(), stop.walk_fraction())
+		var path := _path_to_window()
+		if not _walk_timed:
+			# مدة المشي من طول الطريق: خطوة طبيعية لا انزلاق سريع.
+			_walk_timed = true
+			_walk_shown = 0.0
+			stop.officer_walk_s = clampf(_length(path) / WALK_SPEED, 3.0, 14.0)
+		# المحاسبة تتقدم 30 مرة في الثانية والرسم 60: ما يُعرض يتقدم كل إطار ولا يسبق المحاسبة.
+		_walk_shown = minf(_walk_shown + delta / stop.officer_walk_s, stop.walk_fraction())
+		var step := _along(path, _eased(_walk_shown))
 		_move_officer(step[0], step[1], true, delta)
 		return
+	_walk_timed = false
 	var to_car := law.car.global_position - _window_point()
 	# التحية عند السلام، ثم تنزل اليد.
 	_salute = move_toward(_salute, 1.0 if stop.line == PoliceStop.LINE_GREETING else 0.0, delta * 3.0)
@@ -202,11 +267,17 @@ func _place_officer(stop: PoliceStop, delta: float) -> void:
 
 
 func _move_officer(point: Vector3, facing: Vector3, walking: bool, delta: float) -> void:
-	_stride = _stride + delta * 8.0 if walking else 0.0
+	_stride = _stride + delta * STEP_RATE if walking else 0.0
+	_breath += delta
 	var yaw := atan2(facing.x, facing.z) if Vector2(facing.x, facing.z).length() > 0.01 else _officer.rotation.y
-	_officer.global_transform = Transform3D(Basis(Vector3.UP, yaw), point + Vector3(0, absf(sin(_stride)) * 0.03, 0))
+	_officer.global_transform = Transform3D(Basis(Vector3.UP, yaw), point + Vector3(0, absf(cos(_stride)) * 0.022 if walking else 0.0, 0))
 	if _legs.is_empty():
-		# الصورة الواقفة لا أطراف تتحرك فيها: يكفيها اهتزاز الخطوة.
+		# الصورة الواقفة: الساقان تتناوبان في الخطو (القدم ترتفع فتقصر الساق للناظر من الأمام)،
+		# والصدر يتنفس وهو واقف. الصورة نفسها فوق الخصر لا تُمسّ.
+		var lift := sin(_stride) if walking else 0.0
+		_photo_legs[0].scale.y = 1.0 - STEP_LIFT * maxf(lift, 0.0)
+		_photo_legs[1].scale.y = 1.0 - STEP_LIFT * maxf(-lift, 0.0)
+		_photo_body.scale.y = 1.0 + 0.0035 * sin(_breath * 1.7)
 		return
 	var swing := sin(_stride) * 0.55 if walking else 0.0
 	_legs[0].rotation.x = swing
@@ -223,23 +294,65 @@ func _move_officer(point: Vector3, facing: Vector3, walking: bool, delta: float)
 func _build_car() -> void:
 	var builder := MeshBuilder.new()
 	WorldProps.add_car(builder, Transform3D(), CAR_SIZE, BODY)
-	# شريط كحلي على الجانبين وقاعدة أضواء على السقف.
+	var half := CAR_SIZE.x * 0.5
+	var roof := CAR_SIZE.y
 	for side: float in [-1.0, 1.0]:
-		builder.add_box(Transform3D(Basis(), Vector3(side * (CAR_SIZE.x * 0.5 + 0.005), 0.58, 0)), Vector3(0.02, 0.2, CAR_SIZE.z * 0.92), BAND)
-	builder.add_box(Transform3D(Basis(), Vector3(0, CAR_SIZE.y + 0.07, -0.35)), Vector3(1.1, 0.08, 0.3), BLACK)
+		# شريطان على الجانبين: كحلي عريض وفوقه خط أصفر رفيع.
+		builder.add_box(Transform3D(Basis(), Vector3(side * (half + 0.006), 0.6, -0.1)), Vector3(0.012, 0.2, CAR_SIZE.z * 0.78), BAND)
+		builder.add_box(Transform3D(Basis(), Vector3(side * (half + 0.007), 0.73, -0.1)), Vector3(0.012, 0.035, CAR_SIZE.z * 0.78), Color("f2b705"))
+		# عارضة الدفع الأمامية.
+		builder.add_box(Transform3D(Basis(), Vector3(side * 0.42, 0.52, CAR_SIZE.z * 0.5 + 0.07)), Vector3(0.06, 0.5, 0.06), BLACK)
+	builder.add_box(Transform3D(Basis(), Vector3(0, 0.62, CAR_SIZE.z * 0.5 + 0.08)), Vector3(0.95, 0.06, 0.05), BLACK)
+	builder.add_box(Transform3D(Basis(), Vector3(0, 0.4, CAR_SIZE.z * 0.5 + 0.08)), Vector3(0.95, 0.06, 0.05), BLACK)
+	# قاعدة أضواء السقف: عارضة سوداء، عدسة شفافة في الوسط، ومكبّر صوت.
+	builder.add_box(Transform3D(Basis(), Vector3(0, roof + 0.05, -0.3)), Vector3(1.24, 0.05, 0.34), BLACK)
+	builder.add_box(Transform3D(Basis(), Vector3(0, roof + 0.13, -0.3)), Vector3(0.2, 0.11, 0.28), Color("e9eef2"))
+	builder.add_box(Transform3D(Basis(), Vector3(0, roof + 0.13, -0.3)), Vector3(1.22, 0.1, 0.26), Color("5a626c"))
+	builder.add_box(Transform3D(Basis(), Vector3(0.5, roof + 0.3, -1.25)), Vector3(0.012, 0.6, 0.012), BLACK)
 	_car.add_child(builder.build_instance("Body"))
 	for index in 2:
 		var lamp := MeshInstance3D.new()
 		var mesh := BoxMesh.new()
-		mesh.size = Vector3(0.5, 0.14, 0.26)
+		mesh.size = Vector3(0.5, 0.125, 0.29)
 		lamp.mesh = mesh
 		var material := StandardMaterial3D.new()
 		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		material.albedo_color = LAMP_RED if index == 0 else LAMP_BLUE
 		lamp.material_override = material
-		lamp.position = Vector3(0.28 if index == 0 else -0.28, CAR_SIZE.y + 0.18, -0.35)
+		lamp.position = Vector3(0.36 if index == 0 else -0.36, roof + 0.13, -0.3)
 		_car.add_child(lamp)
 		_lamps.append(lamp)
+	# كلمة «المرور» على البابين: كلمة عامة، لا شعار.
+	for side: float in [-1.0, 1.0]:
+		var label := Label3D.new()
+		label.text = "PATROL_SIDE_TEXT"
+		label.font = UiTheme.font_bold
+		label.font_size = 64
+		label.pixel_size = 0.0034
+		label.outline_size = 0
+		label.modulate = BAND
+		label.shaded = false
+		label.position = Vector3(side * (half + 0.012), 0.92, -0.05)
+		label.rotation.y = side * PI * 0.5
+		_car.add_child(label)
+	# باب السائق يُفتح: مفصله عند حافته الأمامية.
+	_door = Node3D.new()
+	_door.position = Vector3(half + 0.01, 0.0, 0.62)
+	var door_builder := MeshBuilder.new()
+	door_builder.add_box(Transform3D(Basis(), Vector3(0.012, 0.6, -0.47)), Vector3(0.03, 0.58, 0.94), MeshBuilder.surface(BODY, MeshBuilder.KIND_GLOSS))
+	door_builder.add_box(Transform3D(Basis(), Vector3(0.03, 0.6, -0.47)), Vector3(0.012, 0.2, 0.94), BAND)
+	door_builder.add_box(Transform3D(Basis(), Vector3(0.0, 1.08, -0.47)), Vector3(0.025, 0.36, 0.9), MeshBuilder.surface(CarMesh.GLASS, MeshBuilder.KIND_GLASS))
+	_door.add_child(door_builder.build_instance("Door"))
+	_car.add_child(_door)
+	var blocker := StaticBody3D.new()
+	_block = CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(CAR_SIZE.x, CAR_SIZE.y, CAR_SIZE.z)
+	_block.shape = box
+	_block.position = Vector3(0, CAR_SIZE.y * 0.5, 0)
+	_block.disabled = true
+	blocker.add_child(_block)
+	_car.add_child(blocker)
 	add_child(_car)
 
 
@@ -256,13 +369,13 @@ func _build_officer() -> void:
 		_build_modelled_officer()
 
 
-## الصورة واقفة: لوح واحد بارتفاع الرجل، يدور حول محوره العمودي ليواجه الكاميرا (والمرايا كذلك).
+## الصورة واقفة بارتفاع الرجل، تدور حول محورها العمودي لتواجه الكاميرا (والمرايا كذلك).
+## ثلاثة ألواح من الخامة نفسها: ما فوق الخصر هو الصورة كما هي، وتحته ساقان تتحركان في المشي.
 ## بلا إضاءة من المشهد، فتبقى ألوان الصورة كما التُقطت.
 func _build_standee() -> void:
 	var texture: Texture2D = load(photo_dir + "standee.png")
-	var height := float(texture.get_height()) / STANDEE_PIXELS_PER_METRE
-	var quad := QuadMesh.new()
-	quad.size = Vector2(float(texture.get_width()) / STANDEE_PIXELS_PER_METRE, height)
+	var width := float(texture.get_width())
+	var height := float(texture.get_height())
 	var material := StandardMaterial3D.new()
 	material.albedo_texture = texture
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -270,13 +383,44 @@ func _build_standee() -> void:
 	material.alpha_scissor_threshold = 0.5
 	material.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 	material.billboard_keep_scale = true
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	var standee := MeshInstance3D.new()
-	standee.name = "Standee"
-	standee.mesh = quad
-	standee.material_override = material
-	standee.position = Vector3(0, height * 0.5, 0)
-	_officer.add_child(standee)
+	var hip := (height - STANDEE_HIP_PIXEL) / STANDEE_PIXELS_PER_METRE
+	_photo_body = _photo_card("Standee", material, Rect2(0, 0, width, STANDEE_HIP_PIXEL), width, height, hip)
+	_photo_body.position = Vector3(0, hip, 0)
+	_officer.add_child(_photo_body)
+	var middle := floorf(width * 0.5)
+	for part: Array in [["LegRight", 0.0, middle], ["LegLeft", middle, width - middle]]:
+		var leg := _photo_card(str(part[0]), material,
+			Rect2(float(part[1]), STANDEE_HIP_PIXEL - 2.0, float(part[2]), height - STANDEE_HIP_PIXEL + 2.0), width, height, hip)
+		leg.position = Vector3(0, hip, 0)
+		_officer.add_child(leg)
+		_photo_legs.append(leg)
+
+
+## لوح يعرض مستطيلاً من الصورة بمقاسه الطبيعي. pivot: ارتفاع أصل اللوح عن الأرض بالمتر.
+func _photo_card(node_name: String, material: StandardMaterial3D, pixels: Rect2, width: float, height: float, pivot: float) -> MeshInstance3D:
+	var left := (pixels.position.x - width * 0.5) / STANDEE_PIXELS_PER_METRE
+	var right := (pixels.end.x - width * 0.5) / STANDEE_PIXELS_PER_METRE
+	var top := (height - pixels.position.y) / STANDEE_PIXELS_PER_METRE - pivot
+	var bottom := (height - pixels.end.y) / STANDEE_PIXELS_PER_METRE - pivot
+	var corners := [
+		[Vector3(left, top, 0), Vector2(pixels.position.x / width, pixels.position.y / height)],
+		[Vector3(right, top, 0), Vector2(pixels.end.x / width, pixels.position.y / height)],
+		[Vector3(right, bottom, 0), Vector2(pixels.end.x / width, pixels.end.y / height)],
+		[Vector3(left, bottom, 0), Vector2(pixels.position.x / width, pixels.end.y / height)],
+	]
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for index: int in [0, 1, 2, 0, 2, 3]:
+		tool.set_normal(Vector3(0, 0, 1))
+		tool.set_uv(corners[index][1])
+		tool.add_vertex(corners[index][0])
+	var card := MeshInstance3D.new()
+	card.name = node_name
+	card.mesh = tool.commit()
+	card.material_override = material
+	return card
 
 
 func _build_modelled_officer() -> void:

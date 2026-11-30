@@ -266,7 +266,8 @@ func test_speeding_brings_the_patrol_and_a_proper_stop_ends_with_one_fine() -> v
 	assert_eq(_endings, [], "an ordinary fine does not end the drive")
 	assert_eq(_law.record.balance_iqd, _balance_at_start() - int(violation.fine_iqd))
 	assert_eq(_law.record.stops, 1)
-	await _frames(60 * 9)
+	# يعود إلى سيارته ماشياً بخطوة طبيعية، ثم تنصرف الدورية.
+	await _frames(60 * 20)
 	assert_false(_law.patrol.visible, "the patrol leaves")
 
 
@@ -333,6 +334,47 @@ func test_lifting_the_brake_in_drive_while_stopped_for_the_officer_is_not_fleein
 			break
 	assert_true(_law.ended, "driving off on purpose is still fleeing")
 	assert_eq(_endings[0].reason, LawSession.REASON_FLED)
+
+
+func test_the_officer_walks_at_a_human_pace_from_a_patrol_that_is_solid_once_parked() -> void:
+	var driver := await _speed_until_ordered()
+	var patrol := _law.patrol
+	await _frames(3)
+	assert_true(patrol._block.disabled, "a patrol on the move has no body: it must never shove the player")
+	driver.pulling_over = true
+	await _drive(driver, 20.0, func() -> bool: return _law.stop.state == PoliceStop.State.OFFICER_WALKING)
+	_session.car.controls.handbrake = true
+	var travelled := 0.0
+	var fastest := 0.0
+	var door := 0.0
+	var frames := 0
+	var last := Vector3.ZERO
+	while _law.stop.state == PoliceStop.State.OFFICER_WALKING and frames < 60 * 16:
+		await get_tree().physics_frame
+		frames += 1
+		var now := patrol.officer_position()
+		now.y = 0.0
+		if frames > 3:
+			travelled += now.distance_to(last)
+			fastest = maxf(fastest, now.distance_to(last) * 60.0)
+		last = now
+		door = maxf(door, patrol._door_open)
+	assert_eq(_law.stop.state, PoliceStop.State.TALKING)
+	var pace := travelled / (frames / 60.0)
+	assert_between(pace, 0.9, 1.6, "a walking pace, %.2f m/s over %.1f m" % [pace, travelled])
+	assert_lt(fastest, 1.9, "no sliding and no jumps: every frame is a small step")
+	assert_gt(door, 0.9, "he opens the patrol's door to get out")
+	assert_false(patrol._block.disabled, "the parked patrol cannot be driven through")
+	assert_lt(patrol._door_open, 0.05, "and the door is shut again")
+	# بعد انصراف الدورية لا يبقى جسمها في الشارع.
+	for i in 5:
+		_hud._on_dialog_button()
+	_hud._next_card()
+	_hud._on_dialog_button()
+	assert_false(_law.stop.is_active())
+	await _frames(60 * 20)
+	assert_false(patrol.visible)
+	assert_true(patrol._block.disabled, "nothing invisible is left in the road")
 
 
 func test_the_officer_returns_to_the_patrol_without_crossing_the_car() -> void:
@@ -644,10 +686,22 @@ func test_the_officer_is_the_reference_photo_when_it_is_installed() -> void:
 	var texture := material.albedo_texture
 	assert_eq(material.shading_mode, BaseMaterial3D.SHADING_MODE_UNSHADED, "the photo keeps its own colours")
 	assert_eq(material.billboard_mode, BaseMaterial3D.BILLBOARD_FIXED_Y, "it always faces the viewer")
-	var size := (standee.mesh as QuadMesh).size
-	assert_almost_eq(size.x / size.y, float(texture.get_width()) / texture.get_height(), 0.001, "never stretched")
-	assert_almost_eq(size.y, 1.87, 0.03, "life size")
-	assert_almost_eq(standee.position.y, size.y * 0.5, 0.001, "feet on the ground")
+	# الصورة فوق الخصر لوح واحد لا يُمسّ، وتحته ساقان تخطوان. المقاس واحد: 600 بكسل للمتر.
+	var legs: Array[MeshInstance3D] = [officer.get_node("LegRight"), officer.get_node("LegLeft")]
+	var body_box := standee.get_aabb()
+	var top := standee.position.y + body_box.end.y
+	var feet := 100.0
+	var legs_width := 0.0
+	for leg in legs:
+		assert_eq(leg.material_override, material, "the same picture, cut in three")
+		var box := leg.get_aabb()
+		feet = minf(feet, leg.position.y + box.position.y)
+		legs_width += box.size.x
+		assert_almost_eq(leg.position.y + box.end.y, standee.position.y + body_box.position.y, 0.005, "no gap at the waist")
+	assert_almost_eq(feet, 0.0, 0.001, "feet on the ground")
+	assert_almost_eq(top, 1.87, 0.03, "life size")
+	assert_almost_eq(body_box.size.x / top, float(texture.get_width()) / texture.get_height(), 0.001, "never stretched")
+	assert_almost_eq(legs_width, body_box.size.x, 0.001)
 	assert_not_null(_hud._portrait, "his photo stands beside what he says")
 	var art := _hud._portrait.texture
 	assert_almost_eq(_hud._portrait.size.x / _hud._portrait.size.y, float(art.get_width()) / art.get_height(), 0.01)

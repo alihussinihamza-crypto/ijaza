@@ -317,6 +317,7 @@ func _step_officer(delta: float, o: DrivingObservation) -> void:
 			"speed": o.speed(), "position": o.position,
 			"handbrake": o.handbrake or o.in_park, "in_lane": _in_traffic_lane(o),
 			"right_signal": o.indicator == -1 or o.hazards, "window_open": car.controls.window_open,
+			"officer_ready": patrol == null or patrol.is_parked(),
 		})
 		return
 	if pending.is_empty() or not accident.is_empty():

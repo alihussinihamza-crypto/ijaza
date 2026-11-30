@@ -111,7 +111,8 @@ func add_violation(rule_id: String) -> bool:
 	return true
 
 
-## context: speed, position (Vector2), handbrake, in_lane, right_signal, window_open.
+## context: speed, position (Vector2), handbrake, in_lane, right_signal, window_open،
+## و officer_ready (true إن غاب): الدورية وقفت، فيبدأ رجل المرور مشيه. لا ينزل من سيارة ما زالت تتحرك.
 func step(delta: float, context: Dictionary) -> void:
 	var position: Vector2 = context.get("position", Vector2.ZERO)
 	var speed := float(context.get("speed", 0.0))
@@ -132,7 +133,8 @@ func step(delta: float, context: Dictionary) -> void:
 			if position.distance_to(stop_position) > LEAVE_DISTANCE:
 				_flee()
 				return
-			_walk += delta
+			if bool(context.get("officer_ready", true)):
+				_walk += delta
 			if _walk >= officer_walk_s:
 				_on_officer_arrived(context)
 		State.TALKING, State.CARD, State.CLOSING:

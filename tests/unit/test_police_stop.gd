@@ -68,6 +68,17 @@ func test_the_full_stop_runs_from_order_to_release() -> void:
 	assert_eq(_stop.notes, [] as Array[String], "a correct stop earns no remarks")
 
 
+func test_the_officer_does_not_get_out_until_the_patrol_has_parked() -> void:
+	_stop.order(["speeding"])
+	var x := _pull_over({"officer_ready": false})
+	assert_eq(_stop.state, PoliceStop.State.OFFICER_WALKING)
+	_wait_for_officer(x, {"officer_ready": false})
+	assert_eq(_stop.state, PoliceStop.State.OFFICER_WALKING, "still in the patrol while it rolls up")
+	assert_eq(_stop.walk_fraction(), 0.0)
+	_wait_for_officer(x, {"officer_ready": true})
+	assert_eq(_stop.state, PoliceStop.State.TALKING)
+
+
 func test_the_way_the_player_stops_is_assessed() -> void:
 	_stop.order(["red_light"])
 	var x := _pull_over({"in_lane": true})
