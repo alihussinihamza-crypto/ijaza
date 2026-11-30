@@ -7,6 +7,8 @@ extends VehicleBody3D
 ## قوة كل محور لا تتجاوز (معامل احتكاك السطح × الحمل على المحور)، مع انتقال الوزن عند الفرملة.
 
 signal crashed(speed_kmh: float)
+## الجسم الذي لمسته السيارة (مركبة مرور، جدار...)، مع سرعتها لحظتها.
+signal touched(body: Node, speed_kmh: float)
 signal cone_hit(cone: Node)
 signal bumped(strength: float)
 
@@ -285,6 +287,7 @@ func _on_body_entered(body: Node) -> void:
 		cone_hit.emit(body)
 		return
 	var kmh := absf(_last_speed) * 3.6
+	touched.emit(body, kmh)
 	if kmh < CRASH_MIN_KMH:
 		return
 	damage = minf(damage + kmh / CRASH_FULL_DAMAGE_KMH, 1.0)

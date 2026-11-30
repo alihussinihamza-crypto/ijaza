@@ -14,7 +14,7 @@ NOTICES_HEADING,تنبيهات,Notices
 NOTICE_TRAINING,اللعبة وسيلة تدريب وتوعية، ولا تغني عن التدريب العملي ولا عن الاختبار الرسمي.,"This game is a training and awareness aid. It does not replace practical training or the official test."
 NOTICE_UNOFFICIAL,اللعبة غير تابعة لمديرية المرور العامة ولا لوزارة الداخلية.,"This game is not affiliated with the General Traffic Directorate or the Ministry of Interior."
 NOTICE_LAW_CHANGES,القوانين والغرامات قد تتغير، والمرجع هو النص الرسمي النافذ.,"Laws and fines may change. The official text in force is the reference."
-BUILD_PHASE,نسخة تجريبية — المرحلة 1: نواة القيادة,Test build — Phase 1: Driving core
+BUILD_PHASE,نسخة تجريبية — المرحلة 2: الطريق والمرور,Test build — Phase 2: Roads and traffic
 BUILD_VERSION,الإصدار %s,Version %s
 PERF_FPS,الإطارات/ث,FPS
 PERF_DRAW_CALLS,نداءات الرسم,Draw calls
@@ -29,7 +29,7 @@ CHECK_WARNING_LIGHTS,افحص أضواء التحذير,Check the warning lights
 CHECK_SIGNAL,أعطِ إشارة,Signal
 CHECK_MIRROR,انظر في المرآة,Check your mirror
 CHECK_HANDBRAKE,حرّر فرامل اليد,Release the parking brake
-MENU_START_YARD,ابدأ القيادة — ساحة التدريب,Start driving — Training yard
+MENU_START_YARD,ساحة التدريب,Training yard
 HUD_ENGINE,محرك,Engine
 HUD_SEATBELT,حزام,Belt
 HUD_SWITCHES,مفاتيح,Switches
@@ -111,3 +111,5 @@ ADJUST_SEAT_DOWN,المقعد أسفل,Seat down
 ADJUST_DONE,تم,Done
 HUD_RECOVER,أعد السيارة إلى المسار,Put the car back on track
 HINT_STUCK,السيارة عالقة. اضغط الزر لإعادتها إلى المسار,The car is stuck. Press the button to put it back on track
+MENU_START_RESIDENTIAL,الحي السكني والشارع الرئيسي,Residential quarter and main street
+TOAST_PEDESTRIAN,انتبه! مررت قريباً جداً من أحد المشاة,Careful! You passed very close to a pedestrian

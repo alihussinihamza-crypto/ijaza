@@ -8,6 +8,8 @@ const NOTICE_KEYS: PackedStringArray = [
 ]
 
 const DRIVING_SCENE := "res://scenes/world/driving_session.tscn"
+## الخرائط المتاحة: [معرّف الخريطة، مفتاح نص الزر].
+const MAPS := [["training_yard", "MENU_START_YARD"], ["residential", "MENU_START_RESIDENTIAL"]]
 
 var _margin: MarginContainer
 var _version_label: Label
@@ -67,16 +69,20 @@ func _build_header() -> Control:
 	titles.add_child(title)
 	titles.add_child(_label("APP_SUBTITLE", UiTheme.SIZE_SUBTITLE, UiTheme.LANE_WHITE))
 
-	var start := Button.new()
-	start.text = "MENU_START_YARD"
-	start.custom_minimum_size = Vector2(430, UiTheme.TOUCH_MIN + 8)
-	start.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	start.add_theme_font_size_override("font_size", UiTheme.SIZE_VALUE + 2)
-	start.add_theme_stylebox_override("normal", _start_style(UiTheme.PALM_GREEN))
-	start.add_theme_stylebox_override("hover", _start_style(UiTheme.PALM_GREEN.lightened(0.12)))
-	start.add_theme_stylebox_override("pressed", _start_style(UiTheme.PALM_GREEN.darkened(0.2)))
-	start.pressed.connect(_on_start_pressed)
-	header.add_child(start)
+	var maps := VBoxContainer.new()
+	maps.add_theme_constant_override("separation", 8)
+	maps.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header.add_child(maps)
+	for entry: Array in MAPS:
+		var start := Button.new()
+		start.text = entry[1]
+		start.custom_minimum_size = Vector2(440, 70)
+		start.add_theme_font_size_override("font_size", UiTheme.SIZE_VALUE)
+		start.add_theme_stylebox_override("normal", _start_style(UiTheme.PALM_GREEN))
+		start.add_theme_stylebox_override("hover", _start_style(UiTheme.PALM_GREEN.lightened(0.12)))
+		start.add_theme_stylebox_override("pressed", _start_style(UiTheme.PALM_GREEN.darkened(0.2)))
+		start.pressed.connect(_on_start_pressed.bind(entry[0]))
+		maps.add_child(start)
 
 	var language := Button.new()
 	language.text = "LANG_SWITCH"
@@ -239,7 +245,8 @@ func _apply_safe_area() -> void:
 			"margin_" + side, int(margins[side]) + UiTheme.SCREEN_PADDING)
 
 
-func _on_start_pressed() -> void:
+func _on_start_pressed(map_id: String) -> void:
+	GameSettings.set_value("game/map", map_id)
 	get_tree().change_scene_to_file(DRIVING_SCENE)
 
 

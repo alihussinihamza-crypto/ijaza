@@ -9,7 +9,6 @@ signal yard_changed
 signal restarted
 signal stuck_changed(stuck: bool)
 
-const MAP := "training_yard"
 const MENU_SCENE := "res://scenes/ui/boot_screen.tscn"
 const SKY := Color("a8cbe6")
 const JUDGE_INTERVAL := 0.25
@@ -23,7 +22,10 @@ const SAFE_POSE_INTERVAL := 0.5
 const SAFE_POSE_COUNT := 8
 const SAFE_POSE_MIN_SPEED := 1.5
 
-var yard: TrainingYard
+## معرّف الخريطة المحمَّلة (training_yard, residential...).
+var map_id := "training_yard"
+## الخريطة. الاسم yard باقٍ من المرحلة 1 حين كانت الساحة الخريطة الوحيدة.
+var yard: DrivingWorld
 var car: PlayerCar
 var rig: CameraRig
 var mirrors: MirrorSystem
@@ -45,16 +47,24 @@ var _safe_poses: Array[Transform3D] = []
 
 func _ready() -> void:
 	_build_environment()
-	yard = TrainingYard.new()
-	yard.setup(ContentDB.get_doc(MAP))
+	map_id = GameSettings.map_id()
+	var map_layout := ContentDB.get_doc(map_id)
+	# الخريطة التي فيها شبكة قطع تُبنى طرقاً، وما عداها ساحة تدريب.
+	yard = RoadMap.new() if map_layout.has("grid") else TrainingYard.new()
+	yard.setup(map_layout)
 	add_child(yard)
-	yard.cones.cone_knocked.connect(_on_cone_knocked)
+	if yard.cones != null:
+		yard.cones.cone_knocked.connect(_on_cone_knocked)
+	if yard is RoadMap:
+		(yard as RoadMap).pedestrian_endangered.connect(func() -> void: _warn("TOAST_PEDESTRIAN"))
+		(yard as RoadMap).traffic_hit.connect(func() -> void: GameSettings.vibrate(150))
 
 	car = PlayerCar.create(ContentDB.find_record("vehicles", GameSettings.vehicle_id()))
 	add_child(car)
 	car.global_transform = yard.spawn_pose
 	car.crashed.connect(_on_crashed)
 	car.bumped.connect(_on_bumped)
+	yard.attach_player(car)
 
 	rig = CameraRig.new()
 	add_child(rig)
@@ -73,7 +83,7 @@ func _ready() -> void:
 
 	apply_settings()
 	GameSettings.changed.connect(_on_setting_changed)
-	PerfHud.set_scene_budget(MAP)
+	PerfHud.set_scene_budget(map_id)
 	PerfHud.set_compact(true)
 
 
@@ -93,7 +103,8 @@ func apply_settings() -> void:
 func restart() -> void:
 	get_tree().paused = false
 	car.reset_to(yard.spawn_pose)
-	yard.cones.reset()
+	if yard.cones != null:
+		yard.cones.reset()
 	checklist = PreDriveChecklist.new()
 	parked_bay = ""
 	_hinted_handbrake = false
@@ -130,6 +141,16 @@ func recover_car() -> void:
 	_safe_poses.clear()
 	car.place_at(pose)
 	_set_stuck(false)
+
+
+## حد السرعة على الطريق تحت السيارة بالكيلومتر/ساعة، أو صفر.
+func speed_limit_kmh() -> float:
+	return yard.speed_limit_at(car.global_position)
+
+
+func _warn(key: String) -> void:
+	toast.emit(tr(key))
+	GameSettings.vibrate(120)
 
 
 func note_mirror_checked() -> void:

@@ -25,8 +25,9 @@
       "max_static_mem_mb": 200
     },
     "residential": {
+      "note": "Measured on the build machine in Phase 2: 125 to 160 draw calls while driving with 14 vehicles and 12 pedestrians, of which about 20 are the 3D scene. 40,000 primitives.",
       "min_fps": 30,
-      "max_draw_calls": 90,
+      "max_draw_calls": 220,
       "max_primitives": 60000,
       "max_texture_mem_mb": 64,
       "max_static_mem_mb": 250

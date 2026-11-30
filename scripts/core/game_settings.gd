@@ -15,6 +15,7 @@ const DEFAULTS := {
 	"controls/vibration": true,
 	"graphics/mirrors": 3,
 	"graphics/resolution_scale": 1.0,
+	"game/map": "training_yard",
 	"game/vehicle": "",
 	"game/surface": "",
 }
@@ -35,6 +36,11 @@ func cycle(key: String, options: Array) -> Variant:
 	var next: Variant = options[(index + 1) % options.size()]
 	set_value(key, next)
 	return next
+
+
+func map_id() -> String:
+	var chosen := str(value("game/map"))
+	return chosen if ContentDB.FILES.has(chosen) and not ContentDB.get_doc(chosen).is_empty() else "training_yard"
 
 
 func vehicle_id() -> String:

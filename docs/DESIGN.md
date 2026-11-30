@@ -36,7 +36,8 @@ scripts/core/       SaveSystem  ContentDB  Localization  GameSettings   (محم�
 scripts/ui/         UiTheme  PerfHud  boot_screen
 scripts/ui/driving/ واجهة القيادة: TouchControl وما بُني عليه، العدادات، المرايا
 scripts/vehicle/    Drivetrain  CarControls  PlayerCar  CameraRig  MirrorSystem  CarAudio
-scripts/world/      MeshBuilder  TrainingYard  ConeField  ParkingJudge  DrivingSession
+scripts/traffic/    RoadNetwork  LaneSegment  RoadJunction  SignalController  TrafficSim  PedestrianSim + العرض
+scripts/world/      MeshBuilder  DrivingWorld  TrainingYard  RoadMap  ConeField  ParkingJudge  DrivingSession
 scripts/traffic/    المرحلة 2
 scripts/rules/      المرحلة 3
 scripts/academy/    المرحلة 4
@@ -85,6 +86,27 @@ DrivingSession يجمع: الساحة + السيارة + CameraRig + MirrorSyste
 - المنطق الخالص (`Drivetrain`, `CarControls`, `PreDriveChecklist`, `DashboardLogic`, `ParkingJudge`) بلا فيزياء ولا واجهة، ويُختبَر وحده.
 - المجسّمات تُبنى بـ `MeshBuilder` وتُدمج: جسم السيارة نداء رسم واحد، والساحة نداءان، والأقماع كلها نداء واحد.
 
+## الطريق والمرور (المرحلة 2)
+
+```
+data/road_pieces.json + data/maps/<map>.json
+        |
+   RoadNetwork        مسارات (LaneSegment) وتقاطعات (RoadJunction) وإشارات (SignalController)
+        |
+   +----+-----------------------+
+   |                            |
+TrafficSim  <-- عوائق -->  PedestrianSim       منطق خالص، يُختبَر دقائق في ثوانٍ
+   |                            |
+TrafficView                PedestrianView      أجسام ورسم تتبع المنطق
+        \                      /
+         RoadMap (DrivingWorld)                يبني الإسفلت والأرصفة والمباني، ويشغّل الكل
+```
+
+- القطعة مربع بأذرع تلتقي في صندوق تقاطع. المسار ثلاثة أنواع: داخل إلى الصندوق، وصلة داخله، خارج منه.
+- التقاطع يُحجز وصلةً وصلة. الوصلتان المتعارضتان (تتقاطعان أو تندمجان) لا تُحجزان معاً.
+- سيارة اللاعب تُعطى للمحاكاة عائقاً في كل خطوة. المرور لا يعرف غير موضعها وسرعتها.
+- `DrivingWorld` أساس الخرائط: الجلسة تتعامل مع الساحة ومع خرائط الطرق بالطريقة نفسها.
+
 ## الواجهة
 
 - عربية من اليمين إلى اليسار. الاتجاه يتبع اللغة تلقائياً لأن العناصر ترث الاتجاه من النافذة.
@@ -111,8 +133,8 @@ DrivingSession يجمع: الساحة + السيارة + CameraRig + MirrorSyste
 | المرحلة | الحالة |
 |---|---|
 | 0. التأسيس | مقبولة: جُرّبت على الهاتف بـ 60 إطاراً |
-| 1. نواة القيادة | بُنيت، تنتظر التجربة على الهاتف |
-| 2. الطريق والمرور | لم تبدأ |
+| 1. نواة القيادة | مقبولة: 60 إطاراً على هاتف صاحب المشروع |
+| 2. الطريق والمرور | بُنيت، تنتظر التجربة على الهاتف |
 | 3. القانون | لم تبدأ |
 | 4. الأكاديمية | لم تبدأ |
 | 5. العراق الحي | لم تبدأ |

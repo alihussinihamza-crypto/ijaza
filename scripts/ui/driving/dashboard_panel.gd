@@ -14,7 +14,15 @@ var _speed: Gauge
 var _rpm: Gauge
 var _tiles: Dictionary = {}
 var _abs: HudButton
+## حد السرعة على الطريق الحالي، أو صفر لإخفاء الشاخصة.
+var speed_limit := 0.0:
+	set(value):
+		if not is_equal_approx(speed_limit, value):
+			speed_limit = value
+			queue_redraw()
+
 var _gear := "P"
+var _speeding := false
 var _fuel := 1.0
 var _temperature := 0.0
 
@@ -34,6 +42,10 @@ func update_from(car: PlayerCar) -> void:
 	for id: String in _tiles:
 		_tiles[id].lit = lights.get(id, false)
 	_abs.lit = car.abs_active
+	var speeding := speed_limit > 0.0 and car.speed_kmh() > speed_limit + 1.0
+	if speeding != _speeding:
+		_speeding = speeding
+		queue_redraw()
 	var gear := car.drivetrain.gear_label()
 	if gear == "D":
 		gear = "D%d" % car.drivetrain.auto_gear
@@ -109,9 +121,23 @@ func _draw() -> void:
 	var font := UiTheme.font_bold
 	var middle := size.x * 0.5 + 6.0
 	var width := font.get_string_size(_gear, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x
-	draw_string(font, Vector2(middle - width * 0.5, 98), _gear, HORIZONTAL_ALIGNMENT_LEFT, -1, 46, Color("f2b705"))
+	var gear_x := middle - width * 0.5 + (22.0 if speed_limit > 0.0 else 0.0)
+	draw_string(font, Vector2(gear_x, 98), _gear, HORIZONTAL_ALIGNMENT_LEFT, -1, 46, Color("f2b705"))
+	if speed_limit > 0.0:
+		_draw_limit_sign(Vector2(middle - 58, 68))
 	_draw_bar(Vector2(middle - 64, 112), "HUD_FUEL", _fuel, _fuel < DashboardLogic.LOW_FUEL_FRACTION)
 	_draw_bar(Vector2(middle - 64, 140), "HUD_TEMP", _temperature, _temperature > 0.82)
+
+
+## شاخصة حد السرعة: قرص أبيض بإطار أحمر. عند التجاوز يمتلئ القرص أحمر ويكبر الإطار.
+func _draw_limit_sign(at: Vector2) -> void:
+	var radius := 21.0
+	draw_circle(at, radius, Color("e0483d"))
+	draw_circle(at, radius - (7.0 if _speeding else 4.5), Color("f5f5f2"))
+	var font := UiTheme.font_bold
+	var text := str(roundi(speed_limit))
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
+	draw_string(font, at + Vector2(-width * 0.5, 7), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("15171a"))
 
 
 func _draw_bar(at: Vector2, label_key: String, fraction: float, warn: bool) -> void:

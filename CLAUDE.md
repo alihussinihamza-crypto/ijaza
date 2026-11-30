@@ -10,18 +10,19 @@
 | المرحلة | الحالة |
 |---|---|
 | 0. التأسيس | مقبولة. جرّبها صاحب المشروع على هاتفه: 60 إطاراً |
-| 1. نواة القيادة | بُنيت في 2026-11-30 على الفرع `phase-1-driving-core`. **تنتظر تجربة صاحب المشروع وموافقته، ثم تُدمج في `main`** |
-| 2. الطريق والمرور | لم تبدأ. لا تبدأ قبل الموافقة على المرحلة 1 |
-| 3 إلى 7 | لم تبدأ |
+| 1. نواة القيادة | مقبولة ومدموجة في `main`. 60 إطاراً ثابتة على هاتف صاحب المشروع |
+| 2. الطريق والمرور | بُنيت في 2026-11-30 على الفرع `phase-2-roads-traffic`. **تنتظر تجربة صاحب المشروع وموافقته، ثم تُدمج في `main`** |
+| 3. القانون | لم تبدأ. لا تبدأ قبل الموافقة على المرحلة 2 |
+| 4 إلى 7 | لم تبدأ |
 
-الإصدار الحالي: `0.1.1` (تصحيحات بعد تسجيل من هاتف صاحب المشروع: 60 إطاراً ثابتة في الساحة). Android 7 فما فوق، arm64-v8a و armeabi-v7a، وإذن واحد هو الاهتزاز.
+الإصدار الحالي: `0.2.0`. Android 7 فما فوق، arm64-v8a و armeabi-v7a، وإذن واحد هو الاهتزاز.
 
 ## الأوامر
 
 ```bash
 bash tools/setup_env.sh          # مرة لكل جهاز بناء جديد: Godot + قوالب أندرويد + SDK + مفتاح debug
 tools/build.sh                   # فحص البيانات -> استيراد -> اختبارات -> تصدير APK -> فحص الناتج
-tools/test.sh [ملف_اختبار.gd]    # الاختبارات وحدها بملخص قصير (122 اختباراً). السجل في build/tests.log
+tools/test.sh [ملف_اختبار.gd]    # الاختبارات وحدها بملخص قصير (168 اختباراً). السجل في build/tests.log
 python3 tools/make_training_yard.py   # يعيد توليد تخطيط ساحة التدريب
 python3 tools/validate_data.py   # فحص ملفات data/ وحده (أضف --release لبوابة الإصدار)
 godot --headless --import        # بعد تعديل ui.csv أو إضافة أصل
@@ -66,6 +67,10 @@ xvfb-run -a -s "-screen 0 1280x720x24" bash -c 'godot --rendering-driver opengl3
 - نقل السيارة (`place_at` / `reset_to`) يكتب الوضعية في خادم الفيزياء مباشرة. تعديل `global_transform` وحده يُلغى في الخطوة التالية.
 - أي عائق في العالم يمكن أن يعلّق السيارة على حافته. زر الإنقاذ في `DrivingSession` (`stuck` / `recover_car`) يعمل في كل الخرائط، فأبقِه.
 - المحاور: `+Z` أمام السيارة، `+X` يسار السائق. المقود الموجب يسار.
+- **خرائط الطرق من قطع:** القطعة مربع بأذرع (n, e, s, w) تلتقي في صندوق تقاطع، معرَّفة في `data/road_pieces.json`. الخريطة شبكة أسماء قطع، صفوفها من الشمال إلى الجنوب وأعمدتها من الغرب إلى الشرق. `+Z` شمال و `+X` غرب.
+- **المرور منطق خالص** (`TrafficSim`, `PedestrianSim`) والأجسام تتبعه. أي تعديل في منطق التقاطعات يُختبَر باختبار العشر دقائق في `test_traffic_sim.gd`.
+- أسبقية مركبات المرور في التقاطع من تصميمنا (القرار 45)، وليست نصاً قانونياً. حدود السرعة 30 و 60 مؤقتة.
+- الدوال المجهولة في GDScript تنسخ المتغيرات البسيطة: اجمع نتائجها في قاموس.
 - فئة الإصدار الأول (أ): السيارة الخصوصي. الاختبارات ثلاثة: نظري، مناورة، ميداني (تعليمات 2009، غير مؤكدة النفاذ).
 - تسمية مفاتيح الترجمة: أحرف كبيرة بشرطات سفلية، مثل `NOTICE_TRAINING`.
 
@@ -76,8 +81,9 @@ scripts/core/        SaveSystem, ContentDB, Localization, GameSettings (autoload
 scripts/ui/          UiTheme, PerfHud (autoload), boot_screen
 scripts/ui/driving/  واجهة القيادة: TouchControl, HudButton, PedalControl, SteeringControl, Gauge, DashboardPanel, MirrorView, DrivingHud
 scripts/vehicle/     Drivetrain, CarControls, PreDriveChecklist, DashboardLogic (منطق خالص)، PlayerCar, CameraRig, MirrorSystem, CarAudio
-scripts/world/       MeshBuilder, TrainingYard, ConeField, ParkingJudge, DrivingSession
-data/                JSON للمحتوى (vehicles, physics, dashboard_lights, violations, law, plates, maps/training_yard...)، i18n/ui.csv لنصوص الواجهة
+scripts/traffic/     RoadNetwork, LaneSegment, RoadJunction, SignalController, TrafficSim, TrafficAgent, PedestrianSim (منطق خالص)، TrafficView, PedestrianView
+scripts/world/       MeshBuilder, WorldProps, DrivingWorld, TrainingYard, RoadMap, ConeField, ParkingJudge, DrivingSession
+data/                JSON للمحتوى (vehicles, physics, dashboard_lights, violations, law, plates, road_pieces, traffic_vehicles, maps/...)، i18n/ui.csv لنصوص الواجهة
 docs/sources/        نصوص قانونية زوّدها صاحب المشروع (تُرفع، لأنها نصوص عامة)
 tests/unit/          اختبارات المنطق الخالص
 tests/integration/   اختبارات على عالم حقيقي: فيزياء السيارة، واجهة القيادة، الجلسة
@@ -101,7 +107,9 @@ addons/gut/     إطار الاختبارات 9.7.1، لا يدخل التطبي
 
 ## مشاكل مفتوحة وما ننتظره من صاحب المشروع
 
-- تجربة النسخة 0.1.1 والموافقة على المرحلة 1: هل زال العلوق على المنحدر، وهل المقود مريح، وهل صوت المحرك مسموع من سماعة الهاتف، والتوجيه بالإمالة (لم يُجرَّب، وقد يكون معكوساً).
+- تجربة النسخة 0.2.0 والموافقة على المرحلة 2: الإطارات في الحي السكني مع المرور، وهل تعلق مركبة، وهل يتصرف المرور والمشاة بشكل مقنع.
+- لم يُؤكَّد بعد من المرحلة 1: هل صوت المحرك مسموع من سماعة الهاتف، وهل زر الإنقاذ والمقود الجديد مريحان، والتوجيه بالإمالة (لم يُجرَّب، وقد يكون معكوساً).
+- قاعدة الأسبقية القانونية في التقاطع غير المنظَّم، وحدود السرعة لكل نوع طريق (`docs/LEGAL_REVIEW.md`). مطلوبة قبل المرحلة 3.
 - طراز هاتف التجربة (لمعايرة ميزانية الأداء).
 - نص قانون المرور رقم 8 لسنة 2019 من الوقائع العراقية (عدد 2019) أو رابط رسمي لجدول العقوبات. وصل جدول العقوبات كاملاً (59 بنداً) ونص تعليمات 2009، وأُدخلا في `data/`، لكن بلا مصدر رسمي يؤكدهما: 72 سجلاً قانونياً غير مؤكد (`docs/LEGAL_REVIEW.md`). النص الأصلي في `docs/sources/`.
 - بيان مدير المرور العام عن الاختبارات ودرجات النجاح (المادة 101 من تعليمات 2009 تحيل إليه).

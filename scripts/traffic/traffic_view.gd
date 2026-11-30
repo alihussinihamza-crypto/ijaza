@@ -1,0 +1,122 @@
+class_name TrafficView
+extends Node3D
+## الجانب المرئي والفيزيائي لمركبات المرور: لكل مركبة في المحاكاة جسم متحرك بمجسّم بسيط.
+## الجسم كله شبكة واحدة (نداء رسم واحد)، وأضواء الفرامل والإشارات شبكات صغيرة تظهر عند الحاجة فقط.
+
+const BLINK_PERIOD := 0.66
+const RED := Color("ff3b30")
+const AMBER := Color("ffa51f")
+
+var _sim: TrafficSim
+var _nodes: Dictionary = {}
+var _meshes: Dictionary = {}
+var _lamp_meshes: Dictionary = {}
+var _red: StandardMaterial3D
+var _amber: StandardMaterial3D
+var _blink := 0.0
+
+
+func setup(sim: TrafficSim) -> void:
+	_sim = sim
+	name = "TrafficView"
+	_red = _lamp_material(RED)
+	_amber = _lamp_material(AMBER)
+	sim.agent_added.connect(_on_added)
+	sim.agent_removed.connect(_on_removed)
+	for agent in sim.agents:
+		_on_added(agent)
+
+
+func body_count() -> int:
+	return _nodes.size()
+
+
+func _physics_process(delta: float) -> void:
+	_blink = fmod(_blink + delta, BLINK_PERIOD)
+	var lit := _blink < BLINK_PERIOD * 0.5
+	for agent: TrafficAgent in _nodes:
+		var body: AnimatableBody3D = _nodes[agent]
+		var point := agent.position()
+		var heading := agent.direction()
+		body.global_transform = Transform3D(Basis(Vector3.UP, atan2(heading.x, heading.y)), Vector3(point.x, 0.0, point.y))
+		var hazards := agent.hazards()
+		var indicator := agent.indicator()
+		body.get_child(2).visible = agent.braking()
+		body.get_child(3).visible = lit and (hazards or indicator == 1)
+		body.get_child(4).visible = lit and (hazards or indicator == -1)
+
+
+func _on_added(agent: TrafficAgent) -> void:
+	var size_data: Array = agent.spec.get("size", [1.72, 1.45, 4.4])
+	var size := Vector3(size_data[0], size_data[1], size_data[2])
+	var body := AnimatableBody3D.new()
+	body.sync_to_physics = true
+	body.set_meta("traffic_agent", agent)
+	body.add_to_group("traffic")
+	var collider := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(size.x, size.y - 0.25, size.z)
+	collider.shape = box
+	collider.position = Vector3(0, 0.25 + box.size.y * 0.5, 0)
+	body.add_child(collider)
+	var visual := MeshInstance3D.new()
+	visual.mesh = _body_mesh(agent, size)
+	body.add_child(visual)
+	# الترتيب ثابت: 2 فرامل، 3 إشارة يسار، 4 إشارة يمين.
+	var lamps := _lamps_for(str(agent.spec.get("id", "car")), size)
+	for index in 3:
+		var lamp := MeshInstance3D.new()
+		lamp.mesh = lamps[index]
+		lamp.material_override = _red if index == 0 else _amber
+		lamp.visible = false
+		body.add_child(lamp)
+	add_child(body)
+	var point := agent.position()
+	var heading := agent.direction()
+	body.global_transform = Transform3D(Basis(Vector3.UP, atan2(heading.x, heading.y)), Vector3(point.x, 0.0, point.y))
+	_nodes[agent] = body
+
+
+func _on_removed(agent: TrafficAgent) -> void:
+	var body: Node = _nodes.get(agent)
+	if body != null:
+		_nodes.erase(agent)
+		body.queue_free()
+
+
+## شبكة واحدة لكل نوع ولون، تتشاركها المركبات المتشابهة.
+func _body_mesh(agent: TrafficAgent, size: Vector3) -> ArrayMesh:
+	var key := "%s/%s" % [agent.spec.get("id", "car"), agent.color.to_html(false)]
+	if not _meshes.has(key):
+		var builder := MeshBuilder.new()
+		WorldProps.add_car(builder, Transform3D(), size, agent.color, agent.spec.get("cabin", [-0.3, 0.12]))
+		if agent.spec.get("id", "") == "taxi":
+			# علامة التاكسي على السقف.
+			builder.add_box(Transform3D(Basis(), Vector3(0, size.y + 0.1, -size.z * 0.08)), Vector3(0.5, 0.16, 0.22), Color("f5f5f2"))
+		_meshes[key] = builder.build()
+	return _meshes[key]
+
+
+func _lamps_for(spec_id: String, size: Vector3) -> Array:
+	if not _lamp_meshes.has(spec_id):
+		var half_x := size.x * 0.5
+		var half_z := size.z * 0.5
+		var height := 0.2 + (size.y - 0.2) * 0.34
+		var brake := MeshBuilder.new()
+		for side: float in [-1.0, 1.0]:
+			brake.add_box(Transform3D(Basis(), Vector3(side * (half_x - 0.45), height, -half_z - 0.02)), Vector3(0.34, 0.14, 0.05), Color.WHITE)
+		var sides: Array = []
+		for side: float in [1.0, -1.0]:
+			var lamp := MeshBuilder.new()
+			for end: float in [-1.0, 1.0]:
+				lamp.add_box(Transform3D(Basis(), Vector3(side * (half_x - 0.14), height, end * (half_z + 0.02))), Vector3(0.2, 0.14, 0.06), Color.WHITE)
+			sides.append(lamp.build())
+		_lamp_meshes[spec_id] = [brake.build(), sides[0], sides[1]]
+	return _lamp_meshes[spec_id]
+
+
+func _lamp_material(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = color
+	return material

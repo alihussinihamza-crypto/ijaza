@@ -149,6 +149,7 @@ func _process(delta: float) -> void:
 	_hint_cooldown = maxf(_hint_cooldown - delta, 0.0)
 	_write_input(delta)
 	_dashboard.update_from(car)
+	_dashboard.speed_limit = session.speed_limit_kmh()
 	_refresh_states()
 	_hint_engine_problems()
 
@@ -748,12 +749,15 @@ func _refresh_checklist() -> void:
 
 
 func _refresh_yard() -> void:
-	var text := tr("YARD_CONES") % session.yard.cones.knocked_count()
+	var text := ""
+	if session.yard.cones != null:
+		text = tr("YARD_CONES") % session.yard.cones.knocked_count()
 	if not session.parked_bay.is_empty():
 		for bay: Dictionary in session.yard.bays():
 			if bay.id == session.parked_bay:
 				text += "\n" + tr("TOAST_PARKED") % ContentDB.localized(bay.name)
-	_yard_label.text = text
+	_yard_label.text = text.strip_edges()
+	_yard_label.visible = not _yard_label.text.is_empty()
 	_layout()
 
 

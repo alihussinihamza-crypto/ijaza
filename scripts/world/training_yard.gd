@@ -1,5 +1,5 @@
 class_name TrainingYard
-extends Node3D
+extends DrivingWorld
 ## ساحة التدريب: تُبنى كلها من data/maps/training_yard.json بمجسّمات بسيطة.
 ## الأرض والجدران والخطوط والمنحدر والسيارات الواقفة تُدمج في شبكتين، فتكلّف نداءَي رسم فقط.
 
@@ -16,10 +16,6 @@ const RAMP_DEPTH := 3.0
 const RAMP_RAIL := Color("f2b705")
 const RAMP_RAIL_HEIGHT := 0.55
 const RAMP_RAIL_WIDTH := 0.3
-
-var layout: Dictionary = {}
-var cones: ConeField
-var spawn_pose := Transform3D()
 
 var _static_body := StaticBody3D.new()
 var _solid := MeshBuilder.new()
@@ -40,16 +36,6 @@ func setup(yard_layout: Dictionary) -> void:
 	_build_cones()
 	var spawn: Dictionary = layout.get("spawn", {})
 	spawn_pose = pose_at(spawn.get("position", [0, 0]), spawn.get("heading_deg", 0.0), 0.05)
-
-
-func bays() -> Array:
-	return layout.get("bays", [])
-
-
-## وضعية على الأرض من إحداثيات الخريطة [x, z] واتجاه بالدرجات.
-static func pose_at(position: Array, heading_deg: float, height: float = 0.0) -> Transform3D:
-	return Transform3D(
-		Basis(Vector3.UP, deg_to_rad(heading_deg)), Vector3(position[0], height, position[1]))
 
 
 func _add_solid_box(transform: Transform3D, size: Vector3, color: Color) -> void:
