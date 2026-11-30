@@ -21,3 +21,11 @@ PERF_DRAW_CALLS,نداءات الرسم,Draw calls
 PERF_PRIMITIVES,المضلعات,Triangles
 PERF_TEXTURE_MEM,ذاكرة الخامات (MB),Texture memory (MB)
 PERF_STATIC_MEM,ذاكرة اللعبة (MB),Game memory (MB)
+CHECK_TITLE,فحص ما قبل الانطلاق,Before you move off
+CHECK_ADJUST,اضبط المقعد والمرايا,Adjust seat and mirrors
+CHECK_SEATBELT,اربط حزام الأمان,Fasten your seat belt
+CHECK_ENGINE,شغّل المحرك,Start the engine
+CHECK_WARNING_LIGHTS,افحص أضواء التحذير,Check the warning lights
+CHECK_SIGNAL,أعطِ إشارة,Signal
+CHECK_MIRROR,انظر في المرآة,Check your mirror
+CHECK_HANDBRAKE,حرّر فرامل اليد,Release the parking brake

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "note": "Engineering values chosen for the game. They are not legal data and are not taken from the traffic law. Friction coefficients are common textbook values for a passenger car on asphalt.",
+  "gravity": 9.81,
+  "default_surface": "dry_asphalt",
+  "surfaces": {
+    "dry_asphalt": {
+      "friction": 0.7,
+      "label": {"ar": "إسفلت جاف", "en": "Dry asphalt"}
+    },
+    "wet_asphalt": {
+      "friction": 0.4,
+      "label": {"ar": "إسفلت مبتل", "en": "Wet asphalt"}
+    }
+  },
+  "stopping_distance_test": {
+    "formula": "braking distance = v^2 / (2 * friction * gravity). Reaction distance is not included.",
+    "speeds_kmh": [40, 60, 100],
+    "tolerance": 0.1
+  }
+}

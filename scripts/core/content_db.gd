@@ -15,6 +15,10 @@ const FILES := {
 	"lessons": "lessons.json",
 	"questions": "questions.json",
 	"missions": "missions.json",
+	"vehicles": "vehicles.json",
+	"physics": "physics.json",
+	"dashboard_lights": "dashboard_lights.json",
+	"training_yard": "maps/training_yard.json",
 }
 
 ## الملفات التي تحمل سجلات قانونية وتخضع لقاعدة المصادر.
@@ -56,6 +60,14 @@ func get_doc(doc_name: String) -> Dictionary:
 func get_records(doc_name: String) -> Array:
 	var records: Variant = get_doc(doc_name).get("records", [])
 	return records if records is Array else []
+
+
+## يعيد السجل ذا المعرّف المطلوب، أو قاموساً فارغاً.
+func find_record(doc_name: String, record_id: String) -> Dictionary:
+	for record: Variant in get_records(doc_name):
+		if record is Dictionary and record.get("id") == record_id:
+			return record
+	return {}
 
 
 ## يختار النص بلغة الواجهة من حقل بالشكل {"ar": ..., "en": ...}، مع الرجوع إلى العربية.

@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "note": "General driver knowledge written for the game. Not legal data. Real cars use standard pictograms; original SVG pictograms are planned for Phase 4.",
+  "records": [
+    {
+      "id": "engine", "color": "amber", "severity": "soon",
+      "name": {"ar": "فحص المحرك", "en": "Check engine"},
+      "short": {"ar": "محرك", "en": "ENGINE"},
+      "meaning": {"ar": "حاسوب السيارة رصد خللاً في المحرك أو في منظومة العادم.", "en": "The car's computer has detected a fault in the engine or exhaust system."},
+      "action": {"ar": "إن كان الضوء ثابتاً فقُد بهدوء وافحص السيارة عند أقرب ورشة. إن كان يومض أو شعرت بارتجاج المحرك فتوقف في مكان آمن.", "en": "If the light is steady, drive gently and have the car checked soon. If it flashes or the engine runs rough, stop somewhere safe."}
+    },
+    {
+      "id": "oil", "color": "red", "severity": "stop_now",
+      "name": {"ar": "ضغط الزيت", "en": "Oil pressure"},
+      "short": {"ar": "زيت", "en": "OIL"},
+      "meaning": {"ar": "ضغط زيت المحرك منخفض. الاستمرار في القيادة قد يتلف المحرك خلال دقائق.", "en": "Engine oil pressure is low. Driving on can destroy the engine within minutes."},
+      "action": {"ar": "توقف فوراً في مكان آمن وأطفئ المحرك. افحص مستوى الزيت، ولا تكمل القيادة حتى يُعالَج السبب.", "en": "Stop at once somewhere safe and switch the engine off. Check the oil level and do not drive until the cause is fixed."}
+    },
+    {
+      "id": "battery", "color": "red", "severity": "soon",
+      "name": {"ar": "شحن البطارية", "en": "Battery charging"},
+      "short": {"ar": "بطارية", "en": "BATT"},
+      "meaning": {"ar": "البطارية لا تُشحن. السيارة تعمل الآن على ما بقي في البطارية وستتوقف حين تفرغ.", "en": "The battery is not charging. The car is running on what is left in the battery and will stop when it runs out."},
+      "action": {"ar": "أطفئ ما لا تحتاجه من الكهربائيات كالمكيّف والراديو، وتوجّه إلى أقرب ورشة دون إطفاء المحرك.", "en": "Switch off electrics you do not need, such as air conditioning and radio, and head to the nearest workshop without stopping the engine."}
+    },
+    {
+      "id": "handbrake", "color": "red", "severity": "info",
+      "name": {"ar": "فرامل اليد", "en": "Parking brake"},
+      "short": {"ar": "فرامل يد", "en": "P-BRAKE"},
+      "meaning": {"ar": "فرامل اليد مسحوبة.", "en": "The parking brake is on."},
+      "action": {"ar": "حرّرها قبل التحرك. إن بقي الضوء مشتعلاً بعد تحريرها فقد يكون سائل الفرامل ناقصاً: توقف وافحصه.", "en": "Release it before moving off. If the light stays on after release, brake fluid may be low: stop and check."}
+    },
+    {
+      "id": "seatbelt", "color": "red", "severity": "info",
+      "name": {"ar": "حزام الأمان", "en": "Seat belt"},
+      "short": {"ar": "حزام", "en": "BELT"},
+      "meaning": {"ar": "حزام الأمان غير مربوط.", "en": "The seat belt is not fastened."},
+      "action": {"ar": "اربط الحزام قبل أن تتحرك، وتأكد أن الراكب بجانبك ربط حزامه.", "en": "Fasten your belt before you move, and make sure the passenger beside you has fastened theirs."}
+    },
+    {
+      "id": "high_beam", "color": "blue", "severity": "info",
+      "name": {"ar": "الضوء العالي", "en": "High beam"},
+      "short": {"ar": "ضوء عالٍ", "en": "HIGH"},
+      "meaning": {"ar": "الضوء العالي يعمل. هو يبهر السائقين أمامك.", "en": "The high beam is on. It dazzles drivers ahead of you."},
+      "action": {"ar": "حوّل إلى الضوء الواطئ عند اقتراب مركبة مقابلة أو حين تسير خلف مركبة أخرى.", "en": "Switch to low beam when a vehicle approaches or when you are following another vehicle."}
+    },
+    {
+      "id": "doors", "color": "red", "severity": "soon",
+      "name": {"ar": "باب مفتوح", "en": "Door open"},
+      "short": {"ar": "أبواب", "en": "DOOR"},
+      "meaning": {"ar": "أحد الأبواب غير مغلق بإحكام.", "en": "A door is not properly closed."},
+      "action": {"ar": "توقف في مكان آمن وأغلق الأبواب كلها قبل المتابعة.", "en": "Stop somewhere safe and close all doors before going on."}
+    },
+    {
+      "id": "fuel", "color": "amber", "severity": "soon",
+      "name": {"ar": "الوقود منخفض", "en": "Low fuel"},
+      "short": {"ar": "وقود", "en": "FUEL"},
+      "meaning": {"ar": "الوقود يوشك أن ينفد.", "en": "Fuel is nearly out."},
+      "action": {"ar": "تزوّد بالوقود من أقرب محطة.", "en": "Refuel at the nearest station."}
+    },
+    {
+      "id": "temperature", "color": "red", "severity": "stop_now",
+      "name": {"ar": "حرارة المحرك", "en": "Engine temperature"},
+      "short": {"ar": "حرارة", "en": "TEMP"},
+      "meaning": {"ar": "حرارة المحرك مرتفعة أكثر من الطبيعي.", "en": "The engine is hotter than normal."},
+      "action": {"ar": "توقف في مكان آمن وأطفئ المحرك وانتظر حتى يبرد. لا تفتح غطاء المشعّ والمحرك حار.", "en": "Stop somewhere safe, switch the engine off and wait for it to cool. Do not open the radiator cap while the engine is hot."}
+    }
+  ]
+}
