@@ -569,6 +569,13 @@ func end_drive(reason: String) -> Dictionary:
 		return {}
 	ended = true
 	_end_call()
+	# الخروج من القيادة لا يُسقط ما رآه رجل المرور ولم يُحرَّر بعد.
+	var unsettled := pending.duplicate()
+	if stop.state in [PoliceStop.State.ORDERED, PoliceStop.State.OFFICER_WALKING, PoliceStop.State.TALKING]:
+		unsettled.append_array(stop.violations)
+	for rule_id: String in unsettled:
+		issued.append(_issue(rule_id, DriverRecord.SOURCE_OFFICER))
+	pending.clear()
 	var camera_cards: Array = []
 	for rule_id: String in camera_notices:
 		camera_cards.append(_issue(rule_id, DriverRecord.SOURCE_CAMERA))

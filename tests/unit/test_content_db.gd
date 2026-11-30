@@ -114,3 +114,39 @@ func test_localized_picks_current_language_and_falls_back_to_arabic() -> void:
 	assert_eq(ContentDB.localized("plain"), "plain")
 	assert_eq(ContentDB.localized(null), "")
 	TranslationServer.set_locale(original)
+
+
+func test_every_line_the_officer_says_is_in_the_voice_script() -> void:
+	for line_id: String in [PoliceStop.LINE_GREETING, PoliceStop.LINE_WINDOW, PoliceStop.LINE_DOCUMENTS,
+			PoliceStop.LINE_EXPLAIN, PoliceStop.LINE_FAREWELL, PoliceStop.LINE_IMPOUND,
+			"officer_order_stop", "officer_salute"]:
+		assert_false(ContentDB.vo_line(line_id).is_empty(), "%s has text" % line_id)
+	assert_eq(ContentDB.vo_line("no_such_line"), "")
+
+
+func test_voice_lines_follow_the_language_and_fall_back_to_arabic() -> void:
+	var before := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	assert_eq(ContentDB.vo_line("officer_window"), "Lower the window, please.")
+	TranslationServer.set_locale("ar")
+	assert_ne(ContentDB.vo_line("officer_window"), "Lower the window, please.")
+	TranslationServer.set_locale(before)
+
+
+## الرشوة والسخرية من رجل المرور ممنوعتان في التصميم: الحوار لا خيار فيه غير الامتثال.
+func test_the_stop_dialogue_offers_only_compliance() -> void:
+	assert_eq(LawHud.OFFICER_BUTTONS.size(), 6, "one polite answer per line, no alternatives")
+	for line_id: String in LawHud.OFFICER_BUTTONS:
+		assert_false(tr(LawHud.OFFICER_BUTTONS[line_id]).is_empty())
+
+
+func test_fines_shown_to_the_player_come_from_the_legal_records() -> void:
+	for rule: Dictionary in ContentDB.get_records("rules"):
+		assert_false(rule.has("fine_iqd"), "%s carries no amount of its own" % rule.id)
+		assert_false(rule.has("article"), "%s carries no article of its own" % rule.id)
+	assert_eq(LawHud.format_iqd(200000), "200,000")
+	assert_eq(LawHud.format_iqd(1000000), "1,000,000")
+	assert_eq(LawHud.format_iqd(950), "950")
+	assert_eq(LawHud.format_iqd(-50000), "-50,000")
+	var payment := ContentDB.find_record("law", "fine_payment_rule")
+	assert_string_contains(LawHud.payment_rule_text(), str(int(payment.early_payment_window_hours)))

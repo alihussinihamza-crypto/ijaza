@@ -35,6 +35,9 @@ var _belt_time := 0.0
 var _belt_reported := false
 var _parked_time := 0.0
 var _parking_judged := false
+## حيث أُمر اللاعب بالوقوف (رجل مرور أو حادث): الوقوف هناك معذور حتى يبتعد.
+var _excused_at := Vector2.ZERO
+var _excused := false
 var _last_moving_time := -INF
 var _last_right_signal := -INF
 var _inside_crossing: Dictionary = {}
@@ -281,6 +284,11 @@ func _check_seatbelt(o: DrivingObservation) -> void:
 # ---------------------------------------------------------------------------
 
 func _check_parking(o: DrivingObservation) -> void:
+	if o.stop_is_required and o.speed() < 0.5:
+		_excused_at = o.position
+		_excused = true
+	elif _excused and o.position.distance_to(_excused_at) > _p("illegal_parking", "excused_within_m", 3.0):
+		_excused = false
 	if not o.parked():
 		if _parked_time >= _p("moving_off_unsafely", "parked_s", 3.0) and o.speed() > 1.0:
 			_moved_off(o)
@@ -289,7 +297,10 @@ func _check_parking(o: DrivingObservation) -> void:
 			_parking_judged = false
 		return
 	_parked_time += o.delta
-	if _parking_judged or _parked_time < _p("illegal_parking", "after_s", 4.0) or o.stop_is_required:
+	if _excused:
+		# أوقفه رجل المرور أو حادث هنا: هذه الوقفة لا يُحكم عليها حتى بعد انصرافه، إلى أن يبتعد.
+		_parking_judged = true
+	if _parking_judged or _parked_time < _p("illegal_parking", "after_s", 4.0):
 		return
 	_parking_judged = true
 	if o.network == null:
@@ -458,6 +469,9 @@ func _has_cause_to_wait(o: DrivingObservation) -> bool:
 			return true
 		if lane.is_minor:
 			# الفرعي ينتظر خلوّ الرئيسي.
+			return true
+		if o.indicator != 0:
+			# ينتظر فجوة لينعطف وإشارته تعمل.
 			return true
 	var side := Vector2(-o.heading.y, o.heading.x)
 	for other: Dictionary in o.vehicles:

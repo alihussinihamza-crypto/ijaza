@@ -278,6 +278,19 @@ func test_parking_in_the_parking_strip_or_merely_waiting_is_fine() -> void:
 	assert_eq(_count("illegal_parking"), 0, "stopped by the traffic officer")
 
 
+func test_staying_where_the_officer_stopped_you_is_not_judged_after_he_leaves() -> void:
+	var lane := _lane(1, 1, "n", "in")
+	_hold(_on(lane, 1.0, 6.0), 1.0)
+	var ordered := _on(lane, 3.0)
+	ordered.stop_is_required = true
+	_park(ordered, 20.0)
+	_park(_on(lane, 3.0), 15.0)
+	assert_eq(_engine.detected, [] as Array[String], "the same stop, with the officer gone")
+	_hold(_on(lane, 5.0, 6.0), 2.0)
+	_park(_on(lane, 9.0), 6.0)
+	assert_eq(_count("illegal_parking"), 1, "driving on and parking in the lane again is a new stop")
+
+
 func test_parking_on_a_crossing_or_inside_a_junction_is_detected() -> void:
 	var crossing: Dictionary = _network.crossings[0]
 	var on_zebra := DrivingObservation.new()
@@ -495,6 +508,11 @@ func test_waiting_for_a_red_light_or_behind_traffic_is_not_congestion() -> void:
 	alone.vehicles = _queue_behind(alone, 1)
 	_hold(alone, 25.0)
 	assert_eq(_count("causing_congestion"), 0, "one car behind is not a queue")
+	var turning := _on(_lane(2, 1, "w", "in", 0), 8.0)
+	turning.indicator = 1
+	turning.vehicles = _queue_behind(turning, 3)
+	_hold(turning, 25.0)
+	assert_eq(_count("causing_congestion"), 0, "signalling and waiting for a gap to turn left")
 
 
 # --- ملاحظات المدرّب -----------------------------------------------------------

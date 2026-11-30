@@ -43,6 +43,26 @@ func before_each() -> void:
 
 func after_each() -> void:
 	get_tree().paused = false
+	_set_gut_layer_visible(true)
+
+
+## واجهة إطار الاختبارات تلتقط اللمس المحاكى، فتُخفى في اختبارات اللمس.
+func _set_gut_layer_visible(shown: bool) -> void:
+	var layer := get_tree().root.get_node_or_null("GutRunner/GutLayer") as CanvasLayer
+	if layer != null:
+		layer.visible = shown
+
+
+## لمسة إصبع حقيقية (ضغط ثم رفع) وسط عنصر، بإحداثيات النافذة كما يرسلها الهاتف.
+func _tap(control: Control) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventScreenTouch.new()
+		event.index = 0
+		event.position = get_viewport().get_final_transform() * (control.global_position + control.size * 0.5)
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await get_tree().process_frame
+		await get_tree().process_frame
 
 
 func after_all() -> void:
@@ -245,7 +265,25 @@ func test_a_sloppy_stop_earns_remarks() -> void:
 	assert_has(_law.stop.notes, "pull_over_in_lane")
 	assert_has(_law.stop.notes, "pull_over_no_handbrake")
 	assert_eq(_law.drive_notes.size(), 3)
-	assert_eq(_law.engine.detected.count("illegal_parking"), 0, "stopping for the officer is not a parking offence")
+	for i in 5:
+		_hud._on_dialog_button()
+	_hud._next_card()
+	_hud._on_dialog_button()
+	assert_false(_law.stop.is_active())
+	_session.car.controls.handbrake = true
+	await _drive(driver, 8.0)
+	assert_eq(_law.engine.detected, ["speeding"] as Array[String], "staying where the officer stopped you is not a parking offence")
+	assert_eq(_law.pending, [] as Array[String])
+
+
+func test_quitting_during_a_stop_does_not_cancel_the_fine() -> void:
+	await _speed_until_ordered()
+	_law.pending.append("no_seatbelt")
+	_session.request_exit()
+	var rules: Array = _endings[0].officer.map(func(card: Dictionary) -> String: return card.entry.rule)
+	assert_eq(rules, ["no_seatbelt", "speeding"], "what the officer saw is charged even if the player leaves")
+	assert_eq(_law.record.entries.size(), 2)
+	assert_eq(_law.record.fled, 0, "leaving the game is not fleeing")
 
 
 func test_not_stopping_for_the_officer_ends_the_drive_as_the_gravest_violation() -> void:
@@ -393,6 +431,34 @@ func test_leaving_the_scene_of_an_accident_ends_the_drive() -> void:
 	assert_eq(_hud._summary_fields["title"].text, "SUMMARY_TITLE_LEFT_ACCIDENT")
 
 
+# --- اللمس -----------------------------------------------------------------------
+
+func test_the_panels_answer_to_a_finger_even_while_the_game_is_paused() -> void:
+	_set_gut_layer_visible(false)
+	assert_eq(_hud.size, _hud.get_parent_control().size, "the layer covers the screen, so its panels sit where they are drawn")
+	_law.ring_phone()
+	await _frames(2)
+	await _tap(_hud._phone_buttons.get_child(1))
+	assert_eq(_law.phone, LawSession.Phone.IN_CALL, "the answer button")
+	_law._end_call()
+
+	_law.camera_notices.append("red_light")
+	_session.request_exit()
+	await get_tree().process_frame
+	assert_true(_hud._card.visible)
+	var gas := _session.hud._gas
+	await _tap(gas)
+	assert_eq(gas.value, 0.0, "the card covers the pedals")
+	await _tap(_hud._card_learn)
+	assert_true(_hud._card_lesson.visible, "'learn the correct behaviour' works while paused")
+	await _tap(_hud._card_next)
+	assert_false(_hud._card.visible)
+	assert_true(_hud._summary.visible)
+	var centre := _hud._summary.size * 0.5
+	var panel: Control = _hud._summary.get_child(0)
+	assert_almost_eq(panel.position.x + panel.size.x * 0.5, centre.x, 2.0, "the summary is centred on the screen")
+
+
 # --- بداية جديدة والخروج -----------------------------------------------------------
 
 func test_restart_begins_a_new_drive_with_the_same_record() -> void:
@@ -406,12 +472,14 @@ func test_restart_begins_a_new_drive_with_the_same_record() -> void:
 	assert_false(_law.ended)
 	assert_eq(_law.pending, [] as Array[String])
 	assert_eq(_law.camera_notices, [] as Array[String])
-	assert_eq(_law.record.entries.size(), 1, "the camera fine stays on the record")
+	assert_eq(_law.record.entries.size(), 2, "what was seen before the restart stays on the record")
 	assert_false(_hud._summary.visible)
 	assert_false(get_tree().paused)
 
 
 func test_leaving_at_once_skips_the_summary() -> void:
+	# في اللعبة تنتقل الواجهة إلى القائمة الرئيسية عند هذه الإشارة. هنا نكتفي برصدها.
+	_hud.summary_closed.disconnect(_session.hud._on_summary_closed)
 	watch_signals(_hud)
 	_session.request_exit()
 	assert_signal_emitted_with_parameters(_hud, "summary_closed", [LawSession.REASON_EXIT])

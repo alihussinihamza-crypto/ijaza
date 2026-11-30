@@ -9,6 +9,8 @@
 | Godot Engine 4.7.2 | https://godotengine.org | MIT. يحمل داخله مكتبات برخصها (منها Jolt Physics برخصة MIT، و FreeType و HarfBuzz و ICU). نص الرخص يجب أن يظهر في شاشة «حول اللعبة» قبل الإصدار | المحرك نفسه |
 | خط Cairo (متغيّر الوزن) | https://github.com/google/fonts/tree/main/ofl/cairo | SIL Open Font License 1.1. حقوق النشر: The Cairo Project Authors | `assets/fonts/Cairo-Variable.ttf`، ونص الرخصة في `assets/fonts/Cairo-OFL.txt` |
 
+كل ما عدا ذلك داخل التطبيق من صنع المشروع: المجسّمات (السيارات، المباني، الدورية، رجل المرور) تُبنى بالكود، والأصوات (المحرك، المنبّه، صفارة الدورية، رنين الهاتف) تُولَّد بالكود. لا ملف مأخوذ من مصدر خارجي.
+
 ## أدوات تطوير (لا تدخل التطبيق)
 
 | الأداة | المصدر | الرخصة | الملفات |
