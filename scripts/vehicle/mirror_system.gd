@@ -42,7 +42,8 @@ func setup(player_car: PlayerCar) -> void:
 		var camera := Camera3D.new()
 		camera.fov = FOVS[mirror]
 		camera.near = 0.3
-		camera.far = 220.0
+		# ما بعد 110 متراً لا يُميَّز في مرآة صغيرة، وقطع الخريطة الأبعد لا تُرسم لها.
+		camera.far = 110.0
 		viewport.add_child(camera)
 		_viewports[mirror] = viewport
 		_cameras[mirror] = camera

@@ -50,6 +50,7 @@ const BOUNDARY_THICKNESS := 0.28
 const HOUSE_WALL_HEIGHT := 1.9
 const SHOP_BARRIER_HEIGHT := 0.5
 const EDGE_TURN_GAP := 15.0
+const DETAIL_RANGE := 170.0
 
 var network := RoadNetwork.new()
 var traffic := TrafficSim.new()
@@ -136,6 +137,9 @@ func _flush_chunk(label: String) -> void:
 	if not _detail.is_empty():
 		var detail := _detail.build_instance("Detail_" + label)
 		detail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# التفاصيل الصغيرة لا تُرى من بعيد.
+		detail.visibility_range_end = DETAIL_RANGE
+		detail.visibility_range_end_margin = 10.0
 		add_child(detail)
 	_solid = MeshBuilder.new()
 	_detail = MeshBuilder.new()

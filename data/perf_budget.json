@@ -25,9 +25,9 @@
       "max_static_mem_mb": 200
     },
     "residential": {
-      "note": "Measured on the build machine at 1600x720 after the 0.3.4 pass (lofted car hulls, rims, street lamps), with 14 vehicles and 12 pedestrians and sun shadows on: 175 to 205 draw calls while driving (235 with the fine receipt open) and 137,000 to 153,000 primitives (the shadow pass draws the scene a second time). Not measured on a phone.",
+      "note": "From 0.3.5 the map is one mesh per tile (culled by camera and by the 60 m shadow range). Build machine, 1600x720, 14 vehicles and 12 pedestrians: 260 to 305 draw calls and 90,000 to 115,000 primitives while driving in daylight with shadows, 200 to 235 calls and 60,000 to 75,000 primitives at night, up to 340 calls and 143,000 primitives from the cockpit view. Three mirror passes each draw the tiles they see. Not measured on a phone.",
       "min_fps": 30,
-      "max_draw_calls": 260,
+      "max_draw_calls": 340,
       "max_primitives": 160000,
       "max_texture_mem_mb": 96,
       "max_static_mem_mb": 250

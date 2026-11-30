@@ -32,6 +32,7 @@ const WALK_SPEED := 1.25
 const STEP_RATE := 5.6
 const STEP_LIFT := 0.085
 const DOOR_OPEN := 1.15
+const NIGHT_TINT := Color(0.52, 0.58, 0.76)
 const LINGER_S := 5.0
 const RADIUS := 2.3
 ## أقرب ما يمرّ رجل المرور من جسم السيارة وهو يدور حولها.
@@ -64,6 +65,7 @@ var _door_open := 0.0
 var _block: CollisionShape3D
 var _photo_body: MeshInstance3D
 var _photo_legs: Array[MeshInstance3D] = []
+var _photo_material: StandardMaterial3D
 var _breath := 0.0
 
 
@@ -111,6 +113,9 @@ func _physics_process(delta: float) -> void:
 		_block.disabled = true
 		return
 	_blink += delta
+	if _photo_material != null:
+		# الصورة بلا إضاءة من المشهد: في الليل تُعتَّم بلون الليل، وإلا توهجت وسط الظلام.
+		_photo_material.albedo_color = Color.WHITE.lerp(NIGHT_TINT, law.session.atmosphere.night)
 	var phase := int(_blink * BLINK_HZ * 2.0) % 2
 	var lights_on := active or _leaving < _return_s
 	_update_door(stop, delta)
@@ -386,6 +391,7 @@ func _build_standee() -> void:
 	material.billboard_keep_scale = true
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_photo_material = material
 	var hip := (height - STANDEE_HIP_PIXEL) / STANDEE_PIXELS_PER_METRE
 	_photo_body = _photo_card("Standee", material, Rect2(0, 0, width, STANDEE_HIP_PIXEL), width, height, hip)
 	_photo_body.position = Vector3(0, hip, 0)
