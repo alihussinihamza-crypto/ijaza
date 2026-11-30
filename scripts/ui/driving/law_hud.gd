@@ -107,6 +107,7 @@ var _megaphone: Label
 var _dialog: PanelContainer
 var _dialog_text: Label
 var _dialog_button: HudButton
+var _portrait: TextureRect
 var _phone: PanelContainer
 var _phone_text: Label
 var _phone_buttons: Control
@@ -201,7 +202,20 @@ func _build_banner() -> void:
 func _build_dialog() -> void:
 	_dialog = _panel(Color(0.09, 0.1, 0.12, 0.94))
 	_dialog.mouse_filter = Control.MOUSE_FILTER_STOP
-	var box := _column(_dialog, 4)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	_dialog.add_child(row)
+	if PatrolView.has_photo() and ResourceLoader.exists(PatrolView.photo_dir + "portrait.png"):
+		# صورة رجل المرور بجانب كلامه.
+		_portrait = TextureRect.new()
+		_portrait.texture = load(PatrolView.photo_dir + "portrait.png")
+		_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_portrait.custom_minimum_size = Vector2(112, 156)
+		_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(_portrait)
+	var box := _column(row, 4)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_child(hud.text_label("SPEAKER_OFFICER", 18, UiTheme.TAXI_YELLOW, true))
 	_dialog_text = _value_label(24, UiTheme.LANE_WHITE)
 	box.add_child(_dialog_text)

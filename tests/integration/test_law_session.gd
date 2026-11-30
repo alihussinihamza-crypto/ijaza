@@ -555,6 +555,42 @@ func test_putting_the_car_back_on_track_is_never_read_as_a_violation() -> void:
 	assert_false(_law.ended)
 
 
+# --- صورة رجل المرور -----------------------------------------------------------------
+
+func test_the_officer_wears_the_reference_photo_when_it_is_installed() -> void:
+	var officer: Node3D = _law.patrol._officer
+	if not PatrolView.has_photo():
+		# المستودع العام لا يحمل القصاصات: هذه النسخة تبني الزيّ بالكود.
+		assert_null(officer.get_node_or_null("FacePhoto"))
+		assert_null(_hud._portrait)
+		return
+	var face := officer.get_node_or_null("FacePhoto") as MeshInstance3D
+	var chest := officer.get_node_or_null("ChestPhoto") as MeshInstance3D
+	assert_not_null(face, "the face from the photo is on the head")
+	assert_not_null(chest, "the jacket from the photo is on the chest")
+	assert_not_null((face.material_override as StandardMaterial3D).albedo_texture)
+	var box := chest.get_aabb()
+	assert_almost_eq(box.size.x / box.size.y, 564.0 / 950.0, 0.02, "the chest keeps the photo's proportions")
+	assert_not_null(_hud._portrait, "his portrait sits beside what he says")
+	assert_not_null(_hud._portrait.texture)
+
+
+func test_without_the_photo_the_officer_is_built_in_code() -> void:
+	var saved := PatrolView.photo_dir
+	PatrolView.photo_dir = "res://no_such_folder/"
+	_session.free()
+	await _frames(2)
+	var fresh: DrivingSession = load(SESSION_SCENE).instantiate()
+	add_child_autofree(fresh)
+	_session = fresh
+	PatrolView.photo_dir = saved
+	await _frames(5)
+	var officer: Node3D = fresh.law.patrol._officer
+	assert_null(officer.get_node_or_null("FacePhoto"))
+	assert_not_null(officer.get_node_or_null("Body"), "the uniform is modelled instead")
+	assert_null(fresh.hud._law._portrait)
+
+
 # --- اللمس -----------------------------------------------------------------------
 
 func test_the_panels_answer_to_a_finger_even_while_the_game_is_paused() -> void:

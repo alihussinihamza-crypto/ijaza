@@ -6,8 +6,19 @@ extends Node3D
 
 const BODY := Color("f3f4f1")
 const BAND := Color("1c3f73")
-const NAVY := Color("1b2740")
-const SKIN := Color("cda98c")
+## لون السترة والبشرة مأخوذان من الصورة المرجعية.
+const NAVY := Color("2a2f55")
+const SKIN := Color("c9a091")
+const HAIR := Color("1a1512")
+const HEAD_CENTRE := Vector3(0, 1.625, 0.005)
+const HEAD_RADII := Vector3(0.104, 0.135, 0.115)
+## مقاس اقتطاع الوجه والصدر بالمتر على المجسّم (1200 بكسل من الصورة الأصلية لكل متر).
+const FACE_WIDTH := 0.208
+const FACE_HEIGHT := 0.2
+const FACE_TOP := 1.722
+const TORSO_HALF_WIDTH := 0.235
+const TORSO_TOP := 1.456
+const TORSO_BOTTOM := 0.664
 const WHITE := Color("f5f5f2")
 const BLACK := Color("121316")
 const SILVER := Color("b9bec6")
@@ -25,12 +36,16 @@ const RADIUS := 2.3
 ## أقرب ما يمرّ رجل المرور من جسم السيارة وهو يدور حولها.
 const CLEARANCE := 0.9
 
+## مجلد قصاصات صورة رجل المرور. الاختبارات تغيّره لتجرّب المجسّم بلا صورة.
+static var photo_dir := "res://assets/characters/officer_photo/"
+
 var law: LawSession
 
 var _car := Node3D.new()
 var _officer := Node3D.new()
 var _legs: Array[Node3D] = []
 var _arm := Node3D.new()
+var _forearm := Node3D.new()
 var _lamps: Array[MeshInstance3D] = []
 var _gap := START_GAP
 var _blink := 0.0
@@ -197,8 +212,11 @@ func _move_officer(point: Vector3, facing: Vector3, walking: bool, delta: float)
 	_legs[1].rotation.x = -swing
 	if walking:
 		_salute = 0.0
-	_arm.rotation.x = -2.25 * _salute + (-swing * 0.6 if walking else 0.0)
-	_arm.rotation.z = -0.35 * _salute
+	# التحية: العضد يرتفع إلى الجانب والساعد ينثني حتى تبلغ اليد حافة القبعة.
+	_arm.rotation.x = -0.3 * _salute + (-swing * 0.6 if walking else 0.0)
+	_arm.rotation.z = -1.25 * _salute
+	_arm.position.x = lerpf(-0.29, -0.23, _salute)
+	_forearm.rotation.z = -2.6 * _salute
 	var yaw := atan2(facing.x, facing.z) if Vector2(facing.x, facing.z).length() > 0.01 else _officer.rotation.y
 	_officer.global_transform = Transform3D(Basis(Vector3.UP, yaw), point + Vector3(0, absf(sin(_stride)) * 0.03, 0))
 
@@ -226,58 +244,44 @@ func _build_car() -> void:
 	add_child(_car)
 
 
-## زيّ رجل المرور كما في الصورة التي زوّدها صاحب المشروع: بدلة كحلية بأربعة جيوب وأزرار فضية،
-## قميص أبيض وربطة سوداء، حزام بإبزيم فضي، كتّافتان، حبل مجدول أزرق وأبيض على الكتف الأيمن،
-## وقبعة بتاج كحلي وشريط أبيض وحافة سوداء. الوجه عام (ليس صورة شخص بعينه)، وبلا رتب ولا شعار رسمي.
+## رجل المرور كما في الصورة التي زوّدها صاحب المشروع. حين توجد قصاصات الصورة (assets/characters/officer_photo)
+## يحمل المجسّم وجهها على مقدمة رأسه وسترتها على صدره. وإن غابت (المستودع العام لا يحملها) يُبنى الزيّ
+## نفسه بالكود بوجه عام: بدلة كحلية بأربعة جيوب وأزرار فضية، قميص أبيض وربطة سوداء، حزام بإبزيم،
+## كتّافتان، حبل مجدول على الكتف الأيمن، وقبعة بتاج كحلي وشريط أبيض وحافة سوداء. بلا رتب ولا شعار رسمي.
 func _build_officer() -> void:
+	var photo := has_photo()
 	var builder := MeshBuilder.new()
 	var front := 0.136
 	# الجذع والسترة حتى أسفل الخصر.
 	builder.add_box(Transform3D(Basis(), Vector3(0, 1.14, 0)), Vector3(0.46, 0.64, 0.26), NAVY)
 	builder.add_box(Transform3D(Basis(), Vector3(0, 0.76, 0)), Vector3(0.48, 0.2, 0.275), NAVY)
-	# فتحة الياقة: قميص أبيض وربطة سوداء، وطيّتا الياقة.
-	builder.add_box(Transform3D(Basis(), Vector3(0, 1.36, front)), Vector3(0.12, 0.16, 0.012), WHITE)
-	builder.add_box(Transform3D(Basis(), Vector3(0, 1.33, front + 0.006)), Vector3(0.045, 0.2, 0.012), BLACK)
+	if not photo:
+		_add_modelled_front(builder, front)
 	for side: float in [1.0, -1.0]:
-		builder.add_box(Transform3D(Basis(Vector3.BACK, side * 0.5), Vector3(side * 0.085, 1.35, front + 0.004)),
-			Vector3(0.07, 0.2, 0.012), NAVY.lightened(0.08))
-		# أربعة جيوب بأغطيتها وأزرارها.
-		for row: Array in [[1.2, 0.14, 0.13], [0.82, 0.16, 0.15]]:
-			var pocket := Vector3(side * 0.125, row[0], front)
-			builder.add_box(Transform3D(Basis(), pocket), Vector3(row[1], row[2], 0.012), NAVY.lightened(0.05))
-			builder.add_box(Transform3D(Basis(), pocket + Vector3(0, float(row[2]) * 0.5 - 0.02, 0.006)),
-				Vector3(float(row[1]) + 0.01, 0.045, 0.012), NAVY.lightened(0.11))
-			builder.add_box(Transform3D(Basis(), pocket + Vector3(0, float(row[2]) * 0.5 - 0.035, 0.014)), Vector3(0.022, 0.022, 0.01), SILVER)
 		# كتّافة وزرّها.
 		builder.add_box(Transform3D(Basis(), Vector3(side * 0.19, 1.47, 0)), Vector3(0.12, 0.018, 0.09), NAVY.lightened(0.1))
 		builder.add_box(Transform3D(Basis(), Vector3(side * 0.15, 1.482, 0)), Vector3(0.02, 0.012, 0.02), SILVER)
-	for height: float in [1.2, 1.07, 0.77]:
-		builder.add_box(Transform3D(Basis(), Vector3(0, height, front + 0.006)), Vector3(0.024, 0.024, 0.012), SILVER)
-	# الحزام وإبزيمه.
-	builder.add_box(Transform3D(Basis(), Vector3(0, 0.93, 0)), Vector3(0.475, 0.07, 0.275), NAVY.darkened(0.25))
-	builder.add_box(Transform3D(Basis(), Vector3(0, 0.93, front + 0.008)), Vector3(0.06, 0.075, 0.012), SILVER)
-	builder.add_box(Transform3D(Basis(), Vector3(0, 0.93, front + 0.012)), Vector3(0.032, 0.045, 0.012), NAVY.darkened(0.25))
-	# الحبل المجدول: حلقات زرقاء وبيضاء من الكتف الأيمن إلى الجيب.
-	for link in 7:
-		var along := link / 6.0
-		var rope := Vector3(-0.235 + 0.11 * sin(along * PI), 1.44 - 0.42 * along, 0.09 + 0.05 * sin(along * PI))
-		builder.add_box(Transform3D(Basis(), rope), Vector3(0.03, 0.075, 0.03), CORD if link % 2 == 0 else WHITE)
+	# الحزام من الجانبين والخلف.
+	builder.add_box(Transform3D(Basis(), Vector3(0, 0.93, -0.004)), Vector3(0.475, 0.07, 0.268), NAVY.darkened(0.25))
 	# الذراع اليسرى ثابتة، واليمنى تتحرك للتحية.
 	builder.add_box(Transform3D(Basis(), Vector3(0.29, 1.14, 0)), Vector3(0.12, 0.6, 0.15), NAVY)
 	builder.add_box(Transform3D(Basis(), Vector3(0.29, 0.79, 0.01)), Vector3(0.09, 0.11, 0.11), SKIN)
-	# الرقبة والرأس والنظارة.
-	builder.add_box(Transform3D(Basis(), Vector3(0, 1.51, 0)), Vector3(0.12, 0.1, 0.12), SKIN)
-	builder.add_ellipsoid(Transform3D(Basis(), Vector3(0, 1.64, 0.005)), Vector3(0.105, 0.13, 0.115), SKIN, 8, 5)
-	builder.add_box(Transform3D(Basis(), Vector3(0, 1.655, 0.112)), Vector3(0.2, 0.035, 0.012), BLACK)
-	builder.add_box(Transform3D(Basis(), Vector3(0, 1.58, -0.03)), Vector3(0.2, 0.09, 0.17), BLACK.lightened(0.05))
-	# القبعة: شريط أبيض، فوقه تاج كحلي أعرض، وحافة سوداء لامعة وشريط فضي مجدول فوقها.
-	builder.add_cylinder(Transform3D(Basis(), Vector3(0, 1.755, 0)), 0.118, 0.055, 10, WHITE)
-	builder.add_cylinder(Transform3D(Basis(), Vector3(0, 1.82, 0)), 0.125, 0.075, 10, NAVY, 0.158)
-	builder.add_cylinder(Transform3D(Basis(), Vector3(0, 1.862, 0)), 0.158, 0.012, 10, NAVY.lightened(0.06))
+	# الرقبة والرأس، وشعر قصير داكن من الخلف والجانبين.
+	builder.add_box(Transform3D(Basis(), Vector3(0, 1.5, 0)), Vector3(0.12, 0.1, 0.12), SKIN)
+	builder.add_ellipsoid(Transform3D(Basis(), HEAD_CENTRE), HEAD_RADII, SKIN, 10, 6)
+	builder.add_ellipsoid(Transform3D(Basis(), HEAD_CENTRE + Vector3(0, 0.035, -0.022)), Vector3(0.108, 0.105, 0.112), HAIR, 10, 5)
+	if not photo:
+		builder.add_box(Transform3D(Basis(), Vector3(0, 1.655, 0.112)), Vector3(0.2, 0.035, 0.012), BLACK)
+	# القبعة: شريط أبيض، فوقه تاج كحلي أعرض، وحافة سوداء لامعة وشريط فضي مجدول فوقها، وشارة معدنية ملساء.
+	builder.add_cylinder(Transform3D(Basis(), Vector3(0, 1.755, 0)), 0.118, 0.055, 12, WHITE)
+	builder.add_cylinder(Transform3D(Basis(), Vector3(0, 1.82, 0)), 0.125, 0.075, 12, NAVY, 0.158)
+	builder.add_cylinder(Transform3D(Basis(), Vector3(0, 1.862, 0)), 0.158, 0.012, 12, NAVY.lightened(0.06))
 	builder.add_box(Transform3D(Basis(Vector3.RIGHT, 0.22), Vector3(0, 1.728, 0.14)), Vector3(0.21, 0.014, 0.11), BLACK)
 	builder.add_box(Transform3D(Basis(), Vector3(0, 1.745, 0.117)), Vector3(0.17, 0.022, 0.012), SILVER)
 	builder.add_box(Transform3D(Basis(), Vector3(0, 1.81, 0.133)), Vector3(0.045, 0.055, 0.012), SILVER)
 	_officer.add_child(builder.build_instance("Body"))
+	if photo:
+		_add_photo_front(front)
 	for side: float in [-1.0, 1.0]:
 		var leg := Node3D.new()
 		leg.position = Vector3(side * 0.11, 0.84, 0)
@@ -289,9 +293,103 @@ func _build_officer() -> void:
 		_legs.append(leg)
 	_arm.position = Vector3(-0.29, 1.42, 0)
 	var arm_builder := MeshBuilder.new()
-	arm_builder.add_box(Transform3D(Basis(), Vector3(0, -0.28, 0)), Vector3(0.12, 0.58, 0.15), NAVY)
-	arm_builder.add_box(Transform3D(Basis(), Vector3(0, -0.61, 0.01)), Vector3(0.09, 0.11, 0.11), SKIN)
-	_arm.add_child(arm_builder.build_instance("Arm"))
+	arm_builder.add_box(Transform3D(Basis(), Vector3(0, -0.15, 0)), Vector3(0.12, 0.32, 0.15), NAVY)
+	_arm.add_child(arm_builder.build_instance("UpperArm"))
+	_forearm.position = Vector3(0, -0.3, 0)
+	var forearm_builder := MeshBuilder.new()
+	forearm_builder.add_box(Transform3D(Basis(), Vector3(0, -0.15, 0)), Vector3(0.105, 0.31, 0.135), NAVY)
+	forearm_builder.add_box(Transform3D(Basis(), Vector3(0, -0.345, 0.01)), Vector3(0.09, 0.11, 0.11), SKIN)
+	_forearm.add_child(forearm_builder.build_instance("Forearm"))
+	_arm.add_child(_forearm)
 	_officer.add_child(_arm)
 	_officer.visible = false
 	add_child(_officer)
+
+
+## هل قصاصات صورة رجل المرور موجودة في هذه النسخة؟
+static func has_photo() -> bool:
+	return ResourceLoader.exists(photo_dir + "face.png") and ResourceLoader.exists(photo_dir + "torso.png")
+
+
+## مقدمة السترة مبنيةً بالكود: تُستعمل حين لا توجد الصورة.
+func _add_modelled_front(builder: MeshBuilder, front: float) -> void:
+	builder.add_box(Transform3D(Basis(), Vector3(0, 1.36, front)), Vector3(0.12, 0.16, 0.012), WHITE)
+	builder.add_box(Transform3D(Basis(), Vector3(0, 1.33, front + 0.006)), Vector3(0.045, 0.2, 0.012), BLACK)
+	for side: float in [1.0, -1.0]:
+		builder.add_box(Transform3D(Basis(Vector3.BACK, side * 0.5), Vector3(side * 0.085, 1.35, front + 0.004)),
+			Vector3(0.07, 0.2, 0.012), NAVY.lightened(0.08))
+		for row: Array in [[1.2, 0.14, 0.13], [0.82, 0.16, 0.15]]:
+			var pocket := Vector3(side * 0.125, row[0], front)
+			builder.add_box(Transform3D(Basis(), pocket), Vector3(row[1], row[2], 0.012), NAVY.lightened(0.05))
+			builder.add_box(Transform3D(Basis(), pocket + Vector3(0, float(row[2]) * 0.5 - 0.02, 0.006)),
+				Vector3(float(row[1]) + 0.01, 0.045, 0.012), NAVY.lightened(0.11))
+			builder.add_box(Transform3D(Basis(), pocket + Vector3(0, float(row[2]) * 0.5 - 0.035, 0.014)), Vector3(0.022, 0.022, 0.01), SILVER)
+	for height: float in [1.2, 1.07, 0.77]:
+		builder.add_box(Transform3D(Basis(), Vector3(0, height, front + 0.006)), Vector3(0.024, 0.024, 0.012), SILVER)
+	builder.add_box(Transform3D(Basis(), Vector3(0, 0.93, front + 0.008)), Vector3(0.06, 0.075, 0.012), SILVER)
+	builder.add_box(Transform3D(Basis(), Vector3(0, 0.93, front + 0.012)), Vector3(0.032, 0.045, 0.012), NAVY.darkened(0.25))
+	# الحبل المجدول: حلقات زرقاء وبيضاء من الكتف الأيمن إلى الجيب.
+	for link in 7:
+		var along := link / 6.0
+		var rope := Vector3(-0.235 + 0.11 * sin(along * PI), 1.44 - 0.42 * along, 0.09 + 0.05 * sin(along * PI))
+		builder.add_box(Transform3D(Basis(), rope), Vector3(0.03, 0.075, 0.03), CORD if link % 2 == 0 else WHITE)
+
+
+## وجه الصورة على مقدمة الرأس (إسقاط مستوٍ على سطح منحنٍ)، وصدر السترة على مقدمة الجذع.
+func _add_photo_front(front: float) -> void:
+	# الجذع: لوح مسطح أمام السترة. يسار الصورة هو يمين الرجل (-X).
+	var chest := SurfaceTool.new()
+	chest.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var corners := [
+		[Vector3(-TORSO_HALF_WIDTH, TORSO_TOP, front + 0.004), Vector2(0, 0)],
+		[Vector3(TORSO_HALF_WIDTH, TORSO_TOP, front + 0.004), Vector2(1, 0)],
+		[Vector3(TORSO_HALF_WIDTH, TORSO_BOTTOM, front + 0.004), Vector2(1, 1)],
+		[Vector3(-TORSO_HALF_WIDTH, TORSO_BOTTOM, front + 0.004), Vector2(0, 1)],
+	]
+	for index: int in [0, 1, 2, 0, 2, 3]:
+		chest.set_normal(Vector3(0, 0, 1))
+		chest.set_uv(corners[index][1])
+		chest.add_vertex(corners[index][0])
+	_officer.add_child(_photo_instance("ChestPhoto", chest.commit(), "torso.png", false))
+
+	# الوجه: رقعة منحنية تغطي مقدمة الرأس من الأذن إلى الأذن ومن الذقن إلى حافة القبعة.
+	var face := SurfaceTool.new()
+	face.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var columns := 10
+	var rows := 8
+	var radii := HEAD_RADII * 1.025
+	var grid: Array = []
+	for row in rows + 1:
+		var elevation := lerpf(deg_to_rad(-72.0), deg_to_rad(52.0), float(row) / rows)
+		var line: Array = []
+		for column in columns + 1:
+			var around := lerpf(deg_to_rad(-88.0), deg_to_rad(88.0), float(column) / columns)
+			var point := HEAD_CENTRE + Vector3(sin(around) * cos(elevation), sin(elevation), cos(around) * cos(elevation)) * radii
+			var uv := Vector2(0.5 + point.x / FACE_WIDTH, (FACE_TOP - point.y) / FACE_HEIGHT)
+			line.append([point, uv, ((point - HEAD_CENTRE) / radii).normalized()])
+		grid.append(line)
+	for row in rows:
+		for column in columns:
+			for pick: Array in [[0, 0], [1, 1], [1, 0], [0, 0], [0, 1], [1, 1]]:
+				var vertex: Array = grid[row + int(pick[0])][column + int(pick[1])]
+				face.set_normal(vertex[2])
+				face.set_uv(vertex[1])
+				face.add_vertex(vertex[0])
+	_officer.add_child(_photo_instance("FacePhoto", face.commit(), "face.png", true))
+
+
+func _photo_instance(node_name: String, mesh: ArrayMesh, file: String, cut_out: bool) -> MeshInstance3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_texture = load(photo_dir + file)
+	material.roughness = 0.9
+	material.metallic_specular = 0.15
+	material.texture_repeat = false
+	if cut_out:
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		material.alpha_scissor_threshold = 0.5
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	instance.mesh = mesh
+	instance.material_override = material
+	return instance
