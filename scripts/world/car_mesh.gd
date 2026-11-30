@@ -89,9 +89,9 @@ static func build(body: MeshBuilder, cabin: MeshBuilder, pose: Transform3D, size
 	_add_ends(body, pose, stations, width)
 	_add_sides(body, pose, size, belt, shape, options, style)
 	_add_cabin(cabin, pose, size, color, belt, shape, style)
-	# المرآتان الجانبيتان.
+	# المرآتان الجانبيتان مع المقصورة: تُخفيان معها في منظور الداخل (مرايا الواجهة تقوم مقامهما).
 	for side: float in [1.0, -1.0]:
-		body.add_box(pose * Transform3D(Basis(), Vector3(side * (width * 0.5 + 0.07), belt + 0.07, front_base * length - 0.14)),
+		cabin.add_box(pose * Transform3D(Basis(), Vector3(side * (width * 0.5 + 0.07), belt + 0.07, front_base * length - 0.14)),
 			Vector3(0.16, 0.11, 0.07), color)
 	if options.get("wheels", true):
 		_add_wheels(body, pose, size, options)
@@ -207,7 +207,8 @@ static func _add_cabin(cabin: MeshBuilder, pose: Transform3D, size: Vector3, col
 static func _add_wheels(body: MeshBuilder, pose: Transform3D, size: Vector3, options: Dictionary) -> void:
 	var radius := float(options.get("wheel_radius", 0.31))
 	var axle := float(options.get("wheelbase", size.z * 0.6)) * 0.5
-	var half_track := float(options.get("track", size.x - 0.24)) * 0.5
+	# الوجه الخارجي للإطار يبرز قليلاً عن جانب الهيكل، وإلا غطّاه.
+	var half_track := size.x * 0.5 - 0.085
 	var sideways := Basis(Vector3.FORWARD, PI * 0.5)
 	for side: float in [1.0, -1.0]:
 		for end: float in [1.0, -1.0]:
@@ -216,5 +217,5 @@ static func _add_wheels(body: MeshBuilder, pose: Transform3D, size: Vector3, opt
 			var cap := PackedVector3Array()
 			for step in 8:
 				var angle := TAU * step / 8.0
-				cap.append(hub + Vector3(side * 0.112, sin(angle) * radius * 0.62, cos(angle) * radius * 0.62))
+				cap.append(hub + Vector3(side * 0.11, sin(angle) * radius * 0.6, cos(angle) * radius * 0.6))
 			body.add_face(pose, cap, RIM, hub)

@@ -28,6 +28,8 @@ var suspensions := 0
 ## المخالفات الجسيمة منذ آخر استعادة للإجازة.
 var serious_since_lift := 0
 var note_counts: Dictionary = {}
+## عدد كل ما حُرِّر من وصولات: منه رقم الوصل.
+var receipts := 0
 
 var _serious_tier := ""
 var _suspend_after := 3
@@ -42,7 +44,10 @@ func _init(enforcement: Dictionary = {}) -> void:
 ## يسجّل مخالفة ويخصم غرامتها. rule من rules.json و violation من violations.json أو law.json.
 func add_violation(rule: Dictionary, violation: Dictionary, source: String, map: String, date: String) -> Dictionary:
 	var fine := int(violation.get("fine_iqd", 0)) if violation.get("fine_iqd") != null else 0
+	receipts += 1
 	var entry := {
+		"serial": receipts,
+		"time": Time.get_time_string_from_system().left(5),
 		"rule": str(rule.get("id", "")),
 		"violation": str(violation.get("id", "")),
 		"fine_iqd": fine,
@@ -111,6 +116,7 @@ func to_dict() -> Dictionary:
 		"drive_seconds": drive_seconds, "distance_m": distance_m, "clean_points": clean_points,
 		"stops": stops, "impounds": impounds, "fled": fled, "suspended": suspended,
 		"suspensions": suspensions, "serious_since_lift": serious_since_lift, "note_counts": note_counts,
+		"receipts": receipts,
 	}
 
 
@@ -119,6 +125,8 @@ func load_dict(data: Dictionary) -> void:
 	entries = (data.get("entries", []) as Array).duplicate(true)
 	for entry: Dictionary in entries:
 		entry["fine_iqd"] = int(entry.get("fine_iqd", 0))
+		entry["serial"] = int(entry.get("serial", 0))
+	receipts = int(data.get("receipts", entries.size()))
 	accidents = int(data.get("accidents", 0))
 	drive_seconds = float(data.get("drive_seconds", 0.0))
 	distance_m = float(data.get("distance_m", 0.0))

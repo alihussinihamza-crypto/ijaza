@@ -191,3 +191,15 @@ YARD_LICENCE_GOAL,لاستعادة الإجازة: اركن داخل أي موق
 SUSPENDED_TITLE,إجازتك مسحوبة مؤقتاً,Your licence is suspended
 SUSPENDED_GO_YARD,إلى ساحة التدريب,Go to the training yard
 SETTING_SHADOWS,الظلال,Shadows
+RECEIPT_TITLE,وصل مخالفة مرورية,Traffic violation receipt
+RECEIPT_SUBTITLE,نسخة تعليمية داخل لعبة «إجازة» — ليست وثيقة رسمية,Training copy inside the Ijaza game — not an official document
+RECEIPT_NUMBER,رقم الوصل,Receipt no.
+RECEIPT_DATE,التاريخ,Date
+RECEIPT_TIME,الوقت,Time
+RECEIPT_PLACE,المكان,Place
+RECEIPT_ISSUED_BY,حرّرها,Issued by
+RECEIPT_SHEET,الوصل,Sheet
+RECEIPT_VIOLATION,نوع المخالفة,Violation
+RECEIPT_AMOUNT,مبلغ الغرامة,Fine
+RECEIPT_CURRENCY,دينار عراقي,Iraqi dinars
+RECEIPT_STAMP,إجازة,Ijaza

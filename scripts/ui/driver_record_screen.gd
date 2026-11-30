@@ -96,7 +96,7 @@ func open() -> void:
 	for item: Dictionary in weak:
 		var source := _find(rules.get("records" if item.kind == "rule" else "notes", []), item.id)
 		var text := ContentDB.localized(source.get("correct", source.get("text", "")))
-		_box.add_child(_row(text, tr("RECORD_WEAK_HINT") % [int(item.count), int(source.get("unit", 0))]))
+		_box.add_child(_row(text, tr("RECORD_WEAK_HINT") % [int(item.count), int(source.get("unit", 0))], false))
 
 	_box.add_child(_label("RECORD_LAST", UiTheme.SIZE_SMALL, UiTheme.TAXI_YELLOW, true))
 	if record.entries.is_empty():
@@ -126,7 +126,7 @@ func _stat(grid: GridContainer, key: String, value: String) -> void:
 
 
 ## صف: نص عربي يلتفّ، وبجانبه قيمة رقمية في عنصر مستقل.
-func _row(text: String, value: String) -> Control:
+func _row(text: String, value: String, numeric: bool = true) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	var label := _label(text, UiTheme.SIZE_SMALL, UiTheme.LANE_WHITE)
@@ -136,6 +136,10 @@ func _row(text: String, value: String) -> Control:
 	label.add_theme_constant_override("line_spacing", -8)
 	row.add_child(label)
 	var number := _number(value, UiTheme.SIZE_SMALL)
+	if not numeric:
+		# جملة عربية فيها أرقام: تبقى باتجاه اللغة.
+		number.layout_direction = Control.LAYOUT_DIRECTION_INHERITED
+		number.text_direction = Control.TEXT_DIRECTION_AUTO
 	number.add_theme_color_override("font_color", UiTheme.TEXT_MUTED)
 	number.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(number)

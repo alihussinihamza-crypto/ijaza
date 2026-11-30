@@ -7,7 +7,7 @@ extends Node3D
 const BODY := Color("f3f4f1")
 const BAND := Color("1c3f73")
 const NAVY := Color("1b2740")
-const SKIN := Color("d9a679")
+const SKIN := Color("cda98c")
 const WHITE := Color("f5f5f2")
 const BLACK := Color("121316")
 const SILVER := Color("b9bec6")
@@ -226,35 +226,71 @@ func _build_car() -> void:
 	add_child(_car)
 
 
-## زي مستوحى من زي شرطة المرور: بدلة كحلية، قميص أبيض وربطة سوداء، حزام، قبعة بشريط أبيض،
-## وحبل مجدول على الكتف الأيمن. بلا رتب ولا شارات رسمية.
+## زيّ رجل المرور كما في الصورة التي زوّدها صاحب المشروع: بدلة كحلية بأربعة جيوب وأزرار فضية،
+## قميص أبيض وربطة سوداء، حزام بإبزيم فضي، كتّافتان، حبل مجدول أزرق وأبيض على الكتف الأيمن،
+## وقبعة بتاج كحلي وشريط أبيض وحافة سوداء. الوجه عام (ليس صورة شخص بعينه)، وبلا رتب ولا شعار رسمي.
 func _build_officer() -> void:
 	var builder := MeshBuilder.new()
-	builder.add_box(Transform3D(Basis(), Vector3(0, 1.12, 0)), Vector3(0.46, 0.62, 0.26), NAVY)
-	builder.add_box(Transform3D(Basis(), Vector3(0, 1.3, 0.132)), Vector3(0.13, 0.22, 0.01), WHITE)
-	builder.add_box(Transform3D(Basis(), Vector3(0, 1.28, 0.139)), Vector3(0.04, 0.2, 0.01), BLACK)
-	builder.add_box(Transform3D(Basis(), Vector3(0, 0.84, 0)), Vector3(0.47, 0.06, 0.27), BLACK)
-	builder.add_box(Transform3D(Basis(), Vector3(0, 0.84, 0.137)), Vector3(0.07, 0.05, 0.01), SILVER)
-	builder.add_box(Transform3D(Basis(), Vector3(0, 1.58, 0)), Vector3(0.22, 0.26, 0.22), SKIN)
-	builder.add_box(Transform3D(Basis(), Vector3(0, 1.72, 0)), Vector3(0.262, 0.04, 0.262), WHITE)
-	builder.add_box(Transform3D(Basis(), Vector3(0, 1.79, 0)), Vector3(0.27, 0.1, 0.27), NAVY)
-	builder.add_box(Transform3D(Basis(), Vector3(0, 1.705, 0.17)), Vector3(0.24, 0.02, 0.1), BLACK)
-	builder.add_box(Transform3D(Basis(), Vector3(-0.2, 1.3, 0.1)), Vector3(0.04, 0.22, 0.06), CORD)
-	builder.add_box(Transform3D(Basis(), Vector3(0.29, 1.1, 0)), Vector3(0.12, 0.6, 0.16), NAVY)
+	var front := 0.136
+	# الجذع والسترة حتى أسفل الخصر.
+	builder.add_box(Transform3D(Basis(), Vector3(0, 1.14, 0)), Vector3(0.46, 0.64, 0.26), NAVY)
+	builder.add_box(Transform3D(Basis(), Vector3(0, 0.76, 0)), Vector3(0.48, 0.2, 0.275), NAVY)
+	# فتحة الياقة: قميص أبيض وربطة سوداء، وطيّتا الياقة.
+	builder.add_box(Transform3D(Basis(), Vector3(0, 1.36, front)), Vector3(0.12, 0.16, 0.012), WHITE)
+	builder.add_box(Transform3D(Basis(), Vector3(0, 1.33, front + 0.006)), Vector3(0.045, 0.2, 0.012), BLACK)
+	for side: float in [1.0, -1.0]:
+		builder.add_box(Transform3D(Basis(Vector3.BACK, side * 0.5), Vector3(side * 0.085, 1.35, front + 0.004)),
+			Vector3(0.07, 0.2, 0.012), NAVY.lightened(0.08))
+		# أربعة جيوب بأغطيتها وأزرارها.
+		for row: Array in [[1.2, 0.14, 0.13], [0.82, 0.16, 0.15]]:
+			var pocket := Vector3(side * 0.125, row[0], front)
+			builder.add_box(Transform3D(Basis(), pocket), Vector3(row[1], row[2], 0.012), NAVY.lightened(0.05))
+			builder.add_box(Transform3D(Basis(), pocket + Vector3(0, float(row[2]) * 0.5 - 0.02, 0.006)),
+				Vector3(float(row[1]) + 0.01, 0.045, 0.012), NAVY.lightened(0.11))
+			builder.add_box(Transform3D(Basis(), pocket + Vector3(0, float(row[2]) * 0.5 - 0.035, 0.014)), Vector3(0.022, 0.022, 0.01), SILVER)
+		# كتّافة وزرّها.
+		builder.add_box(Transform3D(Basis(), Vector3(side * 0.19, 1.47, 0)), Vector3(0.12, 0.018, 0.09), NAVY.lightened(0.1))
+		builder.add_box(Transform3D(Basis(), Vector3(side * 0.15, 1.482, 0)), Vector3(0.02, 0.012, 0.02), SILVER)
+	for height: float in [1.2, 1.07, 0.77]:
+		builder.add_box(Transform3D(Basis(), Vector3(0, height, front + 0.006)), Vector3(0.024, 0.024, 0.012), SILVER)
+	# الحزام وإبزيمه.
+	builder.add_box(Transform3D(Basis(), Vector3(0, 0.93, 0)), Vector3(0.475, 0.07, 0.275), NAVY.darkened(0.25))
+	builder.add_box(Transform3D(Basis(), Vector3(0, 0.93, front + 0.008)), Vector3(0.06, 0.075, 0.012), SILVER)
+	builder.add_box(Transform3D(Basis(), Vector3(0, 0.93, front + 0.012)), Vector3(0.032, 0.045, 0.012), NAVY.darkened(0.25))
+	# الحبل المجدول: حلقات زرقاء وبيضاء من الكتف الأيمن إلى الجيب.
+	for link in 7:
+		var along := link / 6.0
+		var rope := Vector3(-0.235 + 0.11 * sin(along * PI), 1.44 - 0.42 * along, 0.09 + 0.05 * sin(along * PI))
+		builder.add_box(Transform3D(Basis(), rope), Vector3(0.03, 0.075, 0.03), CORD if link % 2 == 0 else WHITE)
+	# الذراع اليسرى ثابتة، واليمنى تتحرك للتحية.
+	builder.add_box(Transform3D(Basis(), Vector3(0.29, 1.14, 0)), Vector3(0.12, 0.6, 0.15), NAVY)
+	builder.add_box(Transform3D(Basis(), Vector3(0.29, 0.79, 0.01)), Vector3(0.09, 0.11, 0.11), SKIN)
+	# الرقبة والرأس والنظارة.
+	builder.add_box(Transform3D(Basis(), Vector3(0, 1.51, 0)), Vector3(0.12, 0.1, 0.12), SKIN)
+	builder.add_ellipsoid(Transform3D(Basis(), Vector3(0, 1.64, 0.005)), Vector3(0.105, 0.13, 0.115), SKIN, 8, 5)
+	builder.add_box(Transform3D(Basis(), Vector3(0, 1.655, 0.112)), Vector3(0.2, 0.035, 0.012), BLACK)
+	builder.add_box(Transform3D(Basis(), Vector3(0, 1.58, -0.03)), Vector3(0.2, 0.09, 0.17), BLACK.lightened(0.05))
+	# القبعة: شريط أبيض، فوقه تاج كحلي أعرض، وحافة سوداء لامعة وشريط فضي مجدول فوقها.
+	builder.add_cylinder(Transform3D(Basis(), Vector3(0, 1.755, 0)), 0.118, 0.055, 10, WHITE)
+	builder.add_cylinder(Transform3D(Basis(), Vector3(0, 1.82, 0)), 0.125, 0.075, 10, NAVY, 0.158)
+	builder.add_cylinder(Transform3D(Basis(), Vector3(0, 1.862, 0)), 0.158, 0.012, 10, NAVY.lightened(0.06))
+	builder.add_box(Transform3D(Basis(Vector3.RIGHT, 0.22), Vector3(0, 1.728, 0.14)), Vector3(0.21, 0.014, 0.11), BLACK)
+	builder.add_box(Transform3D(Basis(), Vector3(0, 1.745, 0.117)), Vector3(0.17, 0.022, 0.012), SILVER)
+	builder.add_box(Transform3D(Basis(), Vector3(0, 1.81, 0.133)), Vector3(0.045, 0.055, 0.012), SILVER)
 	_officer.add_child(builder.build_instance("Body"))
 	for side: float in [-1.0, 1.0]:
 		var leg := Node3D.new()
-		leg.position = Vector3(side * 0.11, 0.82, 0)
+		leg.position = Vector3(side * 0.11, 0.84, 0)
 		var leg_builder := MeshBuilder.new()
-		leg_builder.add_box(Transform3D(Basis(), Vector3(0, -0.38, 0)), Vector3(0.17, 0.76, 0.2), NAVY)
-		leg_builder.add_box(Transform3D(Basis(), Vector3(0, -0.79, 0.03)), Vector3(0.17, 0.07, 0.27), BLACK)
+		leg_builder.add_box(Transform3D(Basis(), Vector3(0, -0.4, 0)), Vector3(0.18, 0.8, 0.21), NAVY)
+		leg_builder.add_box(Transform3D(Basis(), Vector3(0, -0.8, 0.035)), Vector3(0.17, 0.08, 0.28), BLACK)
 		leg.add_child(leg_builder.build_instance("Leg"))
 		_officer.add_child(leg)
 		_legs.append(leg)
-	_arm.position = Vector3(-0.29, 1.4, 0)
+	_arm.position = Vector3(-0.29, 1.42, 0)
 	var arm_builder := MeshBuilder.new()
-	arm_builder.add_box(Transform3D(Basis(), Vector3(0, -0.28, 0)), Vector3(0.12, 0.56, 0.16), NAVY)
-	arm_builder.add_box(Transform3D(Basis(), Vector3(0, -0.6, 0)), Vector3(0.1, 0.1, 0.12), SKIN)
+	arm_builder.add_box(Transform3D(Basis(), Vector3(0, -0.28, 0)), Vector3(0.12, 0.58, 0.15), NAVY)
+	arm_builder.add_box(Transform3D(Basis(), Vector3(0, -0.61, 0.01)), Vector3(0.09, 0.11, 0.11), SKIN)
 	_arm.add_child(arm_builder.build_instance("Arm"))
 	_officer.add_child(_arm)
 	_officer.visible = false

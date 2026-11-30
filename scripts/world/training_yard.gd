@@ -3,7 +3,7 @@ extends DrivingWorld
 ## ساحة التدريب: تُبنى كلها من data/maps/training_yard.json بمجسّمات بسيطة.
 ## الأرض والجدران والخطوط والمنحدر والسيارات الواقفة تُدمج في شبكتين، فتكلّف نداءَي رسم فقط.
 
-const ASPHALT := Color("3a3d42", MeshBuilder.KIND_ASPHALT)
+const ASPHALT := Color("595c62", MeshBuilder.KIND_ASPHALT)
 const WALL := Color("b9c2cc")
 const WALL_BASE := Color("5d87b5")
 const RAMP := Color("8d9096")

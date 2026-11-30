@@ -17,19 +17,19 @@
       "max_static_mem_mb": 120
     },
     "training_yard": {
-      "note": "Measured on the build machine in Phase 1: about 200 draw calls while driving, of which about 180 are the 2D driving HUD and about 20 are the 3D scene with one mirror pass. 17,000 primitives.",
+      "note": "Measured on the build machine in Phase 1: about 200 draw calls while driving, of which about 180 are the 2D driving HUD and about 20 are the 3D scene with one mirror pass. 17,000 primitives. After the 0.3.1 visual pass: 160 draw calls and 28,000 primitives with sun shadows on.",
       "min_fps": 30,
       "max_draw_calls": 240,
-      "max_primitives": 30000,
-      "max_texture_mem_mb": 48,
+      "max_primitives": 45000,
+      "max_texture_mem_mb": 80,
       "max_static_mem_mb": 200
     },
     "residential": {
-      "note": "Measured on the build machine in Phase 2: 125 to 160 draw calls while driving with 14 vehicles and 12 pedestrians, of which about 20 are the 3D scene. 40,000 primitives.",
+      "note": "Measured on the build machine at 1600x720 after the 0.3.1 visual pass, with 14 vehicles and 12 pedestrians: 175 to 225 draw calls while driving (240 with the fine receipt open) and 95,000 to 105,000 primitives with sun shadows on (the shadow pass draws the scene a second time). With shadows off: about 55,000 primitives.",
       "min_fps": 30,
-      "max_draw_calls": 220,
-      "max_primitives": 60000,
-      "max_texture_mem_mb": 64,
+      "max_draw_calls": 260,
+      "max_primitives": 120000,
+      "max_texture_mem_mb": 96,
       "max_static_mem_mb": 250
     },
     "downtown": {

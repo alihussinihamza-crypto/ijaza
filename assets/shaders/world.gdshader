@@ -97,7 +97,7 @@ void fragment() {
 		// دهان الطريق: يبهت ويتآكل.
 		float wear = texture(noise_tex, world_pos.xz * 0.37).r;
 		float fine = texture(noise_tex, world_pos.xz * 2.1).r;
-		vec3 asphalt = vec3(0.045, 0.048, 0.055);
+		vec3 asphalt = vec3(0.1, 0.105, 0.115);
 		base = mix(asphalt, base * 0.86, smoothstep(0.22, 0.5, wear * 0.75 + fine * 0.45));
 		rough = 0.7;
 	}

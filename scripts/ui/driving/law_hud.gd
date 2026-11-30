@@ -22,6 +22,77 @@ const SOURCE_KEYS := {
 	DriverRecord.SOURCE_CAMERA: "FINE_SOURCE_CAMERA",
 	DriverRecord.SOURCE_ACCIDENT: "FINE_SOURCE_ACCIDENT",
 }
+const PAPER := Color("f7f2e4")
+const PAPER_EDGE := Color("cfc5aa")
+const INK := Color("1b2230")
+const INK_MUTED := Color("5a6373")
+const RECEIPT_NAVY := Color("11295a")
+const RECEIPT_RED := Color("a3211b")
+
+
+## خط القطع المتقطع في ذيل الوصل.
+class Perforation:
+	extends Control
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(0, 12)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var x := 0.0
+		while x < size.x:
+			draw_line(Vector2(x, 6), Vector2(minf(x + 9.0, size.x), 6), Color("9d9480"), 2.0)
+			x += 16.0
+
+
+## شريط مرمَّز للزينة: خطوطه تُشتق من رقم الوصل، ولا يحمل بيانات.
+class Barcode:
+	extends Control
+	var seed_value := 1:
+		set(value):
+			seed_value = value
+			queue_redraw()
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(150, 54)
+		layout_direction = Control.LAYOUT_DIRECTION_LTR
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var random := RandomNumberGenerator.new()
+		random.seed = seed_value * 7919 + 17
+		var x := 0.0
+		while x < size.x - 4.0:
+			var width := float(random.randi_range(1, 4))
+			draw_rect(Rect2(x, 4, width, size.y - 8), Color("1b2230"))
+			x += width + float(random.randi_range(1, 3))
+
+
+## ختم اللعبة: دائرتان وكلمة «إجازة». ليس ختماً رسمياً ولا يشبه واحداً.
+class Stamp:
+	extends Control
+	const INK := Color(0.64, 0.13, 0.11, 0.82)
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(96, 96)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rotation = -0.16
+
+	func _ready() -> void:
+		for child in get_children():
+			(child as Control).set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			if child is Label:
+				(child as Label).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+
+	func _draw() -> void:
+		var centre := size * 0.5
+		draw_arc(centre, 44.0, 0.0, TAU, 40, INK, 3.0, true)
+		draw_arc(centre, 37.0, 0.0, TAU, 40, INK, 1.5, true)
+		for i in 5:
+			var angle := -PI * 0.5 + TAU * i / 5.0
+			draw_circle(centre + Vector2(cos(angle), sin(angle)) * 40.5, 1.8, INK)
+
+
 const ACCIDENT_KEYS := {
 	"stopped": "ACCIDENT_STEP_STOP", "hazards": "ACCIDENT_STEP_HAZARDS",
 	"triangle": "ACCIDENT_STEP_TRIANGLE", "help": "ACCIDENT_STEP_HELP",
@@ -53,6 +124,7 @@ var _card_next: HudButton
 var _card_queue: Array = []
 var _card_index := 0
 var _card_done := Callable()
+var _barcode: Barcode
 var _summary: Control
 var _summary_fields: Dictionary = {}
 var _summary_restart: HudButton
@@ -273,52 +345,181 @@ func _on_accident_button(step_id: String) -> void:
 
 func _build_card() -> void:
 	_card = hud.overlay(self)
-	var panel := _center_panel(_card, 780.0)
-	var box := _column(panel, 2)
+	var column := VBoxContainer.new()
+	column.layout_direction = Control.LAYOUT_DIRECTION_APPLICATION_LOCALE
+	column.add_theme_constant_override("separation", 10)
+	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	column.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_card.add_child(column)
+
+	# الوصل ورقة فاتحة بحبر داكن، ككل وصل مطبوع. شعاره وختمه من تصميم اللعبة، وعليه أنه نسخة تعليمية.
+	var paper := PanelContainer.new()
+	paper.custom_minimum_size = Vector2(860, 0)
+	var sheet := StyleBoxFlat.new()
+	sheet.bg_color = PAPER
+	sheet.border_color = PAPER_EDGE
+	sheet.set_border_width_all(2)
+	sheet.set_corner_radius_all(6)
+	sheet.shadow_color = Color(0, 0, 0, 0.45)
+	sheet.shadow_size = 14
+	paper.add_theme_stylebox_override("panel", sheet)
+	column.add_child(paper)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 0)
+	paper.add_child(box)
+
+	var band := PanelContainer.new()
+	var band_style := StyleBoxFlat.new()
+	band_style.bg_color = RECEIPT_NAVY
+	band_style.corner_radius_top_left = 4
+	band_style.corner_radius_top_right = 4
+	band_style.content_margin_left = 18
+	band_style.content_margin_right = 18
+	band_style.content_margin_top = 4
+	band_style.content_margin_bottom = 6
+	band.add_theme_stylebox_override("panel", band_style)
+	box.add_child(band)
 	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 12)
-	box.add_child(header)
-	var heading := hud.text_label("FINE_TITLE", 28, UiTheme.WARNING_RED, true)
-	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(heading)
-	_card_fields["source"] = hud.text_label("", 18, UiTheme.TEXT_MUTED, true)
-	header.add_child(_card_fields["source"])
-	_card_fields["count"] = _number_label(18, UiTheme.TEXT_MUTED)
-	header.add_child(_card_fields["count"])
-	_card_fields["title"] = _value_label(24, UiTheme.TAXI_YELLOW, true)
-	box.add_child(_card_fields["title"])
+	header.add_theme_constant_override("separation", 16)
+	band.add_child(header)
+	var titles := VBoxContainer.new()
+	titles.add_theme_constant_override("separation", -12)
+	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(titles)
+	titles.add_child(hud.text_label("RECEIPT_TITLE", 28, UiTheme.LANE_WHITE, true))
+	titles.add_child(hud.text_label("RECEIPT_SUBTITLE", 15, Color("c9d4e6")))
+	var number := VBoxContainer.new()
+	number.add_theme_constant_override("separation", -10)
+	number.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header.add_child(number)
+	number.add_child(_aligned(hud.text_label("RECEIPT_NUMBER", 14, Color("c9d4e6")), HORIZONTAL_ALIGNMENT_CENTER))
+	_card_fields["serial"] = _number_label(22, UiTheme.TAXI_YELLOW)
+	_card_fields["serial"].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	number.add_child(_card_fields["serial"])
 
-	_card_details = _column(box, 0)
-	_card_fields["law"] = _field_row(_card_details, "FINE_LAW", false)
-	_card_fields["article"] = _field_row(_card_details, "FINE_ARTICLE", false)
-	_card_fields["amount"] = _field_row(_card_details, "FINE_AMOUNT", true)
-	_card_fields["payment"] = _field_row(_card_details, "FINE_PAYMENT", false)
-	_card_fields["seen"] = _field_row(_card_details, "FINE_DETECTED", false)
-	_card_fields["unverified"] = hud.text_label("FINE_UNVERIFIED", 17, UiTheme.TAXI_YELLOW)
-	_card_fields["unverified"].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_card_details.add_child(_card_fields["unverified"])
+	var body := MarginContainer.new()
+	for side: String in ["left", "right"]:
+		body.add_theme_constant_override("margin_" + side, 18)
+	body.add_theme_constant_override("margin_top", 6)
+	body.add_theme_constant_override("margin_bottom", 8)
+	box.add_child(body)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 2)
+	body.add_child(content)
 
-	_card_lesson = _column(box, 0)
+	# سطر البيانات: التاريخ، الوقت، المكان، الجهة.
+	var meta := HBoxContainer.new()
+	meta.add_theme_constant_override("separation", 10)
+	content.add_child(meta)
+	_card_fields["date"] = _meta_cell(meta, "RECEIPT_DATE", true)
+	_card_fields["time"] = _meta_cell(meta, "RECEIPT_TIME", true)
+	_card_fields["place"] = _meta_cell(meta, "RECEIPT_PLACE", false)
+	_card_fields["source"] = _meta_cell(meta, "RECEIPT_ISSUED_BY", false)
+	_card_fields["count"] = _meta_cell(meta, "RECEIPT_SHEET", true)
+	content.add_child(_rule_line())
+
+	content.add_child(hud.text_label("RECEIPT_VIOLATION", 15, INK_MUTED, true))
+	_card_fields["title"] = _value_label(23, RECEIPT_RED, true)
+	content.add_child(_card_fields["title"])
+	content.add_child(_rule_line())
+
+	_card_details = _column(content, 0)
+	var split := HBoxContainer.new()
+	split.add_theme_constant_override("separation", 16)
+	_card_details.add_child(split)
+	var facts := _column(split, -2)
+	facts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_card_fields["law"] = _field_row(facts, "FINE_LAW", false, INK)
+	_card_fields["article"] = _field_row(facts, "FINE_ARTICLE", true, INK)
+	_card_fields["seen"] = _field_row(facts, "FINE_DETECTED", false, INK)
+	_card_fields["payment"] = _field_row(facts, "FINE_PAYMENT", false, INK)
+	# خانة المبلغ: أبرز ما في الوصل.
+	var amount_box := PanelContainer.new()
+	var amount_style := StyleBoxFlat.new()
+	amount_style.bg_color = Color("fff4c2")
+	amount_style.border_color = RECEIPT_NAVY
+	amount_style.set_border_width_all(2)
+	amount_style.set_corner_radius_all(6)
+	amount_style.set_content_margin_all(8)
+	amount_box.add_theme_stylebox_override("panel", amount_style)
+	amount_box.custom_minimum_size = Vector2(230, 0)
+	amount_box.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	split.add_child(amount_box)
+	var amount := VBoxContainer.new()
+	amount.add_theme_constant_override("separation", -14)
+	amount_box.add_child(amount)
+	amount.add_child(_aligned(hud.text_label("RECEIPT_AMOUNT", 16, INK_MUTED, true), HORIZONTAL_ALIGNMENT_CENTER))
+	_card_fields["amount"] = _number_label(40, RECEIPT_NAVY)
+	_card_fields["amount"].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	amount.add_child(_card_fields["amount"])
+	amount.add_child(_aligned(hud.text_label("RECEIPT_CURRENCY", 16, INK, true), HORIZONTAL_ALIGNMENT_CENTER))
+
+	_card_lesson = _column(content, 0)
 	_card_lesson.visible = false
-	_card_fields["why"] = _field_row(_card_lesson, "FINE_WHY", false)
-	_card_fields["correct"] = _field_row(_card_lesson, "FINE_CORRECT", false)
-	_card_fields["unit"] = _value_label(17, UiTheme.TEXT_MUTED)
+	_card_fields["why"] = _field_row(_card_lesson, "FINE_WHY", false, INK)
+	_card_fields["correct"] = _field_row(_card_lesson, "FINE_CORRECT", false, INK)
+	_card_fields["unit"] = _value_label(16, INK_MUTED)
 	_card_lesson.add_child(_card_fields["unit"])
 
+	# ذيل الوصل: خط القطع، تنبيه عدم التأكيد، ختم اللعبة، وشريط مرمَّز للزينة.
+	content.add_child(Perforation.new())
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 14)
+	content.add_child(footer)
+	_card_fields["unverified"] = hud.text_label("FINE_UNVERIFIED", 15, RECEIPT_RED, true)
+	_card_fields["unverified"].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_card_fields["unverified"].size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_card_fields["unverified"].add_theme_constant_override("line_spacing", -8)
+	footer.add_child(_card_fields["unverified"])
+	_barcode = Barcode.new()
+	footer.add_child(_barcode)
+	var stamp := Stamp.new()
+	stamp.add_child(_aligned(hud.text_label("RECEIPT_STAMP", 14, Stamp.INK, true), HORIZONTAL_ALIGNMENT_CENTER))
+	footer.add_child(stamp)
+
 	var buttons := HBoxContainer.new()
+	buttons.layout_direction = Control.LAYOUT_DIRECTION_APPLICATION_LOCALE
 	buttons.add_theme_constant_override("separation", 12)
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_child(buttons)
-	_card_learn = HudButton.new("", Vector2(330, 64))
+	column.add_child(buttons)
+	_card_learn = HudButton.new("", Vector2(330, 62))
 	_card_learn.accent = Color("f2b705")
 	_card_learn.lit = true
 	_card_learn.pressed.connect(_toggle_lesson)
 	buttons.add_child(_card_learn)
-	_card_next = HudButton.new("", Vector2(220, 64))
+	_card_next = HudButton.new("", Vector2(220, 62))
 	_card_next.accent = Color("5fc27e")
 	_card_next.lit = true
 	_card_next.pressed.connect(_next_card)
 	buttons.add_child(_card_next)
+
+
+## خانة في سطر بيانات الوصل: عنوان صغير فوق قيمته.
+func _meta_cell(parent: Control, key: String, numeric: bool) -> Label:
+	var cell := VBoxContainer.new()
+	cell.add_theme_constant_override("separation", -10)
+	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(cell)
+	cell.add_child(hud.text_label(key, 14, INK_MUTED, true))
+	var value := _number_label(19, INK) if numeric else _value_label(18, INK, true)
+	if numeric:
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if is_layout_rtl() else HORIZONTAL_ALIGNMENT_LEFT
+	cell.add_child(value)
+	return value
+
+
+func _rule_line() -> ColorRect:
+	var line := ColorRect.new()
+	line.color = PAPER_EDGE
+	line.custom_minimum_size = Vector2(0, 2)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return line
+
+
+func _aligned(label: Label, alignment: HorizontalAlignment) -> Label:
+	label.horizontal_alignment = alignment
+	return label
 
 
 func _on_card_requested() -> void:
@@ -343,9 +544,13 @@ func _fill_card() -> void:
 	var violation: Dictionary = card.violation
 	var entry: Dictionary = card.entry
 	var rule: Dictionary = card.rule
-	_card_fields["source"].text = SOURCE_KEYS.get(entry.source, "")
+	_card_fields["source"].text = tr(SOURCE_KEYS.get(entry.source, ""))
 	_card_fields["count"].text = "%d / %d" % [_card_index + 1, _card_queue.size()]
-	_card_fields["count"].visible = _card_queue.size() > 1
+	_card_fields["serial"].text = "%s-%05d" % [str(entry.get("date", "")).left(4), int(entry.get("serial", 0))]
+	_card_fields["date"].text = str(entry.get("date", ""))
+	_card_fields["time"].text = str(entry.get("time", ""))
+	_card_fields["place"].text = ContentDB.localized(law.map.layout.get("name", ""))
+	_barcode.seed_value = int(entry.get("serial", 0))
 	_card_fields["title"].text = ContentDB.localized(violation.get("title", ""))
 	_card_fields["law"].text = str(violation.get("law", ""))
 	_card_fields["article"].text = str(violation.get("article", ""))
@@ -553,16 +758,19 @@ func _number_label(font_size: int, color: Color) -> Label:
 
 
 ## صف «عنوان: قيمة». يعيد عنصر القيمة.
-func _field_row(parent: Control, key: String, numeric: bool) -> Label:
+func _field_row(parent: Control, key: String, numeric: bool, ink: Color = UiTheme.LANE_WHITE) -> Label:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(row)
-	var caption := hud.text_label(key, 18, UiTheme.TEXT_MUTED, true)
-	caption.custom_minimum_size = Vector2(190, 0)
+	var on_paper := ink != UiTheme.LANE_WHITE
+	var caption := hud.text_label(key, 17 if on_paper else 18, INK_MUTED if on_paper else UiTheme.TEXT_MUTED, true)
+	caption.custom_minimum_size = Vector2(150 if on_paper else 190, 0)
 	caption.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(caption)
-	var value := _number_label(22, UiTheme.LANE_WHITE) if numeric else _value_label(20, UiTheme.LANE_WHITE)
+	var value := _number_label(20 if on_paper else 22, ink) if numeric else _value_label(19 if on_paper else 20, ink)
+	if numeric and on_paper:
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if is_layout_rtl() else HORIZONTAL_ALIGNMENT_LEFT
 	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(value)
 	return value

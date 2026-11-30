@@ -7,10 +7,10 @@ extends DrivingWorld
 signal pedestrian_endangered
 signal traffic_hit
 
-const GROUND := Color("b9a98a", MeshBuilder.KIND_GROUND)
-const ASPHALT := Color("3a3d42", MeshBuilder.KIND_ASPHALT)
-const BUMP := Color("4a4d52", MeshBuilder.KIND_ASPHALT)
-const SIDEWALK := Color("c2c2bd", MeshBuilder.KIND_SIDEWALK)
+const GROUND := Color("b5ab96", MeshBuilder.KIND_GROUND)
+const ASPHALT := Color("595c62", MeshBuilder.KIND_ASPHALT)
+const BUMP := Color("686b70", MeshBuilder.KIND_ASPHALT)
+const SIDEWALK := Color("aeada7", MeshBuilder.KIND_SIDEWALK)
 const MEDIAN := Color("9a9c9f", MeshBuilder.KIND_SIDEWALK)
 const WHITE := Color("f5f5f2")
 const YELLOW := Color("f2b705")

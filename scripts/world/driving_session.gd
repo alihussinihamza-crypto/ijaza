@@ -366,7 +366,7 @@ func _build_environment() -> void:
 	_sun = DirectionalLight3D.new()
 	_sun.rotation_degrees = Vector3(-48.0, 38.0, 0.0)
 	_sun.light_color = Color("fff3dc")
-	_sun.light_energy = 1.0
+	_sun.light_energy = 0.95
 	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	_sun.directional_shadow_max_distance = 60.0
 	_sun.shadow_bias = 0.06
