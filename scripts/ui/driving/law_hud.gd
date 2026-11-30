@@ -175,6 +175,11 @@ func rebind() -> void:
 	_refresh_stop()
 
 
+## لوحة من لوحات المحاسبة ظاهرة الآن.
+func on_screen() -> bool:
+	return _banner.visible or _dialog.visible or _accident.visible or _accident_banner.visible or is_blocking()
+
+
 func is_blocking() -> bool:
 	return _card.visible or _summary.visible
 

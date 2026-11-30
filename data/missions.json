@@ -18,8 +18,8 @@
     {
      "id": "adjust",
      "text": {
-      "ar": "اضبط المقعد والمرايا: افتح «مفاتيح» ثم اضغط «اضبط».",
-      "en": "Set the seat and mirrors: open 'Switches', then press 'Adjust'."
+      "ar": "اضبط المقعد والمرايا: افتح «مفاتيح»، اضغط «ضبط المقعد والمرايا»، ثم «تم».",
+      "en": "Set the seat and mirrors: open 'Switches', press 'Seat and mirrors', then 'Done'."
      },
      "all": [
       {
@@ -57,12 +57,12 @@
     {
      "id": "light_card",
      "text": {
-      "ar": "اضغط أي ضوء في شريط الأضواء فوق العدادات لتقرأ معناه.",
-      "en": "Tap any light in the strip above the gauges to read what it means."
+      "ar": "اضغط أي ضوء في شريط الأضواء فوق العدادات لتقرأ معناه وما تفعله إن أضاء.",
+      "en": "Tap any light in the strip above the gauges to read what it means and what to do if it comes on."
      },
      "all": [
       {
-       "key": "check_warning_lights",
+       "key": "light_card",
        "is": true
       }
      ]
@@ -126,8 +126,8 @@
     {
      "id": "lights",
      "text": {
-      "ar": "شغّل الأضواء: افتح «مفاتيح» واضغط «الأضواء» حتى تصير منخفضة.",
-      "en": "Switch on the lights: open 'Switches' and press 'Lights' until they are on low beam."
+      "ar": "شغّل الأضواء: افتح «مفاتيح» واضغط «المصابيح» حتى تصير «واطئة».",
+      "en": "Switch on the lights: open 'Switches' and press 'Lights' until they read 'Low beam'."
      },
      "all": [
       {

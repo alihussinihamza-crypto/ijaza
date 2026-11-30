@@ -89,6 +89,7 @@ var _checklist_hide_in := -1.0
 var _yard_label: Label
 var _adjust_panel: PanelContainer
 var _pause_menu: Control
+var _mission: MissionHud
 var _pause_buttons: Dictionary = {}
 var _card: Control
 var _card_labels: Dictionary = {}
@@ -132,6 +133,11 @@ func pause_open() -> bool:
 	return _pause_menu.visible
 
 
+## هل على الشاشة شيء من لوحات المحاسبة (أمر توقف، حوار، حادث)؟ المدرّب يسكت عندها.
+func law_on_screen() -> bool:
+	return _law != null and _law.on_screen()
+
+
 ## زر الرجوع في أندرويد، وخروج التطبيق إلى الخلفية (مكالمة مثلاً): تتوقف اللعبة على قائمة الإيقاف.
 func _handle_app_event(what: int) -> void:
 	if _pause_menu == null or session == null:
@@ -151,7 +157,7 @@ func is_paused() -> bool:
 
 
 func _law_blocks() -> bool:
-	return _law != null and _law.is_blocking()
+	return (_law != null and _law.is_blocking()) or (_mission != null and _mission.is_blocking())
 
 
 # ---------------------------------------------------------------------------
@@ -334,6 +340,10 @@ func _build() -> void:
 		_root.add_child(_law)
 		_law.setup(self, session.law)
 		_law.summary_closed.connect(_on_summary_closed)
+	if session.mission != null:
+		_mission = MissionHud.new()
+		_root.add_child(_mission)
+		_mission.setup(self, session)
 	_layout()
 
 
@@ -924,6 +934,7 @@ func _open_card(id: String) -> void:
 	for field: String in _card_labels:
 		_card_labels[field].text = ContentDB.localized(record.get(field, ""))
 	_card.visible = true
+	session.light_card_seen = true
 	get_tree().paused = true
 
 

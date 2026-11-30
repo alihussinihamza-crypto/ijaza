@@ -16,6 +16,7 @@ var _version_label: Label
 var _record_screen: DriverRecordScreen
 var _suspended_dialog: ColorRect
 var _about_card: Control
+var _academy: AcademyScreen
 
 
 func _ready() -> void:
@@ -31,7 +32,9 @@ func _notification(what: int) -> void:
 		_refresh_dynamic_text()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
 		# زر الرجوع يغلق ما فُتح فوق القائمة، ومن القائمة نفسها يخرج من التطبيق.
-		if _record_screen.visible:
+		if _academy.visible:
+			_academy.go_back()
+		elif _record_screen.visible:
 			_record_screen.visible = false
 		elif _suspended_dialog.visible:
 			_suspended_dialog.visible = false
@@ -83,6 +86,13 @@ func _build() -> void:
 
 	_record_screen = DriverRecordScreen.new()
 	add_child(_record_screen)
+	_academy = AcademyScreen.new()
+	add_child(_academy)
+	_academy.mission_requested.connect(_on_mission_requested)
+	# العائد من مهمة أكاديمية يجدها مفتوحة.
+	if bool(SaveSystem.get_setting(DrivingSession.OPEN_ACADEMY_SETTING, false)):
+		SaveSystem.set_setting(DrivingSession.OPEN_ACADEMY_SETTING, false)
+		_academy.open()
 	_build_suspended_dialog()
 
 
@@ -110,6 +120,15 @@ func _build_header() -> Control:
 	maps.add_theme_constant_override("separation", 8)
 	maps.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(maps)
+	var academy := Button.new()
+	academy.text = "MENU_ACADEMY"
+	academy.custom_minimum_size = Vector2(440, 70)
+	academy.add_theme_font_size_override("font_size", UiTheme.SIZE_VALUE)
+	academy.add_theme_stylebox_override("normal", _start_style(UiTheme.TAXI_YELLOW.darkened(0.25)))
+	academy.add_theme_stylebox_override("hover", _start_style(UiTheme.TAXI_YELLOW.darkened(0.15)))
+	academy.add_theme_stylebox_override("pressed", _start_style(UiTheme.TAXI_YELLOW.darkened(0.4)))
+	academy.pressed.connect(func() -> void: _academy.open())
+	maps.add_child(academy)
 	for entry: Array in MAPS:
 		var start := Button.new()
 		start.text = entry[1]
@@ -321,6 +340,16 @@ func _apply_safe_area() -> void:
 	for side: String in margins:
 		_margin.add_theme_constant_override(
 			"margin_" + side, int(margins[side]) + UiTheme.SCREEN_PADDING)
+
+
+## مهمة عملية من الأكاديمية: تُسجَّل ليقرأها مشهد القيادة، ثم يبدأ على خريطتها.
+func _on_mission_requested(mission: Dictionary) -> void:
+	SaveSystem.set_setting(DrivingSession.MISSION_SETTING, str(mission.id))
+	_on_start_pressed(str(mission.map))
+	if _suspended_dialog.visible:
+		# الإجازة مسحوبة: لا مهمة في الشارع الآن.
+		SaveSystem.set_setting(DrivingSession.MISSION_SETTING, "")
+		_academy.visible = false
 
 
 func _on_start_pressed(map_id: String) -> void:
