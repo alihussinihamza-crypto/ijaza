@@ -1,0 +1,98 @@
+extends GutTest
+## ملفات البيانات تُحمَّل كلها، والسجلات القانونية تحمل حقول المصدر والتحقق.
+
+const DEVELOPER_EMAIL := "dr.ali.al.hussaini@ieee.org"
+const DEVELOPER_PHONE := "+9647800002430"
+const DEVELOPER_WEBSITE := "www.ali-hussaine.com"
+const PACKAGE_ID := "com.alihussaine.ijaza"
+
+
+func test_all_data_files_load() -> void:
+	assert_eq(Array(ContentDB.load_errors), [])
+	for doc_name: String in ContentDB.FILES:
+		assert_false(ContentDB.get_doc(doc_name).is_empty(), "%s loaded" % doc_name)
+
+
+func test_missing_document_returns_empty() -> void:
+	assert_eq(ContentDB.get_doc("no_such_document"), {})
+	assert_eq(ContentDB.get_records("no_such_document"), [])
+
+
+func test_load_json_rejects_missing_and_broken_files() -> void:
+	assert_null(ContentDB.load_json("res://data/does_not_exist.json"))
+	var path := "user://broken_test.json"
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string("{ not json")
+	file.close()
+	assert_null(ContentDB.load_json(path))
+	assert_push_error("broken_test.json")
+	DirAccess.remove_absolute(path)
+
+
+func test_developer_details_match_the_brief() -> void:
+	var developer: Dictionary = ContentDB.get_doc("app_info").get("developer", {})
+	assert_eq(developer.get("email"), DEVELOPER_EMAIL)
+	assert_eq(developer.get("phone"), DEVELOPER_PHONE)
+	assert_eq(developer.get("website"), DEVELOPER_WEBSITE)
+	assert_eq(ContentDB.get_doc("app_info").get("package_id"), PACKAGE_ID)
+
+
+func test_every_legal_record_carries_source_and_verification_fields() -> void:
+	for doc_name in ContentDB.LEGAL_DOCS:
+		var records := ContentDB.get_records(doc_name)
+		assert_gt(records.size(), 0, "%s has records" % doc_name)
+		for record: Dictionary in records:
+			for field in ContentDB.LEGAL_REQUIRED_FIELDS:
+				assert_true(record.has(field), "%s/%s has %s" % [doc_name, record.get("id"), field])
+			assert_typeof(record.get("verified"), TYPE_BOOL)
+			assert_false(str(record.get("article", "")).is_empty(),
+				"%s/%s names its article" % [doc_name, record.get("id")])
+
+
+func test_a_record_counts_as_verified_only_with_flag_source_and_date() -> void:
+	var complete := {"verified": true, "source_url": "https://example.org/law", "verified_date": "2026-12-01"}
+	assert_true(ContentDB.is_verified(complete))
+	assert_false(ContentDB.is_verified({"verified": false, "source_url": "https://example.org/law", "verified_date": "2026-12-01"}))
+	assert_false(ContentDB.is_verified({"verified": true, "source_url": "", "verified_date": "2026-12-01"}),
+		"a verified flag without a source is not enough")
+	assert_false(ContentDB.is_verified({"verified": true, "source_url": "https://example.org/law", "verified_date": null}),
+		"a verified flag without a date is not enough")
+	assert_false(ContentDB.is_verified({}))
+
+
+func test_no_record_claims_verified_without_source_and_date() -> void:
+	var total := 0
+	var verified := 0
+	for doc_name in ContentDB.LEGAL_DOCS:
+		for record: Dictionary in ContentDB.get_records(doc_name):
+			total += 1
+			if record.get("verified") == true:
+				assert_true(ContentDB.is_verified(record),
+					"%s is flagged verified but lacks source or date" % record.get("id"))
+			if ContentDB.is_verified(record):
+				verified += 1
+	assert_eq(ContentDB.count_unverified_legal_records(), total - verified)
+
+
+func test_violation_ids_are_unique_and_fines_are_whole_dinars() -> void:
+	var seen := {}
+	for record: Dictionary in ContentDB.get_records("violations"):
+		var id: String = record.get("id", "")
+		assert_false(seen.has(id), "duplicate violation id %s" % id)
+		seen[id] = true
+		var fine: float = record.get("fine_iqd", 0)
+		assert_gt(fine, 0.0, "%s has a fine" % id)
+		assert_eq(fine, floorf(fine), "%s fine is a whole number" % id)
+
+
+func test_localized_picks_current_language_and_falls_back_to_arabic() -> void:
+	var original := TranslationServer.get_locale()
+	var field := {"ar": "عربي", "en": "English"}
+	TranslationServer.set_locale("en")
+	assert_eq(ContentDB.localized(field), "English")
+	assert_eq(ContentDB.localized({"ar": "عربي"}), "عربي", "falls back to Arabic")
+	TranslationServer.set_locale("ar")
+	assert_eq(ContentDB.localized(field), "عربي")
+	assert_eq(ContentDB.localized("plain"), "plain")
+	assert_eq(ContentDB.localized(null), "")
+	TranslationServer.set_locale(original)
