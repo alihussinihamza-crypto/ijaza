@@ -264,7 +264,8 @@ func test_a_sloppy_stop_earns_remarks() -> void:
 	assert_has(_law.stop.notes, "pull_over_no_signal")
 	assert_has(_law.stop.notes, "pull_over_in_lane")
 	assert_has(_law.stop.notes, "pull_over_no_handbrake")
-	assert_eq(_law.drive_notes.size(), 3)
+	assert_eq(_law.drive_notes.keys(), ["over_speed_limit", "pull_over_no_signal", "pull_over_in_lane", "pull_over_no_handbrake"],
+		"the instructor warned about the speed first, then remarked on the stop")
 	for i in 5:
 		_hud._on_dialog_button()
 	_hud._next_card()
@@ -284,6 +285,59 @@ func test_quitting_during_a_stop_does_not_cancel_the_fine() -> void:
 	assert_eq(rules, ["no_seatbelt", "speeding"], "what the officer saw is charged even if the player leaves")
 	assert_eq(_law.record.entries.size(), 2)
 	assert_eq(_law.record.fled, 0, "leaving the game is not fleeing")
+
+
+## ما وقع لصاحب المشروع: توقّف في وضع D، رفع إصبعه عن الفرامل ليضغط زر الحوار،
+## فزحفت السيارة وحدها واحتُسب هروباً، ومرّ رجل المرور خلالها.
+func test_lifting_the_brake_in_drive_while_stopped_for_the_officer_is_not_fleeing() -> void:
+	var driver := await _speed_until_ordered()
+	driver.cruise_factor = 0.0
+	await _drive(driver, 20.0, func() -> bool: return _law.stop.state == PoliceStop.State.OFFICER_WALKING)
+	var car := _session.car
+	var stopped_at := car.global_position
+	car.input.brake = 0.0
+	car.input.throttle = 0.0
+	assert_eq(car.drivetrain.selector, Drivetrain.Selector.DRIVE)
+	assert_false(car.controls.handbrake)
+	var inside := 0
+	for i in 60 * 9:
+		await get_tree().physics_frame
+		var local := car.global_transform.affine_inverse() * _law.patrol.officer_position()
+		if _law.patrol._officer.visible and absf(local.x) < car.body_size.x * 0.5 + 0.2 and absf(local.z) < car.body_size.z * 0.5 + 0.2:
+			inside += 1
+	assert_false(_law.ended, "creeping in D is not fleeing")
+	assert_eq(_law.stop.state, PoliceStop.State.TALKING)
+	assert_lt(car.global_position.distance_to(stopped_at), 0.5, "the car is held while the officer is at the window")
+	assert_eq(inside, 0, "the officer walks round the car, never through it")
+	assert_has(_law.stop.notes, "pull_over_no_handbrake", "the handbrake is still assessed")
+	# الضغط المتعمد على الوقود يبقى هروباً.
+	car.input.throttle = 1.0
+	for i in 60 * 8:
+		await get_tree().physics_frame
+		if _law.ended:
+			break
+	assert_true(_law.ended, "driving off on purpose is still fleeing")
+	assert_eq(_endings[0].reason, LawSession.REASON_FLED)
+
+
+func test_the_officer_returns_to_the_patrol_without_crossing_the_car() -> void:
+	var driver := await _speed_until_ordered()
+	driver.pulling_over = true
+	await _drive(driver, 20.0, func() -> bool: return _law.stop.state == PoliceStop.State.TALKING)
+	for i in 5:
+		_hud._on_dialog_button()
+	_hud._next_card()
+	_hud._on_dialog_button()
+	assert_false(_law.stop.is_active())
+	var car := _session.car
+	var inside := 0
+	for i in 60 * 4:
+		await get_tree().physics_frame
+		var local := car.global_transform.affine_inverse() * _law.patrol.officer_position()
+		if _law.patrol._officer.visible and absf(local.x) < car.body_size.x * 0.5 + 0.2 and absf(local.z) < car.body_size.z * 0.5 + 0.2:
+			inside += 1
+	assert_eq(inside, 0)
+	assert_false(car.held, "free to go once the officer has finished")
 
 
 func test_not_stopping_for_the_officer_ends_the_drive_as_the_gravest_violation() -> void:
@@ -318,9 +372,10 @@ func test_a_grave_violation_gets_the_car_impounded() -> void:
 	assert_eq(_law.record.impounds, 1)
 
 
-func test_the_third_grave_violation_suspends_the_licence_and_the_yard_restores_it() -> void:
-	for i in 2:
+func test_repeated_grave_violations_suspend_the_licence_and_the_yard_restores_it() -> void:
+	for i in int(_law.enforcement.suspend_after_serious) - 1:
 		_law._issue("speeding", DriverRecord.SOURCE_CAMERA)
+	assert_false(_law.record.suspended)
 	_law.camera_notices.append("red_light")
 	_session.request_exit()
 	assert_true(_endings[0].suspended)
@@ -334,8 +389,29 @@ func test_the_third_grave_violation_suspends_the_licence_and_the_yard_restores_i
 	add_child_autofree(yard_session)
 	await _frames(5)
 	assert_null(yard_session.law, "no enforcement inside the training yard")
+	assert_true(yard_session.licence_goal, "the yard tells the suspended driver what to do")
+	assert_string_contains(yard_session.hud._yard_label.text, tr("YARD_LICENCE_GOAL"))
 	yard_session._restore_licence()
 	assert_false(DriverRecord.load_saved(_law.enforcement).suspended, "a clean park in the yard restores the licence")
+	assert_false(yard_session.licence_goal)
+
+
+func test_a_clean_drive_takes_one_grave_violation_off_the_count() -> void:
+	_law._issue("speeding", DriverRecord.SOURCE_CAMERA)
+	_law._issue("speeding", DriverRecord.SOURCE_CAMERA)
+	_law._clean_minutes = 2
+	_law.drive_seconds = 150.0
+	_session.request_exit()
+	assert_eq(_law.record.serious_since_lift, 1)
+
+
+func test_a_record_written_by_the_faulty_build_is_not_carried_over() -> void:
+	var file := FileAccess.open(RECORD_PATH, FileAccess.WRITE)
+	file.store_string(JSON.stringify({"version": 1, "balance_iqd": 200000, "suspended": true, "entries": []}))
+	file.close()
+	var record := DriverRecord.load_saved(_law.enforcement)
+	assert_false(record.suspended)
+	assert_eq(record.balance_iqd, int(_law.enforcement.starting_balance_iqd))
 
 
 # --- الهاتف ----------------------------------------------------------------------

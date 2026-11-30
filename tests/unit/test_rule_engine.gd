@@ -103,15 +103,27 @@ func test_green_yellow_and_stopping_at_the_line_are_not_violations() -> void:
 
 # --- السرعة ------------------------------------------------------------------
 
-func test_speeding_is_detected_after_two_seconds_over_the_limit() -> void:
+func test_speeding_is_warned_first_and_detected_after_four_seconds_over_the_limit() -> void:
 	var lane := _lane(2, 0, "w", "in", 0)
-	_hold(_on(lane, 5.0, 70.0 * KMH), 2.5)
+	_hold(_on(lane, 5.0, 70.0 * KMH), 0.2)
+	assert_eq(_engine.notes, ["over_speed_limit"] as Array[String], "the instructor warns at once")
+	_hold(_on(lane, 5.0, 70.0 * KMH), 3.3)
+	assert_eq(_count("speeding"), 0, "three and a half seconds: still time to slow down")
+	_hold(_on(lane, 5.0, 70.0 * KMH), 1.0)
 	assert_eq(_count("speeding"), 1, "70 on a 60 road")
 	_hold(_on(lane, 5.0, 70.0 * KMH), 5.0)
 	assert_eq(_count("speeding"), 1, "one violation per episode")
 	_hold(_on(lane, 5.0, 50.0 * KMH), 4.0)
-	_hold(_on(lane, 5.0, 70.0 * KMH), 2.5)
+	_hold(_on(lane, 5.0, 70.0 * KMH), 4.5)
 	assert_eq(_count("speeding"), 2, "slowing down and speeding again is a new violation")
+
+
+func test_slowing_down_after_the_warning_avoids_the_violation() -> void:
+	var lane := _lane(1, 1, "n", "in")
+	_hold(_on(lane, 5.0, 50.0 * KMH), 3.0)
+	_hold(_on(lane, 5.0, 28.0 * KMH), 6.0)
+	assert_eq(_engine.detected, [] as Array[String])
+	assert_has(_engine.notes, "over_speed_limit")
 
 
 func test_small_or_brief_excess_is_not_speeding() -> void:
@@ -136,8 +148,10 @@ func test_the_limit_inside_a_junction_is_the_road_you_came_from() -> void:
 
 func test_reckless_driving_by_speed_and_by_hard_collision() -> void:
 	var lane := _lane(1, 1, "n", "in")
-	_hold(_on(lane, 5.0, 65.0 * KMH), 1.5)
-	assert_eq(_count("reckless_driving"), 1, "35 over the limit")
+	_hold(_on(lane, 5.0, 65.0 * KMH), 2.0)
+	assert_eq(_count("reckless_driving"), 0, "two seconds: a moment's lapse is not reckless driving yet")
+	_hold(_on(lane, 5.0, 65.0 * KMH), 1.0)
+	assert_eq(_count("reckless_driving"), 1, "35 over the limit for three seconds")
 	_engine.report_collision(_on(lane, 5.0), 50.0)
 	assert_eq(_count("reckless_driving"), 2, "a collision at 50 km/h")
 	_engine.report_collision(_on(lane, 5.0), 20.0)

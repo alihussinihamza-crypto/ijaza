@@ -199,6 +199,9 @@ func _check_speed(o: DrivingObservation) -> void:
 	var over := o.speed() * KMH - limit if limit > 0.0 else -1.0
 	if over > _p("speeding", "tolerance_kmh", 5.0):
 		_under_limit_time = 0.0
+		if not _speeding_reported:
+			# المدرّب ينبّه أولاً: للسائق مهلة ليخفّف قبل أن تصير مخالفة.
+			_note("over_speed_limit", o)
 		_speeding_time += o.delta
 		if _speeding_time >= _p("speeding", "sustain_s", 2.0) and not _speeding_reported:
 			_speeding_reported = true

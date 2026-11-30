@@ -172,13 +172,13 @@ SUMMARY_ACCIDENTS,الحوادث,Accidents
 SUMMARY_POINTS,نقاط السائق المثالي,Model driver points
 SUMMARY_BALANCE,الرصيد (دينار),Balance (IQD)
 SUMMARY_NOTES,ملاحظات المدرّب,Instructor's notes
-SUMMARY_SUSPENDED,إجازتك مسحوبة مؤقتاً لتكرار المخالفات الجسيمة. لاستعادتها: اركن في ساحة التدريب ركناً صحيحاً دون إسقاط أي قمع.,Your licence is suspended for repeated grave violations. To restore it: park correctly in the training yard without knocking over a cone.
+SUMMARY_SUSPENDED,إجازتك مسحوبة مؤقتاً لتكرار المخالفات الجسيمة. لاستعادتها: ادخل ساحة التدريب واركن السيارة داخل أي موقف (فرامل اليد مسحوبة) دون إسقاط أي قمع.,"Your licence is suspended for repeated grave violations. To restore it: enter the training yard and park inside any bay (handbrake on) without knocking over a cone."
 SUMMARY_DRIVE_AGAIN,قيادة جديدة,Drive again
 TOAST_LICENCE_RESTORED,استعدت إجازتك. قُد ضمن القانون,Your licence is restored. Drive within the law
 MENU_RECORD,سجل السائق,Driver record
 RECORD_FINES,مجموع الغرامات (دينار),Total fines (IQD)
 RECORD_VIOLATIONS,المخالفات,Violations
-RECORD_TIME,وقت القيادة (س:د),Driving time (h:m)
+RECORD_TIME,وقت القيادة (س:د:ث),Driving time (h:m:s)
 RECORD_STOPS,مرات الإيقاف,Times stopped
 RECORD_WEAK,نقاط الضعف,Weak points
 RECORD_WEAK_NONE,لا أخطاء متكررة بعد,No repeated mistakes yet
@@ -187,3 +187,6 @@ RECORD_LAST,آخر المخالفات,Latest violations
 RECORD_NONE,لا مخالفات مسجّلة,No violations recorded
 RECORD_LOCAL,السجل محفوظ على هذا الهاتف فقط,The record is stored on this phone only
 ACCIDENT_DO_HAZARDS,أضواء التحذير,Hazard lights
+YARD_LICENCE_GOAL,لاستعادة الإجازة: اركن داخل أي موقف دون إسقاط قمع,To restore your licence: park inside any bay without knocking over a cone
+SUSPENDED_TITLE,إجازتك مسحوبة مؤقتاً,Your licence is suspended
+SUSPENDED_GO_YARD,إلى ساحة التدريب,Go to the training yard

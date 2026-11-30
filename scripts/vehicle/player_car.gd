@@ -63,6 +63,9 @@ var odometer_m := 0.0
 ## الضرر الميكانيكي من 0 إلى 1.
 var damage := 0.0
 var abs_active := false
+## تثبيت السيارة في مكانها (كخاصية Auto Hold): الفرامل كاملة ولا دفع. تستعمله المحاسبة
+## حين يقف اللاعب لرجل المرور، حتى لا تزحف السيارة الأوتوماتيك وحدها وهو يردّ على الحوار.
+var held := false
 var traction_limited := false
 var seconds_since_start := 99.0
 
@@ -254,10 +257,15 @@ func _apply_wheel_forces(delta: float) -> void:
 			brake_rear = grip_rear
 	brake_front += _rolling * load_front + drivetrain.engine_brake_force * _front_share
 	brake_rear += _rolling * load_rear + drivetrain.engine_brake_force * (1.0 - _front_share)
+	var drive := drivetrain.drive_force
+	if held:
+		brake_front = grip_front
+		brake_rear = grip_rear
+		drive = 0.0
 
 	traction_limited = false
-	_drive_axle(_front, drivetrain.drive_force * _front_share, brake_front, grip_front, delta)
-	_drive_axle(_rear, drivetrain.drive_force * (1.0 - _front_share), brake_rear, grip_rear, delta)
+	_drive_axle(_front, drive * _front_share, brake_front, grip_front, delta)
+	_drive_axle(_rear, drive * (1.0 - _front_share), brake_rear, grip_rear, delta)
 
 
 ## يوزّع الدفع والفرملة على عجلتَي المحور. المحرك الجاهز يتجاهل الفرملة على عجلة تدفع،

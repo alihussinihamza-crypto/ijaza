@@ -34,6 +34,8 @@ var audio: CarAudio
 ## محاسبة المخالفات. موجودة في خرائط الطرق فقط، وفارغة في ساحة التدريب.
 var law: LawSession
 var checklist := PreDriveChecklist.new()
+## الإجازة مسحوبة واللاعب في الساحة ليستعيدها: الواجهة تعرض المطلوب منه.
+var licence_goal := false
 ## معرّف الموقف الذي رُكنت فيه السيارة الآن، أو نص فارغ.
 var parked_bay := ""
 
@@ -73,6 +75,9 @@ func _ready() -> void:
 		add_child(law)
 		law.setup(self)
 		law.toast.connect(func(text: String) -> void: toast.emit(text))
+
+	if law == null and yard.cones != null:
+		licence_goal = DriverRecord.load_saved(ContentDB.get_doc("rules").get("enforcement", {})).suspended
 
 	rig = CameraRig.new()
 	add_child(rig)
@@ -300,6 +305,8 @@ func _restore_licence() -> void:
 		record.lift_suspension()
 		record.save()
 		toast.emit(tr("TOAST_LICENCE_RESTORED"))
+	licence_goal = false
+	yard_changed.emit()
 
 
 func _on_cone_knocked(total: int) -> void:

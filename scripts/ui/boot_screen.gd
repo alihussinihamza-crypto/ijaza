@@ -14,6 +14,7 @@ const MAPS := [["training_yard", "MENU_START_YARD"], ["residential", "MENU_START
 var _margin: MarginContainer
 var _version_label: Label
 var _record_screen: DriverRecordScreen
+var _suspended_dialog: ColorRect
 
 
 func _ready() -> void:
@@ -58,6 +59,7 @@ func _build() -> void:
 
 	_record_screen = DriverRecordScreen.new()
 	add_child(_record_screen)
+	_build_suspended_dialog()
 
 
 func _build_header() -> Control:
@@ -261,10 +263,51 @@ func _on_start_pressed(map_id: String) -> void:
 	# الإجازة المسحوبة تمنع القيادة في الشارع حتى تُستعاد في ساحة التدريب.
 	if ContentDB.get_doc(map_id).has("grid") \
 			and DriverRecord.load_saved(ContentDB.get_doc("rules").get("enforcement", {})).suspended:
-		_record_screen.open()
+		_suspended_dialog.visible = true
 		return
 	GameSettings.set_value("game/map", map_id)
 	get_tree().change_scene_to_file(DRIVING_SCENE)
+
+
+## رسالة قصيرة تقول ما حدث وما المطلوب، وزر يأخذ اللاعب إلى حيث يستعيد إجازته.
+func _build_suspended_dialog() -> void:
+	_suspended_dialog = ColorRect.new()
+	_suspended_dialog.color = Color(0, 0, 0, 0.72)
+	_suspended_dialog.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_suspended_dialog.visible = false
+	add_child(_suspended_dialog)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UiTheme.card_style(UiTheme.WARNING_RED))
+	panel.custom_minimum_size = Vector2(820, 0)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_suspended_dialog.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	panel.add_child(box)
+	box.add_child(_label("SUSPENDED_TITLE", UiTheme.SIZE_HEADING, UiTheme.WARNING_RED, true))
+	var text := _label("SUMMARY_SUSPENDED", UiTheme.SIZE_BODY, UiTheme.LANE_WHITE)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.add_theme_constant_override("line_spacing", -8)
+	box.add_child(text)
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 16)
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(buttons)
+	var yard := Button.new()
+	yard.text = "SUSPENDED_GO_YARD"
+	yard.custom_minimum_size = Vector2(340, 72)
+	yard.add_theme_stylebox_override("normal", _start_style(UiTheme.PALM_GREEN))
+	yard.add_theme_stylebox_override("hover", _start_style(UiTheme.PALM_GREEN.lightened(0.12)))
+	yard.add_theme_stylebox_override("pressed", _start_style(UiTheme.PALM_GREEN.darkened(0.2)))
+	yard.pressed.connect(_on_start_pressed.bind("training_yard"))
+	buttons.add_child(yard)
+	var close := Button.new()
+	close.text = "CARD_CLOSE"
+	close.custom_minimum_size = Vector2(200, 72)
+	close.pressed.connect(func() -> void: _suspended_dialog.visible = false)
+	buttons.add_child(close)
 
 
 func _on_language_pressed() -> void:

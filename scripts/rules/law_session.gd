@@ -30,6 +30,8 @@ const ACCIDENT_TOUCH_KMH := 5.0
 const ACCIDENT_COOLDOWN_S := 8.0
 const PHONE_SAFE_POINTS := 5
 const TRIANGLE_BEHIND_M := 12.0
+## ضغط الوقود فوق هذا الحد ورجل المرور عند السيارة قرار بالتحرك، لا زحف.
+const HOLD_RELEASE_THROTTLE := 0.35
 
 var session: DrivingSession
 var map: RoadMap
@@ -138,6 +140,7 @@ func _begin() -> void:
 	_clean_time = 0.0
 	_clean_minutes = 0
 	_start_odometer = car.odometer_m
+	car.held = false
 	_phone_timer = float(enforcement.get("phone_first_ring_s", 50.0))
 	_remove_triangle()
 	phone_changed.emit()
@@ -189,6 +192,7 @@ func step(delta: float) -> void:
 	_step_officer(delta, o)
 	_step_phone(delta, o)
 	_step_accident(delta, o)
+	car.held = _should_hold()
 	_step_clean_driving(delta, o)
 	if car.drivetrain.engine_running:
 		drive_seconds += delta
@@ -311,6 +315,13 @@ func _step_officer(delta: float, o: DrivingObservation) -> void:
 		_end_call()
 		stop.order(seen)
 		GameSettings.vibrate(200)
+
+
+## السيارة تُثبَّت ما دام رجل المرور عندها أو الحادث قيد المعالجة، إلا إن ضغط اللاعب الوقود عمداً.
+func _should_hold() -> bool:
+	if ended or car.input.throttle > HOLD_RELEASE_THROTTLE:
+		return false
+	return stop.state > PoliceStop.State.ORDERED or bool(accident.get("stopped", false))
 
 
 ## واقف في مسار يسير فيه غيره؟ في الشارع الرئيسي المسار الأيمن هو أقصى اليمين المتاح.
@@ -568,6 +579,7 @@ func end_drive(reason: String) -> Dictionary:
 	if ended:
 		return {}
 	ended = true
+	car.held = false
 	_end_call()
 	# الخروج من القيادة لا يُسقط ما رآه رجل المرور ولم يُحرَّر بعد.
 	var unsettled := pending.duplicate()
@@ -576,6 +588,12 @@ func end_drive(reason: String) -> Dictionary:
 	for rule_id: String in unsettled:
 		issued.append(_issue(rule_id, DriverRecord.SOURCE_OFFICER))
 	pending.clear()
+	var serious_in_drive := false
+	for card: Dictionary in issued:
+		serious_in_drive = serious_in_drive or record.is_serious(card.entry) or card.rule.get("gravest", false)
+	if not serious_in_drive and camera_notices.is_empty() \
+			and _clean_minutes >= int(enforcement.get("forgive_after_clean_minutes", 2)):
+		record.forgive_one()
 	var camera_cards: Array = []
 	for rule_id: String in camera_notices:
 		camera_cards.append(_issue(rule_id, DriverRecord.SOURCE_CAMERA))

@@ -6,7 +6,7 @@
     "officer_cooldown_s": 25.0,
     "flee_after_s": 35.0,
     "flee_after_m": 350.0,
-    "officer_walk_s": 4.0,
+    "officer_walk_s": 5.0,
     "impound_after_serious_in_drive": 2,
     "accident_leave_m": 45.0,
     "accident_crash_kmh": 25.0,
@@ -16,7 +16,8 @@
     "phone_call_s": 4.0,
     "salute_after_clean_minutes": 3,
     "serious_tier": "25-1",
-    "suspend_after_serious": 3,
+    "suspend_after_serious": 5,
+    "forgive_after_clean_minutes": 2,
     "starting_balance_iqd": 1000000,
     "clean_minute_points": 10
   },
@@ -30,15 +31,15 @@
     },
     {
       "id": "speeding", "violation_id": "speeding", "unit": 6,
-      "params": {"tolerance_kmh": 5, "sustain_s": 2.0},
-      "definition": {"ar": "تجاوز السرعة المكتوبة على الشاخصة بأكثر من 5 كم/ساعة لمدة ثانيتين.", "en": "Exceeding the posted limit by more than 5 km/h for two seconds."},
+      "params": {"tolerance_kmh": 5, "sustain_s": 4.0},
+      "definition": {"ar": "تجاوز السرعة المكتوبة على الشاخصة بأكثر من 5 كم/ساعة لمدة أربع ثوانٍ بعد تنبيه المدرّب.", "en": "Exceeding the posted limit by more than 5 km/h for four seconds after the instructor's warning."},
       "why": {"ar": "مسافة التوقف تزيد بمربع السرعة: ضعف السرعة يعني أربعة أضعاف مسافة الفرملة.", "en": "Stopping distance grows with the square of speed: twice the speed needs four times the braking distance."},
       "correct": {"ar": "راقب شاخصة السرعة في لوحة العدادات والتزم بها، وخفّف أكثر في الأحياء وقرب المدارس.", "en": "Watch the speed limit sign on the dashboard and keep to it, and go slower in residential streets and near schools."}
     },
     {
       "id": "reckless_driving", "violation_id": "reckless_driving", "unit": 6, "impound": true,
-      "params": {"over_limit_kmh": 30, "sustain_s": 1.0, "crash_kmh": 40},
-      "definition": {"ar": "تجاوز السرعة المقررة بأكثر من 30 كم/ساعة، أو اصطدام بسرعة فوق 40 كم/ساعة.", "en": "Exceeding the limit by more than 30 km/h, or a collision above 40 km/h."},
+      "params": {"over_limit_kmh": 30, "sustain_s": 2.5, "crash_kmh": 40},
+      "definition": {"ar": "تجاوز السرعة المقررة بأكثر من 30 كم/ساعة لمدة ثانيتين ونصف، أو اصطدام بسرعة فوق 40 كم/ساعة.", "en": "Exceeding the limit by more than 30 km/h for two and a half seconds, or a collision above 40 km/h."},
       "why": {"ar": "بهذه السرعة لا يبقى وقت لتفادي ماشٍ أو مركبة تخرج فجأة.", "en": "At that speed there is no time left to avoid a pedestrian or a vehicle pulling out."},
       "correct": {"ar": "قُد بسرعة تسمح لك بالتوقف ضمن المسافة التي تراها خالية أمامك.", "en": "Drive at a speed that lets you stop within the distance you can see is clear."}
     },
@@ -149,6 +150,8 @@
     }
   ],
   "notes": [
+    {"id": "over_speed_limit", "unit": 6, "params": {"cooldown_s": 10.0},
+      "text": {"ar": "تجاوزت حد السرعة. خفّف الآن قبل أن تُسجَّل مخالفة.", "en": "You are over the speed limit. Slow down now before it becomes a violation."}},
     {"id": "tailgating", "unit": 6, "params": {"time_gap_s": 0.8, "min_speed_ms": 5.5, "sustain_s": 2.0, "cooldown_s": 30.0},
       "text": {"ar": "اترك مسافة أمان: ثانيتان على الأقل بينك وبين المركبة التي أمامك.", "en": "Leave a safe gap: at least two seconds behind the vehicle in front."}},
     {"id": "harsh_braking", "unit": 6, "params": {"decel_ms2": 6.5, "min_speed_ms": 5.0, "cooldown_s": 20.0},

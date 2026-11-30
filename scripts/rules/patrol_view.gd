@@ -22,6 +22,8 @@ const BLINK_HZ := 3.5
 const WALK_BACK_S := 3.0
 const LINGER_S := 5.0
 const RADIUS := 2.3
+## أقرب ما يمرّ رجل المرور من جسم السيارة وهو يدور حولها.
+const CLEARANCE := 0.9
 
 var law: LawSession
 
@@ -36,6 +38,7 @@ var _leaving := -1.0
 var _stride := 0.0
 var _salute := 0.0
 var _was_active := false
+var _return_path := PackedVector3Array()
 
 
 func setup(law_session: LawSession) -> void:
@@ -67,6 +70,8 @@ func _physics_process(delta: float) -> void:
 		visible = true
 	elif _was_active and not active:
 		_leaving = 0.0
+		_return_path = _path_to_window()
+		_return_path.reverse()
 	_was_active = active
 	if not visible:
 		return
@@ -84,7 +89,8 @@ func _physics_process(delta: float) -> void:
 	# انتهى الإيقاف: رجل المرور يعود إلى الدورية، ثم تغيب بعد قليل.
 	_leaving += delta
 	var back := clampf(_leaving / WALK_BACK_S, 0.0, 1.0)
-	_move_officer(_window_point().lerp(_door_point(), back), _door_point() - _window_point(), back < 1.0, delta)
+	var step := _along(_return_path, back)
+	_move_officer(step[0], step[1], back < 1.0, delta)
 	_officer.visible = back < 1.0
 	if _leaving > WALK_BACK_S + LINGER_S or law.ended:
 		visible = false
@@ -126,6 +132,43 @@ func _door_point() -> Vector3:
 	return _car.global_transform * Vector3(CAR_SIZE.x * 0.5 + 0.55, 0.0, 0.3)
 
 
+## طريق رجل المرور من باب الدورية إلى نافذة السائق: يدور حول السيارة ولا يخترقها.
+func _path_to_window() -> PackedVector3Array:
+	var body := law.car.global_transform
+	var half_width := law.car.body_size.x * 0.5 + CLEARANCE
+	var half_length := law.car.body_size.z * 0.5 + CLEARANCE
+	var door := body.affine_inverse() * _door_point()
+	var local: Array[Vector3] = [door]
+	if door.x < half_width:
+		# الباب خلف السيارة أو عن يمينها: يمرّ من وراء صندوقها ثم يصعد على جانبها الأيسر.
+		if door.z > -half_length:
+			local.append(Vector3(door.x, 0.0, -half_length))
+		local.append(Vector3(half_width, 0.0, minf(door.z, -half_length)))
+	local.append(Vector3(law.car.body_size.x * 0.5 + 0.75, 0.0, 0.1))
+	var points := PackedVector3Array()
+	for point in local:
+		var world := body * Vector3(point.x, 0.0, point.z)
+		points.append(Vector3(world.x, 0.0, world.z))
+	return points
+
+
+## نقطة واتجاه على خط متعدد النقاط عند نسبة من طوله: [الموضع، الاتجاه].
+func _along(points: PackedVector3Array, fraction: float) -> Array:
+	if points.size() < 2:
+		return [_window_point(), Vector3.FORWARD]
+	var total := 0.0
+	for i in points.size() - 1:
+		total += points[i].distance_to(points[i + 1])
+	var left := total * clampf(fraction, 0.0, 1.0)
+	for i in points.size() - 1:
+		var span := points[i].distance_to(points[i + 1])
+		if left <= span or i == points.size() - 2:
+			var direction := points[i + 1] - points[i]
+			return [points[i].lerp(points[i + 1], left / span if span > 0.001 else 1.0), direction]
+		left -= span
+	return [points[points.size() - 1], Vector3.FORWARD]
+
+
 ## حيث يقف رجل المرور: بجانب نافذة السائق (يسار السيارة).
 func _window_point() -> Vector3:
 	var body := law.car.global_transform
@@ -138,8 +181,8 @@ func _place_officer(stop: PoliceStop, delta: float) -> void:
 	if not _officer.visible:
 		return
 	if stop.state == PoliceStop.State.OFFICER_WALKING:
-		var fraction := stop.walk_fraction()
-		_move_officer(_door_point().lerp(_window_point(), fraction), _window_point() - _door_point(), true, delta)
+		var step := _along(_path_to_window(), stop.walk_fraction())
+		_move_officer(step[0], step[1], true, delta)
 		return
 	var to_car := law.car.global_position - _window_point()
 	# التحية عند السلام، ثم تنزل اليد.

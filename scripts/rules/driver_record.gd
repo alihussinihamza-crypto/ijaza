@@ -4,6 +4,8 @@ extends RefCounted
 ## منطق خالص يُحفظ ملف JSON على الجهاز فقط. لا يغادر الهاتف.
 
 const MAX_ENTRIES := 200
+## الإصدار 1 كتبته نسخة 0.3.0، وفيها كانت السيارة الزاحفة تُحتسب هروباً. سجلّاته لا تُحمَّل.
+const VERSION := 2
 const SOURCE_OFFICER := "officer"
 const SOURCE_CAMERA := "camera"
 const SOURCE_ACCIDENT := "accident"
@@ -69,6 +71,11 @@ func add_note(note_id: String) -> void:
 	note_counts[note_id] = int(note_counts.get(note_id, 0)) + 1
 
 
+## قيادة نظيفة تُسقط مخالفة جسيمة واحدة من العدّ نحو سحب الإجازة.
+func forgive_one() -> void:
+	serious_since_lift = maxi(serious_since_lift - 1, 0)
+
+
 ## استعادة الإجازة بعد إكمال التمرين المطلوب.
 func lift_suspension() -> void:
 	suspended = false
@@ -99,7 +106,7 @@ func weak_points(limit: int = 3) -> Array:
 
 func to_dict() -> Dictionary:
 	return {
-		"version": 1,
+		"version": VERSION,
 		"balance_iqd": balance_iqd, "entries": entries, "accidents": accidents,
 		"drive_seconds": drive_seconds, "distance_m": distance_m, "clean_points": clean_points,
 		"stops": stops, "impounds": impounds, "fled": fled, "suspended": suspended,
@@ -140,6 +147,6 @@ static func load_saved(enforcement: Dictionary) -> DriverRecord:
 	var record := DriverRecord.new(enforcement)
 	if FileAccess.file_exists(save_path):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
-		if parsed is Dictionary:
+		if parsed is Dictionary and int(parsed.get("version", 0)) == VERSION:
 			record.load_dict(parsed)
 	return record

@@ -767,6 +767,8 @@ func _refresh_yard() -> void:
 		for bay: Dictionary in session.yard.bays():
 			if bay.id == session.parked_bay:
 				text += "\n" + tr("TOAST_PARKED") % ContentDB.localized(bay.name)
+	if session.licence_goal:
+		text += "\n" + tr("YARD_LICENCE_GOAL")
 	_yard_label.text = text.strip_edges()
 	_yard_label.visible = not _yard_label.text.is_empty()
 	_layout()

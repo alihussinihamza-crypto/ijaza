@@ -2,11 +2,17 @@ class_name DriverRecordScreen
 extends ColorRect
 ## صفحة سجل السائق في القائمة الرئيسية: الرصيد، المخالفات، الحوادث، وقت القيادة، ونقاط الضعف.
 ## تقرأ السجل المحفوظ على الهاتف. لا شيء منه يغادر الجهاز.
+## العنوان وزر الإغلاق ثابتان في الأعلى، وما تحتهما يُمرَّر: الصفحة تصلح لأي ارتفاع شاشة.
 
-const LAST_SHOWN := 4
+const LAST_SHOWN := 6
 const WEAK_SHOWN := 3
+## هامش علوي يترك مكاناً لعدّاد الأداء في نسخ التجربة.
+const MARGIN_TOP := 62
+const MARGIN_SIDE := 110
+const MARGIN_BOTTOM := 22
 
 var _box: VBoxContainer
+var _scroll: ScrollContainer
 
 
 func _init() -> void:
@@ -17,26 +23,52 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_top", MARGIN_TOP)
+	margin.add_theme_constant_override("margin_bottom", MARGIN_BOTTOM)
+	margin.add_theme_constant_override("margin_left", MARGIN_SIDE)
+	margin.add_theme_constant_override("margin_right", MARGIN_SIDE)
+	add_child(margin)
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", UiTheme.card_style(UiTheme.SIGN_BLUE))
-	panel.custom_minimum_size = Vector2(980, 0)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	add_child(panel)
+	margin.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
+	panel.add_child(column)
+
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 20)
+	column.add_child(header)
+	var title := _label("MENU_RECORD", UiTheme.SIZE_HEADING, UiTheme.TAXI_YELLOW, true)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var local := _label("RECORD_LOCAL", UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED)
+	local.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header.add_child(local)
+	var close := Button.new()
+	close.text = "CARD_CLOSE"
+	close.custom_minimum_size = Vector2(190, 62)
+	close.pressed.connect(func() -> void: visible = false)
+	header.add_child(close)
+
+	_scroll = ScrollContainer.new()
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(_scroll)
 	_box = VBoxContainer.new()
-	_box.add_theme_constant_override("separation", 2)
-	panel.add_child(_box)
+	_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_box.add_theme_constant_override("separation", 0)
+	_scroll.add_child(_box)
 
 
-## يعرض السجل من جديد. suspended_notice: فُتحت الصفحة لأن الإجازة مسحوبة.
 func open() -> void:
 	for child in _box.get_children():
 		_box.remove_child(child)
 		child.queue_free()
+	_scroll.scroll_vertical = 0
 	var rules := ContentDB.get_doc("rules")
 	var record := DriverRecord.load_saved(rules.get("enforcement", {}))
-	_box.add_child(_label("MENU_RECORD", UiTheme.SIZE_HEADING, UiTheme.TAXI_YELLOW, true))
 	if record.suspended:
 		var notice := _label("SUMMARY_SUSPENDED", UiTheme.SIZE_SMALL, UiTheme.WARNING_RED, true)
 		notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -45,14 +77,14 @@ func open() -> void:
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 18)
-	grid.add_theme_constant_override("v_separation", -6)
+	grid.add_theme_constant_override("v_separation", -8)
 	_box.add_child(grid)
-	var minutes := int(record.drive_seconds / 60.0)
+	var seconds := int(record.drive_seconds)
 	_stat(grid, "SUMMARY_BALANCE", LawHud.format_iqd(record.balance_iqd))
 	_stat(grid, "RECORD_FINES", LawHud.format_iqd(record.total_fines_iqd()))
 	_stat(grid, "RECORD_VIOLATIONS", str(record.entries.size()))
 	_stat(grid, "SUMMARY_ACCIDENTS", str(record.accidents))
-	_stat(grid, "RECORD_TIME", "%d:%02d" % [minutes / 60, minutes % 60])
+	_stat(grid, "RECORD_TIME", "%d:%02d:%02d" % [seconds / 3600, seconds / 60 % 60, seconds % 60])
 	_stat(grid, "SUMMARY_DISTANCE", "%.1f" % (record.distance_m / 1000.0))
 	_stat(grid, "SUMMARY_POINTS", str(record.clean_points))
 	_stat(grid, "RECORD_STOPS", str(record.stops))
@@ -76,18 +108,6 @@ func open() -> void:
 		var violation := ContentDB.find_record(str(rule.get("violation_doc", "violations")), entry.violation)
 		var amount := LawHud.format_iqd(int(entry.fine_iqd)) if int(entry.fine_iqd) > 0 else "-"
 		_box.add_child(_row(ContentDB.localized(violation.get("title", "")), "%s   %s" % [entry.date, amount]))
-
-	var footer := HBoxContainer.new()
-	footer.add_theme_constant_override("separation", 20)
-	_box.add_child(footer)
-	var local := _label("RECORD_LOCAL", UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED)
-	local.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	footer.add_child(local)
-	var close := Button.new()
-	close.text = "CARD_CLOSE"
-	close.custom_minimum_size = Vector2(200, 64)
-	close.pressed.connect(func() -> void: visible = false)
-	footer.add_child(close)
 	visible = true
 
 
@@ -102,7 +122,7 @@ func _stat(grid: GridContainer, key: String, value: String) -> void:
 	var caption := _label(key, UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED)
 	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_child(caption)
-	grid.add_child(_number(value))
+	grid.add_child(_number(value, UiTheme.SIZE_BODY))
 
 
 ## صف: نص عربي يلتفّ، وبجانبه قيمة رقمية في عنصر مستقل.
@@ -112,17 +132,18 @@ func _row(text: String, value: String) -> Control:
 	var label := _label(text, UiTheme.SIZE_SMALL, UiTheme.LANE_WHITE)
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	label.clip_text = true
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_constant_override("line_spacing", -8)
 	row.add_child(label)
-	var number := _number(value)
+	var number := _number(value, UiTheme.SIZE_SMALL)
 	number.add_theme_color_override("font_color", UiTheme.TEXT_MUTED)
+	number.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(number)
 	return row
 
 
-func _number(value: String) -> Label:
-	var label := _label(value, UiTheme.SIZE_BODY, UiTheme.LANE_WHITE, true)
+func _number(value: String, font_size: int) -> Label:
+	var label := _label(value, font_size, UiTheme.LANE_WHITE, true)
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	# الأرقام والتواريخ في عنصر يسار-يمين حتى لا يختلّ ترتيبها داخل العربية.
 	label.layout_direction = Control.LAYOUT_DIRECTION_LTR
