@@ -30,6 +30,7 @@ const ACCIDENT_TOUCH_KMH := 5.0
 const ACCIDENT_COOLDOWN_S := 8.0
 const PHONE_SAFE_POINTS := 5
 const TRIANGLE_BEHIND_M := 12.0
+const TRIANGLE_PICKUP_M := 30.0
 ## ضغط الوقود فوق هذا الحد ورجل المرور عند السيارة قرار بالتحرك، لا زحف.
 const HOLD_RELEASE_THROTTLE := 0.35
 
@@ -63,6 +64,7 @@ var patrol: PatrolView
 
 var _rules: Dictionary = {}
 var _notes: Dictionary = {}
+var _hints: Dictionary = {}
 var _cameras: Array = []
 var _rng := RandomNumberGenerator.new()
 var _frame := 0
@@ -91,6 +93,8 @@ func setup(driving_session: DrivingSession) -> void:
 		_rules[rule.id] = rule
 	for entry: Dictionary in doc.get("notes", []):
 		_notes[entry.id] = entry
+	for entry: Dictionary in doc.get("hints", []):
+		_hints[entry.id] = entry
 	_cameras = map.layout.get("cameras", [])
 	record = DriverRecord.load_saved(enforcement)
 	_rng.randomize()
@@ -115,6 +119,7 @@ func _begin() -> void:
 	engine = RuleEngine.new(ContentDB.get_doc("rules"))
 	engine.violation.connect(_on_violation)
 	engine.note.connect(_on_note)
+	engine.hint.connect(func(hint_id: String) -> void: toast.emit(ContentDB.localized(_hints.get(hint_id, {}).get("text", ""))))
 	stop = PoliceStop.new(enforcement)
 	stop.pulled_over.connect(_on_pulled_over)
 	stop.line_changed.connect(_on_line_changed)
@@ -243,6 +248,7 @@ func _observe(delta: float) -> DrivingObservation:
 			"velocity": agent.direction() * agent.speed, "length": agent.length})
 	o.walkers = map.traffic.pedestrians_on_road.duplicate()
 	o.stop_is_required = stop.requires_stop() or not accident.is_empty()
+	o.off_road = _is_off_road(o)
 	return o
 
 
@@ -325,6 +331,27 @@ func _step_officer(delta: float, o: DrivingObservation) -> void:
 		_end_call()
 		stop.order(seen)
 		GameSettings.vibrate(200)
+
+
+## مركز السيارة تجاوز حافة الإسفلت: هي على الرصيف أو ما وراءه.
+func _is_off_road(o: DrivingObservation) -> bool:
+	if o.lane == null:
+		return not map.network.locate(o.position, 30.0).is_empty()
+	if o.lane.kind == LaneSegment.Kind.CONNECTOR:
+		return false
+	var tile: Dictionary = map.network.tiles[o.lane.cell]
+	var profile: Dictionary = map.network.profiles[tile.arms[o.lane.arm].profile]
+	var offsets: Array = profile.get("lane_offsets", [0.0])
+	var to_edge := float(profile.half_width) - float(offsets[mini(o.lane.lane_index, offsets.size() - 1)])
+	return o.lane_lateral > to_edge + 0.5
+
+
+## كم بقي قبل أن يُعدّ اللاعب مغادراً موقع الحادث، بالمتر. صفر إن لم يكن هناك حادث.
+func accident_distance_left() -> float:
+	if accident.is_empty():
+		return 0.0
+	var position := Vector2(car.global_position.x, car.global_position.z)
+	return maxf(float(enforcement.get("accident_leave_m", 45.0)) - position.distance_to(accident.position), 0.0)
 
 
 ## السيارة تُثبَّت ما دام رجل المرور عندها أو الحادث قيد المعالجة، إلا إن ضغط اللاعب الوقود عمداً.
@@ -516,6 +543,9 @@ func accident_action(step_id: String) -> bool:
 func _step_accident(delta: float, o: DrivingObservation) -> void:
 	_accident_cooldown = maxf(_accident_cooldown - delta, 0.0)
 	if accident.is_empty():
+		# المثلث يُرفع حين يبتعد اللاعب بعد إكمال الإجراءات: لا يبقى في الشارع.
+		if _triangle != null and _triangle.global_position.distance_to(car.global_position) > TRIANGLE_PICKUP_M:
+			_remove_triangle()
 		return
 	var changed := false
 	if not accident.stopped and o.speed() < PoliceStop.STOPPED_SPEED:

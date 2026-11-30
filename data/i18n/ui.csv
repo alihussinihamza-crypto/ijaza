@@ -203,3 +203,5 @@ RECEIPT_VIOLATION,نوع المخالفة,Violation
 RECEIPT_AMOUNT,مبلغ الغرامة,Fine
 RECEIPT_CURRENCY,دينار عراقي,Iraqi dinars
 RECEIPT_STAMP,إجازة,Ijaza
+ACCIDENT_BANNER,حادث! قف فوراً ولا تغادر المكان,Accident! Stop at once and do not leave the scene
+ACCIDENT_BANNER_LEFT,بقي %d م قبل أن تُعدّ مغادراً,%d m left before you count as leaving the scene

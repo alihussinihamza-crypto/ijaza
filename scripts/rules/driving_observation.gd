@@ -38,6 +38,8 @@ var vehicles: Array = []
 var walkers: Array[Vector2] = []
 ## صحيح أثناء إيقاف رجل المرور أو بعد حادث: الوقوف هنا مطلوب لا مخالفة.
 var stop_is_required := false
+## السيارة خارج حدود الإسفلت (على الرصيف أو ما وراءه).
+var off_road := false
 
 
 func speed() -> float:

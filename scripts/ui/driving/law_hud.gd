@@ -9,6 +9,8 @@ signal summary_closed(action: String)
 
 const WIDTH := 700.0
 const FLASH_S := 0.4
+## فوق هذه السرعة تُخفى لوحة الحادث الكاملة حتى لا تحجب العدادات.
+const ACCIDENT_PANEL_MAX_KMH := 3.0
 const PORTRAIT_HEIGHT := 560.0
 const OFFICER_BUTTONS := {
 	PoliceStop.LINE_GREETING: "DIALOG_REPLY_GREETING",
@@ -113,6 +115,8 @@ var _phone: PanelContainer
 var _phone_text: Label
 var _phone_buttons: Control
 var _accident: PanelContainer
+var _accident_banner: PanelContainer
+var _accident_left: Label
 var _accident_ticks: Dictionary = {}
 var _accident_buttons: Dictionary = {}
 var _flash: ColorRect
@@ -181,6 +185,8 @@ func _process(delta: float) -> void:
 		_flash.color.a = 0.85 * _flash_left / FLASH_S
 	_blink += delta
 	_refresh_stop()
+	if not law.accident.is_empty():
+		_refresh_accident()
 
 
 # ---------------------------------------------------------------------------
@@ -306,6 +312,13 @@ func _refresh_phone() -> void:
 # ---------------------------------------------------------------------------
 
 func _build_accident() -> void:
+	# والسيارة تسير: لافتة صغيرة أعلى الوسط، والعدادات تبقى ظاهرة. اللوحة الكاملة تأتي بعد الوقوف.
+	_accident_banner = _panel(Color(0.45, 0.07, 0.07, 0.9), 560.0)
+	var strip := _column(_accident_banner, -8)
+	strip.add_child(_centered(hud.text_label("ACCIDENT_BANNER", 22, UiTheme.LANE_WHITE, true)))
+	_accident_left = _value_label(16, UiTheme.LANE_WHITE)
+	_accident_left.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	strip.add_child(_accident_left)
 	_accident = _panel(Color(0.09, 0.1, 0.12, 0.96), 690.0)
 	_accident.mouse_filter = Control.MOUSE_FILTER_STOP
 	var box := _column(_accident, -2)
@@ -341,8 +354,13 @@ func _build_accident() -> void:
 
 func _refresh_accident() -> void:
 	var active := not law.accident.is_empty() and not law.ended
-	_accident.visible = active
-	if not active:
+	var moving := active and law.car.speed_kmh() > ACCIDENT_PANEL_MAX_KMH
+	_accident.visible = active and not moving
+	_accident_banner.visible = moving
+	if moving:
+		_accident_left.text = tr("ACCIDENT_BANNER_LEFT") % ceili(law.accident_distance_left())
+		_place(_accident_banner)
+	if not _accident.visible:
 		return
 	for step_id: String in _accident_ticks:
 		_accident_ticks[step_id].done = law.accident[step_id]

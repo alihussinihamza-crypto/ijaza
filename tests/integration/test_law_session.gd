@@ -486,10 +486,11 @@ func _crash_into_a_vehicle() -> void:
 func test_after_an_accident_the_player_must_complete_the_procedure() -> void:
 	await _crash_into_a_vehicle()
 	assert_false(_law.accident.is_empty(), "hitting a vehicle starts the accident procedure")
-	assert_true(_hud._accident.visible)
 	assert_eq(_law.record.accidents, 1)
 	_session.car.linear_velocity = Vector3.ZERO
 	_session.car.controls.handbrake = true
+	await _frames(30)
+	assert_true(_hud._accident.visible, "once stopped, the steps are on screen")
 	await _frames(30)
 	assert_true(_law.accident.stopped)
 	assert_false(_law.accident.hazards)
@@ -502,6 +503,76 @@ func test_after_an_accident_the_player_must_complete_the_procedure() -> void:
 	assert_false(_hud._accident.visible)
 	assert_eq(_endings, [])
 	assert_eq(_law.pending, [] as Array[String], "standing at the scene is not a parking offence")
+
+
+func test_while_the_car_still_moves_the_accident_shows_as_a_banner_and_the_gauges_stay_visible() -> void:
+	await _crash_into_a_vehicle()
+	_law.accident.stopped = false
+	_session.car.controls.handbrake = false
+	for i in 20:
+		_session.car.linear_velocity = -_session.car.global_basis.z * 3.0
+		await get_tree().physics_frame
+	assert_true(_hud._accident_banner.visible, "moving: a small banner under the mirrors")
+	assert_false(_hud._accident.visible, "the full panel would hide the speedometer")
+	assert_lt(_hud._accident_banner.position.y + _hud._accident_banner.size.y, _session.hud._dashboard.position.y)
+	_session.car.linear_velocity = Vector3.ZERO
+	_session.car.controls.handbrake = true
+	await _frames(40)
+	assert_true(_hud._accident.visible, "stopped: the steps and their buttons")
+	assert_false(_hud._accident_banner.visible)
+
+
+func test_the_triangle_is_picked_up_once_the_player_has_driven_on() -> void:
+	await _crash_into_a_vehicle()
+	_session.car.linear_velocity = Vector3.ZERO
+	_session.car.controls.handbrake = true
+	await _frames(30)
+	_session.car.controls.toggle_hazards()
+	_law.accident_action("triangle")
+	_law.accident_action("help")
+	await _frames(10)
+	assert_true(_law.accident.is_empty())
+	assert_not_null(_law._triangle)
+	_put_on(_lane(0, 2, "e", "in"), 2.0)
+	await _frames(10)
+	assert_null(_law._triangle, "it does not stay in the road for ever")
+
+
+func test_the_plots_beside_the_pavement_are_walled_off() -> void:
+	# من شارع الحي، السيارة تتجه إلى الرصيف وما وراءه بسرعة: السور يوقفها عند حافة الرصيف.
+	var lane := _lane(1, 1, "n", "in")
+	_put_on(lane, 6.0)
+	var car := _session.car
+	var sideways := RoadNetwork.right_of(lane.direction_at(6.0))
+	var start := Vector2(car.global_position.x, car.global_position.z)
+	car.reset_to(Transform3D(Basis(Vector3.UP, atan2(sideways.x, sideways.y)), car.global_position))
+	car.controls.handbrake = false
+	car.drivetrain.selector = Drivetrain.Selector.NEUTRAL
+	await _frames(5)
+	for i in 150:
+		car.linear_velocity = car.global_basis.z * 5.0
+		await get_tree().physics_frame
+	var gone := (Vector2(car.global_position.x, car.global_position.z) - start).dot(sideways)
+	var profile: Dictionary = _map.network.profiles["residential"]
+	var wall := float(profile.half_width) + float(profile.sidewalk) - float(profile.lane_offsets[0])
+	assert_lt(gone + car.body_size.z * 0.5, wall + 0.6, "the front of the car stops at the wall")
+
+
+func test_driving_along_the_pavement_brings_a_remark_from_the_instructor() -> void:
+	var lane := _lane(1, 1, "n", "in")
+	var along := lane.direction_at(2.0)
+	var on_pavement := lane.position_at(2.0) + RoadNetwork.right_of(along) * 4.9
+	var car := _session.car
+	car.reset_to(Transform3D(Basis(Vector3.UP, atan2(along.x, along.y)), Vector3(on_pavement.x, 0.2, on_pavement.y)))
+	car.controls.handbrake = false
+	car.controls.seatbelt = true
+	car.drivetrain.selector = Drivetrain.Selector.NEUTRAL
+	await _frames(10)
+	for i in 100:
+		car.linear_velocity = car.global_basis.z * 3.0
+		await get_tree().physics_frame
+	assert_has(_law.engine.notes, "on_sidewalk", "the pavement is for pedestrians")
+	assert_eq(_law.engine.detected, [] as Array[String], "a remark, not a fine")
 
 
 func test_the_triangle_cannot_be_placed_from_a_moving_car() -> void:
@@ -522,8 +593,9 @@ func test_leaving_the_scene_of_an_accident_ends_the_drive() -> void:
 			break
 	assert_true(_law.ended)
 	assert_eq(_endings[0].reason, LawSession.REASON_LEFT_ACCIDENT)
-	assert_eq(_law.record.entries.back().rule, "leaving_accident_scene")
-	assert_eq(_law.record.entries.back().fine_iqd, 0, "no amount is invented where the data has none")
+	var left: Array = _law.record.entries.filter(func(entry: Dictionary) -> bool: return entry.rule == "leaving_accident_scene")
+	assert_eq(left.size(), 1)
+	assert_eq(left[0].fine_iqd, 0, "no amount is invented where the data has none")
 	assert_eq(_hud._summary_fields["title"].text, "SUMMARY_TITLE_LEFT_ACCIDENT")
 
 

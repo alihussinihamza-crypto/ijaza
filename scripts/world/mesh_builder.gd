@@ -19,6 +19,7 @@ const KIND_SIDEWALK := 0.7
 const KIND_SHOP := 0.6
 const KIND_GROUND := 0.5
 const KIND_PAINT := 0.4
+const KIND_WALL := 0.3
 const WORLD_SHADER := "res://assets/shaders/world.gdshader"
 
 static var _shared_material: ShaderMaterial

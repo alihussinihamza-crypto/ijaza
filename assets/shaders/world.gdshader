@@ -1,7 +1,7 @@
 shader_type spatial;
 // مادة العالم المشتركة: اللون من الرؤوس، ونوع السطح في قناة ألفا من لون الرأس.
 // النوافذ والأبواب وبلاط الرصيف وحبيبات الإسفلت تُرسم هنا بالحساب، فلا تكلّف مضلعاً واحداً.
-// الأنواع: 1.0 عادي، 0.9 إسفلت، 0.8 واجهة بيت، 0.7 رصيف، 0.6 واجهة محل، 0.5 أرض ترابية، 0.4 دهان طريق.
+// الأنواع: 1.0 عادي، 0.9 إسفلت، 0.8 واجهة بيت، 0.7 رصيف، 0.6 واجهة محل، 0.5 أرض ترابية، 0.4 دهان طريق، 0.3 سور بيت.
 
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 
@@ -93,6 +93,27 @@ void fragment() {
 		}
 		rough = 0.95;
 		spec = 0.1;
+	} else if (kind < 0.35) {
+		// سور بيت: لبخ، غطاء علوي أفتح، وباب حديدي كل بضعة أمتار.
+		float plaster = texture(noise_tex, vec2(world_pos.x + world_pos.z, world_pos.y) * 0.31).r;
+		base *= 0.86 + plaster * 0.22;
+		if (abs(world_normal.y) < 0.5) {
+			vec2 wall = max(UV2, vec2(0.5));
+			base *= mix(0.78, 1.0, smoothstep(0.0, 0.7, UV.y));
+			base = mix(base, base * 1.18, step(wall.y - 0.16, UV.y));
+			float bays = max(1.0, floor(wall.x / 9.0));
+			float along = fract(UV.x / wall.x * bays) * (wall.x / bays);
+			float centre = wall.x / bays * 0.5;
+			float gate = step(abs(along - centre), 1.5) * step(UV.y, wall.y - 0.22);
+			float seam = step(abs(along - centre), 0.03);
+			float ribs = 0.82 + 0.18 * step(0.5, fract(along * 4.0));
+			vec3 metal = vec3(0.1, 0.16, 0.14) * ribs;
+			base = mix(base, metal, gate * (1.0 - seam));
+			base = mix(base, vec3(0.03), gate * seam);
+			// عمودان على جانبَي الباب.
+			float post = step(abs(abs(along - centre) - 1.62), 0.12);
+			base = mix(base, base * 1.2, post * (1.0 - gate));
+		}
 	} else {
 		// دهان الطريق: يبهت ويتآكل.
 		float wear = texture(noise_tex, world_pos.xz * 0.37).r;

@@ -5,6 +5,8 @@ extends RefCounted
 
 signal violation(rule_id: String, details: Dictionary)
 signal note(note_id: String)
+## تلميح من المدرّب قبل موضع يحتاج انتباهاً. ليس خطأً ولا يُسجَّل.
+signal hint(hint_id: String)
 
 const KMH := 3.6
 const CROSSING_ACROSS_MARGIN := 0.5
@@ -14,6 +16,7 @@ var note_params: Dictionary = {}
 ## كل ما كُشف، بالترتيب، للاختبارات والسجل.
 var detected: Array[String] = []
 var notes: Array[String] = []
+var hints: Array[String] = []
 
 # حالة كل قاعدة بين اللقطات.
 var _approach_lane: LaneSegment
@@ -36,6 +39,8 @@ var _belt_reported := false
 var _parked_time := 0.0
 var _parking_judged := false
 ## حيث أُمر اللاعب بالوقوف (رجل مرور أو حادث): الوقوف هناك معذور حتى يبتعد.
+var _hinted := ""
+var _off_road_time := 0.0
 var _excused_at := Vector2.ZERO
 var _excused := false
 ## هل قاد اللاعب منذ وُضعت السيارة في مكانها؟ الوقوف حيث بدأت القيادة ليس وقوفاً اختاره.
@@ -146,6 +151,7 @@ func _check_junction_approach(o: DrivingObservation) -> void:
 	if approaching and _same_approach(lane):
 		var front := o.front_s()
 		var to_line := lane.stop_s - front
+		_hint_before_line(o, lane, to_line)
 		if to_line < _p("no_signal", "approach_m", 25.0):
 			if o.indicator != 0:
 				_approach_signals[o.indicator] = true
@@ -177,6 +183,26 @@ func _check_junction_approach(o: DrivingObservation) -> void:
 			_approach_lane = null
 		elif lane.cell != _approach_lane.cell:
 			_approach_lane = null
+
+
+## المدرّب ينبّه قبل خط التوقف: شارع رئيسي أمامك، أو إشارة حمراء. مرة لكل اقتراب.
+func _hint_before_line(o: DrivingObservation, lane: LaneSegment, to_line: float) -> void:
+	if to_line > _np("stop_line_ahead", "within_m", 34.0) or to_line < 3.0 or o.speed() < 2.0:
+		return
+	var key := "%s/%s" % [lane.cell, lane.arm]
+	if _hinted == key:
+		return
+	var id := ""
+	if lane.is_minor:
+		id = "stop_line_ahead"
+	elif lane.junction != null and lane.junction.lights != null \
+			and lane.junction.lights.state_for(lane.arm) == SignalController.State.RED:
+		id = "red_light_ahead"
+	if id.is_empty():
+		return
+	_hinted = key
+	hints.append(id)
+	hint.emit(id)
 
 
 ## مساران في الذراع نفسها اقتراب واحد (تغيير المسار لا يبدأ اقتراباً جديداً).
@@ -518,6 +544,9 @@ func _has_cause_to_wait(o: DrivingObservation) -> bool:
 # ---------------------------------------------------------------------------
 
 func _check_notes(o: DrivingObservation) -> void:
+	_off_road_time = _off_road_time + o.delta if o.off_road and o.speed() > 1.0 else 0.0
+	if _off_road_time > _np("on_sidewalk", "sustain_s", 0.8):
+		_note("on_sidewalk", o)
 	if o.braking > _np("harsh_braking", "decel_ms2", 6.5) and o.speed() > _np("harsh_braking", "min_speed_ms", 5.0):
 		_note("harsh_braking", o)
 	var speed := o.speed()

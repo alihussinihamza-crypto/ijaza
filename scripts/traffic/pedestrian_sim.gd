@@ -18,6 +18,9 @@ const DANGER_DISTANCE := 2.7
 const DANGER_SPEED := 1.2
 const FREEZE_S := 1.5
 const MAX_REACH := 12.0
+## الماشي يقف قبل سيارة واقفة: ينظر هذه المسافة أمامه، ولا يقترب من مركزها أكثر من هذا.
+const CAR_LOOKAHEAD := 1.0
+const CAR_KEEP_OUT := 2.0
 
 
 class Walker:
@@ -117,12 +120,16 @@ func _update(walker: Walker, delta: float) -> void:
 		if walker.waiting:
 			walker.on_road = false
 			return
-	walker.waiting = false
 	var to_target := target - walker.position
 	var distance := to_target.length()
 	var travel := walker.speed * delta
 	if distance > 0.001:
 		walker.heading = to_target / distance
+	if _blocked_by_car(walker):
+		# سيارة واقفة في طريقه (على الرصيف مثلاً): ينتظر ولا يمشي خلالها.
+		walker.waiting = true
+		return
+	walker.waiting = false
 	if travel >= distance:
 		walker.position = target
 		_arrive(walker)
@@ -133,6 +140,18 @@ func _update(walker: Walker, delta: float) -> void:
 		_check_danger(walker)
 	else:
 		walker._warned = false
+
+
+func _blocked_by_car(walker: Walker) -> bool:
+	if traffic == null:
+		return false
+	var ahead := walker.position + walker.heading * CAR_LOOKAHEAD
+	for obstacle in traffic.obstacles:
+		var velocity: Vector2 = obstacle.get("velocity", Vector2.ZERO)
+		if velocity.length() < DANGER_SPEED and ahead.distance_to(obstacle.position) < CAR_KEEP_OUT \
+				and walker.position.distance_to(obstacle.position) > ahead.distance_to(obstacle.position):
+			return true
+	return false
 
 
 func _arrive(walker: Walker) -> void:

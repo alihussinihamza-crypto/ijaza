@@ -582,6 +582,37 @@ func test_turning_without_a_mirror_check_earns_a_note_and_checking_avoids_it() -
 	assert_eq(_engine.notes.size(), 0)
 
 
+# --- تلميحات المدرّب قبل خط التوقف ------------------------------------------------
+
+func test_the_instructor_warns_once_before_a_main_road_and_before_a_red_light() -> void:
+	_travel([_lane(2, 1, "n", "in")], 5.0)
+	assert_eq(_engine.hints, ["stop_line_ahead"] as Array[String], "one hint for the approach to the main road")
+	assert_eq(_lights().state_for("n"), SignalController.State.RED)
+	var lane := _lane(2, 3, "n", "in")
+	var s := 0.0
+	while s < lane.stop_s - 4.0:
+		_feed(_on(lane, s, 5.0))
+		s += 5.0 * STEP
+	assert_eq(_engine.hints, ["stop_line_ahead", "red_light_ahead"] as Array[String])
+	assert_eq(_engine.notes, [] as Array[String], "a hint is not a remark on the driver")
+
+
+func test_no_hint_on_green_or_on_the_main_road() -> void:
+	_travel([_lane(2, 3, "w", "in", 1), _connector(2, 3, "w", "e", 1)], 8.0)
+	_travel([_lane(2, 1, "w", "in", 1)], 8.0)
+	assert_eq(_engine.hints, [] as Array[String])
+
+
+func test_driving_on_the_pavement_earns_a_remark() -> void:
+	var o := _on(_lane(1, 1, "n", "in"), 5.0, 4.0)
+	o.off_road = true
+	_hold(o, 0.5)
+	assert_eq(_engine.notes, [] as Array[String], "a wheel over the kerb for a moment")
+	_hold(o, 0.6)
+	assert_eq(_engine.notes, ["on_sidewalk"] as Array[String])
+	assert_eq(_engine.detected, [] as Array[String], "a remark, not a fine")
+
+
 # --- البيانات ------------------------------------------------------------------
 
 func test_every_rule_points_at_a_violation_record_and_explains_itself() -> void:

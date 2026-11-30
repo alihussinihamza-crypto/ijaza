@@ -38,6 +38,9 @@ const MEDIAN_HEIGHT := 0.22
 const BUMP_HEIGHT := 0.07
 const DASH := 3.0
 const PLAYER_RADIUS := 2.3
+const BOUNDARY_THICKNESS := 0.28
+const HOUSE_WALL_HEIGHT := 1.9
+const SHOP_BARRIER_HEIGHT := 0.5
 
 var network := RoadNetwork.new()
 var traffic := TrafficSim.new()
@@ -243,6 +246,8 @@ func _build_arm(tile: Dictionary, arm: String, outward: Vector2, right: Vector2)
 		var kerb := middle + right * side * (road_half + sidewalk * 0.5)
 		_add_solid_box(_pose(kerb, outward, KERB_HEIGHT * 0.5), Vector3(sidewalk, KERB_HEIGHT, reach), SIDEWALK)
 
+	_build_boundary(tile, arm, outward, right)
+
 	var median_half: float = profile.median_half
 	var from_box := 0.0
 	if has_crossing:
@@ -289,6 +294,38 @@ func _build_arm(tile: Dictionary, arm: String, outward: Vector2, right: Vector2)
 			var post := center + outward * (half + reach - 1.0) + right * side * (road_half + sidewalk * 0.5)
 			_solid.add_box(_pose(post, outward, 0.6), Vector3(sidewalk * 0.8, 1.0, 0.5), BARRIER)
 			_solid.add_box(_pose(post, outward, 0.6), Vector3(sidewalk * 0.82, 0.3, 0.52), WHITE)
+
+
+## سور على الحافة الخارجية للرصيف في الجانبين: البيوت العراقية خلف أسوارها، والمحلات أمامها حاجز منخفض.
+## يغلق الأرض بين المباني، فلا تخرج السيارة من الشارع إلى ما وراء الرصيف.
+func _build_boundary(tile: Dictionary, arm: String, outward: Vector2, right: Vector2) -> void:
+	var center: Vector2 = tile.center
+	var profile: Dictionary = network.profiles[tile.arms[arm].profile]
+	var lateral := float(profile.half_width) + float(profile.sidewalk) + BOUNDARY_THICKNESS * 0.5
+	var shopfront: bool = tile.arms[arm].profile == "main"
+	var height := SHOP_BARRIER_HEIGHT if shopfront else HOUSE_WALL_HEIGHT
+	var color := Color("b9b4a8") if shopfront else Color(HOUSE_COLORS[_rng.randi() % HOUSE_COLORS.size()]).darkened(0.06)
+	var far := network.tile_size * 0.5
+	for side: float in [-1.0, 1.0]:
+		# السور يبدأ من حافة رصيف الشارع المتقاطع في هذه الجهة، فيلتقي السوران عند الركن.
+		var near: float = float(tile.half) + float(profile.sidewalk)
+		for other: String in tile.arms:
+			if (RoadNetwork.DIRS[other] as Vector2).is_equal_approx(right * side):
+				var crossing: Dictionary = network.profiles[tile.arms[other].profile]
+				near = float(crossing.half_width) + float(crossing.sidewalk)
+		var length := far - near
+		if length < 0.5:
+			continue
+		var middle := center + outward * (near + length * 0.5) + right * side * lateral
+		var pose := _pose(middle, outward, height * 0.5)
+		_solid.add_building(pose, Vector3(BOUNDARY_THICKNESS, height, length), color,
+			MeshBuilder.KIND_SIDEWALK if shopfront else MeshBuilder.KIND_WALL)
+		var collider := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(BOUNDARY_THICKNESS, maxf(height, 1.0), length)
+		collider.shape = box
+		collider.transform = pose
+		_static_body.add_child(collider)
 
 
 func _line(from: Vector2, to: Vector2, width: float, color: Color) -> void:
