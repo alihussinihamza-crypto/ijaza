@@ -525,15 +525,22 @@ func _dashes(from: Vector2, to: Vector2) -> void:
 		at += DASH * 2.0
 
 
-func _build_parked_cars(tile: Dictionary, arm: String, outward: Vector2, right: Vector2, lateral: float, reach: float, has_crossing: bool) -> void:
+func _build_parked_cars(tile: Dictionary, arm: String, outward: Vector2, right: Vector2, lateral: float, reach: float, _has_crossing: bool) -> void:
 	if tile.piece.get("bumps", []).has(arm) or reach < 12.0:
 		return
 	var center: Vector2 = tile.center
 	var half: float = tile.half
+	# الواقفة أبعد ما يسمح به الشارع عن التقاطع: اللعبة تعلّم ألّا يُوقف قربه، فلا تخالف سياراتها ما تعلّمه
+	# ولا تحجب الرؤية عند خط التوقف (كانت على 6 أمتار منه في تسجيل 0.4.0).
+	# في قطعة مستقيمة: قرب وسطها. وفي قطعة تقاطع أو منعطف: عند طرف ذراعها، حيث تلتقي بالقطعة المجاورة.
+	var arms: Array = tile.piece.get("arms", {}).keys()
+	var through := arms.size() == 2 and ((arms.has("n") and arms.has("s")) or (arms.has("e") and arms.has("w")))
+	var nearest := 3.0 if through else maxf(reach - 3.4, 6.0)
+	var farthest := 9.0 if through else reach - 2.5
 	for side: float in [-1.0, 1.0]:
 		if _rng.randf() > 0.62:
 			continue
-		var along := _rng.randf_range(9.0 if has_crossing else 6.0, reach - 4.0)
+		var along := _rng.randf_range(nearest, farthest)
 		var point := center + outward * (half + along) + right * side * lateral
 		# السيارة الواقفة تتجه مع سير جهتها: جهة +right خارجة، وجهة -right داخلة.
 		var facing := outward * side

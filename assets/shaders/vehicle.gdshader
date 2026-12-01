@@ -8,13 +8,15 @@ shader_type spatial;
 global uniform float night_amount;
 
 uniform sampler2D atlas : source_color, filter_linear_mipmap;
-instance uniform vec3 paint : source_color = vec3(1.0);
-instance uniform float wheel_turn = 0.0;
+// متغيرات عادية لا «instance uniform»: لكل سيارة مادتها (VehicleModels.instance).
+// متغيرات النسخة خلطت قيم السيارات ببعضها على هاتف صاحب المشروع (مربعات بألوان سيارات أخرى، القرار 104).
+uniform vec3 paint : source_color = vec3(1.0);
+uniform float wheel_turn = 0.0;
 // 1 مصابيح مضاءة ليلاً (مركبة سائرة)، 0 مطفأة (واقفة).
-instance uniform float lamps = 1.0;
+uniform float lamps = 1.0;
 // الفرامل تضيء المصابيح الخلفية. turn: 1 إشارة اليسار مضاءة الآن، -1 اليمين، 2 الجهتان (الوميض يحسبه السكربت).
-instance uniform float brake = 0.0;
-instance uniform float turn = 0.0;
+uniform float brake = 0.0;
+uniform float turn = 0.0;
 
 varying vec3 world_pos;
 varying vec3 world_normal;

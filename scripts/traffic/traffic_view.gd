@@ -47,12 +47,12 @@ func _physics_process(delta: float) -> void:
 		# العجلات تدور بسرعة المركبة.
 		var spin: float = body.get_meta("spin", 0.0) + agent.speed * delta / WHEEL_RADIUS
 		body.set_meta("spin", fmod(spin, TAU))
-		(body.get_child(1) as MeshInstance3D).set_instance_shader_parameter("wheel_turn", spin)
 		var visual := body.get_child(1) as MeshInstance3D
+		VehicleModels.set_param(visual, &"wheel_turn", spin)
 		if visual.has_meta("model"):
 			# مصابيح النموذج نفسها: فرامل وإشارات.
-			visual.set_instance_shader_parameter("brake", 1.0 if agent.braking() else 0.0)
-			visual.set_instance_shader_parameter("turn", (2.0 if hazards else float(indicator)) if lit else 0.0)
+			VehicleModels.set_param(visual, &"brake", 1.0 if agent.braking() else 0.0)
+			VehicleModels.set_param(visual, &"turn", (2.0 if hazards else float(indicator)) if lit else 0.0)
 			continue
 		body.get_child(2).visible = agent.braking()
 		body.get_child(3).visible = lit and (hazards or indicator == 1)
@@ -111,6 +111,8 @@ func _visual_for(agent: TrafficAgent, size: Vector3) -> MeshInstance3D:
 	if usable.is_empty():
 		var built := MeshInstance3D.new()
 		built.mesh = _body_mesh(agent, size)
+		# نسخة من مادة العالم لهذه المركبة: دوران عجلاتها قيمة في مادتها.
+		built.material_override = MeshBuilder.shared_material().duplicate()
 		return built
 	var model := str(usable[absi(hash(agent.color.to_html() + str(agent.get_instance_id()))) % usable.size()])
 	var visual := VehicleModels.instance(model, agent.color, "Full", size.z)
