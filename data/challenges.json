@@ -28,21 +28,21 @@
    "map": "training_yard",
    "reward_iqd": 10000,
    "title": {"ar": "ركن بزمن محدد", "en": "Parking against the clock"},
-   "brief": {"ar": "موقفان في الساحة الداخلية والوقت يجري: العمودي ثم الصندوق، دون إسقاط قمع. الهدوء أسرع من العجلة.", "en": "Two bays inside the yard against the clock: the perpendicular bay, then the box, without knocking a cone. Calm is quicker than haste."},
+   "brief": {"ar": "موقفان في الساحة الداخلية والوقت يجري: العمودي ثم الصندوق، دون إسقاط قمع ودون أن تلمس عجلةٌ الخط الأصفر، كما في الاختبار. الهدوء أسرع من العجلة.", "en": "Two bays inside the yard against the clock: the perpendicular bay, then the box, without knocking a cone and without a wheel touching the yellow line, as in the test. Calm is quicker than haste."},
    "steps": [
     {
      "id": "perpendicular",
-     "text": {"ar": "ادخل الساحة من الفتحة على يسار المسار، واركن في الموقف العمودي شرق الصندوق، واسحب فرامل اليد قبل أن ينتهي الوقت.", "en": "Turn in through the opening on the left of the ring, park in the perpendicular bay east of the box and apply the parking brake before time runs out."},
+     "text": {"ar": "أشّر يسارًا وادخل الساحة من الفتحة على يسار المسار، واركن في الموقف العمودي شرق الصندوق، واسحب فرامل اليد قبل أن ينتهي الوقت. لا تلمس الخط الأصفر.", "en": "Signal left and turn in through the opening on the left of the ring, park in the perpendicular bay east of the box and apply the parking brake before time runs out. Do not touch the yellow line."},
      "all": [{"key": "parked_bay", "is": "perpendicular"}],
      "time_limit_s": 160,
-     "fail": [{"key": "cones_knocked", "gain": 1}]
+     "fail": [{"key": "cones_knocked", "gain": 1}, {"key": "lines_touched", "gain": 1}]
     },
     {
      "id": "parallel",
-     "text": {"ar": "والآن اركن ركنًا طوليًا داخل الصندوق بين الخطين الأبيضين.", "en": "Now parallel park inside the box between the two white lines."},
+     "text": {"ar": "والآن اركن ركنًا طوليًا داخل الصندوق بين الخطين الأبيضين، دون أن تلمس الخط الأصفر.", "en": "Now parallel park inside the box between the two white lines, without touching the yellow line."},
      "all": [{"key": "parked_bay", "is": "parallel"}],
      "time_limit_s": 150,
-     "fail": [{"key": "cones_knocked", "gain": 1}]
+     "fail": [{"key": "cones_knocked", "gain": 1}, {"key": "lines_touched", "gain": 1}]
     }
    ]
   },

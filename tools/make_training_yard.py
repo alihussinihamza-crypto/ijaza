@@ -8,12 +8,18 @@ S = 0.046 م لكل بكسل، أُخذ من سيارة الاختبار فيه�
 
 ما في الساحة (من الشمال إلى الجنوب، وبترتيب ما يفعله المتقدّم في المقطع):
 - مسار محيطي باتجاه واحد عكس عقارب الساعة (جنوباً على الضلع الغربي، شرقاً في الجنوب، شمالاً في الشرق،
-  غرباً في الشمال)، أغمق من أرض الساحة، بحافتين برتقاليتين وأسهم بيضاء.
+  غرباً في الشمال)، مسفلت أغمق من أرض الساحة، بحافتين صفراوين وأسهم بيضاء.
 - الضلع الشمالي مرتفع: منحدر يصعده المتقدّم ويقف عليه ثم ينطلق (البدء على مرتفع)، حافته الداخلية جدار مائل.
 - خطا توقف أبيضان عبر المسار: قبل الزاوية الشمالية الغربية، وعلى الضلع الغربي بعد مدخل الساحة الداخلية.
 - الضلع الجنوبي يلتوي نحو الجنوب في وسطه (منعطف متعرّج).
 - في الداخل ممر شرقي-غربي يُدخل إليه من الضلع الغربي: شماله صندوق الركن الطولي بخطين أبيضين،
   وموقفان عموديان إلى شرقه، وجنوبه ساق T يُركن فيها بالرجوع بين خطين أبيضين.
+  الممر وساق T مسفلتان مثل المسار (خطّهما صاحب المشروع بالأحمر على اللقطة، القرار 180).
+- الخطوط التي تحدّ المسار والممر تحمل boundary: لمسها بعجلة خطأ في الاختبار (القرار 181). الخط عبر أفواه
+  الموقفين العموديين ليس حداً: يُعبر إليهما.
+
+الخطوط صفراء: صاحب المشروع يسمّيها الخط الأصفر، ولونها البرتقالي في المقطع من تلوينه (السماء والسور مائلان
+إلى الأخضر المزرق فيه).
 
 إحداثيات الخريطة هنا: u نحو الشرق، v نحو الشمال. في اللعبة: x = -u (لأن +X يسار السائق المتجه شمالاً)، z = v.
 الاتجاه بالدرجات: 0 شمالاً، 90 غرباً، 180 جنوباً، -90 شرقاً.
@@ -194,14 +200,44 @@ corridor_south = fillet_path(
      (STEM_E, CORR_S), (CORR_EAST, CORR_S), (CORR_EAST, CORR_N), (BOX[2], CORR_N)],
     [0, 1.6, 1.4, 0.05, 0.05, 1.4, 0.2, 0.05, 0], False)
 
+# الجزء من الحافة الجنوبية للممر الذي يحدّه فعلاً: حتى زاويته الشمالية الشرقية. ما بعدها (غرباً على حافته الشمالية
+# حتى الصندوق) أفواه الموقفين العموديين.
+corridor_south_edge = fillet_path(
+    [(INNER_X, CORR_S + 25), (INNER_X, CORR_S), (STEM_W, CORR_S), (STEM_W, STEM_END), (STEM_E, STEM_END),
+     (STEM_E, CORR_S), (CORR_EAST, CORR_S), (CORR_EAST, CORR_N)],
+    [0, 1.6, 1.4, 0.05, 0.05, 1.4, 0.2, 0], False)
+stall_mouths = [m(CORR_EAST, CORR_N), m(BOX[2], CORR_N)]
+
+
+def edge(points, width=0.15, closed=False):
+    """خط أصفر يحدّ المسار أو الممر: لمسه بعجلة خطأ في الاختبار."""
+    line = polyline(points, "yellow", width, closed)
+    line["boundary"] = True
+    return line
+
+
 # حافتا المسار في المقطع أعرض من خطوط الداخل (نحو 6 بكسل: ربع متر).
-lines = [polyline(piece, "orange", 0.24) for piece in inner_pieces]
-lines.append(polyline(outer, "orange", 0.24, True))
-lines += [polyline(corridor_north), polyline(corridor_south)]
+lines = [edge(piece, 0.24) for piece in inner_pieces]
+lines.append(edge(outer, 0.24, True))
+lines += [edge(corridor_north), edge(corridor_south_edge), polyline(stall_mouths, "yellow")]
 bx0, by0, bx1, by1 = BOX
-lines.append(polyline([m(bx0, by0), m(bx1, by0), m(bx1, by1), m(bx0, by1)], "orange", 0.15, True))
+lines.append(polyline([m(bx0, by0), m(bx1, by0), m(bx1, by1), m(bx0, by1)], "yellow", 0.15, True))
 for x in STALLS:
-    lines.append(polyline([m(x, STALL_TOP), m(x, CORR_N)], "orange", 0.13))
+    lines.append(polyline([m(x, STALL_TOP), m(x, CORR_N)], "yellow", 0.13))
+
+# --- الإسفلت داخل الساحة: الممر الشرقي-الغربي وساق T (القرار 180) ---------------------------
+# مضلع على خطوط الوسط للحواف نفسها، بزواياها المدوّرة. الجهة الغربية مفتوحة على المسار عند حافته الداخلية.
+paved_outline = fillet_path(
+    [(INNER_X, CORR_N), (CORR_EAST, CORR_N), (CORR_EAST, CORR_S), (STEM_E, CORR_S), (STEM_E, STEM_END),
+     (STEM_W, STEM_END), (STEM_W, CORR_S), (INNER_X, CORR_S)],
+    [1.6, 0.05, 0.2, 1.4, 0.05, 0.05, 1.4, 1.6], True)
+paved_points = []
+for point in paved_outline:
+    if not paved_points or math.dist(point, paved_points[-1]) > 0.02:
+        paved_points.append(point)
+if math.dist(paved_points[0], paved_points[-1]) < 0.02:
+    paved_points.pop()
+paved = [{"id": "corridor", "points": [world(u, v) for u, v in paved_points]}]
 # خطوط بيضاء: جانبا الصندوق الطويلان، ومدخل ساق T ونهايتها، وخطا التوقف على المسار.
 STOP_TOP_X = 362                       # خط التوقف قبل الزاوية الشمالية الغربية (بعد نزول المنحدر)
 STOP_WEST_Y = 372                      # خط التوقف على الضلع الغربي (بعد مدخل الممر)
@@ -241,7 +277,7 @@ arrows = [
     {"position": wp(1110, 230), "heading_deg": NORTH},
 ]
 
-# --- الأقماع: على الخطوط البرتقالية كما في المقطع -------------------------------------
+# --- الأقماع: على الخطوط الصفراء كما في المقطع -------------------------------------
 ramp_u0, _ = m(RAMP_MID_X - ramp_length / 2 / S - 10, 0)
 ramp_u1, _ = m(RAMP_MID_X + ramp_length / 2 / S + 10, 0)
 _, north_v = m(0, 140)
@@ -365,7 +401,11 @@ layout = {
             {"id": "west", "position": wp(260, STOP_WEST_Y)},
         ],
         "hill": "hill",
+        # فتحة الممر الداخلي في الحافة الداخلية للضلع الغربي: من يدخلها ينعطف يساراً (القرار 182).
+        "entries": [{"id": "corridor", "position": wp(260, (CORR_N + CORR_S) / 2), "side": "left"}],
     },
+    # مناطق مسفلتة غير المسار، مضلعات مغلقة.
+    "paved": paved,
     "ramps": ramps,
     "lines": lines,
     "arrows": arrows,

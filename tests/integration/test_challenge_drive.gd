@@ -198,3 +198,14 @@ func test_the_menu_lists_todays_challenges_and_starts_one() -> void:
 	assert_eq((screen.find_child("Challenge_" + str(first.id), true, false) as Button).text, "CHALLENGE_AGAIN")
 	menu.go_back()
 	assert_false(screen.visible)
+
+
+func test_a_wheel_on_the_yellow_line_ends_the_parking_challenge_as_in_the_test() -> void:
+	await _start("c_timed_parking")
+	await _frames(5)
+	var yard := _session.yard as TrainingYard
+	yard.boundaries.touches += 1
+	await _frames(3)
+	assert_true(_session.mission.has_failed)
+	assert_eq(_session.hud._mission._failed_reason.text, "CHALLENGE_FAIL_LINES_TOUCHED")
+	assert_ne(tr("CHALLENGE_FAIL_LINES_TOUCHED"), "CHALLENGE_FAIL_LINES_TOUCHED", "the reason has its sentence")

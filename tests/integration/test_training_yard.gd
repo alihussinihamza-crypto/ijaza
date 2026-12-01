@@ -156,7 +156,7 @@ func test_a_stop_on_the_ramp_and_a_start_without_rolling_back_is_a_hill_start() 
 	_yard_with_car(hill.from - 8.0)
 	var driver: YardDriver = YardDriver.new(_car, _layout.course)
 	driver.cruise = 2.5
-	driver.stop_at(hill.from + 3.5, 1.5)
+	driver.stop_at(hill.from + 3.5, 4.0)
 	await _frames(SETTLE_FRAMES)
 	driver.prepare()
 	driver.distance_limit = 8.0 + 3.5 + 8.0
@@ -199,7 +199,7 @@ func test_releasing_the_brake_on_the_slope_in_drive_is_reported_and_judged() -> 
 	var moved := course.delta_s(course.project(Vector2(_car.global_position.x, _car.global_position.z)).x, held_at)
 	gut.p("brake released on the %.1f-degree slope in D: rolled back at most %.2f m, %.2f m after 3 s" % [
 		slope, -low, moved])
-	assert_eq(_yard.course.rolled_back, 1 if low < -YardCourse.HILL_ROLLBACK else 0, "a roll back of more than half a metre is counted")
+	assert_gt(-low, _yard.course.rollback_max_m, "with the foot off both pedals the automatic rolls back past the 75 cm limit")
 	# فرامل اليد تمسك السيارة على السفح.
 	_car.input.brake = 1.0
 	await _frames(60)
@@ -209,6 +209,90 @@ func test_releasing_the_brake_on_the_slope_in_drive_is_reported_and_judged() -> 
 	var at := _car.global_position
 	await _frames(120)
 	assert_lt(_car.global_position.distance_to(at), 0.05, "the parking brake holds the car on the ramp")
+
+
+## وقوف تام في منتصف السفح (أشدّه) بالفرامل أربع ثوانٍ، ثم كما يفعل المتعلم: يرفع قدمه عن الفرامل،
+## وبعد delay ثانية (انتقال القدم) يضغط الوقود throttle. بفرامل اليد: تُسحب قبل رفع القدم وتُحرَّر مع الوقود.
+## يعيد المحاولة كما قاستها الساحة.
+func _ramp_move_off(delay: float, throttle: float, handbrake: bool = false) -> Dictionary:
+	var course := _course()
+	var hill := _hill(course)
+	_yard_with_car(hill.from - 8.0)
+	var driver: YardDriver = YardDriver.new(_car, _layout.course)
+	driver.cruise = 2.5
+	driver.stop_at(hill.from + float(_ramp().up) * 0.5, 999.0)
+	await _frames(SETTLE_FRAMES)
+	driver.prepare()
+	var frames := 0
+	while driver._held < 4.0 and frames < 60 * 30:
+		driver.step(1.0 / 60.0)
+		await get_tree().physics_frame
+		frames += 1
+	if handbrake:
+		_car.controls.handbrake = true
+		await _frames(10)
+	_car.input.brake = 0.0
+	_car.input.throttle = 0.0
+	await _frames(roundi(delay * 60.0))
+	_car.input.throttle = throttle
+	if handbrake:
+		_car.controls.handbrake = false
+	for i in 60 * 5:
+		await get_tree().physics_frame
+		if _yard.course.hill_attempts > 0:
+			break
+	_car.input.throttle = 0.0
+	_car.input.brake = 1.0
+	return _yard.course.last_attempt
+
+
+func test_moving_the_foot_from_brake_to_accelerator_in_a_third_of_a_second_rolls_back_well_under_75_cm() -> void:
+	var attempt := await _ramp_move_off(0.3, 0.5)
+	gut.p("brake -> accelerator in 0.3 s on the steepest part of the ramp: stopped %.1f s, rolled back %.2f m" % [attempt.stop_s, attempt.rollback_m])
+	assert_false(attempt.is_empty(), "it moved off")
+	assert_lt(float(attempt.rollback_m), 0.75 * 0.5, "a normal foot change is fair: well inside the limit")
+	assert_true(bool(attempt.good), "a correct start on the ramp")
+
+
+func test_a_slow_foot_change_is_reported() -> void:
+	var attempt := await _ramp_move_off(1.0, 0.5)
+	gut.p("brake -> accelerator in 1.0 s: rolled back %.2f m" % attempt.rollback_m)
+	assert_false(attempt.is_empty())
+	assert_gt(float(attempt.rollback_m), 0.11, "the longer the foot is off both pedals, the further back")
+
+
+func test_a_foot_off_both_pedals_for_a_second_and_a_half_rolls_back_past_the_limit() -> void:
+	var attempt := await _ramp_move_off(1.5, 0.5)
+	gut.p("brake -> accelerator in 1.5 s: rolled back %.2f m" % float(attempt.get("rollback_m", -1.0)))
+	assert_gt(float(attempt.get("rollback_m", 0.0)), 0.75, "this is what the 75 cm rule catches")
+	assert_false(bool(attempt.get("good", true)))
+
+
+func test_the_parking_brake_method_does_not_roll_back() -> void:
+	var attempt := await _ramp_move_off(0.5, 0.5, true)
+	gut.p("parking brake held, foot off the brake for 0.5 s, then accelerator and release: rolled back %.2f m" % attempt.rollback_m)
+	assert_lt(float(attempt.rollback_m), 0.1)
+	assert_true(bool(attempt.good))
+
+
+func test_cutting_the_corners_is_caught_on_the_yellow_line() -> void:
+	var course := _course()
+	var ramp: Dictionary = _layout.ramps[0]
+	_yard_with_car(course.hill_to + float(ramp.down) + 1.5)
+	var driver: YardDriver = YardDriver.new(_car, _layout.course)
+	# يتبع نقطة بعيدة على خط الوسط: يقطع الزوايا كما يفعل من يستعجل المنعطف.
+	driver.lookahead = 9.0
+	driver.cruise = 3.0
+	await _frames(SETTLE_FRAMES)
+	driver.prepare()
+	driver.distance_limit = 30.0
+	var frames := 0
+	while not driver.finished and frames < 60 * 30:
+		driver.step(1.0 / 60.0)
+		await get_tree().physics_frame
+		frames += 1
+	gut.p("cutting the corners: %d touches, last at %s" % [_yard.boundaries.touches, _yard.boundaries.last_touch])
+	assert_gt(int(_yard.course_facts().lines_touched), 0, "a wheel over the inner yellow line")
 
 
 func test_driving_up_the_ramp_from_its_side_is_stopped_by_the_kerb() -> void:
@@ -246,7 +330,7 @@ func test_a_clean_lap_knocks_no_cone_and_every_manoeuvre_on_the_ring_is_counted(
 	var driver: YardDriver = YardDriver.new(car, yard.layout.course)
 	var course := yard.course
 	# بترتيب ما يلقاه من البداية: المنحدر، ثم خط التوقف الشمالي الغربي، ثم الغربي.
-	driver.stop_at(course.hill_from + 3.5, 1.5)
+	driver.stop_at(course.hill_from + 3.5, 4.0)
 	driver.stop_before_line("north_west")
 	driver.stop_before_line("west")
 	driver.prepare()
@@ -265,6 +349,7 @@ func test_a_clean_lap_knocks_no_cone_and_every_manoeuvre_on_the_ring_is_counted(
 	assert_eq(int(facts.stop_lines_run), 0)
 	assert_eq(int(facts.hill_starts), 1)
 	assert_eq(int(facts.rolled_back), 0)
+	assert_eq(int(facts.lines_touched), 0, "no wheel touched the yellow line all the way round")
 
 
 func test_rolling_over_a_stop_line_is_counted_and_reversing_is_no_lap() -> void:
@@ -324,3 +409,55 @@ func test_the_rescue_button_works_on_the_ramp() -> void:
 	assert_signal_not_emitted(car, "crashed")
 	assert_false(session.stuck)
 	assert_eq(int(session.mission_facts().cones_knocked), 0)
+
+
+# --- مهمة الوحدة 2 على الرمبة: الشرط نفسه الذي يقيسه الاختبار ---------------------------
+
+## جلسة بمهمة الوحدة 2 وقد بلغت خطوة الرمبة، والسيارة قبل المنحدر.
+func _unit_two_at_the_ramp() -> DrivingSession:
+	SaveSystem.set_setting(DrivingSession.MISSION_SETTING, "m_unit_2")
+	var session := await _session()
+	var mission := session.mission
+	assert_not_null(mission)
+	for i in mission.steps().size():
+		if str(mission.steps()[i].id) == "hill":
+			mission.index = i
+	mission._base = {}
+	_yard = session.yard as TrainingYard
+	session.car.place_at(_pose_on_ring(_yard.course.hill_from - 8.0))
+	await _frames(SETTLE_FRAMES)
+	return session
+
+
+func _drive_the_ramp(session: DrivingSession, hold: float) -> Array:
+	var said: Array = []
+	session.toast.connect(func(text: String) -> void: said.append(text))
+	var driver: YardDriver = YardDriver.new(session.car, _yard.layout.course)
+	driver.cruise = 2.5
+	driver.stop_at(_yard.course.hill_from + 3.5, hold)
+	driver.prepare()
+	driver.distance_limit = 8.0 + 3.5 + 6.0
+	var frames := 0
+	while not driver.finished and frames < 60 * 40:
+		driver.step(1.0 / 60.0)
+		await get_tree().physics_frame
+		frames += 1
+	return said
+
+
+func test_unit_two_teaches_the_ramp_rule_and_a_four_second_stop_passes_it() -> void:
+	var session := await _unit_two_at_the_ramp()
+	var text := str(session.mission.current().text.ar)
+	for words: String in ["3 ثوانٍ", "30", "75 سم", "«فرامل»", "«وقود»", "«فرامل يد»"]:
+		assert_string_contains(text, words, "the hill step teaches the test's ramp rule")
+	var said := await _drive_the_ramp(session, 4.0)
+	assert_ne(str(session.mission.current().get("id", "")), "hill", "the step is done")
+	assert_string_contains(str(said.back()), "انطلاق صحيح", "the instructor says what was measured: %s" % str(said))
+
+
+func test_unit_two_does_not_accept_a_stop_shorter_than_three_seconds_and_says_why() -> void:
+	var session := await _unit_two_at_the_ramp()
+	var said := await _drive_the_ramp(session, 1.5)
+	assert_eq(str(session.mission.current().get("id", "")), "hill", "the same check as the exam: not done")
+	assert_eq(_yard.course.hill_attempts, 1)
+	assert_string_contains(str(said.back()), "على الأقل", "and the instructor says why: %s" % str(said))

@@ -83,12 +83,16 @@ func page_sheet() -> void:
 	needed.add_child(screen.number(str(sheet.get("date", "")), UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED))
 	var failed := str(sheet.get("failed", ""))
 	if not failed.is_empty():
-		var reason := "EXAM_FAILED_ACCIDENT"
+		var reason := screen.tr("EXAM_FAILED_ACCIDENT")
+		var item := _failed_item(sheet, failed)
 		if failed == ExamSession.FAIL_VIOLATION:
-			reason = "EXAM_FAILED_VIOLATION"
+			reason = screen.tr("EXAM_FAILED_VIOLATION")
 		elif failed == ExamSession.FAIL_TASKS:
-			reason = "EXAM_FAILED_TASKS"
-		var why := screen.text(screen.tr(reason), UiTheme.SIZE_BODY, UiTheme.WARNING_RED)
+			reason = screen.tr("EXAM_FAILED_TASKS")
+		elif not item.is_empty() and bool(item.get("fail", false)):
+			# بند من تعليمات الاختبار يُرسب من يخطئ فيه (القرار 183).
+			reason = screen.tr("EXAM_FAILED_ITEM") % ContentDB.localized(item.get("title", ""))
+		var why := screen.text(reason, UiTheme.SIZE_BODY, UiTheme.WARNING_RED)
 		why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		screen.add(why)
 	screen.add(screen.text(screen.tr("EXAM_PRACTICAL_NOTE"), UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED))
@@ -126,6 +130,14 @@ func page_sheet() -> void:
 		buttons.add_child(paper)
 
 
+## البند الذي أنهى الاختبار فوراً، في المرحلة التي وقع فيها.
+func _failed_item(sheet: Dictionary, failed: String) -> Dictionary:
+	for result: Dictionary in sheet.get("stages", []):
+		if str(result.get("failed", "")) == failed:
+			return _item(ExamSession.stage_config(str(result.get("stage", ""))), failed)
+	return {}
+
+
 func _item(stage: Dictionary, item_id: String) -> Dictionary:
 	for item: Dictionary in stage.get("items", []):
 		if item.get("id") == item_id:
@@ -133,22 +145,45 @@ func _item(stage: Dictionary, item_id: String) -> Dictionary:
 	return {}
 
 
-## بند في الورقة: اسمه، عدد مرات الخطأ إن كان بند عدّ، وما ناله من وزنه.
+## بند في الورقة: اسمه، ما قيس فيه (ثوانٍ، أمتار، عدد مرات)، وما ناله من وزنه؛ وبند من تعليمات الاختبار
+## يُرسب من يخطئ فيه يُكتب بجانبه «سليم» أو «يُرسب».
 func _sheet_row(item: Dictionary, line: Dictionary) -> Control:
 	var earned := float(line.get("earned", 0.0))
 	var weight := float(line.get("weight", 0.0))
 	var count := int(line.get("count", 0))
-	var tint := GOOD if earned >= weight and count == 0 else (UiTheme.WARNING_RED if earned <= 0.0 or weight <= 0.0 else UiTheme.TAXI_YELLOW)
+	var passed := bool(line.get("passed", earned >= weight and count == 0))
+	var tint := GOOD if passed else (UiTheme.WARNING_RED if earned <= 0.0 or weight <= 0.0 else UiTheme.TAXI_YELLOW)
 	var row := screen.row()
 	row.add_child(screen.wide(screen.text(ContentDB.localized(item.get("title", "")), UiTheme.SIZE_BODY, UiTheme.LANE_WHITE)))
-	if count > 0:
+	var measured := measured_text(item, line)
+	if not measured.is_empty():
+		row.add_child(screen.plain(measured, UiTheme.SIZE_SMALL, GOOD if passed else UiTheme.WARNING_RED))
+	elif count > 0:
 		row.add_child(screen.number("×%d" % count, UiTheme.SIZE_BODY, UiTheme.WARNING_RED))
+	if bool(item.get("fail", false)):
+		row.add_child(screen.label("EXAM_ITEM_OK" if passed else "EXAM_ITEM_FAILS", UiTheme.SIZE_SMALL, tint, true))
 	if weight > 0.0:
 		var marks := screen.number("%s / %s" % [_plain(earned), _plain(weight)], UiTheme.SIZE_BODY, tint)
 		marks.custom_minimum_size = Vector2(110, 0)
 		marks.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(marks)
 	return row
+
+
+## ما قيس في البند بجملته من ui.csv (format في البند)، أو نص فارغ. العدّ يُكتب حين يقع فقط،
+## والقياس الذي لم يُؤخذ (لم يصل إليه الاختبار) يُكتب «لم يُقَس».
+static func measured_text(item: Dictionary, line: Dictionary) -> String:
+	var key := str(item.get("format", ""))
+	if key.is_empty():
+		return ""
+	if str(item.get("kind", "")) == "count":
+		var count := int(line.get("count", 0))
+		return TranslationServer.translate(key) % count if count > 0 else ""
+	var value: Variant = line.get("value")
+	if value == null:
+		return TranslationServer.translate("EXAM_VALUE_NONE")
+	var digits := int(item.get("decimals", 1))
+	return TranslationServer.translate(key) % (("%." + str(digits) + "f") % float(value))
 
 
 ## مخالفة سُجّلت: عنوانها ومادتها من السجل القانوني كما هما، والوحدة التي تعلّمها من قاعدة الكشف.

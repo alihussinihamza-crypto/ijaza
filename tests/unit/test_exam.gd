@@ -113,6 +113,145 @@ func test_a_hold_condition_must_last() -> void:
 	assert_true(exam.done)
 
 
+# --- بنود تعليمات الاختبار: الحركة الأولى، الحزام لحظتها، القياس بين حدّين، والرسوب الفوري ---------
+
+const RULES := {
+	"id": "r1",
+	"limits": {"move_off_within_s": 30, "stop_min": 3, "stop_max": 30, "back_max": 0.75},
+	"tasks": [
+		{"id": "go", "all": [{"key": "distance_m", "gain": 3}], "time_limit_s": 60},
+		{"id": "ramp", "all": [{"key": "hill_attempts", "gain": 1}], "time_limit_s": 100},
+		{"id": "end", "all": [{"key": "stopped", "is": true}], "hold_s": 1},
+	],
+	"items": [
+		{"id": "belt", "kind": "at_move", "key": "seatbelt", "is": true, "fail": true, "weight": 5},
+		{"id": "move_off", "kind": "move_off", "key": "moved", "within_s": "move_off_within_s", "fail": true, "weight": 5},
+		{"id": "stop", "kind": "measure", "after": "ramp", "key": "hill_stop_s", "min": "stop_min", "max": "stop_max", "fail": true, "weight": 6},
+		{"id": "back", "kind": "measure", "after": "ramp", "key": "hill_rollback_m", "max": "back_max", "fail": true, "weight": 6},
+		{"id": "lane", "kind": "count", "key": "lines_touched", "fail": true, "weight": 10, "penalty": 10},
+		{"id": "signal", "kind": "count", "key": "corridor_turns_unsignalled", "weight": 5, "penalty": 5},
+	],
+}
+
+
+func _rule_facts(extra: Dictionary = {}) -> Dictionary:
+	var facts := {"distance_m": 0.0, "moved": false, "seatbelt": true, "stopped": true, "hill_attempts": 0, "hill_stop_s": 0.0,
+		"hill_rollback_m": 0.0, "lines_touched": 0, "corridor_turns_unsignalled": 0}
+	facts.merge(extra, true)
+	return facts
+
+
+## يجلس seconds ثانية عند البداية (يفحص ويتردد)، ثم يتحرك.
+func _sit_then_move(exam: ExamSession, seconds: float, belt: bool = true) -> void:
+	for i in int(round(seconds * 10.0)) + 1:
+		exam.step(0.1, _rule_facts({"seatbelt": belt}))
+		if exam.done:
+			return
+	exam.step(0.1, _rule_facts({"seatbelt": belt, "moved": true, "stopped": false, "distance_m": 0.5}))
+	exam.step(0.1, _rule_facts({"seatbelt": belt, "moved": true, "stopped": false, "distance_m": 4.0}))
+
+
+func test_a_learner_who_takes_twenty_five_seconds_over_the_checks_then_moves_off_passes_that_item() -> void:
+	var exam := ExamSession.new(RULES)
+	_sit_then_move(exam, 25.0)
+	assert_false(exam.done)
+	assert_eq(str(exam.current().id), "ramp")
+	assert_almost_eq(exam.moved_at, 25.1, 0.15, "measured from the first step, when the first task appears")
+	var row := _row(exam, "move_off")
+	assert_true(bool(row.passed))
+	assert_almost_eq(float(row.value), 25.1, 0.15)
+	assert_eq(float(row.earned), 5.0)
+	assert_true(bool(_row(exam, "belt").passed))
+
+
+func test_thirty_five_seconds_at_the_start_fails_the_test_at_thirty() -> void:
+	var exam := ExamSession.new(RULES)
+	_sit_then_move(exam, 35.0)
+	assert_true(exam.done)
+	assert_eq(exam.failed_at_once, "move_off")
+	assert_almost_eq(exam.clock, 30.1, 0.15, "the examiner ends it as the thirty seconds run out")
+	assert_false(bool(_row(exam, "move_off").passed))
+	assert_null(_row(exam, "move_off").value, "it never moved")
+
+
+func test_moving_off_without_the_belt_fails_at_the_first_movement_and_fastening_it_before_does_not() -> void:
+	var exam := ExamSession.new(RULES)
+	_sit_then_move(exam, 2.0, false)
+	assert_true(exam.done)
+	assert_eq(exam.failed_at_once, "belt")
+	# الحزام يُربط ثم يُفك بعد الحركة: الحزام كان مربوطاً لحظة الحركة.
+	var later := ExamSession.new(RULES)
+	_sit_then_move(later, 2.0)
+	later.step(0.1, _rule_facts({"seatbelt": false, "moved": true, "distance_m": 4.0}))
+	assert_false(later.done)
+	assert_true(bool(_row(later, "belt").passed))
+
+
+func _on_ramp(exam: ExamSession, stop_s: float, back_m: float) -> void:
+	_sit_then_move(exam, 1.0)
+	exam.step(0.1, _rule_facts({"moved": true, "distance_m": 20.0, "hill_stop_s": stop_s, "hill_rollback_m": back_m}))
+	exam.step(0.1, _rule_facts({"moved": true, "distance_m": 24.0, "hill_attempts": 1, "hill_stop_s": stop_s, "hill_rollback_m": back_m}))
+
+
+func test_a_ramp_stop_of_three_to_thirty_seconds_and_a_small_roll_back_pass_with_their_values() -> void:
+	var exam := ExamSession.new(RULES)
+	_on_ramp(exam, 4.2, 0.31)
+	assert_false(exam.done)
+	assert_eq(str(exam.current().id), "end")
+	assert_true(bool(_row(exam, "stop").passed))
+	assert_almost_eq(float(_row(exam, "stop").value), 4.2, 0.001)
+	assert_almost_eq(float(_row(exam, "back").value), 0.31, 0.001)
+	assert_eq(float(_row(exam, "back").earned), 6.0)
+
+
+func test_a_ramp_stop_under_three_seconds_fails_when_the_car_moves_off() -> void:
+	var exam := ExamSession.new(RULES)
+	_on_ramp(exam, 2.4, 0.1)
+	assert_true(exam.done)
+	assert_eq(exam.failed_at_once, "stop")
+	assert_false(bool(_row(exam, "stop").passed))
+	assert_almost_eq(float(_row(exam, "stop").value), 2.4, 0.001, "the sheet says how long it was")
+
+
+func test_going_over_a_maximum_fails_at_once_without_waiting_for_the_task() -> void:
+	var exam := ExamSession.new(RULES)
+	_sit_then_move(exam, 1.0)
+	exam.step(0.1, _rule_facts({"moved": true, "distance_m": 20.0, "hill_stop_s": 3.5, "hill_rollback_m": 0.5}))
+	assert_false(exam.done)
+	exam.step(0.1, _rule_facts({"moved": true, "distance_m": 20.0, "hill_stop_s": 3.5, "hill_rollback_m": 0.8}))
+	assert_true(exam.done, "rolled back past 75 cm: the examiner stops it there")
+	assert_eq(exam.failed_at_once, "back")
+	assert_almost_eq(float(_row(exam, "back").value), 0.8, 0.001)
+	var long := ExamSession.new(RULES)
+	_sit_then_move(long, 1.0)
+	long.step(0.1, _rule_facts({"moved": true, "distance_m": 20.0, "hill_stop_s": 30.2}))
+	assert_eq(long.failed_at_once, "stop", "standing on the ramp for more than thirty seconds")
+
+
+func test_one_touch_of_the_yellow_line_fails_and_a_turn_without_a_signal_only_costs_marks() -> void:
+	var exam := ExamSession.new(RULES)
+	_sit_then_move(exam, 1.0)
+	exam.step(0.1, _rule_facts({"moved": true, "distance_m": 6.0, "corridor_turns_unsignalled": 1}))
+	assert_false(exam.done)
+	assert_eq(float(_row(exam, "signal").earned), 0.0)
+	assert_false(bool(_row(exam, "signal").passed))
+	exam.step(0.1, _rule_facts({"moved": true, "distance_m": 6.0, "corridor_turns_unsignalled": 1, "lines_touched": 1}))
+	assert_true(exam.done)
+	assert_eq(exam.failed_at_once, "lane")
+	var sheet := ExamSession.overall([exam.result()], 70.0, [RULES])
+	assert_false(sheet.passed)
+
+
+func test_a_ramp_task_never_done_leaves_its_measures_unmeasured_and_fails() -> void:
+	var exam := ExamSession.new(RULES)
+	_sit_then_move(exam, 1.0)
+	for i in 1010:
+		exam.step(0.1, _rule_facts({"moved": true, "distance_m": 30.0, "stopped": false}))
+	assert_true(exam.done, "the ramp was never stopped on")
+	assert_eq(exam.failed_at_once, "stop")
+	assert_null(_row(exam, "stop").value)
+
+
 func test_each_cone_costs_marks_down_to_nothing_and_no_further() -> void:
 	var exam := ExamSession.new(STAGE)
 	exam.step(0.1, _facts({"cones_knocked": 2}))
@@ -303,9 +442,42 @@ func test_the_exam_file_is_consistent() -> void:
 					assert_has(DrivingSession.MISSION_FACTS, item.key)
 				"violations":
 					assert_gt(float(item.penalty), 0.0)
+				"move_off":
+					assert_has(DrivingSession.MISSION_FACTS, item.key)
+					assert_gt(ExamSession.new(stage).limit(item, "within_s"), 0.0, "%s has its time" % item.id)
+				"at_move":
+					assert_has(DrivingSession.MISSION_FACTS, item.key)
+				"measure":
+					assert_has(DrivingSession.MISSION_FACTS, item.key)
+					assert_true(task_ids.has(item.after), "%s is read after a task that exists" % item.id)
+					assert_true(item.has("min") or item.has("max"))
 				_:
 					fail_test("unknown item kind %s" % item.kind)
+			for field: String in ["min", "max", "within_s"]:
+				if item.get(field) is String:
+					assert_true(stage.get("limits", {}).has(item[field]), "%s.%s names a limit of the stage" % [item.id, field])
+			if item.has("format"):
+				assert_ne(tr(str(item.format)), str(item.format), "%s has its sentence in ui.csv" % item.id)
 		assert_gt(weight, 0.0)
+
+
+func test_the_yard_stage_enforces_the_supplied_test_instructions() -> void:
+	var yard := ExamSession.stage_config("yard")
+	var limits: Dictionary = yard.limits
+	assert_eq(str(limits.source.ar), "تعليمات الاختبار العملي كما زوّدها صاحب المشروع")
+	assert_false(bool(limits.verified), "not yet checked against an official publication")
+	assert_eq(float(limits.move_off_within_s), 30.0)
+	assert_eq(float(limits.ramp_stop_min_s), 3.0)
+	assert_eq(float(limits.ramp_stop_max_s), 30.0)
+	assert_eq(float(limits.ramp_rollback_max_m), 0.75)
+	var items := {}
+	for item: Dictionary in yard.items:
+		items[item.id] = item
+	for id: String in ["belt", "move_off", "ramp_stop", "rollback", "stall", "lane"]:
+		assert_true(bool(items[id].get("fail", false)), "%s fails the test, as the instructions say" % id)
+	assert_false(bool(items.turn_signal.get("fail", false)), "a turn without a signal is a fault, not a failure")
+	assert_eq(str(items.lane.key), "lines_touched")
+	assert_eq(str(items.turn_signal.key), "corridor_turns_unsignalled")
 
 
 func test_the_street_stage_is_driven_where_the_law_is_enforced() -> void:
