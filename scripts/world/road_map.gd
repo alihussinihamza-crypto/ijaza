@@ -33,12 +33,15 @@ const CHECKPOINT_ROOF := Color("d9dcdf")
 const CHECKPOINT_BOOTH := Color("e6e2d6")
 const GUARD_RAIL_HEIGHT := 0.75
 ## بيوت ملبوخة ومصبوغة، وبيوت طابوق أصفر (الغالب في أحياء العراق).
-const HOUSE_COLORS := ["e8dcc0", "f0e6d2", "e3d5bd", "d6cfc2", "e9d3b4", "d5dfcc", "e6cfc0", "cfd8e2"]
-const BRICK_COLORS := ["d9b97c", "cfa869", "e2c58d", "c99d5f", "dcb06e"]
+## الألوان بقيم sRGB كما تُقاس على الجدران تحت شمس العراق: رمليّ وبيج وكريمي مغبرّ، لا أبيض ناصع ولا ألوان باستيل
+## (القرار 212). قليل منها مصبوغ بلون هادئ.
+const HOUSE_COLORS := ["d6c4a2", "e0d2b6", "cbb692", "c8bdab", "d8c19d", "bcab90", "dacdb9", "c4ad88", "b7bfa9", "cdb4a0"]
+const BRICK_COLORS := ["d0b585", "c5a877", "d6bf93", "bc9f70", "cbb07f"]
 const AWNING_COLORS := ["1f5fa8", "f2b705", "c8372d", "2e7d4f"]
 const LAMP_GLOW := Color("ffd9a0", 0.55)
 const ROOF_ROOM := Vector3(2.5, 2.4, 2.7)
-const PARKED_COLORS := ["8a8f98", "c9ccd1", "f5f5f2", "23262b", "7b2d26", "2e4a6b", "a8a39a"]
+## ألوان سيارات الشارع العراقي: الأبيض أكثرها، ثم الفضي والرمادي والأسود، وقليل من الأحمر الداكن والكحلي والبيج.
+const PARKED_COLORS := ["ecece8", "ecece8", "ecece8", "b9bdc3", "b9bdc3", "6e737a", "1d1f23", "1d1f23", "6a221e", "22314f", "b5a68a"]
 ## أقل مسافة بين شاخصتين على الرصيف: لوحتان أقرب من ذلك تغطي إحداهما الأخرى من زاوية السائق.
 const SIGN_GAP := 3.2
 const TREE_CLEAR_OF_SIGN := 5.0
@@ -63,6 +66,8 @@ const SHOP_BARRIER_HEIGHT := 0.5
 const EDGE_TURN_GAP := 15.0
 const DETAIL_RANGE := 170.0
 const FOLIAGE_RANGE := 340.0
+## ما وراء حد الخريطة لا يُرسم من أبعد من هذا.
+const BEYOND_RANGE := 300.0
 ## بُعد شجر الحديقة عن السور إلى داخل البيت.
 const GARDEN_SETBACK := 1.3
 
@@ -99,6 +104,8 @@ var _walker_view: PedestrianView
 ## [التقاطع، الذراع، المصباح، مواضع الأحمر والأصفر والأخضر].
 var _signal_heads: Array = []
 var _populated := false
+## ما يخصّ خريطة النجف (الحرم، المدينة القديمة، المقبرة): يُنشأ لطابع "najaf" وحده.
+var _najaf: NajafDistrict
 
 
 func setup(map_layout: Dictionary) -> void:
@@ -107,6 +114,8 @@ func setup(map_layout: Dictionary) -> void:
 	name = "RoadMap"
 	_rng.seed = 20261130
 	_green.seed = 20261201
+	if _style == "najaf":
+		_najaf = NajafDistrict.new(self)
 	var pieces := ContentDB.get_doc("road_pieces")
 	network.build(layout, pieces)
 	for problem in network.errors:
@@ -115,10 +124,18 @@ func setup(map_layout: Dictionary) -> void:
 	add_child(_static_body)
 	_build_ground()
 	_flush_chunk("Ground")
-	for cell: Vector2i in network.tiles:
-		_build_road_tile(network.tiles[cell])
-		_flush_chunk("%d_%d" % [cell.x, cell.y])
-	_build_blocks()
+	var group := int(layout.get("chunk_cells", 1))
+	if group > 1:
+		_build_grouped(group)
+	else:
+		for cell: Vector2i in network.tiles:
+			_build_road_tile(network.tiles[cell])
+			_flush_chunk("%d_%d" % [cell.x, cell.y])
+		_build_blocks()
+	if _najaf != null and layout.has("landmark"):
+		_najaf.build_shrine(layout.landmark)
+	_build_beyond()
+	_build_street_names()
 	for bump in network.bumps:
 		_build_bump(bump)
 	for camera: Dictionary in layout.get("cameras", []):
@@ -164,9 +181,14 @@ func set_night(night: float) -> void:
 
 ## يُخرج ما بُني حتى الآن شبكةً مستقلة ويبدأ غيرها. كل قطعة من الخريطة شبكتها،
 ## فما خرج من مجال الكاميرا (ومن مجال الظل) لا يُرسم. شبكة واحدة للخريطة كلها كانت تُرسم كلها دائماً.
-func _flush_chunk(label: String) -> void:
+## far: إن لم يكن صفراً لا تُرسم الشبكة الصلبة أبعد منه (ما وراء حد الخريطة: يُرى من قربه فقط).
+func _flush_chunk(label: String, far := 0.0) -> void:
 	if not _solid.is_empty():
-		add_child(_solid.build_instance("Solid_" + label))
+		var solid := _solid.build_instance("Solid_" + label)
+		if far > 0.0:
+			solid.visibility_range_end = far
+			solid.visibility_range_end_margin = 20.0
+		add_child(solid)
 	if not _detail.is_empty():
 		var detail := _detail.build_instance("Detail_" + label)
 		detail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -297,7 +319,8 @@ func _add_building(transform: Transform3D, size: Vector3, color: Color, shop: bo
 
 func _build_ground() -> void:
 	var area := network.bounds()
-	var margin := 30.0
+	# أرض خارج الحد تتسع لما وراءه (_build_beyond): صفّا مبانٍ على 3 و 31 متراً منه.
+	var margin := 50.0 if _style != "open" else 30.0
 	_add_solid_box(Transform3D(Basis(), Vector3(0, -0.5, 0)),
 		Vector3(area.size.x + margin * 2.0, 1.0, area.size.y + margin * 2.0), GROUND, false)
 	_solid.add_flat_quad(Transform3D(Basis(), Vector3(0, -0.03, 0)),
@@ -544,11 +567,7 @@ func _build_arm(tile: Dictionary, arm: String, outward: Vector2, right: Vector2)
 			_line(center + outward * (half + reach - 3.6) + right * hatch,
 				center + outward * (half + reach - 0.6) + right * (hatch + 1.2), 0.3, WHITE)
 			hatch += 2.0
-		# حافة الخريطة: حاجزان على الرصيفين يدلّان على نهاية منطقة القيادة.
-		for side: float in [-1.0, 1.0]:
-			var post := center + outward * (half + reach - 1.0) + right * side * (road_half + sidewalk * 0.5)
-			_solid.add_box(_pose(post, outward, 0.6), Vector3(sidewalk * 0.8, 1.0, 0.5), BARRIER)
-			_solid.add_box(_pose(post, outward, 0.6), Vector3(sidewalk * 0.82, 0.3, 0.52), WHITE)
+		_build_road_closure(center + outward * (half + reach), outward, road_half + sidewalk)
 
 
 ## شواخص هذا الذراع، بالرسوم نفسها التي في «دليل السائق»:
@@ -619,6 +638,148 @@ func _build_edge_gantry(at: Vector2, outward: Vector2, half_span: float) -> void
 	# اللافتة تواجه القادم نحو الحد.
 	label.transform = _pose(at - outward * 0.08, -outward, 5.3)
 	add_child(label)
+
+
+## نهاية طريق عند حد الخريطة (القرار 211): صف حواجز خرسانية بعرض الشارع ورصيفيه، طرفها العلوي مخطط بالأحمر والأبيض،
+## وأمامها حاجز طرق مخطط عاكس على أعمدة بمصابيح صفراء. صلب وفي مجموعة map_edge: من يبلغه يقف ولا يُحسب عليه اصطدام.
+## مركبات المرور تخرج من الخريطة وتدخلها هنا، فلا تُرى في الأمتار الأخيرة قبله (TrafficView.EDGE_HIDDEN).
+## edge: منتصف الشارع على حد الخريطة. half_span: نصف عرض الشارع مع رصيفه.
+func _build_road_closure(edge: Vector2, outward: Vector2, half_span: float) -> void:
+	var right := RoadNetwork.right_of(outward)
+	var line := edge - outward * 0.7
+	var count := maxi(ceili(half_span * 2.0 / 3.0), 1)
+	var piece := half_span * 2.0 / count
+	var concrete := MeshBuilder.surface(Color("b8b4aa"), MeshBuilder.KIND_CONCRETE)
+	var striped := MeshBuilder.surface(BARRIER, MeshBuilder.KIND_HAZARD)
+	for i in count:
+		# حاجز «جيرسي»: قاعدة عريضة تدق نحو الأعلى.
+		var at := line + right * ((i + 0.5) * piece - half_span)
+		var length := piece - 0.08
+		_solid.add_box(_pose(at, outward, 0.16), Vector3(length, 0.32, 0.64), concrete)
+		_solid.add_box(_pose(at, outward, 0.47), Vector3(length, 0.3, 0.4), concrete)
+		_solid.add_box(_pose(at, outward, 0.74), Vector3(length, 0.24, 0.24), striped)
+	# حاجز الطرق المخطط أمام الخرسانة.
+	var front := line - outward * 1.4
+	var bays := maxi(ceili(half_span * 2.0 / 3.4), 1)
+	var bay := half_span * 2.0 / bays
+	var post := Color("d9d8d2")
+	for i in bays + 1:
+		var at := front + right * (i * bay - half_span)
+		_solid.add_box(_pose(at, outward, 0.78), Vector3(0.09, 1.56, 0.09), post)
+		_solid.add_box(_pose(at, outward, 0.03), Vector3(0.5, 0.06, 0.5), post.darkened(0.4))
+		if i % 2 == 0:
+			_solid.add_box(_pose(at, outward, 1.64), Vector3(0.18, 0.16, 0.12), MeshBuilder.surface(Color("ffb020"), MeshBuilder.KIND_LIGHT))
+			_fx.add_pool(_pose(at - outward * 0.8, outward, PAINT_HEIGHT + 0.02), Vector2(3.0, 3.0), Color("ffb020", 0.5))
+		if i < bays:
+			var middle := front + right * ((i + 0.5) * bay - half_span)
+			for height: float in [0.82, 1.3]:
+				_solid.add_box(_pose(middle, outward, height), Vector3(bay - 0.12, 0.28, 0.04), striped)
+	# جسم واحد للحاجز كله في مجموعة حد الخريطة.
+	var collider := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(half_span * 2.0, 1.6, 2.3)
+	collider.shape = box
+	collider.transform = _pose(line - outward * 0.6, outward, 0.8)
+	_edge_body.add_child(collider)
+
+
+## ما وراء حد الخريطة (القرار 211): المدينة لا تنتهي في فراغ. صف مبانٍ خلف الحد، وكل شارع يخرج من الخريطة يكمل
+## إسفلته خلف الحاجز بين المباني. بلا أجسام: الجدار غير المرئي عند الحد يسبقها. layout.beyond يغيّر ما في كل جهة
+## (city، open، cemetery: مقبرة وادي السلام في النجف). الطريق السريع أرض مفتوحة أصلاً.
+func _build_beyond() -> void:
+	var beyond: Dictionary = layout.get("beyond", {})
+	var half := network.bounds().size * 0.5
+	var builder := RandomNumberGenerator.new()
+	builder.seed = 20261202
+	for side: String in ["n", "e", "s", "w"]:
+		var outward: Vector2 = RoadNetwork.DIRS[side]
+		var kind := str(beyond.get(side, "open" if _style == "open" else "city"))
+		var reach := half.y if absf(outward.y) > 0.5 else half.x
+		var span := half.x if absf(outward.y) > 0.5 else half.y
+		var along := RoadNetwork.right_of(outward)
+		if kind == "cemetery" and _najaf != null:
+			_najaf.build_cemetery(outward * (reach + 1.0), outward, 70.0, minf(span * 2.0, 240.0))
+			continue
+		if kind != "city":
+			continue
+		# الشوارع الخارجة من هذه الجهة: موضعها على امتداد الحد ونصف عرضها.
+		var roads: Array[Vector2] = []
+		for lane: LaneSegment in network.entries:
+			if lane.arm != side or lane.lane_index != 0:
+				continue
+			var tile: Dictionary = network.tiles[lane.cell]
+			var profile: Dictionary = network.profiles[tile.arms[side].profile]
+			var wide := float(profile.half_width) + float(profile.sidewalk)
+			roads.append(Vector2((tile.center as Vector2).dot(along), wide))
+			var stub := outward * (reach + 15.0) + along * (tile.center as Vector2).dot(along)
+			_solid.add_flat_quad(_pose(stub, outward, 0.0), Vector2(float(profile.half_width) * 2.0, 30.0), ASPHALT)
+			for edge: float in [-1.0, 1.0]:
+				_solid.add_box(_pose(stub + along * edge * (wide - float(profile.sidewalk) * 0.5), outward, KERB_HEIGHT * 0.5),
+					Vector3(float(profile.sidewalk), KERB_HEIGHT, 30.0), SIDEWALK)
+		# صفّان: الأول على الحد تقطعه الشوارع الخارجة، والثاني بعد ثلاثين متراً بلا فتحات، فينتهي كل شارع
+		# خارج بمبانٍ تسدّ آخره كتقاطع على شكل T، لا بالأفق.
+		for row in 2:
+			var start := reach + (3.0 if row == 0 else 31.0)
+			var at := -span - 26.0
+			while at < span + 26.0:
+				var lot := builder.randf_range(9.0, 16.0)
+				var blocked := false
+				for road in roads:
+					if row == 0 and at + lot > road.x - road.y - 0.5 and at < road.x + road.y + 0.5:
+						at = road.x + road.y + 0.6
+						blocked = true
+				if blocked:
+					continue
+				var depth := builder.randf_range(11.0, 16.0)
+				var height := builder.randf_range(5.0, 11.0) if _style != "downtown" else 4.4 + 3.3 * builder.randi_range(2, 5)
+				height += 3.0 * row
+				var color := Color(BRICK_COLORS[builder.randi() % BRICK_COLORS.size()]) if builder.randf() < 0.5 \
+					else Color(HOUSE_COLORS[builder.randi() % HOUSE_COLORS.size()])
+				var middle := outward * (start + depth * 0.5) + along * (at + lot * 0.5)
+				var size := Vector3(lot - 0.3, height, depth) if absf(outward.y) > 0.5 else Vector3(depth, height, lot - 0.3)
+				_solid.add_building(Transform3D(Basis(), _flat(middle, height * 0.5)), size, color,
+					MeshBuilder.KIND_BRICK if color.g < 0.7 else MeshBuilder.KIND_FACADE)
+				_solid.add_box(Transform3D(Basis(), _flat(middle, height + 0.07)), size + Vector3(0.3, -height + 0.14, 0.3),
+					MeshBuilder.surface(color.darkened(0.12), MeshBuilder.KIND_CONCRETE))
+				at += lot
+		_flush_chunk("Beyond_" + side, BEYOND_RANGE)
+
+
+## لافتات أسماء الشوارع (زرقاء بكتابة بيضاء) على الرصيف، من layout.streets: مفتاح الاسم في ui.csv وقطعه.
+func _build_street_names() -> void:
+	for street: Dictionary in layout.get("streets", []):
+		for cell_data: Array in street.get("cells", []):
+			var tile: Dictionary = network.tiles.get(Vector2i(int(cell_data[0]), int(cell_data[1])), {})
+			if tile.is_empty():
+				continue
+			var arm: String = (tile.arms as Dictionary).keys()[0]
+			var outward: Vector2 = RoadNetwork.DIRS[arm]
+			var right := RoadNetwork.right_of(outward)
+			var profile: Dictionary = network.profiles[tile.arms[arm].profile]
+			var lamp_side := 1.0 if arm == "n" or arm == "e" else -1.0
+			var reach := network.tile_size * 0.5 - float(tile.half)
+			var lateral := float(profile.half_width) + float(profile.sidewalk) - 0.5
+			var along := reach * 0.3
+			var foot := (tile.center as Vector2) + outward * (float(tile.half) + along) - right * lamp_side * lateral
+			while along < reach - 1.0 and not _posts.is_free(_flat(foot, KERB_HEIGHT), SIGN_GAP):
+				along += 1.0
+				foot = (tile.center as Vector2) + outward * (float(tile.half) + along) - right * lamp_side * lateral
+			_posts.reserve(_flat(foot, KERB_HEIGHT))
+			_solid.add_cylinder(_pose(foot, outward, 1.5), 0.05, 3.0, 6, STREET_LAMP_POLE)
+			_solid.add_box(_pose(foot, outward, 2.85), Vector3(3.5, 0.6, 0.06), Color("f2f2ee"))
+			_solid.add_box(_pose(foot, outward, 2.85), Vector3(3.4, 0.5, 0.08), Color("1d4f91"))
+			for face: float in [-1.0, 1.0]:
+				var label := Label3D.new()
+				label.text = str(street.get("key", ""))
+				label.font = UiTheme.font_bold
+				label.font_size = 64
+				label.pixel_size = 0.0034
+				label.outline_size = 0
+				label.modulate = Color.WHITE
+				label.shaded = false
+				label.double_sided = false
+				label.transform = _pose(foot + outward * face * 0.05, outward * face, 2.85)
+				add_child(label)
 
 
 ## المسافة من نقطة إلى حد منطقة القيادة على اتجاه السير، أو INF إن كان الاتجاه إلى الداخل.
@@ -895,6 +1056,15 @@ func _build_corner_lots(tile: Dictionary, corridor: float) -> void:
 			continue
 		var outward: Vector2 = RoadNetwork.DIRS[arm]
 		var at := center + outward * offset
+		if tile.piece.get("walkway", []).has(arm):
+			# جهة تفتح على ممر مشاة: رصف ومصدّات على حافة الرصيف بدل صف المباني.
+			var across := RoadNetwork.right_of(outward)
+			_solid.add_flat_quad(_pose(at, outward, NajafDistrict.PLAZA_HEIGHT), Vector2(corridor * 2.0, lot + 0.4),
+				MeshBuilder.surface(NajafDistrict.MARBLE, MeshBuilder.KIND_TILE))
+			var mouth := center + outward * (corridor - 0.6)
+			var bollards := NajafDistrict.new(self) if _najaf == null else _najaf
+			bollards.build_bollards(mouth - across * (corridor - 0.4), mouth + across * (corridor - 0.4))
+			continue
 		var size := Vector2(corridor * 2.0 - 1.5, lot - 1.2)
 		if absf(outward.x) > 0.5:
 			size = Vector2(size.y, size.x)
@@ -926,29 +1096,60 @@ func _build_open_sides(tile: Dictionary, corridor: float) -> void:
 
 
 func _build_blocks() -> void:
-	var blocks: Dictionary = layout.get("blocks", {})
 	for row in network.rows:
 		for col in network.cols:
 			var cell := Vector2i(row, col)
 			if network.tiles.has(cell):
 				continue
-			var center := network.cell_center(cell)
-			var usual := "open" if _style == "open" else ("towers" if _style == "downtown" else "houses")
-			var kind: String = blocks.get("%d,%d" % [row, col], usual)
-			if kind == "school":
-				_build_school(center)
+			if _build_block(cell):
 				_flush_chunk("Block_%d_%d" % [row, col])
-				continue
-			if kind == "open":
-				_build_open_land(center)
-				_flush_chunk("Block_%d_%d" % [row, col])
-				continue
-			var quarter := network.tile_size * 0.25
-			for sx: float in [-1.0, 1.0]:
-				for sz: float in [-1.0, 1.0]:
-					_build_house(center + Vector2(sx * quarter, sz * quarter), quarter * 2.0 - 3.0, kind == "towers")
-			WorldProps.add_palm(_foliage, _detail, _flat(center), _rng.randf_range(5.0, 7.0))
-			_flush_chunk("Block_%d_%d" % [row, col])
+
+
+## يبني ما في قطعة بلا طريق. يعيد false إن لم يُبنَ فيها شيء الآن (الحرم يُبنى مرة واحدة على قطعه كلها).
+func _build_block(cell: Vector2i) -> bool:
+	var blocks: Dictionary = layout.get("blocks", {})
+	var center := network.cell_center(cell)
+	var usual := "open" if _style == "open" else ("towers" if _style == "downtown" else "houses")
+	var kind: String = blocks.get("%d,%d" % [cell.x, cell.y], usual)
+	if kind == "shrine":
+		return false
+	if _najaf != null and (kind == "old_city" or kind == "hotels"):
+		_najaf.build_old_block(center, kind == "hotels")
+		return true
+	if _najaf != null and kind.begins_with("walkway_"):
+		_najaf.build_walkway(center, kind.trim_prefix("walkway_"))
+		return true
+	if kind == "school":
+		_build_school(center)
+		return true
+	if kind == "open":
+		_build_open_land(center)
+		return true
+	var quarter := network.tile_size * 0.25
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			_build_house(center + Vector2(sx * quarter, sz * quarter), quarter * 2.0 - 3.0, kind == "towers")
+	WorldProps.add_palm(_foliage, _detail, _flat(center), _rng.randf_range(5.0, 7.0))
+	return true
+
+
+## خريطة كبيرة (layout.chunk_cells = 2): كل مربع من 2×2 قطعة شبكة واحدة لكل مادة، طرقاً ومبانيَ معاً.
+## نصف نداءات الرسم أو أقل، والمجال الذي لا يُرسم يبقى معقولاً (القرار 210).
+func _build_grouped(group: int) -> void:
+	var groups: Dictionary = {}
+	for row in network.rows:
+		for col in network.cols:
+			var key := Vector2i(row / group, col / group)
+			if not groups.has(key):
+				groups[key] = []
+			(groups[key] as Array).append(Vector2i(row, col))
+	for key: Vector2i in groups:
+		for cell: Vector2i in groups[key]:
+			if network.tiles.has(cell):
+				_build_road_tile(network.tiles[cell])
+			else:
+				_build_block(cell)
+		_flush_chunk("Group_%d_%d" % [key.x, key.y])
 
 
 ## أرض مفتوحة على جانب الطريق الخارجي: نخيل متفرق، وأحياناً بيت مزرعة بعيد عن الطريق.
@@ -976,9 +1177,18 @@ func _build_house(at: Vector2, lot: float, shop: bool, streets: Array[Vector2] =
 		depth = lot * _rng.randf_range(0.86, 0.98)
 	var brick := not shop and _rng.randf() < 0.55
 	var color := _wall_color(brick)
+	if _najaf != null:
+		# النجف: طابوق أصفر في الغالب، طابقان إلى أربعة فوق المحلات، وشناشيل على جهة الشارع.
+		if shop:
+			height = 4.4 + 3.3 * _rng.randi_range(1, 3)
+			width = lot * _rng.randf_range(0.86, 0.98)
+			depth = lot * _rng.randf_range(0.86, 0.98)
+		color = _najaf.brick_color() if _rng.randf() < 0.7 else _najaf.stone_color()
 	var size := Vector3(width, height, depth)
 	_add_building(Transform3D(Basis(), _flat(at, height * 0.5)), size, color, shop, brick)
 	_build_roof(at, size, color, shop)
+	if _najaf != null and not streets.is_empty() and _rng.randf() < 0.6:
+		_najaf.add_shanasheel(at, size, streets[_rng.randi() % streets.size()], 4.8 if shop else 3.6)
 	if shop:
 		_build_shopfront(at, size, streets)
 	else:

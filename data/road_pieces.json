@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "Road pieces. Every piece is a square tile with up to four arms (n, e, s, w) meeting at a junction box in the middle. Lanes, asphalt and markings are generated from this description. Speed limits are game design placeholders shown on signs; the traffic law does not state numeric limits (see docs/LEGAL_REVIEW.md). uturn_forbidden marks pieces where the game treats a U-turn as forbidden; it is a design choice until real signs are placed. Profile flags: major = a priority road (longer green, the other road stops); frontage = what lines the street (houses, shops, open = guard rails and bare land); shoulder = a hard shoulder inside half_width. A piece with checkpoint = true carries a checkpoint in its box (through pieces only).",
+  "note": "Road pieces. Every piece is a square tile with up to four arms (n, e, s, w) meeting at a junction box in the middle. Lanes, asphalt and markings are generated from this description. Speed limits are game design placeholders shown on signs; the traffic law does not state numeric limits (see docs/LEGAL_REVIEW.md). uturn_forbidden marks pieces where the game treats a U-turn as forbidden; it is a design choice until real signs are placed. Profile flags: major = a priority road (longer green, the other road stops); frontage = what lines the street (houses, shops, open = guard rails and bare land); shoulder = a hard shoulder inside half_width. A piece with checkpoint = true carries a checkpoint in its box (through pieces only). A piece with walkway lists the sides of its box that open onto a pedestrian street (no road, bollards at the kerb): the Najaf ring road meets the pedestrian streets to the shrine this way.",
   "tile_size": 44.0,
   "profiles": {
     "residential": {
@@ -386,6 +386,110 @@
       "control": "none",
       "median_through": true,
       "checkpoint": true
+    },
+    "main_ns": {
+      "arms": {
+        "n": "main",
+        "s": "main"
+      },
+      "control": "none",
+      "median_through": true
+    },
+    "main_se": {
+      "arms": {
+        "s": "main",
+        "e": "main"
+      },
+      "control": "none"
+    },
+    "main_sw": {
+      "arms": {
+        "s": "main",
+        "w": "main"
+      },
+      "control": "none"
+    },
+    "main_ne": {
+      "arms": {
+        "n": "main",
+        "e": "main"
+      },
+      "control": "none"
+    },
+    "main_nw": {
+      "arms": {
+        "n": "main",
+        "w": "main"
+      },
+      "control": "none"
+    },
+    "nj_ring_t_n": {
+      "arms": {
+        "e": "main",
+        "w": "main",
+        "n": "downtown"
+      },
+      "control": "signals",
+      "crossings": [
+        "n",
+        "e",
+        "w"
+      ],
+      "uturn_forbidden": true,
+      "walkway": [
+        "s"
+      ]
+    },
+    "nj_ring_t_s": {
+      "arms": {
+        "e": "main",
+        "w": "main",
+        "s": "downtown"
+      },
+      "control": "signals",
+      "crossings": [
+        "s",
+        "e",
+        "w"
+      ],
+      "uturn_forbidden": true,
+      "walkway": [
+        "n"
+      ]
+    },
+    "nj_ring_t_w": {
+      "arms": {
+        "n": "main",
+        "s": "main",
+        "w": "downtown"
+      },
+      "control": "signals",
+      "crossings": [
+        "w",
+        "n",
+        "s"
+      ],
+      "uturn_forbidden": true,
+      "walkway": [
+        "e"
+      ]
+    },
+    "nj_ring_t_e": {
+      "arms": {
+        "n": "main",
+        "s": "main",
+        "e": "downtown"
+      },
+      "control": "signals",
+      "crossings": [
+        "e",
+        "n",
+        "s"
+      ],
+      "uturn_forbidden": true,
+      "walkway": [
+        "w"
+      ]
     }
   },
   "signals": {

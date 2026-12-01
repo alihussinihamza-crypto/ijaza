@@ -9,7 +9,8 @@ const NOTICE_KEYS: PackedStringArray = [
 
 const DRIVING_SCENE := "res://scenes/world/driving_session.tscn"
 ## الخرائط المتاحة: [معرّف الخريطة، مفتاح نص الزر].
-const MAPS := [["training_yard", "MENU_START_YARD"], ["residential", "MENU_START_RESIDENTIAL"],
+## النجف الأشرف أولاً: الخريطة الرئيسية (القرار 210).
+const MAPS := [["najaf", "MENU_START_NAJAF"], ["training_yard", "MENU_START_YARD"], ["residential", "MENU_START_RESIDENTIAL"],
 	["downtown", "MENU_START_DOWNTOWN"], ["highway", "MENU_START_HIGHWAY"]]
 
 var _margin: MarginContainer

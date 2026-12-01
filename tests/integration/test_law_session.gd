@@ -968,7 +968,7 @@ func test_leaving_at_once_skips_the_summary() -> void:
 ## صاحب المشروع: «إذا اصطدمت السيارة بالشخص تمرّ من خلاله ولا يسقط. يجب أن يسقط ويحضر الإسعاف وتُسجَّل مخالفة».
 func test_hitting_a_pedestrian_knocks_him_down_brings_the_ambulance_and_is_recorded() -> void:
 	var lane := _lane(2, 0, "w", "in", 1)
-	var driver := _driver(lane, ["e", "e"])
+	var driver := _driver(lane, ["e", "e"], 5.0)
 	# ماشٍ واقف في المسار أمام السيارة. السائق الآلي لا يُخبَر به.
 	var walker := PedestrianSim.Walker.new()
 	# على طريق السيارة نفسه: المقطع الثاني من مسارها.
@@ -1018,7 +1018,7 @@ func test_hitting_a_pedestrian_knocks_him_down_brings_the_ambulance_and_is_recor
 
 func test_driving_off_after_hitting_a_pedestrian_is_leaving_the_scene() -> void:
 	var lane := _lane(2, 0, "w", "in", 1)
-	var driver := _driver(lane, ["e", "e", "e"])
+	var driver := _driver(lane, ["e", "e", "e"], 5.0)
 	var walker := PedestrianSim.Walker.new()
 	# على طريق السيارة نفسه: المقطع الثاني من مسارها.
 	var ahead: LaneSegment = driver.route[4]
