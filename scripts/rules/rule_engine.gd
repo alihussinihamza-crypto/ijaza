@@ -12,6 +12,8 @@ const KMH := 3.6
 ## عرض الاقتراب من خط التوقف، وحدّ «في المسار نفسه» لمركبة خلفك.
 const APPROACH_LATERAL := 3.4
 const SAME_LANE_M := 1.2
+## دون هذا الضغط على الوقود تُعدّ السيارة زاحفة وحدها لا مَقودة.
+const CREEP_THROTTLE := 0.05
 const CROSSING_ACROSS_MARGIN := 0.5
 
 var params: Dictionary = {}
@@ -46,6 +48,10 @@ var _uturn_reported_at := -INF
 var _belt_time := 0.0
 var _belt_reported := false
 var _parked_time := 0.0
+## آخر لحظة كان فيها واقفاً لسبب مشروع (إشارة، دور، صف).
+var _waited_until := -INF
+## مسار زحفت السيارة فوق خط توقفه والإشارة حمراء، ولم يُحسم أمره بعد.
+var _crept_lane: LaneSegment
 var _parking_judged := false
 ## حيث أُمر اللاعب بالوقوف (رجل مرور أو حادث): الوقوف هناك معذور حتى يبتعد.
 var _hinted := ""
@@ -87,6 +93,8 @@ func forget_position() -> void:
 	_passing.clear()
 	_parked_time = 0.0
 	_parking_judged = false
+	_waited_until = -INF
+	_crept_lane = null
 	_still_time = 0.0
 	_speeding_time = 0.0
 	_reckless_time = 0.0
@@ -105,6 +113,7 @@ func observe(o: DrivingObservation) -> void:
 	if o.speed() > 2.8:
 		_last_moving_time = o.time
 	_check_junction_approach(o)
+	_check_crept(o)
 	_check_speed(o)
 	_check_wrong_way(o)
 	_check_phone(o)
@@ -116,6 +125,21 @@ func observe(o: DrivingObservation) -> void:
 	_check_overtaking(o)
 	_check_congestion(o)
 	_check_notes(o)
+
+
+## سيارة زحفت فوق خط التوقف والإشارة حمراء: إن أكمل بها صاحبها (ضغط الوقود أو دخل التقاطع) فقد تجاوز الإشارة.
+func _check_crept(o: DrivingObservation) -> void:
+	if _crept_lane == null:
+		return
+	var junction := _crept_lane.junction
+	if junction == null or junction.lights == null \
+			or junction.lights.state_for(_crept_lane.arm) != SignalController.State.RED:
+		_crept_lane = null
+		return
+	if o.throttle >= CREEP_THROTTLE or junction.contains(o.position):
+		var arm := _crept_lane.arm
+		_crept_lane = null
+		_emit("red_light", o, {"arm": arm})
 
 
 ## يُبلَّغ المحرك باصطدام: السرعة العالية عنده رعونة.
@@ -230,7 +254,13 @@ func _crossed_stop_line(o: DrivingObservation, lane: LaneSegment) -> void:
 	var before := detected.size()
 	if junction != null and junction.lights != null \
 			and junction.lights.state_for(lane.arm) == SignalController.State.RED:
-		_emit("red_light", o, {"arm": lane.arm})
+		if o.throttle < CREEP_THROTTLE and o.speed() < _np("crept_over_line", "max_speed_ms", 2.4):
+			# السيارة الأوتوماتيك زحفت فوق الخط واللاعب رفع إصبعه عن الفرامل ليلمس زراً: ليست قراراً بتجاوز الإشارة.
+			# ينبّهه المدرّب، وتُسجَّل المخالفة إن أكمل إلى داخل التقاطع أو ضغط الوقود والإشارة ما زالت حمراء.
+			_note("crept_over_line", o)
+			_crept_lane = lane
+		else:
+			_emit("red_light", o, {"arm": lane.arm})
 	if lane.is_minor and _approach_min_speed > _p("no_stop_minor_to_major", "stop_speed_ms", 0.6):
 		_emit("no_stop_minor_to_major", o)
 	if detected.size() == before and junction != null and (junction.lights != null or lane.is_minor):
@@ -376,11 +406,15 @@ func _check_parking(o: DrivingObservation) -> void:
 			_parked_time = 0.0
 			_parking_judged = false
 		return
-	if not _parking_judged and o.lane != null and o.lane_lateral <= _p("illegal_parking", "lane_lateral_m", 1.5) and _waiting_in_traffic(o):
+	if not _parking_judged and o.lane != null and o.lane_lateral <= _p("illegal_parking", "lane_lateral_m", 1.5):
 		# ينتظر إشارة حمراء أو دوره أو صفاً أمامه: سحب فرامل اليد أو وضع P هنا ليس وقوفاً ممنوعاً.
-		# المهلة تبدأ حين يزول السبب.
-		_parked_time = 0.0
-		return
+		# وحين يزول السبب (اخضرّت الإشارة) له مهلة ليحرّر الفرامل ويتحرك قبل أن تبدأ مهلة الوقوف:
+		# اللعبة نفسها تعلّمه أن يسحب فرامل اليد في الانتظار الطويل.
+		if _waiting_in_traffic(o):
+			_waited_until = o.time
+		if o.time - _waited_until < _p("illegal_parking", "after_waiting_s", 10.0):
+			_parked_time = 0.0
+			return
 	_parked_time += o.delta
 	if _excused or not _has_driven:
 		# أوقفه رجل المرور أو حادث هنا، أو لم يتحرك بعد من حيث بدأ: هذه الوقفة لا يُحكم عليها.

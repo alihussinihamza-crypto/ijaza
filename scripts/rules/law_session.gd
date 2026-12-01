@@ -255,6 +255,7 @@ func _observe(delta: float) -> DrivingObservation:
 	# الفرملة العنيفة تُقاس والسائق يضغط الفرامل فقط: الاصطدام ليس فرملة.
 	var slowing := (_last_forward_speed - car.forward_speed) / delta
 	o.braking = slowing if car.input.brake > 0.5 and car.forward_speed > 0.0 else 0.0
+	o.throttle = car.input.throttle
 	_last_forward_speed = car.forward_speed
 	for agent: TrafficAgent in map.traffic.agents:
 		o.vehicles.append({"id": agent.id, "position": agent.position(),
@@ -325,6 +326,15 @@ func _on_note(note_id: String) -> void:
 		return
 	_record_note(note_id)
 	toast.emit(note_text(note_id))
+
+
+## عدد ملاحظات المدرّب التي قيلت للاعب في هذه القيادة.
+var notes_shown: int:
+	get:
+		var total := 0
+		for count: int in drive_notes.values():
+			total += count
+		return total
 
 
 func _record_note(note_id: String) -> void:

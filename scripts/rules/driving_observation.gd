@@ -32,6 +32,8 @@ var night := false
 var last_mirror_check := -INF
 ## تباطؤ الفرملة بالمتر/ثانية² (موجب عند الفرملة).
 var braking := 0.0
+## ضغط دواسة الوقود 0..1: يفرّق بين سيارة يقودها صاحبها وسيارة تزحف وحدها في D.
+var throttle := 0.0
 ## مركبات أخرى قريبة: قواميس فيها id, position, velocity, length.
 var vehicles: Array = []
 ## مواضع المشاة الموجودين على الطريق.
