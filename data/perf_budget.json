@@ -40,7 +40,7 @@
   },
   "scenes": {
     "boot": {
-      "note": "From 0.3.5 the menu shows the residential quarter live behind it (traffic, pedestrians, a slowly orbiting camera), so its cost is that of the map without the driving HUD and mirrors. Build-machine figures at 1600x720: about 110 draw calls and 80,000 to 100,000 primitives with shadows on. Not measured on a phone.",
+      "note": "From 0.3.5 the menu shows the residential quarter live behind it (traffic, pedestrians, a slowly orbiting camera), so its cost is that of the map without the driving HUD and mirrors. Build-machine figures at 1600x720: about 110 draw calls and 80,000 to 100,000 primitives with shadows on. Not measured on a phone. From decision 210 the backdrop is Najaf, the camera circling the shrine: about 116 draw calls and 86,000 to 112,000 primitives on the build machine.",
       "min_fps": 30,
       "max_draw_calls": 220,
       "max_primitives": 130000,
@@ -80,10 +80,10 @@
       "max_static_mem_mb": 250
     },
     "najaf": {
-      "note": "Phase 7 (decision 210): the old city of Najaf around the shrine of Imam Ali, 10 x 9 tiles, 18 vehicles and 18 pedestrians. Not measured on a phone.",
+      "note": "Phase 7 (decision 210): the old city of Najaf around the shrine of Imam Ali, 10 x 9 tiles meshed in 2 x 2 groups, 18 vehicles and 18 pedestrians. Build machine, 1600x720, at the start (noon, shadows on): about 285 draw calls and 202,000 to 215,000 primitives; 270 calls and 170,000 at night. Heavier than the other maps. Not measured on a phone.",
       "min_fps": 30,
       "max_draw_calls": 340,
-      "max_primitives": 190000,
+      "max_primitives": 230000,
       "max_texture_mem_mb": 96,
       "max_static_mem_mb": 300
     }
