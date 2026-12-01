@@ -407,6 +407,53 @@ func test_the_officer_returns_to_the_patrol_without_crossing_the_car() -> void:
 	assert_false(car.held, "free to go once the officer has finished")
 
 
+## صاحب المشروع: «دخول شخص بشخص ... ودخول الأشخاص في الأشياء». ماشٍ واقف في طريق رجل المرور يتنحّى له،
+## ورجل المرور لا يمرّ من خلال ماشٍ ولا مركبة، والمرور حوله يقف دونه.
+func test_the_officer_walks_through_no_pedestrian_and_no_vehicle() -> void:
+	_map.traffic.target_count = 10
+	_map.traffic.populate()
+	var driver := await _speed_until_ordered()
+	driver.pulling_over = true
+	await _drive(driver, 20.0, func() -> bool: return _law.stop.state == PoliceStop.State.OFFICER_WALKING)
+	_session.car.controls.handbrake = true
+	# ماشٍ واقف في منتصف آخر جزء من طريق رجل المرور إلى النافذة.
+	var path := _law.patrol._path_to_window()
+	var middle := path[path.size() - 2].lerp(path[path.size() - 1], 0.5)
+	var spot := Vector2(middle.x, middle.z)
+	var walker := PedestrianSim.Walker.new()
+	walker.points = [spot, spot + Vector2(0, 0.01)]
+	walker.legs = [PedestrianSim.SIDEWALK]
+	walker.position = spot
+	walker.frozen = 9999.0
+	_map.walkers.walkers.append(walker)
+	var seen := {"closest": INF, "through_vehicles": 0}
+	var watch := func() -> void:
+		var officer := _law.patrol.officer_position()
+		if not _law.patrol._officer.visible:
+			return
+		var at := Vector2(officer.x, officer.z)
+		seen.closest = minf(seen.closest, at.distance_to(walker.position))
+		for body: Dictionary in _map.walkers.bodies:
+			if not body.get("player", false) and PedestrianSim._inside(body, at, 0.0):
+				seen.through_vehicles += 1
+	for i in 60 * 16:
+		await get_tree().physics_frame
+		watch.call()
+		if _law.stop.state == PoliceStop.State.TALKING:
+			break
+	assert_eq(_law.stop.state, PoliceStop.State.TALKING)
+	for i in 5:
+		_hud._on_dialog_button()
+	_hud._next_card()
+	_hud._on_dialog_button()
+	for i in 60 * 8:
+		await get_tree().physics_frame
+		watch.call()
+	gut.p("officer: closest pedestrian %.2f m, inside a vehicle on %d frames" % [seen.closest, seen.through_vehicles])
+	assert_gt(seen.closest, PedestrianSim.PERSON_GAP - 0.05, "the pedestrian in his way stepped aside: he never walked through him")
+	assert_eq(seen.through_vehicles, 0, "and he walked through no vehicle")
+
+
 func test_not_stopping_for_the_officer_ends_the_drive_as_the_gravest_violation() -> void:
 	var driver := await _speed_until_ordered()
 	_law.stop._flee_after_s = 4.0

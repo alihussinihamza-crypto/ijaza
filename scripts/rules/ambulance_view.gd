@@ -84,7 +84,12 @@ func obstacles() -> Array[Dictionary]:
 		return []
 	var point := Vector2(_van.global_position.x, _van.global_position.z)
 	var forward := Vector2(_van.global_basis.z.x, _van.global_basis.z.z)
-	return [{"position": point, "velocity": Vector2.ZERO, "radius": 2.6, "heading": forward, "half": Vector2(1.1, LENGTH * 0.5)}]
+	var found: Array[Dictionary] = [{"position": point, "velocity": Vector2.ZERO, "radius": 2.6, "heading": forward, "half": Vector2(1.1, LENGTH * 0.5)}]
+	if _medic != null:
+		# المسعف في الشارع: المرور يقف دونه، والمشاة يتنحّون عنه.
+		var at := _medic.global_position
+		found.append({"position": Vector2(at.x, at.z), "velocity": Vector2.ZERO, "radius": 0.5, "person": true})
+	return found
 
 
 func _physics_process(delta: float) -> void:
