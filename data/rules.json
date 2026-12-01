@@ -147,7 +147,8 @@
       "definition": {"ar": "الابتعاد عن موقع الحادث قبل إكمال إجراءاته.", "en": "Driving away from the scene of an accident before completing the procedure."},
       "why": {"ar": "قد يكون في المركبة الأخرى مصاب يحتاج النجدة، وترك المكان يضيّع حقه وحقك.", "en": "Someone in the other vehicle may need help, and leaving the scene harms their rights and yours."},
       "correct": {"ar": "توقف فوراً، شغّل أضواء التحذير، ضع المثلث الفسفوري خلف السيارة، اطلب النجدة، وابقَ في مكانك.", "en": "Stop at once, switch on the hazard lights, place the warning triangle behind the car, call for help and stay where you are."}
-    }
+    },
+    {"id": "struck_pedestrian", "violation_id": "reckless_driving", "unit": 4, "impound": true, "gravest": true, "params": {}, "definition": {"ar": "اصطدام السيارة بماشٍ وهي تتحرك.", "en": "The car struck a pedestrian while moving."}, "why": {"ar": "الماشي بلا حماية. حتى السرعة القليلة تُسقطه وتؤذيه.", "en": "A pedestrian has no protection. Even a low speed knocks him down and hurts him."}, "correct": {"ar": "خفّف حيث يمشي الناس، وقف للماشي حتى يبتعد. وإن وقع الحادث: قف فورًا، أمّن المكان، واطلب الإسعاف، ولا تغادر.", "en": "Slow down where people walk, and stop for a pedestrian until he is clear. If it happens: stop at once, make the scene safe, call an ambulance and do not leave."}}
   ],
   "hints": [
     {"id": "stop_line_ahead", "text": {"ar": "أمامك شارع رئيسي: خفّف وقف عند الخط، وانظر يساراً ويميناً قبل أن تدخل.", "en": "Main road ahead: slow down, stop at the line and look both ways before you enter."}},

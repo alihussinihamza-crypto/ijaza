@@ -197,6 +197,11 @@ func report_collision(o: DrivingObservation, speed_kmh: float) -> void:
 		_emit("reckless_driving", o, {"speed_kmh": speed_kmh})
 
 
+## يُبلَّغ المحرك بأن السيارة صدمت ماشياً.
+func report_struck(o: DrivingObservation, speed_kmh: float) -> void:
+	_emit("struck_pedestrian", o, {"speed_kmh": speed_kmh})
+
+
 func _p(rule: String, key: String, fallback: float) -> float:
 	return float(params.get(rule, {}).get(key, fallback))
 

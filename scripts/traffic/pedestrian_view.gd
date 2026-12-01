@@ -25,6 +25,9 @@ var _tints: Array[Color] = []
 var _scales := PackedFloat32Array()
 var _people: Array[Node3D] = []
 var _players: Array[AnimationPlayer] = []
+## تقدّم سقوط كل ماشٍ من 0 (واقف) إلى 1 (على الأرض).
+var _falls := PackedFloat32Array()
+const FALL_S := 0.55
 
 
 func setup(sim: PedestrianSim) -> void:
@@ -83,10 +86,26 @@ func _process(delta: float) -> void:
 			person.visible = false
 			continue
 		var walker := _sim.walkers[index]
+		person.visible = not walker.gone
+		if walker.gone:
+			continue
 		var moving := not walker.waiting and walker.frozen <= 0.0
 		person.transform = Transform3D(Basis(Vector3.UP, atan2(walker.heading.x, walker.heading.y)),
 			Vector3(walker.position.x, PERSON_GROUND, walker.position.y))
 		var player := _players[index]
+		if walker.down:
+			# سقط: يميل في اتجاه الصدمة حتى يستلقي على الأرض، وتتوقف حركته. بلا دماء ولا إصابة ظاهرة.
+			if _falls.size() <= index:
+				_falls.resize(_sim.walkers.size())
+			_falls[index] = minf(_falls[index] + delta / FALL_S, 1.0)
+			var eased := 1.0 - pow(1.0 - _falls[index], 2.0)
+			var push := Vector3(walker.fell_toward.x, 0, walker.fell_toward.y)
+			var axis := Vector3.UP.cross(push).normalized() if push.length() > 0.01 else Vector3.RIGHT
+			person.transform = Transform3D(Basis(axis, eased * PI * 0.5) * person.transform.basis,
+				Vector3(walker.position.x, 0.02 + 0.12 * eased, walker.position.y) + push * 0.7 * eased)
+			if player.is_playing():
+				player.pause()
+			continue
 		var wanted := "walk" if moving else "idle"
 		if player.current_animation != wanted:
 			player.play(wanted, 0.3)

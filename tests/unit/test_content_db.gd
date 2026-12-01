@@ -56,7 +56,7 @@ func test_every_pedestrian_model_loads_with_its_walk_and_idle() -> void:
 		var person := PeopleModels.instance(record)
 		assert_not_null(person, str(record.id))
 		var player := person.find_child("Player", true, false) as AnimationPlayer
-		for action in PeopleModels.ANIMATIONS:
+		for action in ["walk", "idle"]:
 			assert_true(player.has_animation(action), "%s can %s" % [record.id, action])
 			assert_eq(player.get_animation(action).loop_mode, Animation.LOOP_LINEAR)
 		assert_eq(person.find_children("*", "MeshInstance3D", true, false).size(), 1, "one mesh per person")

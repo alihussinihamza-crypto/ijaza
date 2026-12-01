@@ -5,6 +5,8 @@ extends DrivingWorld
 ## كل الثابت يُدمج في شبكتين (مجسّمات وطلاء) ليبقى نداءا رسم فقط.
 
 signal pedestrian_endangered
+## سيارة اللاعب صدمت ماشياً فسقط. speed_kmh سرعة الصدمة.
+signal pedestrian_struck(walker: PedestrianSim.Walker, speed_kmh: float)
 signal traffic_hit
 
 const GROUND := Color("b5ab96", MeshBuilder.KIND_GROUND)
@@ -67,6 +69,8 @@ var walkers := PedestrianSim.new()
 
 ## عوائق إضافية أمام مركبات المرور غير سيارة اللاعب (دورية المرور الواقفة مثلاً).
 var extra_obstacles: Array[Dictionary] = []
+## السيارات الواقفة: أجسام ثابتة يدور المشاة حولها.
+var _parked_bodies: Array[Dictionary] = []
 
 ## طابع الخريطة: "" حي سكني، "downtown" عمارات فوق محلات، "open" أرض مفتوحة حول طريق سريع.
 var _style := ""
@@ -133,6 +137,8 @@ func setup(map_layout: Dictionary) -> void:
 		float(settings.get("chaos", 0.25)), _rng.randi())
 	walkers.setup(network, traffic, int(settings.get("pedestrians", 10)), _rng.randi())
 	walkers.endangered.connect(func(_walker: PedestrianSim.Walker) -> void: pedestrian_endangered.emit())
+	walkers.struck.connect(func(walker: PedestrianSim.Walker, speed: float, _push: Vector2) -> void:
+		pedestrian_struck.emit(walker, speed * 3.6))
 	_traffic_view = TrafficView.new()
 	add_child(_traffic_view)
 	_traffic_view.setup(traffic)
@@ -192,9 +198,31 @@ func _physics_process(delta: float) -> void:
 		# المركبات تُوزَّع بعد معرفة موضع اللاعب، حتى لا تظهر واحدة فوقه.
 		_populated = true
 		traffic.populate()
+	walkers.bodies = _vehicle_bodies()
 	walkers.step(delta)
 	traffic.step(delta)
 	_update_signals()
+
+
+## أجسام المركبات كما يراها المشاة: المرور، سيارة اللاعب، الواقفات، وما أُضيف (الدورية، الإسعاف).
+func _vehicle_bodies() -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for agent in traffic.agents:
+		var size: Array = agent.spec.get("size", [1.8, 1.45, agent.length])
+		found.append({"position": agent.position(), "heading": agent.direction(),
+			"half": Vector2(float(size[0]) * 0.5, agent.length * 0.5), "speed": agent.speed})
+	if _car != null:
+		var forward := Vector2(_car.global_basis.z.x, _car.global_basis.z.z).normalized()
+		var velocity := Vector2(_car.linear_velocity.x, _car.linear_velocity.z)
+		found.append({"position": Vector2(_car.global_position.x, _car.global_position.z), "heading": forward,
+			"half": Vector2(_car.body_size.x * 0.5, _car.body_size.z * 0.5), "speed": velocity.length(),
+			"velocity": velocity, "player": true})
+	found.append_array(_parked_bodies)
+	for extra: Dictionary in extra_obstacles:
+		if extra.has("heading"):
+			found.append({"position": extra.position, "heading": extra.heading,
+				"half": extra.get("half", Vector2(1.0, 2.3)), "speed": 0.0})
+	return found
 
 
 func _on_player_touched(body: Node, _speed_kmh: float) -> void:
@@ -714,6 +742,7 @@ func _build_parked_cars(tile: Dictionary, arm: String, outward: Vector2, right: 
 			add_child(parked)
 		else:
 			WorldProps.add_car(_detail, _pose(point, facing), size, color, "sedan", false)
+		_parked_bodies.append({"position": point, "heading": facing, "half": Vector2(size.x * 0.5, size.z * 0.5), "speed": 0.0})
 		_fx.add_shadow(_pose(point, facing, PAINT_HEIGHT + 0.01), Vector2(size.x + 0.7, size.z + 0.7))
 		_add_solid_box(_pose(point, facing, 0.75), Vector3(size.x - 0.2, 1.3, size.z), color, false)
 

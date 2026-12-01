@@ -4,7 +4,8 @@ extends RefCounted
 ## كل شخص شبكة واحدة بثلاث مواد صغيرة (جسم، رأس، شعر)، ومستويات تفصيل تُولَّد عند الاستيراد.
 
 const DIR := "res://assets/people/"
-const ANIMATIONS := ["walk", "idle"]
+
+const RECORDED_RIG := "Bip01"
 
 static var _materials: Dictionary = {}
 static var _libraries: Dictionary = {}
@@ -25,7 +26,15 @@ static func walk_speed() -> float:
 	return float(ContentDB.get_doc("people_models").get("walk_speed_ms", 1.35))
 
 
-## شخص جاهز: قدماه عند y = 0، وجهه نحو +Z، وله AnimationPlayer باسم Player فيه walk و idle.
+## صاحب دور (officer, medic) من staff في الملف، أو قاموس فارغ إن غاب نموذجه.
+static func staff(role: String) -> Dictionary:
+	var record: Dictionary = ContentDB.get_doc("people_models").get("staff", {}).get(role, {})
+	if record.is_empty() or not ResourceLoader.exists(DIR + "%s/%s.fbx" % [record.id, record.id]):
+		return {}
+	return record
+
+
+## شخص جاهز: قدماه عند y = 0، وجهه نحو +Z، وله AnimationPlayer باسم Player فيه حركات جنسه (walk, idle, ...).
 static func instance(record: Dictionary) -> Node3D:
 	var id := str(record.id)
 	var scene := load(DIR + "%s/%s.fbx" % [id, id]) as PackedScene
@@ -54,7 +63,8 @@ static func instance(record: Dictionary) -> Node3D:
 	var player := AnimationPlayer.new()
 	player.name = "Player"
 	model.add_child(player)
-	player.add_animation_library("", _library(str(record.get("gender", "m"))))
+	var rig := _rig_name(model)
+	player.add_animation_library("", _library(str(record.get("gender", "m")), _pelvis_height(model, rig), rig))
 	# النموذج يُكبَّر إلى طول الشخص، ويدور ليواجه +Z.
 	var holder := Node3D.new()
 	holder.name = id
@@ -65,18 +75,43 @@ static func instance(record: Dictionary) -> Node3D:
 	return holder
 
 
+## ارتفاع حوض النموذج في وضعه الأصلي (عظم Bip01)، مقرَّباً: به تُنسب الحركات المسجّلة لهيكل أصغر (طفل).
+## اسم جذر الهيكل: Bip01 للبالغين و Bip02 للأطفال في المكتبة. الحركات مسجّلة على Bip01 وتُعاد تسميتها.
+static func _rig_name(model: Node3D) -> String:
+	for node in model.find_children("*", "Skeleton3D", true, false):
+		if (node as Skeleton3D).get_bone_count() > 0:
+			return (node as Skeleton3D).get_bone_name(0)
+	return RECORDED_RIG
+
+
+static func _pelvis_height(model: Node3D, rig: String) -> float:
+	for node in model.find_children("*", "Skeleton3D", true, false):
+		var skeleton := node as Skeleton3D
+		var bone := skeleton.find_bone(rig)
+		if bone >= 0:
+			var rest := skeleton.get_bone_rest(bone).origin.abs()
+			return snappedf(maxf(rest.x, maxf(rest.y, rest.z)), 0.02)
+	return 0.0
+
+
 ## الحركة مسجّلة والشخص يتقدم: يُثبَّت الجذر أفقياً ويبقى صعوده وهبوطه، والمحاكاة هي التي تنقله.
-static func _pin_in_place(animation: Animation, track: int) -> void:
+## pelvis: ارتفاع حوض النموذج؛ إن خالف ارتفاع الحوض المسجّل (طفل) نُسب إليه، فلا تطفو قدماه.
+static func _pin_in_place(animation: Animation, track: int, pelvis: float) -> void:
 	var keys := animation.track_get_key_count(track)
 	if keys == 0:
 		return
 	var first: Vector3 = animation.track_get_key_value(track, 0)
 	# المحور العمودي هو الأكبر قيمة (ارتفاع الحوض)، والآخران أفقيان.
 	var up := first.abs().max_axis_index()
+	var ratio := 1.0
+	if pelvis > 0.0 and absf(first[up]) > 0.001:
+		ratio = pelvis / absf(first[up])
+		if absf(ratio - 1.0) < 0.08:
+			ratio = 1.0
 	for key in keys:
 		var value: Vector3 = animation.track_get_key_value(track, key)
-		var pinned := first
-		pinned[up] = value[up]
+		var pinned := first * ratio
+		pinned[up] = value[up] * ratio
 		animation.track_set_key_value(track, key, pinned)
 
 
@@ -99,11 +134,12 @@ static func _material(id: String, kind: String) -> StandardMaterial3D:
 
 
 ## مكتبة حركات تتشاركها كل النسخ من الجنس نفسه. الحركة تُؤخذ من ملفها كما سُجّلت، وتُكرَّر.
-static func _library(gender: String) -> AnimationLibrary:
-	if not _libraries.has(gender):
+static func _library(gender: String, pelvis: float = 0.0, rig: String = RECORDED_RIG) -> AnimationLibrary:
+	var cache_key := "%s/%.2f/%s" % [gender, pelvis, rig]
+	if not _libraries.has(cache_key):
 		var library := AnimationLibrary.new()
 		var names: Dictionary = ContentDB.get_doc("people_models").get("animations", {}).get(gender, {})
-		for action: String in ANIMATIONS:
+		for action: String in names:
 			var scene := load(DIR + "anim/%s.fbx" % str(names.get(action, ""))) as PackedScene
 			if scene == null:
 				continue
@@ -118,8 +154,14 @@ static func _library(gender: String) -> AnimationLibrary:
 					if not path.begins_with("Skeleton3D:"):
 						animation.remove_track(track)
 					elif path == "Skeleton3D:Bip01" and animation.track_get_type(track) == Animation.TYPE_POSITION_3D:
-						_pin_in_place(animation, track)
+						_pin_in_place(animation, track, pelvis)
+					elif animation.track_get_type(track) == Animation.TYPE_POSITION_3D or animation.track_get_type(track) == Animation.TYPE_SCALE_3D:
+						# مواضع العظام الأخرى أطوال هيكل من سُجّلت عليه الحركة: كل نموذج يبقى بأطوال هيكله.
+						animation.remove_track(track)
+				if rig != RECORDED_RIG:
+					for track in animation.get_track_count():
+						animation.track_set_path(track, NodePath(str(animation.track_get_path(track)).replace(RECORDED_RIG, rig)))
 				library.add_animation(action, animation)
 			source.free()
-		_libraries[gender] = library
-	return _libraries[gender]
+		_libraries[cache_key] = library
+	return _libraries[cache_key]

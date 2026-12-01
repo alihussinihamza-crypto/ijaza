@@ -5,6 +5,8 @@ extends RefCounted
 ## من غير خط العبور، لكن فقط حين يكون الطريق خالياً لمسافة طويلة.
 
 signal endangered(walker: Walker)
+## سيارة اللاعب صدمت ماشياً. speed بالمتر/ثانية، push اتجاه الصدمة.
+signal struck(walker: Walker, speed: float, push: Vector2)
 
 const SIDEWALK := "sidewalk"
 const ZEBRA := "zebra"
@@ -21,6 +23,11 @@ const MAX_REACH := 12.0
 ## الماشي يقف قبل سيارة واقفة: ينظر هذه المسافة أمامه، ولا يقترب من مركزها أكثر من هذا.
 const CAR_LOOKAHEAD := 1.0
 const CAR_KEEP_OUT := 2.0
+## جسم المركبة يُوسَّع بهذا المقدار حول الماشي: لا يلامسها ولا يمرّ خلالها.
+const BODY_MARGIN := 0.45
+## سيارة اللاعب تصدم الماشي إن بلغه جسمها وهي أسرع من هذا (متر/ثانية). دون ذلك يتنحّى عنها.
+const STRIKE_SPEED := 1.4
+const STRIKE_MARGIN := 0.3
 
 
 var network: RoadNetwork
@@ -43,6 +50,14 @@ class Walker:
 	var on_road := false
 	var frozen := 0.0
 	var color := Color.WHITE
+	## سقط بعد أن صدمته سيارة اللاعب: لا يتحرك حتى يُنقل.
+	var down := false
+	## الجهة التي يدور منها حول مركبة في طريقه (+1 أو -1)، وصفر حين لا عائق.
+	var detour := 0.0
+	## نُقل من المشهد (الإسعاف أخذه): لا يُحسب ولا يُرسم.
+	var gone := false
+	## اتجاه سقوطه (اتجاه الصدمة).
+	var fell_toward := Vector2.ZERO
 	var _warned := false
 
 	func target_index() -> int:
@@ -58,6 +73,9 @@ class Walker:
 
 var walkers: Array[Walker] = []
 var traffic: TrafficSim
+## أجسام المركبات حول المشاة الآن، تزوّدها الخريطة كل خطوة:
+## {position, heading, half: Vector2(نصف العرض، نصف الطول), speed, player}. المرور وسيارة اللاعب والواقفات.
+var bodies: Array[Dictionary] = []
 
 var _rng := RandomNumberGenerator.new()
 
@@ -86,6 +104,8 @@ func setup(road_network: RoadNetwork, traffic_sim: TrafficSim, count: int, rando
 func step(delta: float) -> void:
 	var on_road: Array[Vector2] = []
 	for walker in walkers:
+		if walker.gone:
+			continue
 		_update(walker, delta)
 		if walker.on_road:
 			on_road.append(walker.position)
@@ -112,6 +132,10 @@ func _build_path(walker: Walker, crossing: Dictionary, loops: bool) -> void:
 
 
 func _update(walker: Walker, delta: float) -> void:
+	if walker.down:
+		return
+	if _struck_by_player(walker):
+		return
 	if walker.frozen > 0.0:
 		walker.frozen -= delta
 		return
@@ -129,11 +153,17 @@ func _update(walker: Walker, delta: float) -> void:
 	var travel := walker.speed * delta
 	if distance > 0.001:
 		walker.heading = to_target / distance
-	if _blocked_by_car(walker):
-		# سيارة واقفة في طريقه (على الرصيف مثلاً): ينتظر ولا يمشي خلالها.
-		walker.waiting = true
+	var step_to := target if travel >= distance else walker.position + walker.heading * travel
+	if _inside_a_body(step_to + walker.heading * 0.35) or _blocked_by_car(walker):
+		# مركبة في طريقه: لا يمشي خلالها. يدور حول طرفها إن وجد منفذاً، وإلا انتظر.
+		var around := _way_around(walker, travel)
+		walker.waiting = around == Vector2.ZERO
+		if not walker.waiting:
+			walker.position += around
+			walker.on_road = crossing_now and _between_kerbs(walker)
 		return
 	walker.waiting = false
+	walker.detour = 0.0
 	if travel >= distance:
 		walker.position = target
 		_arrive(walker)
@@ -144,6 +174,66 @@ func _update(walker: Walker, delta: float) -> void:
 		_check_danger(walker)
 	else:
 		walker._warned = false
+
+
+## هل النقطة داخل جسم مركبة (موسَّعاً بهامش الماشي)؟
+func _inside_a_body(point: Vector2, margin: float = BODY_MARGIN) -> bool:
+	for body: Dictionary in bodies:
+		if _inside(body, point, margin):
+			return true
+	return false
+
+
+static func _inside(body: Dictionary, point: Vector2, margin: float) -> bool:
+	var offset: Vector2 = point - (body.position as Vector2)
+	var heading: Vector2 = body.heading
+	var half: Vector2 = body.half
+	return absf(offset.dot(heading)) < half.y + margin and absf(offset.dot(Vector2(-heading.y, heading.x))) < half.x + margin
+
+
+## يدور بالماشي حول المركبة التي أمامه: ينزلق على حافة جسمها نحو الطرف الذي يقرّبه من وجهته،
+## ويثبت على جهته حتى يتجاوزها (بغير ذلك يتردد بين الجهتين ويبقى مكانه). صفر إن انسدّ الطريق.
+func _way_around(walker: Walker, travel: float) -> Vector2:
+	var probe := walker.position + walker.heading * (travel + 0.35)
+	var blocker: Dictionary = {}
+	for body: Dictionary in bodies:
+		if _inside(body, probe, BODY_MARGIN):
+			blocker = body
+			break
+	if blocker.is_empty():
+		return Vector2.ZERO
+	var along: Vector2 = blocker.heading
+	var across := Vector2(-along.y, along.x)
+	var half: Vector2 = blocker.half
+	var offset: Vector2 = walker.position - (blocker.position as Vector2)
+	# على أي وجه من الجسم يقف؟ الوجه الجانبي يُنزلق عليه طولاً، والأمامي أو الخلفي عرضاً.
+	var beside := absf(offset.dot(across)) - half.x > absf(offset.dot(along)) - half.y
+	var tangent := along if beside else across
+	if walker.detour == 0.0:
+		var pull := walker.heading.dot(tangent)
+		# وجهته تميل إلى طرف: يذهب إليه. وإن واجه الجسم مباشرة فإلى الطرف الأقرب منه.
+		walker.detour = signf(pull) if absf(pull) > 0.25 else (signf(offset.dot(tangent)) if absf(offset.dot(tangent)) > 0.05 else 1.0)
+	var step := tangent * walker.detour * travel
+	if _inside_a_body(walker.position + step):
+		return Vector2.ZERO
+	return step
+
+
+## سيارة اللاعب بلغت الماشي وهي تتحرك: يسقط. الماشي على الرصيف يُصدم أيضاً إن صعدت السيارة إليه.
+func _struck_by_player(walker: Walker) -> bool:
+	for body: Dictionary in bodies:
+		if not bool(body.get("player", false)) or float(body.get("speed", 0.0)) < STRIKE_SPEED:
+			continue
+		if _inside(body, walker.position, STRIKE_MARGIN):
+			walker.down = true
+			walker.waiting = true
+			var velocity: Vector2 = body.get("velocity", body.heading)
+			walker.fell_toward = velocity.normalized() if velocity.length() > 0.1 else (body.heading as Vector2)
+			# يبقى على الطريق في حساب المرور: المركبات تقف دونه.
+			walker.on_road = true
+			struck.emit(walker, float(body.speed), walker.fell_toward)
+			return true
+	return false
 
 
 func _blocked_by_car(walker: Walker) -> bool:

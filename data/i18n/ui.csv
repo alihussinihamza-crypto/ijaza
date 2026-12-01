@@ -293,3 +293,8 @@ LAW_EARLY_PAYMENT_DISCOUNT_PERCENT,تخفيض الدفع المبكر (بالم�
 LAW_EARLY_PAYMENT_WINDOW_HOURS,مهلة الدفع المبكر (ساعة),Early payment window (hours)
 LAW_DOUBLES_ONCE_AFTER_DAYS,تتضاعف مرة واحدة بعد (يوم),Doubles once after (days)
 MISSION_WEATHER_FIXED,هذه المهمة لها وقتها وطقسها. غيّرهما بعد أن تنهيها.,This mission has its own time and weather. Change them after you finish it.
+ACCIDENT_TITLE_PEDESTRIAN,صدمت ماشيًا: قف واطلب الإسعاف ولا تغادر,"You hit a pedestrian: stop, call an ambulance and do not leave"
+TOAST_STRUCK_PEDESTRIAN,صدمت ماشيًا بسرعة %d كم/ساعة. قف فورًا.,You hit a pedestrian at %d km/h. Stop at once.
+TOAST_AMBULANCE_COMING,الإسعاف في الطريق. ابقَ في مكانك.,The ambulance is on its way. Stay where you are.
+SUMMARY_TITLE_STRUCK_PEDESTRIAN,صدمت ماشيًا: انتهت القيادة,You hit a pedestrian: the drive is over
+AMBULANCE_SIGN,إسعاف,Ambulance

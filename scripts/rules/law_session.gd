@@ -18,6 +18,7 @@ const REASON_FLED := "fled"
 const REASON_IMPOUND := "impound"
 const REASON_SUSPENDED := "suspended"
 const REASON_LEFT_ACCIDENT := "left_accident"
+const REASON_STRUCK := "struck_pedestrian"
 ## اللقطة كل خطوتَي فيزياء: 30 مرة في الثانية تكفي للقواعد وتخفّف الحمل.
 const OBSERVE_EVERY := 2
 const TRAIL_SPACING := 1.0
@@ -62,6 +63,9 @@ var clean_points_earned := 0
 var accidents_in_drive := 0
 var last_observation: DrivingObservation
 var patrol: PatrolView
+var ambulance: AmbulanceView
+## ماشٍ صدمته السيارة في هذه القيادة: {walker, called, taken}، أو فارغ.
+var _struck: Dictionary = {}
 var _edge_cooldown := 0.0
 
 var _rules: Dictionary = {}
@@ -107,6 +111,10 @@ func setup(driving_session: DrivingSession) -> void:
 	patrol = PatrolView.new()
 	map.add_child(patrol)
 	patrol.setup(self)
+	ambulance = AmbulanceView.new()
+	map.add_child(ambulance)
+	ambulance.finished.connect(_on_ambulance_finished)
+	map.pedestrian_struck.connect(_on_pedestrian_struck)
 	var audio := LawAudio.new()
 	add_child(audio)
 	audio.setup(self)
@@ -135,6 +143,7 @@ func _begin() -> void:
 	drive_notes.clear()
 	trail.clear()
 	accident = {}
+	_struck = {}
 	phone = Phone.IDLE
 	ended = false
 	time = 0.0
@@ -204,7 +213,7 @@ func step(delta: float) -> void:
 	var o := _observe(delta)
 	last_observation = o
 	_track_trail()
-	map.extra_obstacles = patrol.obstacles()
+	map.extra_obstacles = patrol.obstacles() + ambulance.obstacles()
 	engine.observe(o)
 	_step_officer(delta, o)
 	_step_phone(delta, o)
@@ -573,12 +582,47 @@ func _start_accident() -> void:
 
 
 ## خطوة يؤديها اللاعب بزر: triangle أو help. لا تُقبل والسيارة تتحرك.
+## سيارة اللاعب صدمت ماشياً: يسقط، وتبدأ إجراءات الحادث، وتُسجَّل المخالفة فوراً.
+## حين يطلب اللاعب النجدة يحضر الإسعاف، وبعد أن يُنقل المصاب تنتهي القيادة.
+func _on_pedestrian_struck(walker: PedestrianSim.Walker, speed_kmh: float) -> void:
+	if ended or last_observation == null or not _struck.is_empty():
+		return
+	_struck = {"walker": walker, "called": false, "taken": false}
+	issued.append(_issue("struck_pedestrian", DriverRecord.SOURCE_ACCIDENT))
+	engine.detected.append("struck_pedestrian")
+	GameSettings.vibrate(300)
+	accident = {}
+	_accident_cooldown = 0.0
+	_start_accident()
+	accident["kind"] = "pedestrian"
+	toast.emit(tr("TOAST_STRUCK_PEDESTRIAN") % roundi(speed_kmh))
+	accident_changed.emit()
+
+
+## هل الحادث الجاري صدم ماشٍ؟
+func struck_pedestrian() -> bool:
+	return not _struck.is_empty()
+
+
+func _on_ambulance_finished() -> void:
+	if _struck.is_empty():
+		return
+	(_struck.walker as PedestrianSim.Walker).gone = true
+	(_struck.walker as PedestrianSim.Walker).on_road = false
+	_struck.taken = true
+
+
 func accident_action(step_id: String) -> bool:
 	if accident.is_empty() or not accident.stopped or not accident.has(step_id):
 		return false
 	accident[step_id] = true
 	if step_id == "triangle":
 		_place_triangle()
+	if step_id == "help" and not _struck.is_empty() and not _struck.called:
+		_struck.called = true
+		var walker: PedestrianSim.Walker = _struck.walker
+		ambulance.call_to(walker.position, map.network)
+		toast.emit(tr("TOAST_AMBULANCE_COMING"))
 	accident_changed.emit()
 	return true
 
@@ -604,6 +648,18 @@ func _step_accident(delta: float, o: DrivingObservation) -> void:
 	var done := true
 	for step_id in ACCIDENT_STEPS:
 		done = done and accident[step_id]
+	if not _struck.is_empty():
+		# صدم ماشٍ: السيارة تبقى واقفة حتى يُنقل المصاب، ثم تنتهي القيادة.
+		if accident.stopped:
+			car.held = true
+		if done and _struck.taken:
+			car.held = false
+			accident = {}
+			end_drive(REASON_STRUCK)
+			return
+		if changed:
+			accident_changed.emit()
+		return
 	if done:
 		accident = {}
 		_accident_cooldown = ACCIDENT_COOLDOWN_S
