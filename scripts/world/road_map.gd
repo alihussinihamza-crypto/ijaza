@@ -62,6 +62,9 @@ const HOUSE_WALL_HEIGHT := 1.9
 const SHOP_BARRIER_HEIGHT := 0.5
 const EDGE_TURN_GAP := 15.0
 const DETAIL_RANGE := 170.0
+const FOLIAGE_RANGE := 340.0
+## بُعد شجر الحديقة عن السور إلى داخل البيت.
+const GARDEN_SETBACK := 1.3
 
 var network := RoadNetwork.new()
 var traffic := TrafficSim.new()
@@ -81,12 +84,16 @@ var _solid := MeshBuilder.new()
 var _paint := MeshBuilder.new()
 ## تفاصيل بلا ظل حي: السيارات الواقفة والأسلاك. الظل الحي يرسم كل مضلع مرة ثانية.
 var _detail := MeshBuilder.new()
+## النخيل والشجر: شبكة بمادة الأوراق (ألواح مقصوصة بالألفا) لكل قطعة من الخريطة.
+var _foliage := Foliage.new()
 var _fx := GroundFx.new()
 var _signs := SignAtlas.new()
 var _sign_index := 0
 var _posts := SignPosts.new()
 var _shown_limit := 0.0
 var _rng := RandomNumberGenerator.new()
+## عشوائية الزرع الزائد (حدائق البيوت): مستقلة عن _rng.
+var _green := RandomNumberGenerator.new()
 var _traffic_view: TrafficView
 var _walker_view: PedestrianView
 ## [التقاطع، الذراع، المصباح، مواضع الأحمر والأصفر والأخضر].
@@ -99,6 +106,7 @@ func setup(map_layout: Dictionary) -> void:
 	_style = str(layout.get("style", ""))
 	name = "RoadMap"
 	_rng.seed = 20261130
+	_green.seed = 20261201
 	var pieces := ContentDB.get_doc("road_pieces")
 	network.build(layout, pieces)
 	for problem in network.errors:
@@ -166,8 +174,14 @@ func _flush_chunk(label: String) -> void:
 		detail.visibility_range_end = DETAIL_RANGE
 		detail.visibility_range_end_margin = 10.0
 		add_child(detail)
+	if not _foliage.is_empty():
+		var plants := _foliage.build_instance("Foliage_" + label)
+		plants.visibility_range_end = FOLIAGE_RANGE
+		plants.visibility_range_end_margin = 20.0
+		add_child(plants)
 	_solid = MeshBuilder.new()
 	_detail = MeshBuilder.new()
+	_foliage = Foliage.new()
 
 
 func attach_player(car: PlayerCar) -> void:
@@ -473,8 +487,16 @@ func _build_arm(tile: Dictionary, arm: String, outward: Vector2, right: Vector2)
 				Vector3(median_half * 2.0, MEDIAN_HEIGHT, length), MEDIAN)
 		# نخيل على الجزرة الوسطية.
 		var planted := from_box + 4.0
+		var last_palm := from_box
 		while planted < from_box + length - 2.0:
-			WorldProps.add_palm(_solid, _flat(center + outward * (half + planted), MEDIAN_HEIGHT), _rng.randf_range(5.2, 6.8))
+			WorldProps.add_palm(_foliage, _detail, _flat(center + outward * (half + planted), MEDIAN_HEIGHT), _rng.randf_range(5.2, 6.8))
+			# شجيرات مقصوصة بين نخلة وأخرى، إن اتسعت الجزرة لها.
+			if median_half >= 0.7:
+				var shrub_at := last_palm + 2.2
+				while shrub_at < planted - 1.6:
+					_foliage.add_shrub(_flat(center + outward * (half + shrub_at), MEDIAN_HEIGHT), minf(median_half * 1.5, 1.3))
+					shrub_at += 2.4
+			last_palm = planted
 			planted += _rng.randf_range(10.0, 13.0)
 		for side: float in [-1.0, 1.0]:
 			_line(center + outward * (half + from_box) + right * side * (median_half + 0.2),
@@ -649,7 +671,7 @@ func _build_street_lamp(tile: Dictionary, arm: String, outward: Vector2, right: 
 		var tree_turn := _rng.randf() * TAU
 		# تاج الشجرة يحجب شاخصة قريبة منه: لا تُزرع عندها.
 		if _posts.is_free(_flat(across, KERB_HEIGHT), TREE_CLEAR_OF_SIGN):
-			WorldProps.add_tree(_solid, _flat(across, KERB_HEIGHT), tree_height, tree_turn)
+			WorldProps.add_tree(_foliage, _flat(across, KERB_HEIGHT), tree_height, tree_turn)
 	# عند حد الخريطة حاجز على الرصيف في هذا الموضع: لا حاوية فيه.
 	if _rng.randf() < 0.3 and not (tile.arms[arm]["in"][0] as LaneSegment).is_entry:
 		var bin_at := center + outward * (float(tile.half) + reach * 0.9) + right * side * (lateral - 0.35)
@@ -692,12 +714,26 @@ func _build_boundary(tile: Dictionary, arm: String, outward: Vector2, right: Vec
 		else:
 			_solid.add_building(pose, Vector3(BOUNDARY_THICKNESS, height, length), color,
 				MeshBuilder.KIND_CONCRETE if shopfront else MeshBuilder.KIND_WALL)
+			if not shopfront:
+				_build_garden(center + outward * near + right * side * (lateral + GARDEN_SETBACK), outward, length)
 		var collider := CollisionShape3D.new()
 		var box := BoxShape3D.new()
 		box.size = Vector3(BOUNDARY_THICKNESS, maxf(height, 1.0), length)
 		collider.shape = box
 		collider.transform = pose
 		_static_body.add_child(collider)
+
+
+## حدائق البيوت خلف أسوارها: شجر ونخل يطل من فوق السور. عشوائيتها مستقلة حتى لا تغيّر ترتيب بقية الخريطة.
+func _build_garden(from: Vector2, along: Vector2, length: float) -> void:
+	var at := _green.randf_range(2.5, 6.0)
+	while at < length - 2.0:
+		var spot := _flat(from + along * at)
+		if _green.randf() < 0.3:
+			_foliage.add_palm(spot, _green.randf_range(4.2, 6.0))
+		else:
+			_foliage.add_tree(spot, _green.randf_range(3.6, 4.8), _green.randf() * TAU)
+		at += _green.randf_range(8.0, 15.0)
 
 
 func _line(from: Vector2, to: Vector2, width: float, color: Color) -> void:
@@ -911,7 +947,7 @@ func _build_blocks() -> void:
 			for sx: float in [-1.0, 1.0]:
 				for sz: float in [-1.0, 1.0]:
 					_build_house(center + Vector2(sx * quarter, sz * quarter), quarter * 2.0 - 3.0, kind == "towers")
-			WorldProps.add_palm(_solid, _flat(center), _rng.randf_range(5.0, 7.0))
+			WorldProps.add_palm(_foliage, _detail, _flat(center), _rng.randf_range(5.0, 7.0))
 			_flush_chunk("Block_%d_%d" % [row, col])
 
 
@@ -920,7 +956,7 @@ func _build_open_land(center: Vector2) -> void:
 	var span := network.tile_size * 0.5 - 3.0
 	for i in _rng.randi_range(1, 4):
 		var at := center + Vector2(_rng.randf_range(-span, span), _rng.randf_range(-span, span))
-		WorldProps.add_palm(_solid, _flat(at), _rng.randf_range(4.5, 7.5))
+		WorldProps.add_palm(_foliage, _detail, _flat(at), _rng.randf_range(4.5, 7.5))
 	if _rng.randf() < 0.22:
 		var at := center + Vector2(_rng.randf_range(-8.0, 8.0), _rng.randf_range(-6.0, 6.0))
 		var size := Vector3(_rng.randf_range(7.0, 11.0), _rng.randf_range(3.4, 4.6), _rng.randf_range(6.0, 9.0))
@@ -949,7 +985,7 @@ func _build_house(at: Vector2, lot: float, shop: bool, streets: Array[Vector2] =
 		if height > 6.3 and not streets.is_empty():
 			_build_balcony(at, size, color, streets[_rng.randi() % streets.size()])
 	if _rng.randf() < 0.25:
-		WorldProps.add_palm(_solid, _flat(at + Vector2(lot * 0.5, lot * 0.5)), _rng.randf_range(4.5, 6.5))
+		WorldProps.add_palm(_foliage, _detail, _flat(at + Vector2(lot * 0.5, lot * 0.5)), _rng.randf_range(4.5, 6.5))
 
 
 ## صف مبانٍ متلاصقة بمقاس محدد (عرض على x، عمق على z). street: جهة الشارع الذي يطل عليه.
@@ -1054,6 +1090,6 @@ func _build_school(center: Vector2) -> void:
 	for side: float in [-1.0, 1.0]:
 		_add_solid_box(Transform3D(Basis(), _flat(center + Vector2(side * wall, 0), 1.0)), Vector3(0.3, 2.0, wall * 2.0), SCHOOL.darkened(0.08))
 		_add_solid_box(Transform3D(Basis(), _flat(center + Vector2(0, side * wall), 1.0)), Vector3(wall * 2.0, 2.0, 0.3), SCHOOL.darkened(0.08))
-	WorldProps.add_palm(_solid, _flat(center + Vector2(-8, -8)), 6.0)
-	WorldProps.add_palm(_solid, _flat(center + Vector2(8, -8)), 5.5)
+	WorldProps.add_palm(_foliage, _detail, _flat(center + Vector2(-8, -8)), 6.0)
+	WorldProps.add_palm(_foliage, _detail, _flat(center + Vector2(8, -8)), 5.5)
 	# شاخصة الأطفال تُزرع على رصيف شارع المدرسة (_build_traffic_signs)، لا هنا: أركان المدرسة خلف البيوت.

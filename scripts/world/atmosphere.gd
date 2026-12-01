@@ -1,13 +1,13 @@
 class_name Atmosphere
 extends Node3D
-## جوّ المشهد كله بحسب وقت اليوم والطقس: الشمس (أو القمر)، السماء، الغيوم، الضباب، التوهج، والمطر.
+## جوّ المشهد كله بحسب وقت اليوم والطقس: الشمس (أو القمر)، السماء المصوَّرة، الضباب، التوهج، والمطر.
 ## الأرقام في data/atmosphere.json. مقدار الليل يُبلَّغ لكل المظلّلات بالمتغير العام night_amount،
-## فتضيء النوافذ والمصابيح وحدها.
+## فتضيء النوافذ والمصابيح وحدها. والسماء نفسها تُبلَّغ للمظلّلات نسخةً صغيرة (sky_view) تعكسها
+## السيارات والزجاج والطريق المبتل.
 
 const SKY_SHADER := "res://assets/shaders/sky.gdshader"
-const CLOUD_SHADER := "res://assets/shaders/clouds.gdshader"
-const CLOUD_HEIGHT := 420.0
-const CLOUD_RADIUS := 4200.0
+## صور السماء (النصف العلوي، من tools/make_photo_assets.py): <اسم>.jpg للعرض و <اسم>_small.png للانعكاس.
+const SKY_DIR := "res://assets/textures/sky/"
 const RAIN_SHADER := "res://assets/shaders/rain.gdshader"
 const RAIN_STREAKS := 900
 
@@ -19,8 +19,8 @@ var night := 0.0
 
 var _preset: Dictionary = {}
 var _sky_material := ShaderMaterial.new()
-var _cloud_material := ShaderMaterial.new()
-var _clouds := MeshInstance3D.new()
+## نسخة السماء التي تعكسها الأسطح اللامعة. تُحفظ هنا حتى لا تُحرَّر والمظلّلات تقرؤها.
+var _sky_view: ImageTexture
 var _shadows_wanted := true
 var _glow_wanted := true
 var _weather: Dictionary = {}
@@ -63,7 +63,9 @@ func _init() -> void:
 	sky.process_mode = Sky.PROCESS_MODE_QUALITY
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = sky
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	# ضوء المحيط من السماء نفسها: أزرق من فوق ودافئ من جهة الأرض، ومعه لون ثابت يملأ الظلال.
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	environment.ambient_light_sky_contribution = 0.65
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.fog_enabled = true
 	environment.fog_sky_affect = 0.0
@@ -79,33 +81,13 @@ func _init() -> void:
 	add_child(world)
 
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.directional_shadow_max_distance = 48.0
-	sun.shadow_bias = 0.06
-	sun.shadow_normal_bias = 1.4
+	# الظل يغطي 44 متراً أمام الكاميرا. الانحياز العمودي (shadow_normal_bias) لكل وقت في الملف:
+	# بقيمة 1.4 للجميع كانت ظلال السيارات والأعمدة تُمحى كلها في الظهر، فتبدو السيارات طافية فوق الطريق.
+	sun.directional_shadow_max_distance = 44.0
+	sun.shadow_bias = 0.05
+	sun.shadow_normal_bias = 0.7
+	sun.shadow_blur = 1.2
 	add_child(sun)
-
-	_cloud_material.shader = load(CLOUD_SHADER)
-	var noise := FastNoiseLite.new()
-	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.frequency = 0.012
-	noise.fractal_octaves = 5
-	noise.fractal_gain = 0.55
-	var texture := NoiseTexture2D.new()
-	texture.width = 512
-	texture.height = 512
-	texture.seamless = true
-	texture.generate_mipmaps = true
-	texture.noise = noise
-	_cloud_material.set_shader_parameter("noise_tex", texture)
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(2.0, 2.0)
-	_clouds.mesh = plane
-	_clouds.material_override = _cloud_material
-	_clouds.scale = Vector3(CLOUD_RADIUS, 1.0, CLOUD_RADIUS)
-	_clouds.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_clouds.extra_cull_margin = 16000.0
-	_clouds.name = "Clouds"
-	add_child(_clouds)
 
 
 func _exit_tree() -> void:
@@ -145,11 +127,21 @@ func apply(id: String, weather: String = "clear") -> void:
 		Color(str(_weather.get("sun_tint", "ffffff"))), float(_weather.get("sun_tint_mix", 0.0)))
 	sun.light_energy = float(_preset.get("sun_energy", 1.0)) * float(_weather.get("sun_factor", 1.0))
 	sun.shadow_opacity = float(_preset.get("shadow_opacity", 0.6)) * float(_weather.get("shadow_factor", 1.0))
-	_sky_material.set_shader_parameter("top_color", Color(str(_preset.get("sky_top", "3f7cc4"))).lerp(sky_tint, sky_mix))
-	_sky_material.set_shader_parameter("horizon_color", Color(str(_preset.get("sky_horizon", "c9d6de"))).lerp(sky_tint, sky_mix))
+	sun.shadow_normal_bias = float(_preset.get("shadow_normal_bias", 0.7))
+	# السماء: صورة الوقت، أو صورة الطقس إن فرض واحدة (غيم المطر). تُدار حتى تقع شمسها على اتجاه الضوء.
+	var sky_image := str(_weather.get("sky_image", _preset.get("sky_image", "noon")))
+	var toward_sun := sun.transform.basis.z
+	var turn := float(_preset.get("sky_sun_u", 0.6)) - atan2(toward_sun.x, -toward_sun.z) / TAU
+	var sky_exposure := float(_preset.get("sky_exposure", 1.0)) * float(_weather.get("sky_exposure_factor", 1.0))
+	_sky_material.set_shader_parameter("panorama", load(SKY_DIR + sky_image + ".jpg"))
+	_sky_material.set_shader_parameter("turn", turn)
+	_sky_material.set_shader_parameter("exposure", sky_exposure)
+	_sky_material.set_shader_parameter("tint", sky_tint)
+	_sky_material.set_shader_parameter("tint_mix", sky_mix)
 	_sky_material.set_shader_parameter("ground_color", Color(str(_preset.get("sky_ground", "8f8672"))).lerp(sky_tint, sky_mix * 0.6))
-	_sky_material.set_shader_parameter("sun_color", Color(str(_preset.get("sky_sun", "fff3dc"))).lerp(sky_tint, sky_mix * 0.8))
-	_sky_material.set_shader_parameter("stars", float(_preset.get("stars", 0.0)) * (1.0 - sky_mix))
+	_sky_material.set_shader_parameter("sun_color", Color(str(_preset.get("sky_sun", "fff3dc"))))
+	_sky_material.set_shader_parameter("sun_glare", float(_preset.get("sky_glare", 1.0)) * float(_weather.get("sky_glare_factor", 1.0)))
+	_bake_sky_view(sky_image, turn, sky_exposure, sky_tint, sky_mix)
 	environment.ambient_light_color = Color(str(_preset.get("ambient_color", "cfd9e6"))).lerp(sky_tint, sky_mix * 0.5)
 	environment.ambient_light_energy = float(_preset.get("ambient_energy", 0.55)) * float(_weather.get("ambient_factor", 1.0))
 	environment.fog_light_color = Color(str(_preset.get("fog_color", "cdd5d6"))).lerp(fog_tint, fog_mix)
@@ -158,13 +150,27 @@ func apply(id: String, weather: String = "clear") -> void:
 	environment.fog_sky_affect = clampf(sky_mix * 0.9, 0.0, 1.0)
 	environment.tonemap_exposure = float(_preset.get("exposure", 1.0)) * float(_weather.get("exposure_factor", 1.0))
 	environment.glow_intensity = float(_preset.get("glow", 0.4))
-	var cloud_tint := Color(str(_weather.get("cloud_tint", "ffffff"))) * dim
-	_cloud_material.set_shader_parameter("cloud_color", Color(str(_preset.get("cloud_color", "ffffff"))).lerp(cloud_tint, sky_mix))
-	_cloud_material.set_shader_parameter("cloud_shade", Color(str(_preset.get("cloud_shade", "b9c4d6"))).lerp(cloud_tint.darkened(0.25), sky_mix))
-	_cloud_material.set_shader_parameter("cover", float(_weather.get("cloud_cover", _preset.get("cloud_cover", 0.35))))
-	_cloud_material.set_shader_parameter("opacity", float(_weather.get("cloud_opacity", _preset.get("cloud_opacity", 0.9))))
 	_set_rain(float(_weather.get("rain", 0.0)))
 	_apply_quality()
+
+
+## نسخة السماء الصغيرة للانعكاسات: مُدارة مثل السماء، بتعريضها ولون طقسها، فلا يحسب المظلّل شيئاً من ذلك.
+func _bake_sky_view(image_id: String, turn: float, exposure: float, tint: Color, tint_mix: float) -> void:
+	var source := (load(SKY_DIR + image_id + "_small.png") as Texture2D).get_image()
+	if source.is_compressed():
+		source.decompress()
+	var width := source.get_width()
+	var height := source.get_height()
+	var baked := Image.create(width, height, false, Image.FORMAT_RGB8)
+	var tint_linear := tint.srgb_to_linear()
+	for x in width:
+		var from := posmod(roundi(x + turn * width), width)
+		for y in height:
+			var color := source.get_pixel(from, y).srgb_to_linear() * exposure
+			color = color.lerp(tint_linear, tint_mix).linear_to_srgb()
+			baked.set_pixel(x, y, Color(minf(color.r, 1.0), minf(color.g, 1.0), minf(color.b, 1.0)))
+	_sky_view = ImageTexture.create_from_image(baked)
+	RenderingServer.global_shader_parameter_set("sky_view", _sky_view.get_rid())
 
 
 ## خيوط المطر: شبكة واحدة تُبنى عند أول مطر، ثم تُخفى وتُظهر.
@@ -216,8 +222,3 @@ func _apply_quality() -> void:
 	sun.shadow_enabled = shadows_active()
 	environment.glow_enabled = _glow_wanted
 
-
-func _process(_delta: float) -> void:
-	var camera := get_viewport().get_camera_3d()
-	if camera != null:
-		_clouds.global_position = Vector3(camera.global_position.x, CLOUD_HEIGHT, camera.global_position.z)

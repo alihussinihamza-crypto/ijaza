@@ -30,7 +30,7 @@ const KIND_WALL := 0.3
 const KIND_CONCRETE := 0.25
 const KIND_GLASS := 0.2
 const KIND_GLOSS := 0.1
-const TEXTURES := ["asphalt", "brick", "plaster", "paver", "shutter"]
+const TEXTURES := ["asphalt", "brick", "plaster", "paver", "shutter", "ground", "brick_color"]
 const TEXTURE_DIR := "res://assets/textures/world/"
 const WORLD_SHADER := "res://assets/shaders/world.gdshader"
 

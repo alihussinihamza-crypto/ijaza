@@ -1,6 +1,7 @@
 shader_type spatial;
 // مادة العالم المشتركة: اللون من الرؤوس، ونوع السطح في قناة ألفا من لون الرأس (مضاعفات 0.05).
-// كل تفصيل يُرسم هنا بالحساب وبخمس خامات صغيرة تتكرر: الطابوق واللبخ والمقرنص والإسفلت وأبواب المحلات،
+// كل تفصيل يُرسم هنا بالحساب وبخامات مصوَّرة تتكرر (tools/make_photo_assets.py): الطابوق واللبخ والمقرنص
+// والإسفلت والتراب، وأبواب المحلات،
 // النوافذ بستائرها وشبابيك حمايتها ومكيفاتها، الأبواب، واجهات المحلات وبضاعتها، خطوط الرصيف.
 // في الليل (night_amount) تضيء النوافذ والمحلات والمصابيح وحدها. الخريطة كلها تبقى نداء رسم واحداً.
 //
@@ -20,6 +21,9 @@ uniform sampler2D brick_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D plaster_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D paver_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D shutter_tex : filter_linear_mipmap, repeat_enable;
+uniform sampler2D ground_tex : filter_linear_mipmap, repeat_enable;
+// لون الطابوق المصوَّر نسبةً إلى متوسطه (0.5 = لون البيت كما هو): طابوقة أغمق وأخرى أفتح، وملاط باهت.
+uniform sampler2D brick_color_tex : filter_linear_mipmap, repeat_enable;
 
 // دوران عجلات المركبة المتحركة: رؤوس العجلة تحمل UV.x = 9 ومركز محورها في UV2 (ارتفاع، موضع على الطول).
 // متغير عادي: المركبة المبنية بالكود تأخذ نسخة من المادة (TrafficView). لا «instance uniform» (القرار 104).
@@ -74,12 +78,12 @@ void fragment() {
 
 	if (kind == 18) {
 		// إسفلت: حصى وشقوق من الخامة، بقع عريضة ورُقع أغمق من الضجيج.
-		vec4 t = texture(asphalt_tex, world_pos.xz * 0.27);
+		vec4 t = texture(asphalt_tex, world_pos.xz * 0.24);
 		float blotch = texture(noise_tex, world_pos.xz * 0.041).r;
 		float patchwork = texture(noise_tex, world_pos.xz * 0.012 + 3.7).r;
-		base *= (0.6 + t.r * 0.8) * (0.9 + (blotch - 0.5) * 0.26);
-		base = mix(base, base * 0.82, smoothstep(0.64, 0.66, patchwork));
-		bent = bumped(n, vec3(1.0, 0.0, 0.0), vec3(0.0, 0.0, 1.0), t.gb, 0.5);
+		base *= (0.35 + t.r * 1.3) * (0.9 + (blotch - 0.5) * 0.3);
+		base = mix(base, base * 0.8, smoothstep(0.64, 0.66, patchwork));
+		bent = bumped(n, vec3(1.0, 0.0, 0.0), vec3(0.0, 0.0, 1.0), t.gb, 0.7);
 		rough = 0.9;
 		spec = 0.14;
 		if (wetness > 0.01) {
@@ -96,10 +100,10 @@ void fragment() {
 	} else if (kind == 14 || kind == 13) {
 		if (flat_face) {
 			// رصيف مقرنص.
-			vec4 t = texture(paver_tex, world_pos.xz * 0.625);
+			vec4 t = texture(paver_tex, world_pos.xz * 0.56);
 			float tone = texture(noise_tex, world_pos.xz * 0.09).r;
-			base *= (0.55 + t.r * 0.9) * (0.9 + (tone - 0.5) * 0.3);
-			bent = bumped(n, vec3(1.0, 0.0, 0.0), vec3(0.0, 0.0, 1.0), t.gb, 0.55);
+			base *= (0.3 + t.r * 1.4) * (0.9 + (tone - 0.5) * 0.3);
+			bent = bumped(n, vec3(1.0, 0.0, 0.0), vec3(0.0, 0.0, 1.0), t.gb, 0.8);
 		} else {
 			// حافة الرصيف مخططة: أصفر وأبيض للرصيف، أسود وأبيض للجزرة الوسطية.
 			float along = dot(world_pos.xz, along_wall.xz);
@@ -111,9 +115,12 @@ void fragment() {
 		rough = 0.92;
 		spec = 0.12;
 	} else if (kind == 10) {
-		float sand = texture(noise_tex, world_pos.xz * 0.11).r;
-		float pebbles = texture(asphalt_tex, world_pos.xz * 0.9).r;
-		base *= 0.74 + sand * 0.3 + (pebbles - 0.5) * 0.3;
+		// تراب: خامة مصوَّرة بمقاسين حتى لا يظهر تكرارها من بعيد.
+		vec4 t = texture(ground_tex, world_pos.xz * 0.19);
+		float wide = texture(ground_tex, world_pos.xz * 0.023 + 0.37).r;
+		float sand = texture(noise_tex, world_pos.xz * 0.05).r;
+		base *= (0.35 + t.r * 0.9 + wide * 0.4) * (0.88 + sand * 0.24);
+		bent = bumped(n, vec3(1.0, 0.0, 0.0), vec3(0.0, 0.0, 1.0), t.gb, 0.6);
 		rough = 0.96;
 		spec = 0.08;
 	} else if (kind == 8) {
@@ -134,10 +141,13 @@ void fragment() {
 		} else {
 			vec2 wall = max(UV2, vec2(0.5));
 			vec2 uv = UV;
-			vec4 t = kind == 16 ? texture(brick_tex, vec2(uv.x / 1.92, uv.y / 1.36)) : texture(plaster_tex, uv * 0.31);
+			vec4 t = kind == 16 ? texture(brick_tex, uv / 1.7) : texture(plaster_tex, uv * 0.31);
 			vec2 slope = t.gb;
-			float bump = kind == 16 ? 0.9 : 0.45;
+			float bump = kind == 16 ? 1.0 : 0.5;
 			vec3 wall_color = base * (0.56 + t.r * 0.88);
+			if (kind == 16) {
+				wall_color = pow(COLOR.rgb * min(texture(brick_color_tex, uv / 1.7).rgb * 2.0, vec3(1.7)), vec3(2.2));
+			}
 			// بذرة ثابتة لكل واجهة: تختلف بها البيوت في ما بينها.
 			// تُقرَّب إلى درجات: فرق استيفاء ضئيل بين بكسل وآخر كان يقلب نتيجة التجزئة.
 			float seed = floor(fract(dot(floor(wall * 4.0 + 0.5), vec2(0.183, 0.094)) + dot(floor(COLOR.rgb * 64.0 + 0.5), vec3(0.048, 0.083, 0.12))) * 64.0) / 64.0;
