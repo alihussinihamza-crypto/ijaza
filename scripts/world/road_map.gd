@@ -24,6 +24,12 @@ const CAMERA_POLE := Color("8d9299")
 const CAMERA_BODY := Color("ecebe6")
 const SCHOOL := Color("f2d27a")
 const BARRIER := Color("c8372d")
+const VERGE := Color("b8a988")
+const GUARD_RAIL := Color("b4b9bf")
+const CHECKPOINT_STEEL := Color("5d6670")
+const CHECKPOINT_ROOF := Color("d9dcdf")
+const CHECKPOINT_BOOTH := Color("e6e2d6")
+const GUARD_RAIL_HEIGHT := 0.75
 ## بيوت ملبوخة ومصبوغة، وبيوت طابوق أصفر (الغالب في أحياء العراق).
 const HOUSE_COLORS := ["e8dcc0", "f0e6d2", "e3d5bd", "d6cfc2", "e9d3b4", "d5dfcc", "e6cfc0", "cfd8e2"]
 const BRICK_COLORS := ["d9b97c", "cfa869", "e2c58d", "c99d5f", "dcb06e"]
@@ -62,6 +68,8 @@ var walkers := PedestrianSim.new()
 ## عوائق إضافية أمام مركبات المرور غير سيارة اللاعب (دورية المرور الواقفة مثلاً).
 var extra_obstacles: Array[Dictionary] = []
 
+## طابع الخريطة: "" حي سكني، "downtown" عمارات فوق محلات، "open" أرض مفتوحة حول طريق سريع.
+var _style := ""
 var _car: PlayerCar
 var _static_body := StaticBody3D.new()
 var _edge_body := StaticBody3D.new()
@@ -84,6 +92,7 @@ var _populated := false
 
 func setup(map_layout: Dictionary) -> void:
 	layout = map_layout
+	_style = str(layout.get("style", ""))
 	name = "RoadMap"
 	_rng.seed = 20261130
 	var pieces := ContentDB.get_doc("road_pieces")
@@ -283,19 +292,111 @@ func _build_road_tile(tile: Dictionary) -> void:
 		var right := RoadNetwork.right_of(outward)
 		if arms.has(arm):
 			_build_arm(tile, arm, outward, right)
-		else:
+		elif _style != "open":
 			# جهة بلا ذراع: الرصيف يغلق فم الصندوق.
 			var kerb := center + outward * (half + widest_sidewalk * 0.5)
 			_add_solid_box(_pose(kerb, outward, KERB_HEIGHT * 0.5),
 				Vector3((half + widest_sidewalk) * 2.0, KERB_HEIGHT, widest_sidewalk), SIDEWALK)
 	if piece.get("median_through", false):
-		var profile: Dictionary = network.profiles["main"]
+		var profile: Dictionary = network.profiles[arms[arms.keys()[0]].profile]
 		var axis := Vector2(1, 0) if arms.has("e") else Vector2(0, 1)
 		_add_solid_box(_pose(center, axis, MEDIAN_HEIGHT * 0.5),
 			Vector3(profile.median_half * 2.0, MEDIAN_HEIGHT, half * 2.0), MEDIAN)
+	_build_through_markings(tile)
+	if piece.get("checkpoint", false):
+		_build_checkpoint(tile)
 	if (tile.junction as RoadJunction).lights != null:
 		_build_signal_poles(tile)
 	_build_corner_lots(tile, half + widest_sidewalk)
+
+
+## ما يحفّ الشارع في هذا الذراع: houses, shops, open.
+func _frontage(tile: Dictionary, arm: String) -> String:
+	return str(network.profiles[tile.arms[arm].profile].get("frontage", "houses"))
+
+
+## مواضع الخطوط المتقطعة بين مسارات الاتجاه الواحد (بُعدها عن محور الطريق).
+func _lane_dividers(profile: Dictionary) -> Array[float]:
+	var dividers: Array[float] = []
+	var offsets: Array = profile.lane_offsets
+	for i in offsets.size() - 1:
+		dividers.append((float(offsets[i]) + float(offsets[i + 1])) * 0.5)
+	return dividers
+
+
+## قطعة مستقيمة (ذراعان متقابلان): خطوط المسارات تكمل عبر صندوقها، فلا تنقطع كل 44 متراً.
+func _build_through_markings(tile: Dictionary) -> void:
+	var arms: Dictionary = tile.arms
+	if arms.size() != 2 or not ((arms.has("n") and arms.has("s")) or (arms.has("e") and arms.has("w"))):
+		return
+	if tile.piece.get("uturn", false) or tile.piece.get("crossings", []).size() > 0 or tile.piece.get("checkpoint", false):
+		return
+	var outward: Vector2 = RoadNetwork.DIRS[arms.keys()[0]]
+	var right := RoadNetwork.right_of(outward)
+	var profile: Dictionary = network.profiles[arms[arms.keys()[0]].profile]
+	var center: Vector2 = tile.center
+	var half: float = tile.half
+	var from := center - outward * (half + 1.0)
+	var to := center + outward * (half + 1.0)
+	if float(profile.median_half) > 0.0:
+		for side: float in [-1.0, 1.0]:
+			_line(from + right * side * (float(profile.median_half) + 0.2), to + right * side * (float(profile.median_half) + 0.2), 0.14, YELLOW)
+			for divider: float in _lane_dividers(profile):
+				_dashes(from + right * side * divider, to + right * side * divider)
+			var shoulder := float(profile.get("shoulder", 0.0))
+			if shoulder > 0.0:
+				_line(center - outward * half + right * side * (float(profile.half_width) - shoulder),
+					center + outward * half + right * side * (float(profile.half_width) - shoulder), 0.16, WHITE)
+	else:
+		_dashes(from, to)
+
+
+## سيطرة في صندوق القطعة: مظلة فوق الطريق، حواجز خرسانية بين المسارات، كشك على الجزرة، ولافتة تقول ذلك.
+## بلا أشخاص: لا نموذج عندنا لمن يقف فيها (docs/TODO_CONTENT.md).
+func _build_checkpoint(tile: Dictionary) -> void:
+	var arms: Dictionary = tile.arms
+	var outward: Vector2 = RoadNetwork.DIRS[arms.keys()[0]]
+	var right := RoadNetwork.right_of(outward)
+	var profile: Dictionary = network.profiles[arms[arms.keys()[0]].profile]
+	var center: Vector2 = tile.center
+	var road_half: float = profile.half_width
+	var span := road_half + 1.2
+	# المظلة وأعمدتها.
+	for side: float in [-1.0, 1.0]:
+		_add_solid_box(_pose(center + right * side * span, outward, 2.7), Vector3(0.4, 5.4, 0.4), CHECKPOINT_STEEL)
+	_add_solid_box(_pose(center, outward, 2.7), Vector3(0.5, 5.4, 0.5), CHECKPOINT_STEEL)
+	_solid.add_box(_pose(center, outward, 5.55), Vector3(span * 2.0 + 1.6, 0.3, 9.0), CHECKPOINT_ROOF)
+	_solid.add_box(_pose(center, outward, 5.3), Vector3(span * 2.0 + 1.7, 0.22, 9.2), CHECKPOINT_STEEL)
+	# كشك على الجزرة الوسطية بنوافذ داكنة.
+	_add_solid_box(_pose(center, outward, 1.25), Vector3(float(profile.median_half) * 2.0 - 0.4, 2.5, 3.0), CHECKPOINT_BOOTH)
+	_solid.add_box(_pose(center, outward, 1.65), Vector3(float(profile.median_half) * 2.0 - 0.36, 0.8, 2.4), WorldProps.GLASS)
+	# حواجز خرسانية حمراء وبيضاء على خطوط المسارات قبل المظلة وبعدها: المسارات تبقى مفتوحة والسائق يخفّف.
+	for side: float in [-1.0, 1.0]:
+		var lines: Array[float] = _lane_dividers(profile)
+		lines.append(road_half - float(profile.get("shoulder", 0.0)))
+		for lateral: float in lines:
+			var stripe := 0
+			for along: float in [-9.0, -5.5, 5.5, 9.0]:
+				var at := center + outward * along + right * side * lateral
+				_add_solid_box(_pose(at, outward, 0.4), Vector3(0.45, 0.8, 1.8), BARRIER if stripe % 2 == 0 else WHITE)
+				stripe += 1
+	# لافتة على وجهَي المظلة، تواجه القادم من كل اتجاه.
+	for face: float in [-1.0, 1.0]:
+		var facing := outward * face
+		_solid.add_box(_pose(center + facing * 4.62, facing, 4.6), Vector3(9.0, 1.2, 0.1), Color("0d4f8b"))
+		var label := Label3D.new()
+		label.text = "CHECKPOINT_SIGN"
+		label.font = UiTheme.font_bold
+		label.font_size = 96
+		label.pixel_size = 0.0075
+		label.outline_size = 0
+		label.modulate = Color.WHITE
+		label.shaded = false
+		label.double_sided = false
+		label.transform = _pose(center + facing * 4.7, facing, 4.6)
+		add_child(label)
+	# ضوء تحت المظلة في الليل.
+	_fx.add_pool(_pose(center, outward, PAINT_HEIGHT + 0.015), Vector2(span * 2.0, 12.0), LAMP_GLOW)
 
 
 func _build_arm(tile: Dictionary, arm: String, outward: Vector2, right: Vector2) -> void:
@@ -311,9 +412,14 @@ func _build_arm(tile: Dictionary, arm: String, outward: Vector2, right: Vector2)
 	var first_in: LaneSegment = lanes_in[0]
 
 	_solid.add_flat_quad(_pose(middle, outward), Vector2(road_half * 2.0, reach), ASPHALT)
+	var open := _frontage(tile, arm) == "open"
 	for side: float in [-1.0, 1.0]:
 		var kerb := middle + right * side * (road_half + sidewalk * 0.5)
-		_add_solid_box(_pose(kerb, outward, KERB_HEIGHT * 0.5), Vector3(sidewalk, KERB_HEIGHT, reach), SIDEWALK)
+		if open:
+			# طريق خارجي: حافة ترابية مستوية بلا رصيف.
+			_solid.add_flat_quad(_pose(kerb, outward, 0.005), Vector2(sidewalk, reach), VERGE)
+		else:
+			_add_solid_box(_pose(kerb, outward, KERB_HEIGHT * 0.5), Vector3(sidewalk, KERB_HEIGHT, reach), SIDEWALK)
 
 	_build_boundary(tile, arm, outward, right)
 	# الشواخص أولاً: الشجرة تُزرع بعدها حيث لا تحجب شاخصة.
@@ -341,10 +447,15 @@ func _build_arm(tile: Dictionary, arm: String, outward: Vector2, right: Vector2)
 		for side: float in [-1.0, 1.0]:
 			_line(center + outward * (half + from_box) + right * side * (median_half + 0.2),
 				center + outward * (half + reach) + right * side * (median_half + 0.2), 0.14, YELLOW)
-			# خط متقطع بين المسارين.
-			var divider: float = (float(profile.lane_offsets[0]) + float(profile.lane_offsets[1])) * 0.5
-			_dashes(center + outward * (half + 1.0) + right * side * divider,
-				center + outward * (half + reach) + right * side * divider)
+			# خط متقطع بين كل مسارين متجاورين.
+			for divider: float in _lane_dividers(profile):
+				_dashes(center + outward * (half + 1.0) + right * side * divider,
+					center + outward * (half + reach) + right * side * divider)
+			var shoulder := float(profile.get("shoulder", 0.0))
+			if shoulder > 0.0:
+				# خط متصل يفصل المسار الأيمن عن كتف الطريق.
+				_line(center + outward * half + right * side * (road_half - shoulder),
+					center + outward * (half + reach) + right * side * (road_half - shoulder), 0.16, WHITE)
 	else:
 		_dashes(center + outward * (half + 1.0), center + outward * (half + reach))
 		var strip: float = profile.parking_strip
@@ -405,7 +516,7 @@ func _build_traffic_signs(tile: Dictionary, arm: String, outward: Vector2, right
 	var incoming: Array = []
 	if first_in.is_minor and not lights:
 		incoming.append(["stop", first_in.length - first_in.stop_s + 0.4])
-	if tile.piece.get("uturn_forbidden", false) and tile.arms[arm].profile == "main":
+	if tile.piece.get("uturn_forbidden", false) and network.is_major(tile.arms[arm].profile):
 		# حيث تعدّ اللعبة الاستدارة ممنوعة تقول ذلك شاخصة.
 		incoming.append(["no_u_turn", 4.0])
 	if tile.piece.get("crossings", []).has(arm):
@@ -492,6 +603,8 @@ func _build_street_lamp(tile: Dictionary, arm: String, outward: Vector2, right: 
 	# بقعة ضوء المصباح على الشارع في الليل.
 	_fx.add_pool(_pose(head + inward * 2.2, outward, PAINT_HEIGHT + 0.015), Vector2(15.0, 15.0), LAMP_GLOW)
 	_fx.add_pool(_pose(head, outward, KERB_HEIGHT + 0.02), Vector2(5.0, 5.0), LAMP_GLOW)
+	if _frontage(tile, arm) == "open":
+		return
 	# أسلاك المولدات تعبر الشارع من العمود إلى البيوت المقابلة.
 	var top := _flat(foot, STREET_LAMP_HEIGHT - 0.5)
 	for i in 3:
@@ -499,7 +612,7 @@ func _build_street_lamp(tile: Dictionary, arm: String, outward: Vector2, right: 
 		WorldProps.add_wire(_detail, top + Vector3(0, i * 0.12, 0), _flat(landing, _rng.randf_range(3.4, 5.0)), _rng.randf_range(0.5, 1.1))
 	# على الرصيف المقابل: شجرة، وأحياناً حاوية نفايات.
 	var across := center + outward * (float(tile.half) + reach * _rng.randf_range(0.3, 0.75)) - right * side * (lateral - 0.25)
-	if tile.arms[arm].profile != "main" and _rng.randf() < 0.7:
+	if not network.is_major(tile.arms[arm].profile) and _rng.randf() < 0.7:
 		var tree_height := _rng.randf_range(4.2, 5.6)
 		var tree_turn := _rng.randf() * TAU
 		# تاج الشجرة يحجب شاخصة قريبة منه: لا تُزرع عندها.
@@ -517,9 +630,14 @@ func _build_boundary(tile: Dictionary, arm: String, outward: Vector2, right: Vec
 	var center: Vector2 = tile.center
 	var profile: Dictionary = network.profiles[tile.arms[arm].profile]
 	var lateral := float(profile.half_width) + float(profile.sidewalk) + BOUNDARY_THICKNESS * 0.5
-	var shopfront: bool = tile.arms[arm].profile == "main"
+	var frontage := _frontage(tile, arm)
+	var shopfront := frontage == "shops"
 	var height := SHOP_BARRIER_HEIGHT if shopfront else HOUSE_WALL_HEIGHT
 	var color := Color("b9b4a8") if shopfront else Color(HOUSE_COLORS[_rng.randi() % HOUSE_COLORS.size()]).darkened(0.06)
+	if frontage == "open":
+		# حاجز معدني على حافة الطريق الخارجي.
+		height = GUARD_RAIL_HEIGHT
+		color = GUARD_RAIL
 	var far := network.tile_size * 0.5
 	for side: float in [-1.0, 1.0]:
 		# السور يبدأ من حافة رصيف الشارع المتقاطع في هذه الجهة، فيلتقي السوران عند الركن.
@@ -533,8 +651,15 @@ func _build_boundary(tile: Dictionary, arm: String, outward: Vector2, right: Vec
 			continue
 		var middle := center + outward * (near + length * 0.5) + right * side * lateral
 		var pose := _pose(middle, outward, height * 0.5)
-		_solid.add_building(pose, Vector3(BOUNDARY_THICKNESS, height, length), color,
-			MeshBuilder.KIND_CONCRETE if shopfront else MeshBuilder.KIND_WALL)
+		if frontage == "open":
+			_solid.add_box(_pose(middle, outward, height - 0.16), Vector3(0.1, 0.32, length), color)
+			var posts := maxi(int(length / 4.0), 1)
+			for i in posts + 1:
+				_solid.add_box(_pose(center + outward * (near + length * float(i) / posts) + right * side * lateral, outward, height * 0.5),
+					Vector3(0.12, height, 0.12), color.darkened(0.2))
+		else:
+			_solid.add_building(pose, Vector3(BOUNDARY_THICKNESS, height, length), color,
+				MeshBuilder.KIND_CONCRETE if shopfront else MeshBuilder.KIND_WALL)
 		var collider := CollisionShape3D.new()
 		var box := BoxShape3D.new()
 		box.size = Vector3(BOUNDARY_THICKNESS, maxf(height, 1.0), length)
@@ -678,8 +803,13 @@ func _build_corner_lots(tile: Dictionary, corridor: float) -> void:
 	if lot < 6.0:
 		return
 	var on_main := false
+	var open := false
 	for arm: String in tile.arms:
-		on_main = on_main or tile.arms[arm].profile == "main"
+		on_main = on_main or _frontage(tile, arm) == "shops"
+		open = open or _frontage(tile, arm) == "open"
+	if open:
+		_build_open_sides(tile, corridor)
+		return
 	var offset := corridor + lot * 0.5
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
@@ -702,6 +832,30 @@ func _build_corner_lots(tile: Dictionary, corridor: float) -> void:
 		_build_row(at, size, on_main, -outward)
 
 
+## قطعة طريق خارجي: الجهات التي بلا ذراع يسدّها الحاجز المعدني نفسه، ولا مبانٍ حولها.
+func _build_open_sides(tile: Dictionary, corridor: float) -> void:
+	var center: Vector2 = tile.center
+	for arm: String in RoadNetwork.DIRS:
+		if tile.arms.has(arm):
+			continue
+		var outward: Vector2 = RoadNetwork.DIRS[arm]
+		var lateral := corridor + BOUNDARY_THICKNESS * 0.5
+		var length := corridor * 2.0
+		var pose := _pose(center + outward * lateral, RoadNetwork.right_of(outward), GUARD_RAIL_HEIGHT * 0.5)
+		_solid.add_box(_pose(center + outward * lateral, RoadNetwork.right_of(outward), GUARD_RAIL_HEIGHT - 0.16),
+			Vector3(0.1, 0.32, length), GUARD_RAIL)
+		var collider := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(BOUNDARY_THICKNESS, 1.0, length)
+		collider.shape = box
+		collider.transform = pose
+		_static_body.add_child(collider)
+		# حافة ترابية تكمل حافة الذراعين.
+		var verge := corridor - float(tile.half)
+		_solid.add_flat_quad(_pose(center + outward * (float(tile.half) + verge * 0.5), RoadNetwork.right_of(outward), 0.005),
+			Vector2(verge, float(tile.half) * 2.0), VERGE)
+
+
 func _build_blocks() -> void:
 	var blocks: Dictionary = layout.get("blocks", {})
 	for row in network.rows:
@@ -710,23 +864,47 @@ func _build_blocks() -> void:
 			if network.tiles.has(cell):
 				continue
 			var center := network.cell_center(cell)
-			var kind: String = blocks.get("%d,%d" % [row, col], "houses")
+			var usual := "open" if _style == "open" else ("towers" if _style == "downtown" else "houses")
+			var kind: String = blocks.get("%d,%d" % [row, col], usual)
 			if kind == "school":
 				_build_school(center)
+				_flush_chunk("Block_%d_%d" % [row, col])
+				continue
+			if kind == "open":
+				_build_open_land(center)
 				_flush_chunk("Block_%d_%d" % [row, col])
 				continue
 			var quarter := network.tile_size * 0.25
 			for sx: float in [-1.0, 1.0]:
 				for sz: float in [-1.0, 1.0]:
-					_build_house(center + Vector2(sx * quarter, sz * quarter), quarter * 2.0 - 3.0, false)
+					_build_house(center + Vector2(sx * quarter, sz * quarter), quarter * 2.0 - 3.0, kind == "towers")
 			WorldProps.add_palm(_solid, _flat(center), _rng.randf_range(5.0, 7.0))
 			_flush_chunk("Block_%d_%d" % [row, col])
+
+
+## أرض مفتوحة على جانب الطريق الخارجي: نخيل متفرق، وأحياناً بيت مزرعة بعيد عن الطريق.
+func _build_open_land(center: Vector2) -> void:
+	var span := network.tile_size * 0.5 - 3.0
+	for i in _rng.randi_range(1, 4):
+		var at := center + Vector2(_rng.randf_range(-span, span), _rng.randf_range(-span, span))
+		WorldProps.add_palm(_solid, _flat(at), _rng.randf_range(4.5, 7.5))
+	if _rng.randf() < 0.22:
+		var at := center + Vector2(_rng.randf_range(-8.0, 8.0), _rng.randf_range(-6.0, 6.0))
+		var size := Vector3(_rng.randf_range(7.0, 11.0), _rng.randf_range(3.4, 4.6), _rng.randf_range(6.0, 9.0))
+		var color := _wall_color(true)
+		_solid.add_building(Transform3D(Basis(), _flat(at, size.y * 0.5)), size, color, MeshBuilder.KIND_BRICK)
+		_build_roof(at, size, color, false)
 
 
 func _build_house(at: Vector2, lot: float, shop: bool, streets: Array[Vector2] = []) -> void:
 	var width := lot * _rng.randf_range(0.72, 0.95)
 	var depth := lot * _rng.randf_range(0.72, 0.95)
 	var height := 4.4 if shop else _rng.randf_range(3.6, 7.4)
+	if shop and _style == "downtown":
+		# عمارة فوق المحلات: من ثلاثة طوابق إلى ستة.
+		height = 4.4 + 3.3 * _rng.randi_range(2, 5)
+		width = lot * _rng.randf_range(0.86, 0.98)
+		depth = lot * _rng.randf_range(0.86, 0.98)
 	var brick := not shop and _rng.randf() < 0.55
 	var color := _wall_color(brick)
 	var size := Vector3(width, height, depth)
@@ -744,6 +922,8 @@ func _build_house(at: Vector2, lot: float, shop: bool, streets: Array[Vector2] =
 ## صف مبانٍ متلاصقة بمقاس محدد (عرض على x، عمق على z). street: جهة الشارع الذي يطل عليه.
 func _build_row(at: Vector2, size: Vector2, shop: bool, street: Vector2 = Vector2.ZERO) -> void:
 	var height := 4.4 if shop else _rng.randf_range(3.6, 6.4)
+	if shop and _style == "downtown":
+		height = 4.4 + 3.3 * _rng.randi_range(1, 4)
 	var brick := not shop and _rng.randf() < 0.55
 	var color := _wall_color(brick)
 	var box := Vector3(size.x, height, size.y)

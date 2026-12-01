@@ -20,6 +20,8 @@ const FILES := {
 	"dashboard_lights": "dashboard_lights.json",
 	"training_yard": "maps/training_yard.json",
 	"residential": "maps/residential.json",
+	"downtown": "maps/downtown.json",
+	"highway": "maps/highway.json",
 	"road_pieces": "road_pieces.json",
 	"traffic_vehicles": "traffic_vehicles.json",
 	"rules": "rules.json",

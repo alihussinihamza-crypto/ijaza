@@ -111,7 +111,10 @@ ADJUST_SEAT_DOWN,المقعد أسفل,Seat down
 ADJUST_DONE,تم,Done
 HUD_RECOVER,أعد السيارة إلى المسار,Put the car back on track
 HINT_STUCK,السيارة عالقة. اضغط الزر لإعادتها إلى المسار,The car is stuck. Press the button to put it back on track
-MENU_START_RESIDENTIAL,الحي السكني والشارع الرئيسي,Residential quarter and main street
+MENU_START_RESIDENTIAL,الحي السكني,Residential quarter
+MENU_START_DOWNTOWN,مركز المدينة,City centre
+MENU_START_HIGHWAY,الطريق السريع,The highway
+CHECKPOINT_SIGN,سيطرة · خفّف السرعة,Checkpoint · slow down
 TOAST_PEDESTRIAN,انتبه! مررت قريباً جداً من أحد المشاة,Careful! You passed very close to a pedestrian
 STOP_BANNER_TITLE,دورية المرور خلفك: قف يمين الطريق,Traffic patrol behind you: pull over to the right
 STOP_BANNER_HINT,إشارة يمين، خفّف، قف في مكان آمن، اسحب فرامل اليد، أنزل الزجاج,"Signal right, slow down, stop somewhere safe, apply the handbrake, lower the window"

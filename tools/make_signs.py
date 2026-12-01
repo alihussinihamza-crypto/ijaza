@@ -131,7 +131,9 @@ SIGNS = {
     "give_way": lambda: poly([(18, 34), (238, 34), (128, 228)], RED, RED, 14) + poly([(62, 60), (194, 60), (128, 176)], WHITE, WHITE, 6),
     "no_entry": lambda: circle(128, 128, 112, RED, WHITE, 6) + rect(52, 106, 152, 44, WHITE, 4),
     "speed_limit_30": lambda: prohibit(text("30", 128, 164, 104, BLACK)),
+    "speed_limit_40": lambda: prohibit(text("40", 128, 164, 104, BLACK)),
     "speed_limit_60": lambda: prohibit(text("60", 128, 164, 104, BLACK)),
+    "speed_limit_100": lambda: prohibit(text("100", 128, 160, 84, BLACK)),
     "no_parking": lambda: circle(128, 128, 112, RED) + circle(128, 128, 86, BLUE) + line([(67, 67), (189, 189)], RED, 20, "butt"),
     "no_stopping": lambda: circle(128, 128, 112, RED) + circle(128, 128, 86, BLUE) + line([(67, 67), (189, 189)], RED, 20, "butt")
         + line([(189, 67), (67, 189)], RED, 20, "butt"),

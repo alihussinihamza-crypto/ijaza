@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "id": "downtown",
+  "note": "City centre. Rows run north to south, columns west to east. '.' is a block of buildings. Our own layout in the spirit of a Baghdad commercial centre, not a copy of a real place. Signals at every junction of the centre; no roundabouts or one-way streets yet (docs/TODO_CONTENT.md).",
+  "name": {
+    "ar": "مركز المدينة",
+    "en": "City centre"
+  },
+  "surface": "dry_asphalt",
+  "style": "downtown",
+  "grid": [
+    [
+      ".",
+      "dt_se",
+      "dt_ew",
+      "dt_t_s",
+      "dt_ew",
+      "dt_sw",
+      "."
+    ],
+    [
+      ".",
+      "dt_ns",
+      ".",
+      "dt_ns",
+      ".",
+      "dt_ns",
+      "."
+    ],
+    [
+      "av_ew",
+      "av_x",
+      "av_ew_uturn",
+      "av_x",
+      "av_ew_uturn",
+      "av_x",
+      "av_ew"
+    ],
+    [
+      ".",
+      "dt_ns",
+      ".",
+      "dt_ns",
+      ".",
+      "dt_ns",
+      "."
+    ],
+    [
+      ".",
+      "dt_ne",
+      "dt_ew",
+      "dt_t_n",
+      "dt_ew",
+      "dt_nw",
+      "."
+    ]
+  ],
+  "blocks": {},
+  "spawn": {
+    "cell": [
+      1,
+      1
+    ],
+    "arm": "n",
+    "direction": "in"
+  },
+  "traffic": {
+    "vehicles": 18,
+    "pedestrians": 16,
+    "chaos": 0.35
+  },
+  "cameras": [
+    {
+      "cell": [
+        2,
+        3
+      ],
+      "type": "red_light"
+    },
+    {
+      "cell": [
+        2,
+        2
+      ],
+      "type": "speed"
+    }
+  ]
+}

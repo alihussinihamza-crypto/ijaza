@@ -1,0 +1,102 @@
+{
+ "schema_version": 1,
+ "id": "highway",
+ "note": "An open highway: three lanes each way, a median with U-turn openings near both ends, a checkpoint in the middle. Open land on both sides. The posted limit is a game placeholder (docs/LEGAL_REVIEW.md).",
+ "name": {
+  "ar": "الطريق السريع",
+  "en": "The highway"
+ },
+ "surface": "dry_asphalt",
+ "style": "open",
+ "grid": [
+  [
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   "."
+  ],
+  [
+   "hw_ew",
+   "hw_ew",
+   "hw_ew",
+   "hw_ew_uturn",
+   "hw_ew",
+   "hw_ew",
+   "hw_ew",
+   "hw_ew",
+   "hw_ew",
+   "hw_ew",
+   "hw_ew_checkpoint",
+   "hw_ew",
+   "hw_ew",
+   "hw_ew",
+   "hw_ew",
+   "hw_ew",
+   "hw_ew_uturn",
+   "hw_ew",
+   "hw_ew",
+   "hw_ew"
+  ],
+  [
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   ".",
+   "."
+  ]
+ ],
+ "blocks": {},
+ "spawn": {
+  "cell": [
+   1,
+   1
+  ],
+  "arm": "w",
+  "direction": "in"
+ },
+ "traffic": {
+  "vehicles": 16,
+  "pedestrians": 0,
+  "chaos": 0.2
+ },
+ "cameras": [
+  {
+   "cell": [
+    1,
+    6
+   ],
+   "type": "speed"
+  }
+ ]
+}
