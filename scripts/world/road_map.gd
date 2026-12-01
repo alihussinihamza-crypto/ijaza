@@ -799,6 +799,7 @@ func _build_street_names() -> void:
 				along += 1.0
 				foot = (tile.center as Vector2) + outward * (float(tile.half) + along) - right * lamp_side * lateral
 			_posts.reserve(_flat(foot, KERB_HEIGHT))
+			walk_obstacles.add_post(foot, 0.05, "street_name")
 			_solid.add_cylinder(_pose(foot, outward, 1.5), 0.05, 3.0, 6, STREET_LAMP_POLE)
 			_solid.add_box(_pose(foot, outward, 2.85), Vector3(3.5, 0.6, 0.06), Color("f2f2ee"))
 			_solid.add_box(_pose(foot, outward, 2.85), Vector3(3.4, 0.5, 0.08), Color("1d4f91"))
@@ -812,6 +813,9 @@ func _build_street_names() -> void:
 				label.modulate = Color.WHITE
 				label.shaded = false
 				label.double_sided = false
+				# لا يُرسم من بعيد، ويُقصّ بالألفا فلا يدخل فرز الشفاف.
+				label.alpha_cut = Label3D.ALPHA_CUT_DISCARD
+				label.visibility_range_end = DETAIL_RANGE
 				label.transform = _pose(foot + outward * face * 0.05, outward * face, 2.85)
 				add_child(label)
 

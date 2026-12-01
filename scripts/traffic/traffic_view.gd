@@ -162,6 +162,11 @@ func _body_mesh(agent: TrafficAgent, size: Vector3) -> ArrayMesh:
 		if agent.spec.get("id", "") == "taxi":
 			# علامة التاكسي على السقف.
 			builder.add_box(Transform3D(Basis(), Vector3(0, size.y + 0.09, -size.z * 0.04)), Vector3(0.46, 0.16, 0.2), Color("f5f5f2"))
+		if agent.spec.has("band"):
+			# شريط الأبواب في الهيئة المبنية بالكود أيضاً، وإلا صار التاكسي سيارة بيضاء كغيرها.
+			for side: float in [-1.0, 1.0]:
+				builder.add_box(Transform3D(Basis(), Vector3(side * (size.x * 0.5 + 0.005), size.y * 0.43, 0.0)),
+					Vector3(0.012, size.y * 0.14, size.z * 0.62), Color(str(agent.spec.band)))
 		_meshes[key] = builder.build()
 	return _meshes[key]
 

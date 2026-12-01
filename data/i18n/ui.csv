@@ -460,7 +460,7 @@ CHALLENGE_FAIL_LINES_TOUCHED,لمست عجلةٌ الخط الأصفر، وفي 
 THEORY_HOME_HELLO,أهلاً بك. أنا رجل المرور، وسأعلّمك كل ما في دليل الاختبار النظري درساً درساً، بالرسوم والعلامات، ثم نتحقق معاً مما تعلّمته، وبعدها تدخل الاختبار. ابدأ من «الدورة النظرية الرسمية».,"Welcome. I am the traffic officer. I will teach you everything in the theory exam guide lesson by lesson, with the drawings and the signs; then we check together what you learnt, and after that you take the exam. Start with the official theory course."
 THEORY_LESSONS_READ,الدروس المقروءة,Lessons read
 THEORY_CHAPTERS_DONE,الفصول التي أتممتها,Chapters completed
-THEORY_LESSONS_STATUS,الدروس %d / %d,Lessons %d / %d
+THEORY_LESSONS_STATUS,الدروس %d من %d,Lessons %d / %d
 THEORY_CHECK_NEXT,حان وقت أسئلة التحقق,Time for the check questions
 THEORY_DONE,تمّ ✔,Done ✔
 THEORY_LESSON_IN,من فصل:,From the chapter:

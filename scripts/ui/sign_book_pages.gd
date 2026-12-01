@@ -28,6 +28,11 @@ func start() -> void:
 	screen.push(page_home)
 
 
+## من «معرض الشواخص» في دليل السائق: الصفحة تُفتح ببحث فارغ لا ببحث سابق.
+func clear_search() -> void:
+	_query = ""
+
+
 func page_home() -> void:
 	screen.set_title(screen.tr("SIGNBOOK_TITLE"))
 	theory.officer_says(screen.tr("SIGNBOOK_HELLO"), "point", TheoryPages.SMALL_PORTRAIT)

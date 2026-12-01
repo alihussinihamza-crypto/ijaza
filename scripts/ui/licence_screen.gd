@@ -82,6 +82,7 @@ func open_theory() -> void:
 ## «معرض الشواخص» في دليل السائق صار موسوعة العلامات المرورية حين تكون بياناتها موجودة.
 func _page_signs() -> void:
 	if TheoryLessons.available():
+		theory.signs.clear_search()
 		theory.signs.page_home()
 	else:
 		super()
