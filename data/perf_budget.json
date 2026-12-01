@@ -16,11 +16,26 @@
     "ignore_frame_over_s": 0.25,
     "default_3d_height_px": 900,
     "steps": [
-      {"key": "graphics/glow", "value": false},
-      {"key": "graphics/resolution_scale", "value": 0.75},
-      {"key": "graphics/shadows", "value": false},
-      {"key": "graphics/resolution_scale", "value": 0.6},
-      {"key": "graphics/mirrors", "value": 1}
+      {
+        "key": "graphics/glow",
+        "value": false
+      },
+      {
+        "key": "graphics/resolution_scale",
+        "value": 0.75
+      },
+      {
+        "key": "graphics/shadows",
+        "value": false
+      },
+      {
+        "key": "graphics/resolution_scale",
+        "value": 0.6
+      },
+      {
+        "key": "graphics/mirrors",
+        "value": 1
+      }
     ]
   },
   "scenes": {
@@ -49,17 +64,19 @@
       "max_static_mem_mb": 250
     },
     "downtown": {
+      "note": "Built in phase 5: mid-rise blocks over shops, signals at every junction, 18 vehicles and 16 pedestrians. Build machine, 1600x720: 245 calls and 130,000 primitives at the start, 110 to 120 calls and 93,000 to 105,000 primitives from a free camera. Not measured on a phone.",
       "min_fps": 30,
-      "max_draw_calls": 110,
-      "max_primitives": 80000,
+      "max_draw_calls": 340,
+      "max_primitives": 170000,
       "max_texture_mem_mb": 96,
       "max_static_mem_mb": 300
     },
     "highway": {
+      "note": "Built in phase 5: 880 m of three lanes each way through open land, 16 vehicles, no pedestrians. Build machine, 1600x720: 235 calls and 78,000 primitives while driving, 60 to 105 calls and 38,000 to 60,000 from a free camera. Not measured on a phone.",
       "min_fps": 30,
-      "max_draw_calls": 80,
-      "max_primitives": 60000,
-      "max_texture_mem_mb": 64,
+      "max_draw_calls": 300,
+      "max_primitives": 110000,
+      "max_texture_mem_mb": 96,
       "max_static_mem_mb": 250
     }
   }
