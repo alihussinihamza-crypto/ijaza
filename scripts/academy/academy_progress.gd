@@ -17,7 +17,8 @@ var mission_stars: Dictionary = {}
 var practical: Dictionary = {}
 ## شهادة إتمام التدريب: الاسم الذي كتبه اللاعب وتاريخ إصدارها. تبقى على الجهاز.
 var certificate: Dictionary = {}
-## الدورة النظرية الرسمية: mastered (معرّفات أسئلة الدليل التي أُجيبت صحيحة)، chapters (أحسن نتيجة تدريب لكل فصل)، exams.
+## الدورة النظرية الرسمية: read (دروس الفصول المقروءة، TheoryLessons)، mastered (معرّفات أسئلة الدليل التي أُجيبت صحيحة)،
+## chapters (أحسن نتيجة في أسئلة التحقق لكل فصل)، exams.
 var theory: Dictionary = {}
 
 
@@ -113,6 +114,14 @@ func unit_started(unit: Dictionary) -> bool:
 
 func record_exam(score: int, total: int, passed: bool) -> void:
 	exams.append({"score": score, "total": total, "passed": passed, "date": Time.get_date_string_from_system()})
+	save()
+
+
+## درس من دروس الدورة النظرية قُرئ إلى آخر شريحة.
+func mark_theory_lesson(lesson_id: String) -> void:
+	var read: Dictionary = theory.get("read", {})
+	read[lesson_id] = true
+	theory["read"] = read
 	save()
 
 

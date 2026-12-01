@@ -428,7 +428,6 @@ THEORY_EXAM_NOTE,هذا اختبار تجريبي من أسئلة الدليل �
 THEORY_EXAM_START,ابدأ الاختبار,Start the exam
 THEORY_PASSED,أحسنت! نجحت. راجع الأسئلة التي أخطأت فيها تحت حتى لا تنساها.,"Well done, you passed. Look over the ones you missed below so you remember them."
 THEORY_FAILED,لم تنجح هذه المرة، ولا بأس. اقرأ شرح ما أخطأت فيه تحت، ثم أعد المحاولة.,"Not this time, and that is fine. Read the explanations of your mistakes below, then try again."
-THEORY_HOME_HELLO,أهلاً بك. أنا رجل المرور، وسأشرح لك أسئلة الاختبار النظري سؤالاً سؤالاً حتى تفهمها كلها. ابدأ من «الدورة النظرية الرسمية».,"Welcome. I am the traffic officer, and I will explain the theory exam questions one by one until you understand them all. Start with the official theory course."
 MENU_SOUND,الصوت,Sound
 SETTING_MUSIC,الموسيقى,Music
 SETTING_EFFECTS,أصوات اللعبة,Sound effects
@@ -451,3 +450,36 @@ TOAST_HILL_LONG,وقفت %s ثانية، أكثر من %s. انطلق قبل ذ�
 TOAST_HILL_ROLLED,رجعت السيارة %s م والحد %s م. أبقِ قدمك على الفرامل ثم انقلها مباشرة إلى الوقود، أو اسحب فرامل اليد قبل الانطلاق.,"The car rolled back %s m and the limit is %s m. Keep your foot on the brake, then move it straight to the accelerator, or pull the parking brake before moving off."
 TOAST_HILL_STALLED,انطفأ المحرك على الرمبة. شغّله وأعد المحاولة.,The engine stalled on the ramp. Start it and try again.
 CHALLENGE_FAIL_LINES_TOUCHED,لمست عجلةٌ الخط الأصفر، وفي الاختبار هذا يُرسب. خذ المنعطف أبطأ وأوسع، وانظر إلى حيث تريد أن تذهب.,"A wheel touched the yellow line, and in the test that fails you. Take the turn slower and wider, and look where you want to go."
+THEORY_HOME_HELLO,أهلاً بك. أنا رجل المرور، وسأعلّمك كل ما في دليل الاختبار النظري درساً درساً، بالرسوم والعلامات، ثم نتحقق معاً مما تعلّمته، وبعدها تدخل الاختبار. ابدأ من «الدورة النظرية الرسمية».,"Welcome. I am the traffic officer. I will teach you everything in the theory exam guide lesson by lesson, with the drawings and the signs; then we check together what you learnt, and after that you take the exam. Start with the official theory course."
+THEORY_LESSONS_READ,الدروس المقروءة,Lessons read
+THEORY_CHAPTERS_DONE,الفصول التي أتممتها,Chapters completed
+THEORY_LESSONS_STATUS,الدروس %d / %d,Lessons %d / %d
+THEORY_CHECK_NEXT,حان وقت أسئلة التحقق,Time for the check questions
+THEORY_DONE,تمّ ✔,Done ✔
+THEORY_LESSON_IN,من فصل:,From the chapter:
+THEORY_STEP_LESSONS,1. اقرأ الدروس,1. Read the lessons
+THEORY_STEP_CHECK,2. أجب عن أسئلة التحقق,2. Answer the check questions
+THEORY_STEP_REVIEW,3. راجع أسئلة الدليل بأجوبتها,3. Review the guide's questions with their answers
+THEORY_START_LESSONS,ابدأ الدرس الأول,Start the first lesson
+THEORY_CONTINUE,تابع من حيث توقفت,Continue where you stopped
+THEORY_READ_AGAIN,اقرأ الدروس من جديد,Read the lessons again
+THEORY_CHECK_LOCKED,أسئلة التحقق تُفتح حين تقرأ دروس هذا الفصل كلها: أولاً نتعلّم، ثم نسأل.,"The check questions open once you have read all of this chapter's lessons: first we learn, then we ask."
+THEORY_REVIEW,كل أسئلة الفصل من الدليل بأجوبتها وشرحها,All of the chapter's guide questions with answers and explanations
+THEORY_REMEMBER,تذكّر:,Remember:
+THEORY_POINTS_TITLE,تذكّر من هذا الدرس,Remember from this lesson
+THEORY_PICTURES_TITLE,انظر إلى الرسم وتعلّم معناه,Look at the drawing and learn what it means
+THEORY_MORE,الشرح الكامل,Full explanation
+THEORY_CHAPTER_READ,أحسنت! قرأت دروس هذا الفصل كلها. الآن أجب عن أسئلة التحقق: هي من أسئلة الدليل نفسه، وترى بها ما بقي في ذهنك. وإن أخطأت فسأشرح لك.,"Well done! You have read all of this chapter's lessons. Now answer the check questions: they come from the guide itself and show you what stayed with you. If you get one wrong, I will explain it."
+THEORY_ALL_READ,وقرأت دروس الفصول كلها، فصار الاختبار التجريبي مفتوحاً لك.,"And you have read the lessons of every chapter, so the practice exam is now open to you."
+THEORY_BACK_TO_CHAPTER,ارجع إلى صفحة الفصل,Back to the chapter
+THEORY_EXAM_LOCKED_STATUS,يُفتح بعد الدروس,Opens after the lessons
+THEORY_EXAM_LOCKED,الاختبار التجريبي يُفتح حين تقرأ دروس الفصول كلها، حتى تدخله وأنت تعرف الجواب لا تخمّنه. بقيت دروس في %d من %d فصلاً، وهذه هي:,"The practice exam opens once you have read the lessons of every chapter, so that you go in knowing the answers instead of guessing. Lessons remain in %d of %d chapters; here they are:"
+SIGNBOOK_TITLE,موسوعة العلامات المرورية,Traffic sign encyclopedia
+SIGNBOOK_HELLO,هنا كل علامة وخط ورسم في دليل الاختبار، ومعها شواخص شوارع اللعبة. اختر مجموعة، أو اكتب في البحث اسم العلامة أو ما تتذكّره من معناها.,"Here is every sign, line and drawing in the exam guide, with the signs on the game's streets. Pick a group, or type a sign's name or what you remember of its meaning in the search."
+SIGNBOOK_SEARCH,ابحث: قف، جسر، وقوف...,"Search: stop, bridge, parking..."
+SIGNBOOK_NONE,لا علامة بهذا الاسم. جرّب كلمة أخرى.,No sign by that name. Try another word.
+SIGNBOOK_MEANING,معناها,What it means
+SIGNBOOK_ACTION,ماذا تفعل,What you do
+SIGNBOOK_FROM_GUIDE,سؤال الدليل عنها وجوابه,The guide's question about it and its answer
+SIGNBOOK_FROM_GUIDE_TITLE,من دليل الاختبار النظري,From the theory exam guide
+SIGNBOOK_GAME,من شوارع اللعبة,From the game's streets

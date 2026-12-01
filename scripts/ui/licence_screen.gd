@@ -79,6 +79,14 @@ func open_theory() -> void:
 	open_page(theory.page_home)
 
 
+## «معرض الشواخص» في دليل السائق صار موسوعة العلامات المرورية حين تكون بياناتها موجودة.
+func _page_signs() -> void:
+	if TheoryLessons.available():
+		theory.signs.page_home()
+	else:
+		super()
+
+
 ## يفتح الصفحة المسماة (من OPEN_PAGE_SETTING). اسم مجهول يفتح الأكاديمية.
 func open_named(page: String) -> void:
 	match page:
@@ -116,6 +124,13 @@ func _extend_home() -> void:
 		course.pressed.connect(_push.bind(theory.page_home))
 		_content.add_child(course)
 		_content.move_child(course, 0)
+		if TheoryLessons.available():
+			# موسوعة العلامات بجانب الدورة: كل علامة في الدليل وفي شوارع اللعبة.
+			var book := _entry(tr("SIGNBOOK_TITLE"), "", UiTheme.TAXI_YELLOW.darkened(0.5))
+			book.name = "SignBookHome"
+			book.pressed.connect(theory.signs.start)
+			_content.add_child(book)
+			_content.move_child(book, 1)
 		var host := OfficerPortrait.new("bust", "wave")
 		host.custom_minimum_size = Vector2(180, 230)
 		var line := HBoxContainer.new()
@@ -202,6 +217,12 @@ func set_clock(text: String) -> void:
 
 func add(control: Control) -> Control:
 	_content.add_child(control)
+	return control
+
+
+## عنصر في الشريط الثابت تحت الصفحة.
+func footer(control: Control) -> Control:
+	_footer.add_child(control)
 	return control
 
 
