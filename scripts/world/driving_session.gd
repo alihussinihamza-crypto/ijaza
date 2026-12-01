@@ -154,6 +154,10 @@ func apply_settings() -> void:
 	# المطر يبلّل الطريق مهما كان السطح المختار: القبضة تنزل إلى قبضة الإسفلت المبتل.
 	var rained: Dictionary = surfaces.get(atmosphere.weather_surface(), {})
 	car.set_surface_friction(minf(float(surface.get("friction", 0.7)), float(rained.get("friction", 1.0))))
+	# أجواء الشارع: مركز المدينة أعلى ضجيجاً من الحي، والساحة والطريق الخارجي بلا ضجيج شارع.
+	var style := str(yard.layout.get("style", ""))
+	var street := 0.0 if law == null or style == "open" else (1.0 if style == "downtown" else 0.55)
+	audio.set_surroundings(atmosphere.is_raining(), street)
 
 
 func restart() -> void:

@@ -125,7 +125,11 @@ func setup(map_layout: Dictionary) -> void:
 		add_child(signs)
 
 	var settings: Dictionary = layout.get("traffic", {})
-	traffic.setup(network, ContentDB.get_records("traffic_vehicles"), int(settings.get("vehicles", 12)),
+	# أصناف المرور لهذه الخريطة: ما كُتب أنه لا يسير فيها يُستثنى (لا تكتك على الطريق السريع).
+	var map_id := str(layout.get("id", ""))
+	var classes: Array = ContentDB.get_records("traffic_vehicles").filter(
+		func(spec: Dictionary) -> bool: return not (spec.get("not_on", []) as Array).has(map_id))
+	traffic.setup(network, classes, int(settings.get("vehicles", 12)),
 		float(settings.get("chaos", 0.25)), _rng.randi())
 	walkers.setup(network, traffic, int(settings.get("pedestrians", 10)), _rng.randi())
 	walkers.endangered.connect(func(_walker: PedestrianSim.Walker) -> void: pedestrian_endangered.emit())

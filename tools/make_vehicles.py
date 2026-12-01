@@ -18,6 +18,7 @@
 ألوان الرؤوس: r = عجلة (تدور)، g = زجاج، b = مصباح. UV2 للعجلة = مركز محورها (y, z).
 """
 import io
+import hashlib
 import json
 import struct
 import sys
@@ -216,7 +217,9 @@ def write_gltf(name: str, meshes: dict) -> int:
     blob = b"".join(chunks)
     (OUT / f"{name}.bin").write_bytes(blob)
     document = {
-        "asset": {"version": "2.0", "generator": "ijaza tools/make_vehicles.py"},
+        # بصمة ملف الرؤوس في نص الملف: Godot يعيد الاستيراد حين يتغير نص gltf، لا حين يتغير bin وحده
+        # (نموذج قُلب اتجاهه بقيت نسخته المستوردة القديمة).
+        "asset": {"version": "2.0", "generator": "ijaza tools/make_vehicles.py", "extras": {"bin_md5": hashlib.md5(blob).hexdigest()}},
         "scene": 0, "scenes": [{"nodes": list(range(len(nodes)))}], "nodes": nodes, "meshes": gltf_meshes,
         "materials": [{"name": name, "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0.0, "roughnessFactor": 0.5}}],
         "textures": [{"source": 0}], "images": [{"uri": f"{name}.png"}],
@@ -337,10 +340,14 @@ def convert(path: str) -> None:
             "wheel_side": float(source_side), "tintable": bool(tintable), "triangles": triangles,
         }
         print(f"  {model_id}: {report[model_id]}")
-    (OUT.parent.parent / "data" / "vehicle_models.json").write_text(json.dumps({
+    # ما أضافه tools/make_vehicles_extra.py (تكتك، فان، شاحنة) يبقى في الملف.
+    target = OUT.parent.parent / "data" / "vehicle_models.json"
+    kept = json.loads(target.read_text()).get("models", {}) if target.exists() else {}
+    kept.update(report)
+    target.write_text(json.dumps({
         "schema_version": 1,
-        "note": "Written by tools/make_vehicles.py. Sizes in metres as modelled; the game scales each model to the vehicle it stands for.",
-        "models": report}, indent=1) + "\n")
+        "note": "Written by tools/make_vehicles.py and tools/make_vehicles_extra.py. Sizes in metres as modelled; the game scales each model to the vehicle it stands for.",
+        "models": kept}, indent=1) + "\n")
 
 
 if __name__ == "__main__":

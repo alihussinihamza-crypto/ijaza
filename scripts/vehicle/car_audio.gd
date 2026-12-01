@@ -18,6 +18,16 @@ var _engine := AudioStreamPlayer.new()
 var _tick := AudioStreamPlayer.new()
 var _horn := AudioStreamPlayer.new()
 var _lamp_was_on := false
+## ضجيج الطريق والهواء (يعلو مع السرعة)، صرير الإطارات (حين تنزلق جانباً)، المطر، وأجواء الشارع.
+var _road := AudioStreamPlayer.new()
+var _squeal := AudioStreamPlayer.new()
+var _rain := AudioStreamPlayer.new()
+var _street := AudioStreamPlayer.new()
+var _raining := false
+var _street_level := 0.0
+
+## الحلقات المولَّدة تُحسب مرة واحدة في عمر التطبيق: توليدها يأخذ من زمن التحميل.
+static var _loops: Dictionary = {}
 
 
 func setup(player_car: PlayerCar) -> void:
@@ -29,8 +39,18 @@ func setup(player_car: PlayerCar) -> void:
 	_tick.volume_db = -8.0
 	_horn.stream = make_horn_loop()
 	_horn.volume_db = -9.0
-	for player: AudioStreamPlayer in [_engine, _tick, _horn]:
+	_road.stream = noise_loop("road", 90.0, 900.0)
+	_squeal.stream = noise_loop("squeal", 1100.0, 2600.0, 1500.0)
+	_rain.stream = noise_loop("rain", 1800.0, 9000.0)
+	_street.stream = noise_loop("street", 60.0, 420.0)
+	for player: AudioStreamPlayer in [_engine, _tick, _horn, _road, _squeal, _rain, _street]:
 		add_child(player)
+
+
+## الطقس والمكان من الجلسة: مطر، ومقدار ضجيج الشارع حول السيارة (0 ساحة فارغة، 1 مركز المدينة).
+func set_surroundings(raining: bool, street_level: float) -> void:
+	_raining = raining
+	_street_level = clampf(street_level, 0.0, 1.0)
 
 
 func _process(_delta: float) -> void:
@@ -55,6 +75,64 @@ func _process(_delta: float) -> void:
 		_horn.play()
 	elif not car.controls.horn and _horn.playing:
 		_horn.stop()
+
+	var speed := absf(car.forward_speed)
+	_fade(_road, clampf(speed / 30.0, 0.0, 1.0), -34.0, -15.0)
+	_road.pitch_scale = 0.7 + 0.6 * clampf(speed / 30.0, 0.0, 1.0)
+	# الانزلاق الجانبي: سرعة السيارة على محورها العرضي.
+	var sideways := absf(car.linear_velocity.dot(car.global_basis.x))
+	_fade(_squeal, clampf((sideways - 1.6) / 3.0, 0.0, 1.0) if speed > 4.0 else 0.0, -30.0, -11.0)
+	_fade(_rain, 1.0 if _raining else 0.0, -30.0, -17.0)
+	_fade(_street, _street_level, -36.0, -22.0)
+
+
+## يشغّل الحلقة بمقدار 0..1 بين صوتين بالديسيبل، ويوقفها عند الصفر.
+func _fade(player: AudioStreamPlayer, amount: float, quiet_db: float, loud_db: float) -> void:
+	if amount <= 0.01:
+		if player.playing:
+			player.stop()
+		return
+	if not player.playing:
+		player.play()
+	player.volume_db = lerpf(quiet_db, loud_db, amount)
+
+
+## حلقة ضجيج بين ترددين (مرشّحان بقطب واحد)، وطرفاها ممزوجان فلا يُسمع موضع الالتحام.
+## tone_hz: نغمة تُضاف للصرير. تُحفظ باسمها فلا تُحسب مرتين.
+static func noise_loop(id: String, low_hz: float, high_hz: float, tone_hz: float = 0.0) -> AudioStreamWAV:
+	if _loops.has(id):
+		return _loops[id]
+	var frames := int(MIX_RATE * 1.4)
+	var blend := int(MIX_RATE * 0.15)
+	var raw := PackedFloat32Array()
+	raw.resize(frames + blend)
+	var random := RandomNumberGenerator.new()
+	random.seed = hash(id)
+	var low_pass := 0.0
+	var high_pass := 0.0
+	var keep_low := exp(-TAU * high_hz / MIX_RATE)
+	var keep_high := exp(-TAU * low_hz / MIX_RATE)
+	var peak := 0.001
+	for i in frames + blend:
+		var white := random.randf_range(-1.0, 1.0)
+		low_pass = low_pass * keep_low + white * (1.0 - keep_low)
+		high_pass = high_pass * keep_high + low_pass * (1.0 - keep_high)
+		var value := low_pass - high_pass
+		if tone_hz > 0.0:
+			value = value * 0.6 + 0.25 * sin(TAU * tone_hz * i / MIX_RATE) * (0.6 + 0.4 * sin(TAU * 7.0 * i / MIX_RATE))
+		raw[i] = value
+		peak = maxf(peak, absf(value))
+	var samples := PackedFloat32Array()
+	samples.resize(frames)
+	for i in frames:
+		var value := raw[i]
+		if i < blend:
+			var mix := float(i) / blend
+			value = raw[i] * mix + raw[frames + i] * (1.0 - mix)
+		samples[i] = value / peak * 0.8
+	var stream := to_stream(samples, true)
+	_loops[id] = stream
+	return stream
 
 
 ## حلقة محرك عند 1000 دورة: نبضات احتراق لأربع أسطوانات مع توافقياتها.
