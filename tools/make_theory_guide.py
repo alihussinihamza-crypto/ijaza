@@ -8,7 +8,7 @@
   all.json        أسئلة دليل مديرية مرور أربيل كما نُسخت من الدليل (431: mechanics 1-281، signs 1-150)
   explain/*.json  شرح كل سؤال وفصله (items: section, n, chapter, explain, key, review, art)
   chapters.json   الفصول: id, title, intro, sections [{title, text}] بصوت رجل المرور
-  svg/            رسوم الإشارات والمواقف التي أعدنا رسمها (sign_<n>.svg)
+  svg/            رسوم الإشارات والمواقف التي أعدنا رسمها (sign_<n>.svg)، تُحوَّل إلى PNG بارتفاع 360
 النصوص والأجوبة من الدليل كما هي. ما في review ملاحظات للمراجع، لا تُعرض.
 """
 import json, os, shutil, sys
@@ -24,6 +24,7 @@ for name in sorted(os.listdir(os.path.join(work, 'explain'))):
 chapters = json.load(open(os.path.join(work, 'chapters.json'), encoding='utf-8'))
 chapter_ids = [c['id'] for c in chapters]
 art_dir = os.path.join(ROOT, 'assets', 'theory')
+shutil.rmtree(art_dir, ignore_errors=True)
 os.makedirs(art_dir, exist_ok=True)
 
 out, missing, review = [], [], []
@@ -42,8 +43,11 @@ for q in questions:
     if item.get('art'):
         src = os.path.join(work, 'svg', item['art'])
         if os.path.exists(src):
-            shutil.copyfile(src, os.path.join(art_dir, item['art']))
-            record['art'] = item['art']
+            # يُرسم إلى PNG هنا: مستورد SVG في المحرك لا يرسم النصوص (STOP، أرقام السرعة). يحتاج cairosvg وخط DejaVu Sans.
+            import cairosvg
+            png = os.path.splitext(item['art'])[0] + '.png'
+            cairosvg.svg2png(url=src, write_to=os.path.join(art_dir, png), output_height=360)
+            record['art'] = png
     if item.get('review'):
         review.append('%s %s: %s' % (record['id'], q['q'][:60], item['review']))
     out.append(record)
