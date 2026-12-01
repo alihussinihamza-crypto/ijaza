@@ -1,14 +1,14 @@
 {
  "schema_version": 1,
- "note": "Official theory-exam question guide of the Erbil Traffic Directorate (Kurdistan Region), supplied by the owner on 2026-12-01. Questions, options and marked answers are as printed in the guide; explanations, chapters and drawings are ours (tools/make_theory_guide.py). Not checked against federal Iraqi law.",
+ "note": "Official theory-exam question guide of the General Traffic Directorate, supplied by the owner on 2026-12-01. Questions, options and marked answers are as printed in the guide; explanations, chapters and drawings are ours (tools/make_theory_guide.py). Not checked against federal Iraqi law.",
  "source": {
   "title": {
-   "ar": "دليل الأسئلة والأجوبة للاختبار النظري لرخصة القيادة باللغة العربية، مديرية مرور أربيل",
-   "en": "Question and answer guide for the driving-licence theory exam (Arabic), Erbil Traffic Directorate"
+   "ar": "دليل الأسئلة والأجوبة للاختبار النظري لإجازة السوق، مديرية المرور العامة",
+   "en": "Question and answer guide for the driving-licence theory exam, General Traffic Directorate"
   },
   "note": {
-   "ar": "الأسئلة وأجوبتها كما في دليل مديرية مرور أربيل (إقليم كوردستان). الشرح والرسوم من اللعبة. القوانين والأرقام قد تختلف في محافظات أخرى أو تتغير: المرجع هو المديرية.",
-   "en": "Questions and answers as in the Erbil Traffic Directorate guide (Kurdistan Region). Explanations and drawings are the game's. Rules and figures may differ elsewhere or change: the directorate is the reference."
+   "ar": "الأسئلة وأجوبتها كما في دليل مديرية المرور العامة، والشرح والرسوم من اللعبة. حين يختلف رقم في الدليل عن قانون المرور رقم 8 لسنة 2019 الذي في اللعبة يذكر الشرح ما في القانون.",
+   "en": "Questions and answers as in the General Traffic Directorate guide; explanations and drawings are the game's. Where a figure in the guide differs from Traffic Law No. 8 of 2019 in the game, the explanation gives the law's figure."
   },
   "welcome": {
    "ar": "هذه أسئلة الاختبار النظري كلها، من دليل المديرية نفسه، ولا ينقص منها سؤال. سأشرحها لك فصلاً فصلاً بكلام بسيط: اقرأ شرحي، ثم بطاقات الأسئلة، ثم تدرّب. وحين تتقن الفصول ادخل الاختبار التجريبي.",
@@ -390,8 +390,8 @@
       "en": "Keep right: lanes and the motorway"
      },
      "text": {
-      "ar": "استعمل الجهة اليمنى القصوى في جميع الشوارع. وإذا كنت تقود بسرعة أقل من الحد الأقصى المقرّر فالزم أقصى يمين الشارع، والشاحنات تسير في مسلك أقصى اليمين. ولا تسر بعكس اتجاه السير في شارع ذي اتجاه واحد إلا بأمر من شرطي المرور في حالات خاصة. وعندما تدخل مسار السير وأنت متوقف، فتأكّد أن الطريق خالٍ وشغّل الإشارة الضوئية نحو اليمين وادخل مسلك أقصى اليمين، هكذا جواب الدليل. وكتف الطريق جزء على جانبي الطريق، مبلّط أو ترابي، لا يزيد عرضه عن 2.5 متر حسب دليل مديرية مرور أربيل. والطريق السريع لا يستخدمه المشاة ولا الدراجات الهوائية ولا المكائن الزراعية والإنشائية. ولا تسير عليه مركبة يزيد عرضها عن 2.5 متر إلا ترافقها مركبة من مركبات المرور، ليلاً ونهاراً.",
-      "en": "Use the far right side in all streets. If you drive slower than the set maximum, keep to the far right of the street, and lorries drive in the far right lane. Do not drive against the flow in a one-way street except on a traffic police officer's order in special cases. When you join the traffic lane from a stop, make sure the road is clear, switch on the right indicator and enter the far right lane; that is the guide's answer. The shoulder is a part on both sides of the road, paved or earth, no wider than 2.5 metres according to the Erbil Traffic Directorate guide. The motorway is not used by pedestrians, bicycles, or farm and construction machines. No vehicle wider than 2.5 metres may drive on it unless a traffic police vehicle escorts it, day and night."
+      "ar": "استعمل الجهة اليمنى القصوى في جميع الشوارع. وإذا كنت تقود بسرعة أقل من الحد الأقصى المقرّر فالزم أقصى يمين الشارع، والشاحنات تسير في مسلك أقصى اليمين. ولا تسر بعكس اتجاه السير في شارع ذي اتجاه واحد إلا بأمر من شرطي المرور في حالات خاصة. وعندما تدخل مسار السير وأنت متوقف، فتأكّد أن الطريق خالٍ وشغّل الإشارة الضوئية نحو اليمين وادخل مسلك أقصى اليمين، هكذا جواب الدليل. وكتف الطريق جزء على جانبي الطريق، مبلّط أو ترابي، لا يزيد عرضه عن 2.5 متر حسب دليل مديرية المرور العامة. والطريق السريع لا يستخدمه المشاة ولا الدراجات الهوائية ولا المكائن الزراعية والإنشائية. ولا تسير عليه مركبة يزيد عرضها عن 2.5 متر إلا ترافقها مركبة من مركبات المرور، ليلاً ونهاراً.",
+      "en": "Use the far right side in all streets. If you drive slower than the set maximum, keep to the far right of the street, and lorries drive in the far right lane. Do not drive against the flow in a one-way street except on a traffic police officer's order in special cases. When you join the traffic lane from a stop, make sure the road is clear, switch on the right indicator and enter the far right lane; that is the guide's answer. The shoulder is a part on both sides of the road, paved or earth, no wider than 2.5 metres according to the General Traffic Directorate guide. The motorway is not used by pedestrians, bicycles, or farm and construction machines. No vehicle wider than 2.5 metres may drive on it unless a traffic police vehicle escorts it, day and night."
      }
     },
     {
@@ -410,8 +410,8 @@
       "en": "Indicating, turning and reversing"
      },
      "text": {
-      "ar": "يجب أن تعطي الإشارة الضوئية عندما تنوي الانحراف عن مسلكك. والأضواء الصفراء المتقطعة على جانبي السيارة تُستخدم عند الانعطاف وتغيير المسار، وللاستدارة يساراً شغّل إشارة اليسار. وللانعطاف يميناً شغّل إشارة اليمين، وتأكّد أن المسارات التي على يمينك خالية، وانتقل إلى مسلك اليمين وخفّف سرعتك. ولا تستدر راجعاً على شكل حرف U عند الإشارات الضوئية، إلا إذا وُجدت إشارة تسمح بذلك على شكل حرف U. والرجوع إلى الخلف في الطرق الداخلية مسموح بشروط: الطريق خلفك خالٍ، والرؤية واضحة، وإشارات التحذير الرباعية مشغّلة، والرجوع لا يزيد عن 10 م حسب دليل مديرية مرور أربيل (السؤال العام رقم 111). وانتبه: في سؤال آخر من الدليل (السؤال العام رقم 264، في درس التوقف والوقوف) جاءت المسافة 5 م، فاحفظ لكل سؤال جوابه. ولا يجوز أن ترجع إلى الخلف لتلتفّ عبر التقاطع إلى شارع آخر.",
-      "en": "You must give the indicator signal when you intend to leave your lane. The flashing amber lights on both sides of the car are used when turning and changing lanes, and to turn left you switch on the left indicator. To turn right, switch on the right indicator, make sure the lanes on your right are clear, move into the right lane and slow down. Do not make a U-turn at traffic lights unless there is a signal allowing a U-turn. Reversing on inner-city roads is allowed under conditions: the road behind is clear, you can see clearly, the four-way hazard lights are on, and the reversing is no more than 10 m according to the Erbil Traffic Directorate guide (general question no. 111). Careful: in another question of the guide (general question no. 264, in the Stopping and parking lesson) the distance is 5 m, so learn each question's own answer. You may not reverse to swing round through a junction into another street."
+      "ar": "يجب أن تعطي الإشارة الضوئية عندما تنوي الانحراف عن مسلكك. والأضواء الصفراء المتقطعة على جانبي السيارة تُستخدم عند الانعطاف وتغيير المسار، وللاستدارة يساراً شغّل إشارة اليسار. وللانعطاف يميناً شغّل إشارة اليمين، وتأكّد أن المسارات التي على يمينك خالية، وانتقل إلى مسلك اليمين وخفّف سرعتك. ولا تستدر راجعاً على شكل حرف U عند الإشارات الضوئية، إلا إذا وُجدت إشارة تسمح بذلك على شكل حرف U. والرجوع إلى الخلف في الطرق الداخلية مسموح بشروط: الطريق خلفك خالٍ، والرؤية واضحة، وإشارات التحذير الرباعية مشغّلة، والرجوع لا يزيد عن 10 م حسب دليل مديرية المرور العامة (السؤال العام رقم 111). وانتبه: في سؤال آخر من الدليل (السؤال العام رقم 264، في درس التوقف والوقوف) جاءت المسافة 5 م، فاحفظ لكل سؤال جوابه. ولا يجوز أن ترجع إلى الخلف لتلتفّ عبر التقاطع إلى شارع آخر.",
+      "en": "You must give the indicator signal when you intend to leave your lane. The flashing amber lights on both sides of the car are used when turning and changing lanes, and to turn left you switch on the left indicator. To turn right, switch on the right indicator, make sure the lanes on your right are clear, move into the right lane and slow down. Do not make a U-turn at traffic lights unless there is a signal allowing a U-turn. Reversing on inner-city roads is allowed under conditions: the road behind is clear, you can see clearly, the four-way hazard lights are on, and the reversing is no more than 10 m according to the General Traffic Directorate guide (general question no. 111). Careful: in another question of the guide (general question no. 264, in the Stopping and parking lesson) the distance is 5 m, so learn each question's own answer. You may not reverse to swing round through a junction into another street."
      }
     }
    ]
@@ -443,8 +443,8 @@
       "en": "Speed numbers in the guide"
      },
      "text": {
-      "ar": "حسب دليل مديرية مرور أربيل، أعلى سرعة قرب المدارس والأسواق المزدحمة 30 كم/ساعة. وكذلك عند الاقتراب من مناطق عبور المشاة ورياض الأطفال والمدارس والدوائر الحكومية: 30 كم/ساعة. وفي الدليل سؤالان عن أقصى سرعة لا يتفق جواباهما. السؤال العام رقم 48 جوابه: أقصى سرعة للمركبات الصغيرة 100 كم/ساعة. والسؤال العام رقم 49 جوابه: في الطرق السريعة في إقليم كوردستان 110 كم/ساعة للمركبات الصغيرة و 80 كم/ساعة للشاحنات. احفظ لكل سؤال جوابه كما هو في الدليل. وليلاً في الطرق المزدوجة، أعلى سرعة للمركبات بأنواعها هي نصف السرعة المحددة قانوناً لذلك الطريق، حسب الدليل.",
-      "en": "According to the Erbil Traffic Directorate guide, the top speed near schools and busy markets is 30 km/h. The same applies when approaching pedestrian crossings, kindergartens, schools and government offices: 30 km/h. The guide has two questions on maximum speed whose answers do not agree. General question no. 48 answers: the maximum speed for small vehicles is 100 km/h. General question no. 49 answers: on motorways in the Kurdistan Region, 110 km/h for small vehicles and 80 km/h for lorries. Learn each question's own answer as the guide gives it. At night on dual roads, the top speed for all kinds of vehicles is half the legal speed for that road, according to the guide."
+      "ar": "حسب دليل مديرية المرور العامة، أعلى سرعة قرب المدارس والأسواق المزدحمة 30 كم/ساعة. وكذلك عند الاقتراب من مناطق عبور المشاة ورياض الأطفال والمدارس والدوائر الحكومية: 30 كم/ساعة. وفي الدليل سؤالان عن أقصى سرعة لا يتفق جواباهما. السؤال العام رقم 48 جوابه: أقصى سرعة للمركبات الصغيرة 100 كم/ساعة. والسؤال العام رقم 49 جوابه: في الطرق السريعة 110 كم/ساعة للمركبات الصغيرة و 80 كم/ساعة للشاحنات. احفظ لكل سؤال جوابه كما هو في الدليل. وليلاً في الطرق المزدوجة، أعلى سرعة للمركبات بأنواعها هي نصف السرعة المحددة قانوناً لذلك الطريق، حسب الدليل.",
+      "en": "According to the General Traffic Directorate guide, the top speed near schools and busy markets is 30 km/h. The same applies when approaching pedestrian crossings, kindergartens, schools and government offices: 30 km/h. The guide has two questions on maximum speed whose answers do not agree. General question no. 48 answers: the maximum speed for small vehicles is 100 km/h. General question no. 49 answers: on motorways, 110 km/h for small vehicles and 80 km/h for lorries. Learn each question's own answer as the guide gives it. At night on dual roads, the top speed for all kinds of vehicles is half the legal speed for that road, according to the guide."
      }
     },
     {
@@ -473,8 +473,8 @@
       "en": "Safe distance"
      },
      "text": {
-      "ar": "حسب دليل مديرية مرور أربيل، إذا قدت بسرعة 30 كم/ساعة فاترك بينك وبين السيارة التي أمامك نحو 10 أمتار. وفي المطر تزداد المسافة التي تحتاجها لتقف حين تضغط الفرامل. لذلك تزداد أهمية مسافة الأمان إذا كان الطريق مبلّلاً، أو إذا كنت مسرعاً على الطريق السريع. وفي الليل اترك مسافة أطول خلف السيارة التي أمامك. وفي القيادة الليلية وسط صف من السيارات، يقول الدليل عن نظام الثلاث ثوانٍ: اترك أربع ثوانٍ تقريباً، لأن الخطأ في تقدير المسافات ليلاً سهل. وفي الشارع المزدحم حافظ على مسافة أمان كافية، ولا تنحرف عن خط سيرك، وانتبه جيداً.",
-      "en": "According to the Erbil Traffic Directorate guide, if you drive at 30 km/h, leave about 10 metres between you and the car ahead. In rain, the distance you need to stop when you press the brakes gets longer. That is why the safe distance matters even more on a wet road, or when you drive fast on a motorway. At night, leave a longer distance behind the car ahead. When driving at night in a line of cars, the guide says about the three-second system: leave about four seconds, because it is easy to misjudge distances at night. In a crowded street, keep enough safe distance, do not swerve out of your lane, and pay close attention."
+      "ar": "حسب دليل مديرية المرور العامة، إذا قدت بسرعة 30 كم/ساعة فاترك بينك وبين السيارة التي أمامك نحو 10 أمتار. وفي المطر تزداد المسافة التي تحتاجها لتقف حين تضغط الفرامل. لذلك تزداد أهمية مسافة الأمان إذا كان الطريق مبلّلاً، أو إذا كنت مسرعاً على الطريق السريع. وفي الليل اترك مسافة أطول خلف السيارة التي أمامك. وفي القيادة الليلية وسط صف من السيارات، يقول الدليل عن نظام الثلاث ثوانٍ: اترك أربع ثوانٍ تقريباً، لأن الخطأ في تقدير المسافات ليلاً سهل. وفي الشارع المزدحم حافظ على مسافة أمان كافية، ولا تنحرف عن خط سيرك، وانتبه جيداً.",
+      "en": "According to the General Traffic Directorate guide, if you drive at 30 km/h, leave about 10 metres between you and the car ahead. In rain, the distance you need to stop when you press the brakes gets longer. That is why the safe distance matters even more on a wet road, or when you drive fast on a motorway. At night, leave a longer distance behind the car ahead. When driving at night in a line of cars, the guide says about the three-second system: leave about four seconds, because it is easy to misjudge distances at night. In a crowded street, keep enough safe distance, do not swerve out of your lane, and pay close attention."
      }
     }
    ]
@@ -516,8 +516,8 @@
       "en": "How to park, and at what distance"
      },
      "text": {
-      "ar": "أوقف سيارتك بجانب الرصيف موازية له، على مسافة لا تزيد عن 30 سم منه، حسب دليل مديرية مرور أربيل. وأدنى مسافة تتركها بين سيارة وأخرى عند الوقوف 1 متر حسب الدليل. وقرب موقف الباصات يسمح الدليل بالوقوف على بُعد 20 م قبل الموقف و 10 م بعده. وقرب خطوط عبور المشاة كذلك: 20 م قبل الخط و 10 م بعده. وفي صورة الدليل لأماكن وقوف مرسومة بجانب الرصيف، الطريقة الصحيحة أن تدخل المكان راجعاً إلى الخلف.",
-      "en": "Park your car beside the kerb, parallel to it, no more than 30 cm away from it, according to the Erbil Traffic Directorate guide. The minimum distance to leave between one car and another when parked is 1 metre according to the guide. Near bus stops, the guide allows parking 20 m before the stop and 10 m after it. Near pedestrian crossing lines it is the same: 20 m before the line and 10 m after it. In the guide's picture of marked parking bays beside the kerb, the correct way is to enter the bay reversing."
+      "ar": "أوقف سيارتك بجانب الرصيف موازية له، على مسافة لا تزيد عن 30 سم منه، حسب دليل مديرية المرور العامة. وأدنى مسافة تتركها بين سيارة وأخرى عند الوقوف 1 متر حسب الدليل. وقرب موقف الباصات يسمح الدليل بالوقوف على بُعد 20 م قبل الموقف و 10 م بعده. وقرب خطوط عبور المشاة كذلك: 20 م قبل الخط و 10 م بعده. وفي صورة الدليل لأماكن وقوف مرسومة بجانب الرصيف، الطريقة الصحيحة أن تدخل المكان راجعاً إلى الخلف.",
+      "en": "Park your car beside the kerb, parallel to it, no more than 30 cm away from it, according to the General Traffic Directorate guide. The minimum distance to leave between one car and another when parked is 1 metre according to the guide. Near bus stops, the guide allows parking 20 m before the stop and 10 m after it. Near pedestrian crossing lines it is the same: 20 m before the line and 10 m after it. In the guide's picture of marked parking bays beside the kerb, the correct way is to enter the bay reversing."
      }
     },
     {
@@ -546,8 +546,8 @@
       "en": "Reversing"
      },
      "text": {
-      "ar": "الرجوع بالسيارة إلى الخلف مسموح عند ركنها، وفي حالات الضرورة القصوى. ويكون في أماكن مدى الرؤية فيها جيد، وبسرعة واطئة جداً، ولمسافة لا تزيد عن 5 م حسب دليل مديرية مرور أربيل (السؤال العام رقم 264). وانتبه: في سؤال آخر من الدليل عن الرجوع في الطرق الداخلية (السؤال العام رقم 111) جاءت المسافة 10 م، فاحفظ لكل سؤال جوابه. تخيّل أن خلفك طفلاً لا تراه في المرآة: لهذا يكون الرجوع قصيراً وبطيئاً جداً.",
-      "en": "Reversing your car is allowed when parking it, and in cases of extreme necessity. It must be in places where you can see well, at a very low speed, and for no more than 5 m according to the Erbil Traffic Directorate guide (general question no. 264). Careful: in another question of the guide about reversing on inner-city roads (general question no. 111) the distance is 10 m, so learn each question's own answer. Imagine there is a child behind you whom you cannot see in the mirror: that is why reversing is short and very slow."
+      "ar": "الرجوع بالسيارة إلى الخلف مسموح عند ركنها، وفي حالات الضرورة القصوى. ويكون في أماكن مدى الرؤية فيها جيد، وبسرعة واطئة جداً، ولمسافة لا تزيد عن 5 م حسب دليل مديرية المرور العامة (السؤال العام رقم 264). وانتبه: في سؤال آخر من الدليل عن الرجوع في الطرق الداخلية (السؤال العام رقم 111) جاءت المسافة 10 م، فاحفظ لكل سؤال جوابه. تخيّل أن خلفك طفلاً لا تراه في المرآة: لهذا يكون الرجوع قصيراً وبطيئاً جداً.",
+      "en": "Reversing your car is allowed when parking it, and in cases of extreme necessity. It must be in places where you can see well, at a very low speed, and for no more than 5 m according to the General Traffic Directorate guide (general question no. 264). Careful: in another question of the guide about reversing on inner-city roads (general question no. 111) the distance is 10 m, so learn each question's own answer. Imagine there is a child behind you whom you cannot see in the mirror: that is why reversing is short and very slow."
      }
     }
    ]
@@ -682,8 +682,8 @@
       "en": "Children inside the car"
      },
      "text": {
-      "ar": "لا يجوز بشكل مطلق أن تقود وطفل يجلس في المقعد الأمامي، أو في حضن أمه أو أحد الركاب. والأطفال الذين لا تتجاوز أعمارهم 10 سنوات يجلسون في المقعد الخلفي، في الكرسي المخصّص لهم، حسب دليل مديرية مرور أربيل. ولا يجوز أبداً ترك الأطفال في السيارة وحدهم بدون مرافق. تخيّل سيارة مغلقة في شمس الصيف: تسخن بسرعة، والطفل لا يستطيع أن يخرج.",
-      "en": "It is absolutely not allowed to drive with a child sitting in the front seat, or on his mother's or a passenger's lap. Children up to 10 years old sit in the back seat, in the seat made for them, according to the Erbil Traffic Directorate guide. Never leave children alone in the car without a companion. Imagine a closed car in the summer sun: it heats up fast, and the child cannot get out."
+      "ar": "لا يجوز بشكل مطلق أن تقود وطفل يجلس في المقعد الأمامي، أو في حضن أمه أو أحد الركاب. والأطفال الذين لا تتجاوز أعمارهم 10 سنوات يجلسون في المقعد الخلفي، في الكرسي المخصّص لهم، حسب دليل مديرية المرور العامة. ولا يجوز أبداً ترك الأطفال في السيارة وحدهم بدون مرافق. تخيّل سيارة مغلقة في شمس الصيف: تسخن بسرعة، والطفل لا يستطيع أن يخرج. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: يُمنع جلوس الأطفال حتى سن 8 سنوات في المقعد الأمامي، والغرامة 50,000 دينار (المادة 25).",
+      "en": "It is absolutely not allowed to drive with a child sitting in the front seat, or on his mother's or a passenger's lap. Children up to 10 years old sit in the back seat, in the seat made for them, according to the General Traffic Directorate guide. Never leave children alone in the car without a companion. Imagine a closed car in the summer sun: it heats up fast, and the child cannot get out. In Traffic Law No. 8 of 2019, which this game follows: children up to 8 years old may not sit in the front seat, and the fine is 50,000 dinars (article 25)."
      }
     }
    ]
@@ -705,8 +705,8 @@
       "en": "Licence classes and age"
      },
      "text": {
-      "ar": "حسب دليل مديرية مرور أربيل، إجازة المركبات الخصوصية لمن أكمل 18 سنة من العمر. وإجازة المركبات العمومية لمن أكمل 20 من العمر، وإجازة المركبات الإنشائية لمن أكمل 20 سنة. وإجازة الدراجة النارية لمن أكمل 16 من العمر. وحامل إجازة المركبات الإنشائية يقود الإنشائية فقط. وحامل الإجازة العمومية يقود جميع أنواع المركبات في الإقليم، عدا الإنشائية والزراعية والدراجة النارية. ويجوز منح غير العراقي إجازة سوق خصوصي فقط. وحامل الإجازة الخصوصية يقود بيك آب دبل قمارة، بشرط ألا يستخدمه للأجرة وأن يُكتب عليه «نقل خاص».",
-      "en": "According to the Erbil Traffic Directorate guide, a private vehicle licence is for those who have completed 18 years of age. A public vehicle licence is for those who have completed 20 years, and a construction vehicle licence for those who have completed 20 years. A motorcycle licence is for those who have completed 16 years. A construction licence holder drives construction vehicles only. A public licence holder may drive all kinds of vehicles in the Region except construction, agricultural vehicles and motorcycles. A non-Iraqi may be given a private driving licence only. A private licence holder may drive a double-cab pick-up, provided it is not used for hire and \"private transport\" is written on it."
+      "ar": "حسب دليل مديرية المرور العامة، إجازة المركبات الخصوصية لمن أكمل 18 سنة من العمر. وإجازة المركبات العمومية لمن أكمل 20 من العمر، وإجازة المركبات الإنشائية لمن أكمل 20 سنة. وإجازة الدراجة النارية لمن أكمل 16 من العمر. وحامل إجازة المركبات الإنشائية يقود الإنشائية فقط. وحامل الإجازة العمومية يقود جميع أنواع المركبات، عدا الإنشائية والزراعية والدراجة النارية. ويجوز منح غير العراقي إجازة سوق خصوصي فقط. وحامل الإجازة الخصوصية يقود بيك آب دبل قمارة، بشرط ألا يستخدمه للأجرة وأن يُكتب عليه «نقل خاص». وحسب مديرية المرور العامة: إجازة السيارة الخصوصية من 18 سنة، والدراجة النارية الصغيرة والمتوسطة من 16 سنة، والدراجة النارية الكبيرة من 20 سنة بعد حمل إجازة الصغيرة أو المتوسطة سنتين، والمركبات العمومية الكبيرة من 21 سنة، والحافلات التي تتسع لـ 9 ركاب فأكثر من 24 سنة. فإن اختلف رقم الدليل عن هذا فاحفظ رقم الدليل للاختبار.",
+      "en": "According to the General Traffic Directorate guide, a private vehicle licence is for those who have completed 18 years of age. A public vehicle licence is for those who have completed 20 years, and a construction vehicle licence for those who have completed 20 years. A motorcycle licence is for those who have completed 16 years. A construction licence holder drives construction vehicles only. A public licence holder may drive all kinds of vehicles except construction, agricultural vehicles and motorcycles. A non-Iraqi may be given a private driving licence only. A private licence holder may drive a double-cab pick-up, provided it is not used for hire and \"private transport\" is written on it. According to the General Traffic Directorate: a private car licence from 18, small and medium motorcycles from 16, large motorcycles from 20 after holding the small or medium licence for two years, large public vehicles from 21, and buses for 9 or more passengers from 24. Where the guide's number differs, learn the guide's number for the exam."
      }
     },
     {
@@ -715,8 +715,8 @@
       "en": "Learning, the exam and losing the licence"
      },
      "text": {
-      "ar": "من ليست عنده أي خبرة في السياقة يتعلّم أولاً في ساحة مغلقة، لا في الشارع. وإذا حدثت مخالفة أثناء التدريب على السياقة، فالمدرّب هو المسؤول عنها. ودرجة النجاح في الاختبار النظري لمنح إجازة السوق 80% حسب دليل مديرية مرور أربيل. وتُلغى إجازة السوق إذا فقد صاحبها اللياقة الصحية، بقرار من اللجنة الطبية. وصاحب السيارة لا يسمح لمن لا يحمل إجازة سياقة أن يقودها. ومن سمح بقيادة مركبته لشخص غير مجاز فعقوبته الحبس أو الغرامة أو كلتاهما.",
-      "en": "Someone with no driving experience first learns in a closed yard, not on the street. If a violation happens during driving training, the instructor is responsible for it. The pass mark in the theory exam for a driving licence is 80% according to the Erbil Traffic Directorate guide. A driving licence is cancelled if its holder loses medical fitness, by decision of the medical committee. A car owner must not let anyone without a driving licence drive it. Whoever lets an unlicensed person drive his vehicle is punished with prison, a fine, or both."
+      "ar": "من ليست عنده أي خبرة في السياقة يتعلّم أولاً في ساحة مغلقة، لا في الشارع. وإذا حدثت مخالفة أثناء التدريب على السياقة، فالمدرّب هو المسؤول عنها. ودرجة النجاح في الاختبار النظري لمنح إجازة السوق 80% حسب دليل مديرية المرور العامة. وتُلغى إجازة السوق إذا فقد صاحبها اللياقة الصحية، بقرار من اللجنة الطبية. وصاحب السيارة لا يسمح لمن لا يحمل إجازة سياقة أن يقودها. ومن سمح بقيادة مركبته لشخص غير مجاز فعقوبته الحبس أو الغرامة أو كلتاهما.",
+      "en": "Someone with no driving experience first learns in a closed yard, not on the street. If a violation happens during driving training, the instructor is responsible for it. The pass mark in the theory exam for a driving licence is 80% according to the General Traffic Directorate guide. A driving licence is cancelled if its holder loses medical fitness, by decision of the medical committee. A car owner must not let anyone without a driving licence drive it. Whoever lets an unlicensed person drive his vehicle is punished with prison, a fine, or both."
      }
     },
     {
@@ -725,8 +725,8 @@
       "en": "Documents and number plates"
      },
      "text": {
-      "ar": "أهم ما تحمله في السيارة: إجازة السوق سارية المفعول ولصنف المركبة نفسه، وسنوية المركبة سارية المفعول. واحمل إجازتك في كل مرة تقود فيها. ويُمنع التلاعب بالسنوية أو بإجازة السوق أو تغيير أي شيء فيهما إلا من قبل مديرية المرور. والسيارة التي تحمل لوحة فحص كمركي مؤقت تُمنع من السير بعد ستين يوماً من تاريخ توقيع عقد الشراء، حسب الدليل. ولا يجوز تغطية لوحة السيارة أو زجاجها بالأعلام أو الصور بأي شكل. ورجل المرور هو الذي يحق له إيقاف المركبات لفحص شروط المتانة والأمان. والسيارة الخصوصية لا تنقل ركاباً بأجر.",
-      "en": "The most important things to carry in the car: a valid driving licence for the same vehicle class, and a valid vehicle registration (the annual). Carry your licence every time you drive. Tampering with the registration or the licence, or changing anything in them, is forbidden except by the Traffic Directorate. A car with a temporary customs plate may not be driven after sixty days from the date the purchase contract was signed, according to the guide. You may not cover the car's number plate or windows with flags or pictures in any way. The traffic officer is the one entitled to stop vehicles to check their soundness and safety. A private car does not carry passengers for money."
+      "ar": "أهم ما تحمله في السيارة: إجازة السوق سارية المفعول ولصنف المركبة نفسه، وسنوية المركبة سارية المفعول. واحمل إجازتك في كل مرة تقود فيها. ويُمنع التلاعب بالسنوية أو بإجازة السوق أو تغيير أي شيء فيهما إلا من قبل مديرية المرور. والسيارة التي تحمل لوحة فحص كمركي مؤقت تُمنع من السير بعد ستين يوماً من تاريخ توقيع عقد الشراء، حسب الدليل. ولا يجوز تغطية لوحة السيارة أو زجاجها بالأعلام أو الصور بأي شكل. ورجل المرور هو الذي يحق له إيقاف المركبات لفحص شروط المتانة والأمان. والسيارة الخصوصية لا تنقل ركاباً بأجر. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: إجازة السوق نافذة 10 سنوات (المادة 23)، ومن لا يجدد إجازة السوق أو التسجيل بعد مهلة الشهر غرامته 50,000 دينار (المادة 25)، ومن لا يراجع لتسجيل المركبة بعد 30 يوماً من كتاب البيع يُغرَّم 50,000 دينار (المادة 25).",
+      "en": "The most important things to carry in the car: a valid driving licence for the same vehicle class, and a valid vehicle registration (the annual). Carry your licence every time you drive. Tampering with the registration or the licence, or changing anything in them, is forbidden except by the Traffic Directorate. A car with a temporary customs plate may not be driven after sixty days from the date the purchase contract was signed, according to the guide. You may not cover the car's number plate or windows with flags or pictures in any way. The traffic officer is the one entitled to stop vehicles to check their soundness and safety. A private car does not carry passengers for money. In Traffic Law No. 8 of 2019, which this game follows: a driving licence is valid for 10 years (article 23); not renewing the licence or registration after the one-month grace period is fined 50,000 dinars (article 25); and not registering the vehicle within 30 days of the sale letter is fined 50,000 dinars (article 25)."
      }
     },
     {
@@ -755,8 +755,8 @@
       "en": "Violations punished with a fine"
      },
      "text": {
-      "ar": "في الدليل مخالفات كثيرة جوابها «الغرامة». منها السير عكس الاتجاه، وعدم الامتثال للإشارة الضوئية أو لإشارة رجل المرور، والقيادة ليلاً بلا أضوية أمامية وخلفية، وعدم استعمال حزام الأمان في سيارة فيها أحزمة.ومنها القيادة بلا لوحات، أو بلوحة غير واضحة أو تالفة، وعدم تجديد السنوية أو الفحص الفني كل سنة. ومنها الاجتياز من اليمين أو الاجتياز الخاطئ، والاستدارة حيث تُمنع، وعدم التوقف عند الخروج من شارع فرعي إلى رئيسي. ومنها عدم إعطاء الأسبقية لمشاة دخلوا منطقة العبور، والوقوف حيث يُمنع، والقيادة بإهمال أو رعونة، ومخالفة قواعد سير الأمان. ومنها رمي أي شيء من النافذة، والزجاج المظلّل والستائر الحاجبة، والملصقات والكتابة والرسم على الزجاج الأمامي والخلفي. ومنها حمولة غير مغطّاة، ومبيت الشاحنات في الأزقة، وترك مخلّفات تصليح السيارة على الطريق. ولا تكتب على السيارة إلا ما توجبه التعليمات، وفي الأماكن المحددة له.",
-      "en": "The guide has many violations whose answer is \"a fine\". They include driving against the traffic, not obeying traffic lights or a traffic officer's signal, driving at night without front and rear lights, and not using the seat belt in a car fitted with belts.They include driving without plates, or with an unclear or damaged plate, and not renewing the registration or the technical inspection every year. They include overtaking on the right or overtaking wrongly, turning where it is forbidden, and not stopping when coming out of a side street onto a main street. They include not giving priority to pedestrians who have entered the crossing, parking where it is forbidden, driving carelessly or recklessly, and breaking the safe-driving rules. They include throwing anything out of the window, tinted glass and view-blocking curtains, and stickers, writing and drawings on the front and rear glass. They include an uncovered load, lorries parked overnight in alleys, and leaving car-repair debris on the road. Do not write anything on the vehicle except what the instructions require, and in the places set for it."
+      "ar": "في الدليل مخالفات كثيرة جوابها «الغرامة». منها السير عكس الاتجاه، وعدم الامتثال للإشارة الضوئية أو لإشارة رجل المرور، والقيادة ليلاً بلا أضوية أمامية وخلفية، وعدم استعمال حزام الأمان في سيارة فيها أحزمة.ومنها القيادة بلا لوحات، أو بلوحة غير واضحة أو تالفة، وعدم تجديد السنوية أو الفحص الفني كل سنة. ومنها الاجتياز من اليمين أو الاجتياز الخاطئ، والاستدارة حيث تُمنع، وعدم التوقف عند الخروج من شارع فرعي إلى رئيسي. ومنها عدم إعطاء الأسبقية لمشاة دخلوا منطقة العبور، والوقوف حيث يُمنع، والقيادة بإهمال أو رعونة، ومخالفة قواعد سير الأمان. ومنها رمي أي شيء من النافذة، والزجاج المظلّل والستائر الحاجبة، والملصقات والكتابة والرسم على الزجاج الأمامي والخلفي. ومنها حمولة غير مغطّاة، ومبيت الشاحنات في الأزقة، وترك مخلّفات تصليح السيارة على الطريق. ولا تكتب على السيارة إلا ما توجبه التعليمات، وفي الأماكن المحددة له. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة تُحجز السيارة أيضاً في مخالفتين منها: القيادة بلا لوحات حتى تُكمَل اللوحات، والزجاج المظلّل والستائر حتى تُرفع (المادة 25). وفي أشد المخالفات، مثل عكس السير وقطع الإشارة والرعونة، الغرامة 200,000 دينار وقد تُحجز المركبة مدة لا تزيد على 5 أيام (المادة 28).",
+      "en": "The guide has many violations whose answer is \"a fine\". They include driving against the traffic, not obeying traffic lights or a traffic officer's signal, driving at night without front and rear lights, and not using the seat belt in a car fitted with belts.They include driving without plates, or with an unclear or damaged plate, and not renewing the registration or the technical inspection every year. They include overtaking on the right or overtaking wrongly, turning where it is forbidden, and not stopping when coming out of a side street onto a main street. They include not giving priority to pedestrians who have entered the crossing, parking where it is forbidden, driving carelessly or recklessly, and breaking the safe-driving rules. They include throwing anything out of the window, tinted glass and view-blocking curtains, and stickers, writing and drawings on the front and rear glass. They include an uncovered load, lorries parked overnight in alleys, and leaving car-repair debris on the road. Do not write anything on the vehicle except what the instructions require, and in the places set for it. In Traffic Law No. 8 of 2019, which this game follows, the car is also impounded for two of these: driving without plates, until the plates are fitted, and tinted glass or curtains, until they are removed (article 25). For the most serious ones, such as driving against the traffic, ignoring a signal and reckless driving, the fine is 200,000 dinars and the vehicle may be impounded for up to 5 days (article 28)."
      }
     },
     {
@@ -765,8 +765,8 @@
       "en": "Amounts and heavier penalties"
      },
      "text": {
-      "ar": "حسب دليل مديرية مرور أربيل، فتح باب السيارة الأيسر قبل التأكد من خلو جهة المرور غرامته 15,000 دينار. ووضع الطفل في حضن السائق غرامته 40,000 دينار حسب الدليل. ومن تسقط من شاحنته مواد، كالأتربة والحصى ومواد البناء، يتحمّل رفعها وتنظيف الشارع وتعويض الأضرار. ومن هدّد رجل المرور أو اعتدى عليه أثناء واجبه يُعاقب مدة لا تزيد على ثلاث سنوات حسب الدليل. وإذا نتج عن الاعتداء جرح أو أذى فالحبس مدة لا تزيد على خمس سنوات. ومن يقود وهو لا يملك رخصة قيادة فعقوبته في الدليل: الحبس.",
-      "en": "According to the Erbil Traffic Directorate guide, opening the car's left door before making sure the traffic side is clear carries a fine of 15,000 dinars. Putting a child on the driver's lap carries a fine of 40,000 dinars according to the guide. Whoever has materials fall from his lorry, such as soil, gravel and building materials, must remove them, clean the street and pay for the damage. Whoever threatens or attacks a traffic officer on duty is punished for no more than three years according to the guide. If the attack causes a wound or injury, the prison term is no more than five years. Someone who drives without a driving licence is punished, in the guide, with prison."
+      "ar": "حسب دليل مديرية المرور العامة، فتح باب السيارة الأيسر قبل التأكد من خلو جهة المرور غرامته 15,000 دينار. ووضع الطفل في حضن السائق غرامته 40,000 دينار حسب الدليل. ومن تسقط من شاحنته مواد، كالأتربة والحصى ومواد البناء، يتحمّل رفعها وتنظيف الشارع وتعويض الأضرار. ومن هدّد رجل المرور أو اعتدى عليه أثناء واجبه يُعاقب مدة لا تزيد على ثلاث سنوات حسب الدليل. وإذا نتج عن الاعتداء جرح أو أذى فالحبس مدة لا تزيد على خمس سنوات. ومن يقود وهو لا يملك رخصة قيادة فعقوبته في الدليل: الحبس. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة أرقام تختلف عن أرقام الدليل: لا يوجد بند لفتح الباب ولا مبلغ 15,000، وأقل غرامة على السائق 50,000 دينار (المادة 25). وجلوس الطفل حتى سن 8 سنوات في المقعد الأمامي غرامته 50,000 دينار لا 40,000 (المادة 25). وإهانة رجل المرور أو تهديده حبس لا يزيد على 3 أشهر، والاعتداء عليه حبس لا يزيد على سنة، والحبس الشديد إن نتج جرح أو أذى (المادة 38). ومن يقود بلا إجازة يُحبس من شهر إلى 3 أشهر أو يُغرَّم 200,000 دينار، وتُحجز المركبة حتى 10 أيام (المادة 32). احفظ جواب الدليل للاختبار، واعرف أن هذا هو القانون.",
+      "en": "According to the General Traffic Directorate guide, opening the car's left door before making sure the traffic side is clear carries a fine of 15,000 dinars. Putting a child on the driver's lap carries a fine of 40,000 dinars according to the guide. Whoever has materials fall from his lorry, such as soil, gravel and building materials, must remove them, clean the street and pay for the damage. Whoever threatens or attacks a traffic officer on duty is punished for no more than three years according to the guide. If the attack causes a wound or injury, the prison term is no more than five years. Someone who drives without a driving licence is punished, in the guide, with prison. Traffic Law No. 8 of 2019, which this game follows, has figures that differ from the guide: there is no item for opening the door and no 15,000 amount, and the lowest fine on a driver is 50,000 dinars (article 25). A child up to 8 in the front seat is fined 50,000 dinars, not 40,000 (article 25). Insulting or threatening a traffic officer is prison up to 3 months, assaulting him prison up to one year, and severe imprisonment if a wound or injury results (article 38). Driving without a licence is prison from one to 3 months or a fine of 200,000 dinars, with the vehicle impounded for up to 10 days (article 32). Learn the guide's answer for the exam, and know that this is the law."
      }
     }
    ]
@@ -848,8 +848,8 @@
       "en": "Loads, the boot and towing"
      },
      "text": {
-      "ar": "حسب دليل مديرية مرور أربيل، بروز الحمولة من جانبي السيارة حدّه الأقصى 15 سم. وبروزها من مقدّمة السيارة ومؤخّرتها حدّه الأقصى 50 سم، مع وضع علم أحمر اللون. وصندوق السيارة، حسب الدليل، مكان لعدّة الصيانة والطوارئ والإسعافات الضرورية فقط. والسيارة المتعطّلة تُقطر أو تُنقل بمركبات متخصّصة لنقل المركبات (مركبات الإنقاذ). وإذا كانت تُقطر بمركبة مخصّصة للسحب، فيجوز أن تتحرك بلا سائق، لجميع أنواع المركبات.",
-      "en": "According to the Erbil Traffic Directorate guide, a load sticking out from the sides of the car may be at most 15 cm. Sticking out from the front and rear of the car, the maximum is 50 cm, with a red flag attached. The car's boot, according to the guide, is a place only for maintenance tools, emergency equipment and essential first aid. A broken-down car is towed or carried by specialised vehicle-transport vehicles (recovery vehicles). If it is towed by a vehicle made for towing, it may move without a driver, for all kinds of vehicles."
+      "ar": "حسب دليل مديرية المرور العامة، بروز الحمولة من جانبي السيارة حدّه الأقصى 15 سم. وبروزها من مقدّمة السيارة ومؤخّرتها حدّه الأقصى 50 سم، مع وضع علم أحمر اللون. وصندوق السيارة، حسب الدليل، مكان لعدّة الصيانة والطوارئ والإسعافات الضرورية فقط. والسيارة المتعطّلة تُقطر أو تُنقل بمركبات متخصّصة لنقل المركبات (مركبات الإنقاذ). وإذا كانت تُقطر بمركبة مخصّصة للسحب، فيجوز أن تتحرك بلا سائق، لجميع أنواع المركبات.",
+      "en": "According to the General Traffic Directorate guide, a load sticking out from the sides of the car may be at most 15 cm. Sticking out from the front and rear of the car, the maximum is 50 cm, with a red flag attached. The car's boot, according to the guide, is a place only for maintenance tools, emergency equipment and essential first aid. A broken-down car is towed or carried by specialised vehicle-transport vehicles (recovery vehicles). If it is towed by a vehicle made for towing, it may move without a driver, for all kinds of vehicles."
      }
     }
    ]
@@ -901,8 +901,8 @@
       "en": "Emergency numbers in the guide"
      },
      "text": {
-      "ar": "حسب دليل مديرية مرور أربيل، رقم هاتف الدفاع المدني (الطوارئ) هو 115. ورقم هاتف الطوارئ لشرطة المرور هو 188، حسب الدليل نفسه. هذان رقمان من دليل إقليم كوردستان، فاحفظهما للاختبار كما جاءا فيه. في الحادث اتصل بهدوء، وقل أين أنت وماذا حدث.",
-      "en": "According to the Erbil Traffic Directorate guide, the civil defence (emergency) phone number is 115. The emergency number for the traffic police is 188, according to the same guide. These two numbers come from the Kurdistan Region guide, so learn them for the exam as given there. In an accident, call calmly and say where you are and what happened."
+      "ar": "حسب دليل مديرية المرور العامة، رقم هاتف الدفاع المدني (الطوارئ) هو 115. ورقم هاتف الطوارئ لشرطة المرور هو 188، حسب الدليل نفسه. هذان رقمان من الدليل، فاحفظهما للاختبار كما جاءا فيه. في الحادث اتصل بهدوء، وقل أين أنت وماذا حدث.",
+      "en": "According to the General Traffic Directorate guide, the civil defence (emergency) phone number is 115. The emergency number for the traffic police is 188, according to the same guide. These two numbers come from the guide, so learn them for the exam as given there. In an accident, call calmly and say where you are and what happened."
      }
     },
     {
@@ -921,8 +921,8 @@
       "en": "Be a friend of the environment"
      },
      "text": {
-      "ar": "حسب دليل مديرية مرور أربيل، السرعة الاقتصادية تتراوح بين 60 و 70 كم/ساعة، وهي توفّر الوقود وتحمي البيئة. ولا تترك المحرك يشتغل للتسخين أكثر من دقيقة واحدة، في الشتاء أو الصيف. وإذا توقّفت الحركة في الشوارع المزدحمة مدة تزيد عن ثلاث دقائق، فأطفئ محرك سيارتك. ولا تضف للسيارة أجنحة أو أي شيء يزيد مقاومة الهواء، لأن ذلك يستهلك وقوداً إضافياً. وعند تبديل زيت المحرك اسكب الزيت القديم في الأماكن المخصّصة له.",
-      "en": "According to the Erbil Traffic Directorate guide, the economical speed is between 60 and 70 km/h; it saves fuel and protects the environment. Do not let the engine run to warm up for more than one minute, in winter or summer. If traffic stops in crowded streets for more than three minutes, switch off your engine. Do not add wings or anything that increases air resistance to the car, because that uses extra fuel. When changing the engine oil, pour the old oil in the places set for it."
+      "ar": "حسب دليل مديرية المرور العامة، السرعة الاقتصادية تتراوح بين 60 و 70 كم/ساعة، وهي توفّر الوقود وتحمي البيئة. ولا تترك المحرك يشتغل للتسخين أكثر من دقيقة واحدة، في الشتاء أو الصيف. وإذا توقّفت الحركة في الشوارع المزدحمة مدة تزيد عن ثلاث دقائق، فأطفئ محرك سيارتك. ولا تضف للسيارة أجنحة أو أي شيء يزيد مقاومة الهواء، لأن ذلك يستهلك وقوداً إضافياً. وعند تبديل زيت المحرك اسكب الزيت القديم في الأماكن المخصّصة له.",
+      "en": "According to the General Traffic Directorate guide, the economical speed is between 60 and 70 km/h; it saves fuel and protects the environment. Do not let the engine run to warm up for more than one minute, in winter or summer. If traffic stops in crowded streets for more than three minutes, switch off your engine. Do not add wings or anything that increases air resistance to the car, because that uses extra fuel. When changing the engine oil, pour the old oil in the places set for it."
      }
     }
    ]
@@ -1180,7 +1180,7 @@
     "60كم / ساعة"
    ],
    "answer": 0,
-   "explain": "حسب دليل مديرية مرور أربيل: أعلى سرعة قرب المدارس والأسواق المزدحمة 30 كم/ساعة. تخيّل طفلاً يركض خلف كرة من بين سيارتين واقفتين: بهذه السرعة البطيئة تستطيع أن تقف قبل أن تصل إليه. السرعات الأعلى لا تترك لك هذا الوقت.",
+   "explain": "حسب دليل مديرية المرور العامة: أعلى سرعة قرب المدارس والأسواق المزدحمة 30 كم/ساعة. تخيّل طفلاً يركض خلف كرة من بين سيارتين واقفتين: بهذه السرعة البطيئة تستطيع أن تقف قبل أن تصل إليه. السرعات الأعلى لا تترك لك هذا الوقت.",
    "key": "قرب المدارس والأسواق: 30 كم/ساعة على الأكثر.",
    "art": null
   },
@@ -1333,8 +1333,8 @@
     "90%"
    ],
    "answer": 1,
-   "explain": "حسب دليل مديرية مرور أربيل: درجة النجاح في الاختبار النظري لمنح إجازة السوق 80%. يعني أن عليك أن تجيب صحيحاً عن أغلب الأسئلة، فلا تكتفِ بالحفظ السريع: افهم سبب كل جواب، وهذا ما نفعله هنا معاً.",
-   "key": "النجاح في الاختبار النظري: 80% حسب دليل أربيل.",
+   "explain": "حسب دليل مديرية المرور العامة: درجة النجاح في الاختبار النظري لمنح إجازة السوق 80%. يعني أن عليك أن تجيب صحيحاً عن أغلب الأسئلة، فلا تكتفِ بالحفظ السريع: افهم سبب كل جواب، وهذا ما نفعله هنا معاً.",
+   "key": "النجاح في الاختبار النظري: 80% حسب دليل مديرية المرور العامة.",
    "art": null
   },
   {
@@ -1435,7 +1435,7 @@
     "سحب الإجازة مدى الحياة"
    ],
    "answer": 0,
-   "explain": "حسب دليل مديرية مرور أربيل: عقوبة قيادة المركبة عكس اتجاه السير هي الغرامة. لكن لا تنظر إلى الغرامة وحدها: من يسير عكس السير يواجه السيارات وجهاً لوجه، وهذا خطر أكبر من أي عقوبة.",
+   "explain": "حسب دليل مديرية المرور العامة: عقوبة قيادة المركبة عكس اتجاه السير هي الغرامة. لكن لا تنظر إلى الغرامة وحدها: من يسير عكس السير يواجه السيارات وجهاً لوجه، وهذا خطر أكبر من أي عقوبة. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: الغرامة 200,000 دينار (المادة 25)، وقد تُحجز المركبة مدة لا تزيد على 5 أيام (المادة 28).",
    "key": "عكس السير: عقوبته الغرامة، وخطره أكبر منها.",
    "art": null
   },
@@ -1554,7 +1554,7 @@
     "20متر"
    ],
    "answer": 0,
-   "explain": "حسب دليل مديرية مرور أربيل: إذا كانت سرعتك 30 كم/ساعة فاترك بينك وبين السيارة التي أمامك نحو 10 أمتار. هذه المسافة تعطيك وقتاً لتضغط الفرامل إن وقفت هي فجأة. وكلما زادت سرعتك احتجت مسافة أطول.",
+   "explain": "حسب دليل مديرية المرور العامة: إذا كانت سرعتك 30 كم/ساعة فاترك بينك وبين السيارة التي أمامك نحو 10 أمتار. هذه المسافة تعطيك وقتاً لتضغط الفرامل إن وقفت هي فجأة. وكلما زادت سرعتك احتجت مسافة أطول.",
    "key": "بسرعة 30 كم/ساعة: نحو 10 أمتار أمامك.",
    "art": null
   },
@@ -1588,7 +1588,7 @@
     "حجز المركبة"
    ],
    "answer": 0,
-   "explain": "حسب دليل مديرية مرور أربيل: عقوبة عدم تجديد الفحص الفني سنوياً هي الغرامة. والفحص الفني ليس ورقة فقط: هو التأكد كل سنة أن فرامل سيارتك وأضواءها وإطاراتها سليمة.",
+   "explain": "حسب دليل مديرية المرور العامة: عقوبة عدم تجديد الفحص الفني سنوياً هي الغرامة. والفحص الفني ليس ورقة فقط: هو التأكد كل سنة أن فرامل سيارتك وأضواءها وإطاراتها سليمة.",
    "key": "جدّد الفحص الفني كل سنة، وإلا فالغرامة.",
    "art": null
   },
@@ -1622,7 +1622,7 @@
     "الغرامة"
    ],
    "answer": 2,
-   "explain": "حسب دليل مديرية مرور أربيل: عقوبة عدم تجديد وثيقة المركبة السنوية (السنوية) هي الغرامة. فاجعل لنفسك تذكيراً بموعد التجديد كل سنة، ولا تنتظر حتى يوقفك رجل المرور.",
+   "explain": "حسب دليل مديرية المرور العامة: عقوبة عدم تجديد وثيقة المركبة السنوية (السنوية) هي الغرامة. فاجعل لنفسك تذكيراً بموعد التجديد كل سنة، ولا تنتظر حتى يوقفك رجل المرور. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: من لا يجدد إجازة السوق أو التسجيل بعد مهلة الشهر غرامته 50,000 دينار (المادة 25).",
    "key": "جدّد سنوية المركبة، وإلا فالغرامة.",
    "art": null
   },
@@ -1707,7 +1707,7 @@
     "80كم / ساعة"
    ],
    "answer": 0,
-   "explain": "حسب دليل مديرية مرور أربيل: أعلى سرعة ليلاً في الطرق المزدوجة هي نصف السرعة المحددة قانوناً لذلك الطريق. الفكرة أنك ليلاً ترى مسافة أقصر، فتحتاج سرعة أقل حتى تستطيع أن تقف في الوقت المناسب.",
+   "explain": "حسب دليل مديرية المرور العامة: أعلى سرعة ليلاً في الطرق المزدوجة هي نصف السرعة المحددة قانوناً لذلك الطريق. الفكرة أنك ليلاً ترى مسافة أقصر، فتحتاج سرعة أقل حتى تستطيع أن تقف في الوقت المناسب.",
    "key": "ليلاً في الطرق المزدوجة: نصف السرعة المحددة، حسب الدليل.",
    "art": null
   },
@@ -1741,7 +1741,7 @@
     "120كم / ساعة"
    ],
    "answer": 1,
-   "explain": "حسب دليل مديرية مرور أربيل: أقصى سرعة لقيادة المركبات الصغيرة 100 كم/ساعة. تذكّر أن هذا أقصى حد، وأن علامة الطريق قد تحدد سرعة أقل منه فتلتزم بها.",
+   "explain": "حسب دليل مديرية المرور العامة: أقصى سرعة لقيادة المركبات الصغيرة 100 كم/ساعة. تذكّر أن هذا أقصى حد، وأن علامة الطريق قد تحدد سرعة أقل منه فتلتزم بها.",
    "key": "أقصى سرعة للمركبات الصغيرة: 100 كم/ساعة حسب الدليل.",
    "art": null
   },
@@ -1751,15 +1751,15 @@
    "n": 49,
    "page": 7,
    "chapter": "speed_distance",
-   "q": "ما هي اقصى سرعة مسموح بها للمركبات في الطرق السريعة في إقليم كوردستان؟",
+   "q": "ما هي اقصى سرعة مسموح بها للمركبات في الطرق السريعة؟",
    "options": [
     "لا توجد سرعة محددة ممكن القيادة بأية سرعة",
     "سرعة 110 كم/ساعة للمركبات الصغيرة و 80 كم/ساعة للشاحنات في الطرق السريعة",
     "سرعة 80 كم/ساعة لجميع المركبات"
    ],
    "answer": 1,
-   "explain": "حسب دليل مديرية مرور أربيل: أقصى سرعة في الطرق السريعة في إقليم كوردستان 110 كم/ساعة للمركبات الصغيرة و 80 كم/ساعة للشاحنات. الشاحنة ثقيلة وتحتاج مسافة أطول لتقف، لذلك حدّها أقل. ولا يوجد طريق تقود فيه بأي سرعة تشاء.",
-   "key": "سريع كوردستان: 110 للصغيرة و 80 للشاحنات.",
+   "explain": "حسب دليل مديرية المرور العامة: أقصى سرعة في الطرق السريعة 110 كم/ساعة للمركبات الصغيرة و 80 كم/ساعة للشاحنات. الشاحنة ثقيلة وتحتاج مسافة أطول لتقف، لذلك حدّها أقل. ولا يوجد طريق تقود فيه بأي سرعة تشاء.",
+   "key": "الطريق السريع: 110 للصغيرة و 80 للشاحنات.",
    "art": null
   },
   {
@@ -1853,14 +1853,14 @@
    "n": 55,
    "page": 8,
    "chapter": "driver_law",
-   "q": "المركبات التي تحمل لوحات (فحص كمركي مؤقت) تمنع من السير في إقليم كوردستان / العراق بعد مرور مدة؟",
+   "q": "المركبات التي تحمل لوحات (فحص كمركي مؤقت) تمنع من السير في العراق بعد مرور مدة؟",
    "options": [
     "ستون يوماً من تاريخ توقيع عقد الشراء",
     "ثلاثون يوماً من تاريخ عقد الشراء",
     "تسعون يوماً من تاريخ عقد الشراء"
    ],
    "answer": 0,
-   "explain": "حسب دليل مديرية مرور أربيل: المركبة التي تحمل لوحة «فحص كمركي مؤقت» تُمنع من السير في إقليم كوردستان بعد ستين يوماً من تاريخ توقيع عقد الشراء. إن اشتريت سيارة جديدة فأكمِل تسجيلها قبل انتهاء هذه المدة.",
+   "explain": "حسب دليل مديرية المرور العامة: المركبة التي تحمل لوحة «فحص كمركي مؤقت» تُمنع من السير بعد ستين يوماً من تاريخ توقيع عقد الشراء. إن اشتريت سيارة جديدة فأكمِل تسجيلها قبل انتهاء هذه المدة. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: من لا يراجع دائرة التسجيل لتسجيل المركبة بعد 30 يوماً من كتاب البيع أو التسجيل يُغرَّم 50,000 دينار (المادة 25).",
    "key": "لوحة الفحص الكمركي المؤقت: ستون يوماً من عقد الشراء.",
    "art": null
   },
@@ -1877,7 +1877,7 @@
     "الغرامة وحجز المركبة"
    ],
    "answer": 0,
-   "explain": "حسب دليل مديرية مرور أربيل: من يوقف مركبته في مكان يُمنع فيه الوقوف فيؤدي ذلك إلى حادث، عقوبته الغرامة. وتذكّر أن سيارة واقفة في المكان الخطأ قد تحجب ماشياً أو تُجبر غيرك على الانحراف.",
+   "explain": "حسب دليل مديرية المرور العامة: من يوقف مركبته في مكان يُمنع فيه الوقوف فيؤدي ذلك إلى حادث، عقوبته الغرامة. وتذكّر أن سيارة واقفة في المكان الخطأ قد تحجب ماشياً أو تُجبر غيرك على الانحراف. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: إيقاف المركبة في مكان يُمنع فيه الوقوف غرامته 50,000 دينار (المادة 25).",
    "key": "وقوف ممنوع سبّب حادثاً: عقوبته الغرامة.",
    "art": null
   },
@@ -2098,7 +2098,7 @@
     "الغرامة مع حجز المركبة"
    ],
    "answer": 1,
-   "explain": "حسب دليل مديرية مرور أربيل: عقوبة رمي المواد، أياً كان نوعها، من نوافذ المركبات هي الغرامة. ما ترميه قد يصيب زجاج سيارة خلفك أو راكب دراجة، ويوسّخ الطريق. احتفظ بكيس للنفايات في سيارتك.",
+   "explain": "حسب دليل مديرية المرور العامة: عقوبة رمي المواد، أياً كان نوعها، من نوافذ المركبات هي الغرامة. ما ترميه قد يصيب زجاج سيارة خلفك أو راكب دراجة، ويوسّخ الطريق. احتفظ بكيس للنفايات في سيارتك. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: رمي النفايات والأوراق والسكائر في الشارع غرامته 50,000 دينار (المادة 25).",
    "key": "لا ترمِ شيئاً من النافذة: عقوبته الغرامة.",
    "art": null
   },
@@ -2557,8 +2557,8 @@
     "115"
    ],
    "answer": 2,
-   "explain": "حسب دليل مديرية مرور أربيل: رقم هاتف الدفاع المدني (الطوارئ) هو 115. احفظه في هاتفك. إن رأيت حريقاً أو حادثاً خطيراً فاتصل وأخبرهم بمكانك بهدوء ووضوح.",
-   "key": "الدفاع المدني: 115، حسب دليل أربيل.",
+   "explain": "حسب دليل مديرية المرور العامة: رقم هاتف الدفاع المدني (الطوارئ) هو 115. احفظه في هاتفك. إن رأيت حريقاً أو حادثاً خطيراً فاتصل وأخبرهم بمكانك بهدوء ووضوح.",
+   "key": "الدفاع المدني: 115، حسب دليل مديرية المرور العامة.",
    "art": null
   },
   {
@@ -2591,7 +2591,7 @@
     "السجن و الغرامة"
    ],
    "answer": 0,
-   "explain": "حسب دليل مديرية مرور أربيل: عقوبة عدم امتثال السائق لإشارات المرور الضوئية أو لإشارة رجل المرور هي الغرامة. وتذكّر لماذا وُضعت الإشارة: من يقطع الأحمر يدخل على سيارات ومشاة لهم حق المرور.",
+   "explain": "حسب دليل مديرية المرور العامة: عقوبة عدم امتثال السائق لإشارات المرور الضوئية أو لإشارة رجل المرور هي الغرامة. وتذكّر لماذا وُضعت الإشارة: من يقطع الأحمر يدخل على سيارات ومشاة لهم حق المرور. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: الغرامة 200,000 دينار (المادة 25)، وقد تُحجز المركبة مدة لا تزيد على 5 أيام (المادة 28).",
    "key": "تجاهل الإشارة أو رجل المرور: عقوبته الغرامة.",
    "art": null
   },
@@ -2608,7 +2608,7 @@
     "غرامة وحجز المركبة"
    ],
    "answer": 0,
-   "explain": "تخيّل أنك دخلت شارعاً والسيارات كلها قادمة في وجهك: هذا هو السير عكس الاتجاه، وهو خطر كبير عليك وعلى غيرك. حسب دليل مديرية مرور أربيل عقوبته في الامتحان هي «الغرامة»، فلا تختر حجز المركبة ولا الاثنين معاً. وتذكّر: الأهم ألا تفعلها أصلاً.",
+   "explain": "تخيّل أنك دخلت شارعاً والسيارات كلها قادمة في وجهك: هذا هو السير عكس الاتجاه، وهو خطر كبير عليك وعلى غيرك. حسب دليل مديرية المرور العامة عقوبته في الامتحان هي «الغرامة»، فهذا جواب الاختبار. وتذكّر: الأهم ألا تفعلها أصلاً. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: الغرامة 200,000 دينار (المادة 25)، وقد تُحجز المركبة مدة لا تزيد على 5 أيام (المادة 28).",
    "key": "السير عكس الاتجاه: عقوبته الغرامة.",
    "art": null
   },
@@ -2642,7 +2642,7 @@
     "الغرامة"
    ],
    "answer": 2,
-   "explain": "في الليل، السيارة بلا أضوية أمامية وخلفية لا تُرى، ولا يرى سائقها الطريق أمامه. حسب دليل مديرية مرور أربيل عقوبة القيادة ليلاً بلا أضوية هي «الغرامة»، لا الحبس ولا الحبس مع الغرامة. انتبه: افحص أضويتك قبل كل خروج ليلي.",
+   "explain": "في الليل، السيارة بلا أضوية أمامية وخلفية لا تُرى، ولا يرى سائقها الطريق أمامه. حسب دليل مديرية المرور العامة عقوبة القيادة ليلاً بلا أضوية هي «الغرامة»، لا الحبس ولا الحبس مع الغرامة. انتبه: افحص أضويتك قبل كل خروج ليلي.",
    "key": "القيادة ليلاً بلا أضوية: عقوبتها الغرامة.",
    "art": null
   },
@@ -2676,7 +2676,7 @@
     "الغرامة"
    ],
    "answer": 2,
-   "explain": "لوحة التسجيل هي هوية السيارة، وبدونها لا يُعرف صاحبها إن وقع حادث أو مخالفة. حسب دليل مديرية مرور أربيل عقوبة قيادة مركبة بلا لوحات هي «الغرامة»، لا حجز المركبة ولا الحبس. تذكّر: لا تحرّك السيارة قبل أن تُثبَّت لوحتاها.",
+   "explain": "لوحة التسجيل هي هوية السيارة، وبدونها لا يُعرف صاحبها إن وقع حادث أو مخالفة. حسب دليل مديرية المرور العامة عقوبة قيادة مركبة بلا لوحات هي «الغرامة»، لا الحبس، فاختر الغرامة في الاختبار. تذكّر: لا تحرّك السيارة قبل أن تُثبَّت لوحتاها. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: الغرامة 200,000 دينار، وتُحجز السيارة حتى تُكمَل لوحاتها (المادة 25).",
    "key": "القيادة بلا لوحات تسجيل: عقوبتها الغرامة.",
    "art": null
   },
@@ -2812,7 +2812,7 @@
     "رجوع المركبة غير مشروط بوجود الضياء الابيض الخلفي"
    ],
    "answer": 0,
-   "explain": "الرجوع للخلف أخطر من التقدم، لأنك لا ترى جيداً ما وراءك. لذلك تأكّد أن الطريق خلفك خالٍ والرؤية واضحة، وشغّل أضوية التحذير الرباعية لينتبه الآخرون. وحسب دليل مديرية مرور أربيل يجب ألا يزيد الرجوع عن 10 م، فالرجوع ليس بلا شرط ولا مسافة.",
+   "explain": "الرجوع للخلف أخطر من التقدم، لأنك لا ترى جيداً ما وراءك. لذلك تأكّد أن الطريق خلفك خالٍ والرؤية واضحة، وشغّل أضوية التحذير الرباعية لينتبه الآخرون. وحسب دليل مديرية المرور العامة يجب ألا يزيد الرجوع عن 10 م، فالرجوع ليس بلا شرط ولا مسافة.",
    "key": "الرجوع للخلف: طريق خالٍ، إشارات تحذير، ومسافة قصيرة.",
    "art": null
   },
@@ -2829,7 +2829,7 @@
     "إيقاف المركبة في مناطق عبور المشاة كي يسهل العبور للجهة الاخرى"
    ],
    "answer": 0,
-   "explain": "أوقف سيارتك بجانب الرصيف وبموازاته، قريبة منه حتى لا تأخذ من عرض الشارع. حسب دليل مديرية مرور أربيل لا تزيد المسافة بين السيارة والرصيف عن 30 سم. ولا تقف أبداً في ممر عبور المشاة، فهو طريقهم الآمن.",
+   "explain": "أوقف سيارتك بجانب الرصيف وبموازاته، قريبة منه حتى لا تأخذ من عرض الشارع. حسب دليل مديرية المرور العامة لا تزيد المسافة بين السيارة والرصيف عن 30 سم. ولا تقف أبداً في ممر عبور المشاة، فهو طريقهم الآمن.",
    "key": "قف موازياً للرصيف وقريباً منه.",
    "art": null
   },
@@ -3118,8 +3118,8 @@
     "22الثانية والعشرين من العمر"
    ],
    "answer": 1,
-   "explain": "سائق المركبات العمومية (التكسي والباص) يحمل أرواح ركاب، فيُطلب منه نضج أكبر. حسب دليل مديرية مرور أربيل يجب أن يكون مكملاً العشرين من العمر للحصول على هذه الإجازة. احفظ الرقم كما في الدليل.",
-   "key": "إجازة العمومي: إكمال العشرين، حسب دليل أربيل.",
+   "explain": "سائق المركبات العمومية (التكسي والباص) يحمل أرواح ركاب، فيُطلب منه نضج أكبر. حسب دليل مديرية المرور العامة يجب أن يكون مكملاً العشرين من العمر للحصول على هذه الإجازة. احفظ الرقم كما في الدليل. وحسب مديرية المرور العامة: إجازة المركبات العمومية الكبيرة لمن أكمل 21 سنة، وإجازة الحافلات التي تتسع لـ 9 ركاب فأكثر لمن أكمل 24 سنة.",
+   "key": "إجازة العمومي: إكمال العشرين، حسب دليل مديرية المرور العامة.",
    "art": null
   },
   {
@@ -3152,8 +3152,8 @@
     "22سنة من العمر"
    ],
    "answer": 0,
-   "explain": "المركبات الإنشائية (مثل الشفلات والرافعات) كبيرة وثقيلة وتحتاج سائقاً ناضجاً. حسب دليل مديرية مرور أربيل يجب أن يكون مكملاً 20 سنة من العمر للحصول على إجازتها. احفظ الرقم كما في الدليل.",
-   "key": "إجازة الإنشائية: إكمال 20 سنة، حسب دليل أربيل.",
+   "explain": "المركبات الإنشائية (مثل الشفلات والرافعات) كبيرة وثقيلة وتحتاج سائقاً ناضجاً. حسب دليل مديرية المرور العامة يجب أن يكون مكملاً 20 سنة من العمر للحصول على إجازتها. احفظ الرقم كما في الدليل. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: عمر إجازة المركبات الإنشائية 20 سنة أيضاً (المادة 21).",
+   "key": "إجازة الإنشائية: إكمال 20 سنة، حسب دليل مديرية المرور العامة.",
    "art": null
   },
   {
@@ -3169,7 +3169,7 @@
     "نفس مسافة الثلاث ثوان التي تتركها نهاراً"
    ],
    "answer": 0,
-   "explain": "قاعدة الثواني الثلاث: حين تمرّ السيارة التي أمامك بعمود مثلاً، عُدّ الثواني حتى تصل أنت إليه. حسب دليل مديرية مرور أربيل في الليل اجعلها أربع ثوانٍ تقريباً، لأن الخطأ في تقدير المسافات ليلاً سهل. الاقتراب أكثر لتراقبها خطأ يقلّل وقتك للتوقف.",
+   "explain": "قاعدة الثواني الثلاث: حين تمرّ السيارة التي أمامك بعمود مثلاً، عُدّ الثواني حتى تصل أنت إليه. حسب دليل مديرية المرور العامة في الليل اجعلها أربع ثوانٍ تقريباً، لأن الخطأ في تقدير المسافات ليلاً سهل. الاقتراب أكثر لتراقبها خطأ يقلّل وقتك للتوقف.",
    "key": "ليلاً في صف سيارات: نحو أربع ثوانٍ مسافة.",
    "art": null
   },
@@ -3186,8 +3186,8 @@
     "22سنة من العمر"
    ],
    "answer": 0,
-   "explain": "إجازة السيارة الخصوصية (سيارتك الشخصية) هي أول إجازة يأخذها أكثر الناس. حسب دليل مديرية مرور أربيل يجب أن يكون طالبها مكملاً 18 سنة من العمر. احفظ الرقم كما في الدليل.",
-   "key": "إجازة الخصوصي: إكمال 18 سنة، حسب دليل أربيل.",
+   "explain": "إجازة السيارة الخصوصية (سيارتك الشخصية) هي أول إجازة يأخذها أكثر الناس. حسب دليل مديرية المرور العامة يجب أن يكون طالبها مكملاً 18 سنة من العمر. احفظ الرقم كما في الدليل. وهذا ما تقوله مديرية المرور العامة أيضاً، وهو في قانون المرور رقم 8 لسنة 2019 (المادة 21).",
+   "key": "إجازة الخصوصي: إكمال 18 سنة، حسب دليل مديرية المرور العامة.",
    "art": null
   },
   {
@@ -3203,7 +3203,7 @@
     "لايتخذ بحقه اي اجراء"
    ],
    "answer": 1,
-   "explain": "رجل المرور يعمل لسلامتك وسلامة الجميع، وتهديده أو الاعتداء عليه جريمة لا تمرّ بلا عقاب. حسب دليل مديرية مرور أربيل العقوبة مدة لا تزيد على ثلاث سنوات. تذكّر: إن اختلفت معه فتكلم بأدب، ولك أن تعترض بالطرق الرسمية.",
+   "explain": "رجل المرور يعمل لسلامتك وسلامة الجميع، وتهديده أو الاعتداء عليه جريمة لا تمرّ بلا عقاب. حسب دليل مديرية المرور العامة العقوبة مدة لا تزيد على ثلاث سنوات. تذكّر: إن اختلفت معه فتكلم بأدب، ولك أن تعترض بالطرق الرسمية. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: إهانة رجل المرور أو تهديده عقوبتها الحبس مدة لا تزيد على 3 أشهر، والاعتداء عليه الحبس مدة لا تزيد على سنة واحدة (المادة 38).",
    "key": "الاعتداء على رجل المرور: حتى ثلاث سنوات، حسب الدليل.",
    "art": null
   },
@@ -3237,7 +3237,7 @@
     "الحبس مدة لا تزيد على خمسة سنوات"
    ],
    "answer": 2,
-   "explain": "إذا تحوّل الاعتداء على رجل المرور ومقاومته إلى جرح أو أذى، صارت العقوبة أشد. حسب دليل مديرية مرور أربيل الحبس مدة لا تزيد على خمس سنوات. فالأمر ليس غرامة بسيطة.",
+   "explain": "إذا تحوّل الاعتداء على رجل المرور ومقاومته إلى جرح أو أذى، صارت العقوبة أشد. حسب دليل مديرية المرور العامة الحبس مدة لا تزيد على خمس سنوات. فالأمر ليس غرامة بسيطة. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: الاعتداء على رجل المرور عقوبته الحبس مدة لا تزيد على سنة واحدة، ويصير الحبس الشديد إذا نتج عنه جرح أو أذى أو تمزيق الملابس الرسمية (المادة 38)، ولا يذكر القانون مدة خمس سنوات.",
    "key": "إن جُرح رجل المرور: حبس حتى خمس سنوات، حسب الدليل.",
    "art": null
   },
@@ -3305,7 +3305,7 @@
     "بقيادة المركبة بالسرعة الاقتصادية والتي تتراوح بين 60كم و70 كم / ساعة"
    ],
    "answer": 2,
-   "explain": "كلما زادت سرعتك كثيراً زاد استهلاك الوقود والدخان الملوّث. حسب دليل مديرية مرور أربيل السرعة الاقتصادية الصديقة للبيئة بين 60 و70 كم/ساعة. ولا يعني هذا أن تخالف حد السرعة في الشارع: التزم دائماً بالحد المكتوب.",
+   "explain": "كلما زادت سرعتك كثيراً زاد استهلاك الوقود والدخان الملوّث. حسب دليل مديرية المرور العامة السرعة الاقتصادية الصديقة للبيئة بين 60 و70 كم/ساعة. ولا يعني هذا أن تخالف حد السرعة في الشارع: التزم دائماً بالحد المكتوب.",
    "key": "السرعة الاقتصادية توفر الوقود وتحمي البيئة.",
    "art": null
   },
@@ -3322,7 +3322,7 @@
     "ترك محرك المركبة يشتغل للتسخين لاكثر من خمسة دقائق في الشتاء"
    ],
    "answer": 1,
-   "explain": "ترك المحرك يدور طويلاً والسيارة واقفة يحرق وقوداً ويُخرج دخاناً بلا فائدة. حسب دليل مديرية مرور أربيل يكفي تسخين المحرك دقيقة واحدة، في الشتاء أو الصيف، ثم سر بهدوء حتى يسخن أثناء السير.",
+   "explain": "ترك المحرك يدور طويلاً والسيارة واقفة يحرق وقوداً ويُخرج دخاناً بلا فائدة. حسب دليل مديرية المرور العامة يكفي تسخين المحرك دقيقة واحدة، في الشتاء أو الصيف، ثم سر بهدوء حتى يسخن أثناء السير.",
    "key": "سخّن المحرك دقيقة واحدة فقط.",
    "art": null
   },
@@ -3390,8 +3390,8 @@
     "سبعة دقائق"
    ],
    "answer": 1,
-   "explain": "في الزحام الطويل، محرك يدور والسيارة واقفة يحرق وقوداً ويلوّث الهواء. حسب دليل مديرية مرور أربيل أطفئ المحرك إذا زادت مدة التوقف عن ثلاث دقائق. وانتبه: أعد تشغيله قبل أن يتحرك الصف.",
-   "key": "زحام متوقف طويلاً: أطفئ المحرك، حسب دليل أربيل.",
+   "explain": "في الزحام الطويل، محرك يدور والسيارة واقفة يحرق وقوداً ويلوّث الهواء. حسب دليل مديرية المرور العامة أطفئ المحرك إذا زادت مدة التوقف عن ثلاث دقائق. وانتبه: أعد تشغيله قبل أن يتحرك الصف.",
+   "key": "زحام متوقف طويلاً: أطفئ المحرك، حسب دليل مديرية المرور العامة.",
    "art": null
   },
   {
@@ -3492,8 +3492,8 @@
     "18الثامنة عشر من العمر"
    ],
    "answer": 1,
-   "explain": "الدراجة النارية لها إجازة خاصة بها. حسب دليل مديرية مرور أربيل تُمنح إجازة قيادة الدراجة النارية لمن أكمل السادسة عشرة من العمر. احفظ الرقم كما في الدليل، ولا تخلطه بعمر إجازة السيارة.",
-   "key": "إجازة الدراجة النارية: إكمال 16 سنة، حسب دليل أربيل.",
+   "explain": "الدراجة النارية لها إجازة خاصة بها. حسب دليل مديرية المرور العامة تُمنح إجازة قيادة الدراجة النارية لمن أكمل السادسة عشرة من العمر. احفظ الرقم كما في الدليل، ولا تخلطه بعمر إجازة السيارة. وحسب مديرية المرور العامة: 16 سنة للدراجات النارية الصغيرة والمتوسطة، و 20 سنة للدراجات النارية الكبيرة بعد حمل إجازة الصغيرة أو المتوسطة سنتين.",
+   "key": "إجازة الدراجة النارية: إكمال 16 سنة، حسب دليل مديرية المرور العامة.",
    "art": null
   },
   {
@@ -3679,7 +3679,7 @@
     "4,0متر"
    ],
    "answer": 0,
-   "explain": "كتف الطريق هو الشريط الذي على جانبي الطريق، مبلّطاً أو ترابياً، تلجأ إليه عند العطل أو الطوارئ. حسب دليل مديرية مرور أربيل لا يتجاوز عرضه 2,5 متر. احفظ الرقم كما في الدليل.",
+   "explain": "كتف الطريق هو الشريط الذي على جانبي الطريق، مبلّطاً أو ترابياً، تلجأ إليه عند العطل أو الطوارئ. حسب دليل مديرية المرور العامة لا يتجاوز عرضه 2,5 متر. احفظ الرقم كما في الدليل.",
    "key": "كتف الطريق: جانب الطريق للطوارئ، عرضه حتى 2,5 م حسب الدليل.",
    "art": null
   },
@@ -3747,7 +3747,7 @@
     "الحبس او الغرامة او بكلتا العقوبتين"
    ],
    "answer": 2,
-   "explain": "القيادة تحت تأثير الكحول أو المخدر جريمة خطيرة تقتل الأبرياء. عقوبتها حسب الدليل «الحبس أو الغرامة أو بكلتا العقوبتين»، أي أنها أكبر من ورقة محاسبة أو حجز المركبة. تذكّر: من شرب لا يقود.",
+   "explain": "القيادة تحت تأثير الكحول أو المخدر جريمة خطيرة تقتل الأبرياء. عقوبتها حسب الدليل «الحبس أو الغرامة أو بكلتا العقوبتين»، أي أنها أكبر من ورقة محاسبة أو حجز المركبة. تذكّر: من شرب لا يقود. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: الحبس من 3 أشهر إلى سنة أو غرامة من 200,000 إلى 500,000 دينار أو كلتاهما (المادة 34).",
    "key": "القيادة بالكحول أو المخدر: حبس أو غرامة أو كلاهما.",
    "art": null
   },
@@ -3917,7 +3917,7 @@
     "دقيقة واحدة في الشتاء"
    ],
    "answer": 2,
-   "explain": "لا تنطلق بسرعة والمحرك بارد تماماً، ولكن لا تتركه يدور واقفاً طويلاً أيضاً، فهذا يهدر الوقود ويلوّث. حسب دليل مديرية مرور أربيل لا تتجاوز مدة التسخين دقيقة واحدة في الشتاء. بعدها سر بهدوء.",
+   "explain": "لا تنطلق بسرعة والمحرك بارد تماماً، ولكن لا تتركه يدور واقفاً طويلاً أيضاً، فهذا يهدر الوقود ويلوّث. حسب دليل مديرية المرور العامة لا تتجاوز مدة التسخين دقيقة واحدة في الشتاء. بعدها سر بهدوء.",
    "key": "التسخين لا يتجاوز دقيقة واحدة.",
    "art": null
   },
@@ -4036,7 +4036,7 @@
     "الحد الاقصى 80 سم"
    ],
    "answer": 0,
-   "explain": "الحمولة التي تبرز من جانبي السيارة قد تضرب سيارة أو ماشياً يمر بجانبك. حسب دليل مديرية مرور أربيل الحد الأقصى لبروزها من الجانبين 15 سم. احفظ الرقم كما في الدليل.",
+   "explain": "الحمولة التي تبرز من جانبي السيارة قد تضرب سيارة أو ماشياً يمر بجانبك. حسب دليل مديرية المرور العامة الحد الأقصى لبروزها من الجانبين 15 سم. احفظ الرقم كما في الدليل.",
    "key": "بروز الحمولة من الجانبين: حد أقصى 15 سم، حسب الدليل.",
    "art": null
   },
@@ -4121,7 +4121,7 @@
     "الحد الاقصى 1.5 متر مع وضع علم احمر اللون"
    ],
    "answer": 0,
-   "explain": "الحمولة البارزة من أمام السيارة أو خلفها قد لا يراها من خلفك فيصطدم بها. حسب دليل مديرية مرور أربيل الحد الأقصى لبروزها 50 سم مع وضع علم أحمر اللون عليها ليراه الآخرون. احفظ الرقم كما في الدليل.",
+   "explain": "الحمولة البارزة من أمام السيارة أو خلفها قد لا يراها من خلفك فيصطدم بها. حسب دليل مديرية المرور العامة الحد الأقصى لبروزها 50 سم مع وضع علم أحمر اللون عليها ليراه الآخرون. احفظ الرقم كما في الدليل.",
    "key": "بروز الحمولة أماماً وخلفاً: 50 سم مع علم أحمر، حسب الدليل.",
    "art": null
   },
@@ -4393,7 +4393,7 @@
     "مركبات الحمل والاجرة"
    ],
    "answer": 1,
-   "explain": "تذكّر: كل إجازة تسمح بنوع المركبة المكتوب فيها. حسب دليل مديرية مرور أربيل، حامل إجازة المركبات الإنشائية يقود المركبات الإنشائية فقط، أي آليات العمل مثل الشفل والحفّارة. لا تسمح له بقيادة الزراعية ولا مركبات الحمل والأجرة.",
+   "explain": "تذكّر: كل إجازة تسمح بنوع المركبة المكتوب فيها. حسب دليل مديرية المرور العامة، حامل إجازة المركبات الإنشائية يقود المركبات الإنشائية فقط، أي آليات العمل مثل الشفل والحفّارة. لا تسمح له بقيادة الزراعية ولا مركبات الحمل والأجرة.",
    "key": "إجازة الإنشائية للمركبات الإنشائية فقط.",
    "art": null
   },
@@ -4597,7 +4597,7 @@
     "حجز المركبة"
    ],
    "answer": 1,
-   "explain": "تذكّر: قيادة السيارة بإهمال أو تهوّر (رعونة) ممنوعة. حسب دليل مديرية مرور أربيل، العقوبة المقررة لها في هذا السؤال هي الغرامة، لا الحبس ولا حجز المركبة. والأهم من الغرامة: التهوّر يقتل، فقُد بهدوء وانتباه.",
+   "explain": "تذكّر: قيادة السيارة بإهمال أو تهوّر (رعونة) ممنوعة. حسب دليل مديرية المرور العامة، العقوبة المقررة لها في هذا السؤال هي الغرامة، لا الحبس. والأهم من الغرامة: التهوّر يقتل، فقُد بهدوء وانتباه. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: الغرامة 200,000 دينار (المادة 25)، وقد تُحجز المركبة مدة لا تزيد على 5 أيام (المادة 28).",
    "key": "القيادة بإهمال أو تهوّر: عقوبتها الغرامة.",
    "art": null
   },
@@ -4614,7 +4614,7 @@
     "الغرامة"
    ],
    "answer": 2,
-   "explain": "انتبه: حمولة الشاحنة إذا لم تُغطَّ جيداً تتطاير على السيارات خلفها وقد تكسر زجاجاً أو تسبب حادثاً. حسب دليل مديرية مرور أربيل، العقوبة هي الغرامة، لا حجز الحمولة ولا حجز المركبة.",
+   "explain": "انتبه: حمولة الشاحنة إذا لم تُغطَّ جيداً تتطاير على السيارات خلفها وقد تكسر زجاجاً أو تسبب حادثاً. حسب دليل مديرية المرور العامة، جواب الاختبار هو الغرامة. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: الغرامة 200,000 دينار (المادة 25)، وقد تُحجز المركبة مدة لا تزيد على 5 أيام (المادة 28).",
    "key": "حمولة غير مغطاة: عقوبتها الغرامة.",
    "art": null
   },
@@ -4631,7 +4631,7 @@
     "صدور حكم قضائي بسجن السائق"
    ],
    "answer": 0,
-   "explain": "تذكّر: القيادة تحتاج جسماً وبصراً سليمين. حسب دليل مديرية مرور أربيل، تُلغى إجازة السوق إذا فقد السائق لياقته الصحية بقرار من اللجنة الطبية. أما القيادة عكس السير فمخالفة لها عقوبتها، وليست هي جواب السؤال.",
+   "explain": "تذكّر: القيادة تحتاج جسماً وبصراً سليمين. حسب دليل مديرية المرور العامة، تُلغى إجازة السوق إذا فقد السائق لياقته الصحية بقرار من اللجنة الطبية. أما القيادة عكس السير فمخالفة لها عقوبتها، وليست هي جواب السؤال.",
    "key": "الإجازة تُلغى بفقدان اللياقة الصحية بقرار اللجنة الطبية.",
    "art": null
   },
@@ -4648,7 +4648,7 @@
     "الغرامة"
    ],
    "answer": 2,
-   "explain": "انتبه: الوقوف في مكان يُمنع فيه الوقوف يسدّ الطريق على غيرك. حسب دليل مديرية مرور أربيل، عقوبة هذه المخالفة هي الغرامة، لا حجز المركبة ولا حبس السائق.",
+   "explain": "انتبه: الوقوف في مكان يُمنع فيه الوقوف يسدّ الطريق على غيرك. حسب دليل مديرية المرور العامة، عقوبة هذه المخالفة هي الغرامة، لا حجز المركبة ولا حبس السائق. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: الغرامة 50,000 دينار (المادة 25).",
    "key": "الوقوف في مكان ممنوع: عقوبته الغرامة.",
    "art": null
   },
@@ -4665,7 +4665,7 @@
     "الغرامة"
    ],
    "answer": 2,
-   "explain": "تذكّر: الزجاج المظلّل والستائر تحجب رؤيتك للطريق، خصوصاً في الليل، وتمنع الآخرين من رؤيتك. حسب دليل مديرية مرور أربيل، العقوبة هي الغرامة، لا حجز المركبة ولا الحبس.",
+   "explain": "تذكّر: الزجاج المظلّل والستائر تحجب رؤيتك للطريق، خصوصاً في الليل، وتمنع الآخرين من رؤيتك. حسب دليل مديرية المرور العامة، جواب الاختبار هو الغرامة، لا الحبس. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: الغرامة 200,000 دينار، وتُحجز السيارة حتى يُرفع التظليل والستائر (المادة 25).",
    "key": "الزجاج المظلّل والستائر الحاجبة: عقوبتها الغرامة.",
    "art": null
   },
@@ -4682,7 +4682,7 @@
     "الغرامة"
    ],
    "answer": 2,
-   "explain": "انتبه: الاستدارة في مكان غير مسموح فيه تفاجئ السيارات القادمة وقد تسبب حادثاً. حسب دليل مديرية مرور أربيل، عقوبتها الغرامة، لا حجز المركبة ولا الحبس.",
+   "explain": "انتبه: الاستدارة في مكان غير مسموح فيه تفاجئ السيارات القادمة وقد تسبب حادثاً. حسب دليل مديرية المرور العامة، عقوبتها الغرامة، لا حجز المركبة ولا الحبس. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: الغرامة 100,000 دينار (المادة 25).",
    "key": "الاستدارة في مكان ممنوع: عقوبتها الغرامة.",
    "art": null
   },
@@ -4699,7 +4699,7 @@
     "حجزالمركبة والغرامة"
    ],
    "answer": 1,
-   "explain": "تذكّر: حين تخرج من شارع فرعي إلى شارع رئيسي تقف أولاً وتنظر، لأن الرئيسي سياراته أسرع وأكثر. حسب دليل مديرية مرور أربيل، من لا يقف عقوبته الغرامة وحدها، لا حجز المركبة ولا الاثنان معاً.",
+   "explain": "تذكّر: حين تخرج من شارع فرعي إلى شارع رئيسي تقف أولاً وتنظر، لأن الرئيسي سياراته أسرع وأكثر. حسب دليل مديرية المرور العامة، من لا يقف عقوبته الغرامة وحدها، لا حجز المركبة ولا الاثنان معاً. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: الغرامة 100,000 دينار (المادة 25).",
    "key": "عدم الوقوف عند الخروج إلى شارع رئيسي: الغرامة.",
    "art": null
   },
@@ -4733,7 +4733,7 @@
     "الغرامة"
    ],
    "answer": 2,
-   "explain": "تذكّر: الماشي الذي دخل منطقة العبور له الحق أن يكمل عبوره، وأنت تقف له. حسب دليل مديرية مرور أربيل، عقوبة من لا يعطيه الأسبقية هي الغرامة، لا حجز المركبة ولا سحب الإجازة.",
+   "explain": "تذكّر: الماشي الذي دخل منطقة العبور له الحق أن يكمل عبوره، وأنت تقف له. حسب دليل مديرية المرور العامة، عقوبة من لا يعطيه الأسبقية هي الغرامة، لا حجز المركبة ولا سحب الإجازة. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: الغرامة 50,000 دينار (المادة 25).",
    "key": "عدم إعطاء الأسبقية لماشٍ دخل العبور: الغرامة.",
    "art": null
   },
@@ -4767,7 +4767,7 @@
     "الغرامة"
    ],
    "answer": 2,
-   "explain": "انتبه: الشاحنات الكبيرة إذا باتت في الأزقة والشوارع الداخلية تسدّها وتحجب الرؤية عن الأطفال والمشاة. يُسمح بإيقافها فقط وقت التحميل والتفريغ. حسب دليل مديرية مرور أربيل، عقوبة المخالف هي الغرامة.",
+   "explain": "انتبه: الشاحنات الكبيرة إذا باتت في الأزقة والشوارع الداخلية تسدّها وتحجب الرؤية عن الأطفال والمشاة. يُسمح بإيقافها فقط وقت التحميل والتفريغ. حسب دليل مديرية المرور العامة، عقوبة المخالف هي الغرامة.",
    "key": "مبيت الشاحنات في الأزقة: عقوبته الغرامة.",
    "art": null
   },
@@ -4801,7 +4801,7 @@
     "سحب الاجازة لمدة شهر واحد"
    ],
    "answer": 1,
-   "explain": "انتبه: لوحة التسجيل (اللوحة المرورية) هي هوية سيارتك، ويجب أن تُقرأ بوضوح. حسب دليل مديرية مرور أربيل، قيادة سيارة لوحتها غير واضحة أو تالفة عقوبتها الغرامة، لا الحبس ولا سحب الإجازة.",
+   "explain": "انتبه: لوحة التسجيل (اللوحة المرورية) هي هوية سيارتك، ويجب أن تُقرأ بوضوح. حسب دليل مديرية المرور العامة، قيادة سيارة لوحتها غير واضحة أو تالفة عقوبتها الغرامة، لا الحبس ولا سحب الإجازة. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: الغرامة 100,000 دينار (المادة 25).",
    "key": "لوحة غير واضحة أو تالفة: عقوبتها الغرامة.",
    "art": null
   },
@@ -4835,7 +4835,7 @@
     "حجز المركبة والغرامة"
    ],
    "answer": 0,
-   "explain": "انتبه: الاجتياز يكون من اليسار، لأن السائق الذي أمامك يراك من مرآته في تلك الجهة. الاجتياز من اليمين أو بطريقة خاطئة يفاجئه وقد يصطدم بك. حسب دليل مديرية مرور أربيل، عقوبته الغرامة.",
+   "explain": "انتبه: الاجتياز يكون من اليسار، لأن السائق الذي أمامك يراك من مرآته في تلك الجهة. الاجتياز من اليمين أو بطريقة خاطئة يفاجئه وقد يصطدم بك. حسب دليل مديرية المرور العامة، عقوبته الغرامة. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: الغرامة 50,000 دينار (المادة 25).",
    "key": "الاجتياز من اليمين أو الخاطئ: عقوبته الغرامة.",
    "art": null
   },
@@ -4886,7 +4886,7 @@
     "سحب اجازة السوق لمدة شهر واحد"
    ],
    "answer": 0,
-   "explain": "تذكّر: قواعد السير وُضعت لتحميك وتحمي غيرك. حسب دليل مديرية مرور أربيل، مخالفة قواعد سير الأمان عقوبتها الغرامة، لا حجز المركبة ولا سحب الإجازة.",
+   "explain": "تذكّر: قواعد السير وُضعت لتحميك وتحمي غيرك. حسب دليل مديرية المرور العامة، مخالفة قواعد سير الأمان عقوبتها الغرامة، لا حجز المركبة ولا سحب الإجازة.",
    "key": "مخالفة قواعد سير الأمان: عقوبتها الغرامة.",
    "art": null
   },
@@ -4903,7 +4903,7 @@
     "الغرامة بمقدار20.000 دينار"
    ],
    "answer": 1,
-   "explain": "انتبه: قبل أن تفتح الباب الأيسر انظر في المرآة وخلفك، فقد تكون دراجة أو سيارة قادمة فتصطدم بالباب. حسب دليل مديرية مرور أربيل، فتح الباب من جهة اليسار قبل التأكد من خلوّ الطريق عقوبته غرامة بمقدار 15,000 دينار.",
+   "explain": "انتبه: قبل أن تفتح الباب الأيسر انظر في المرآة وخلفك، فقد تكون دراجة أو سيارة قادمة فتصطدم بالباب. حسب دليل مديرية المرور العامة، فتح الباب من جهة اليسار قبل التأكد من خلوّ الطريق عقوبته غرامة بمقدار 15,000 دينار. وجدول عقوبات قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة لا يذكر بنداً خاصاً بفتح الباب، وأقل غرامة فيه على السائق 50,000 دينار (المادة 25)، فمبلغ 15,000 هو جواب الدليل للاختبار فقط.",
    "key": "افتح الباب الأيسر بعد أن تتأكد أن الطريق خالٍ.",
    "art": null
   },
@@ -4920,7 +4920,7 @@
     "سحب الاجازة لمدة شهر واحد"
    ],
    "answer": 0,
-   "explain": "تذكّر: الزجاج الأمامي والخلفي لرؤيتك، والملصقات والرسوم عليه تحجب جزءاً من الطريق. حسب دليل مديرية مرور أربيل، عقوبة وضعها هي الغرامة، لا حجز المركبة ولا سحب الإجازة.",
+   "explain": "تذكّر: الزجاج الأمامي والخلفي لرؤيتك، والملصقات والرسوم عليه تحجب جزءاً من الطريق. حسب دليل مديرية المرور العامة، عقوبة وضعها هي الغرامة، لا حجز المركبة ولا سحب الإجازة. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: الغرامة 50,000 دينار (المادة 25).",
    "key": "ملصقات وكتابة على الزجاج: عقوبتها الغرامة.",
    "art": null
   },
@@ -4937,7 +4937,7 @@
     "3متر"
    ],
    "answer": 1,
-   "explain": "انتبه: المركبة العريضة جداً تأخذ من المسار المجاور وتفاجئ من حولها على الطريق السريع. حسب دليل مديرية مرور أربيل، لا تسير على طريق المرور السريع مركبة يزيد عرضها على 2.5 متر إلا ومعها مركبة من المرور ترشدها وتنبّه مستعملي الطريق، ليلاً ونهاراً.",
+   "explain": "انتبه: المركبة العريضة جداً تأخذ من المسار المجاور وتفاجئ من حولها على الطريق السريع. حسب دليل مديرية المرور العامة، لا تسير على طريق المرور السريع مركبة يزيد عرضها على 2.5 متر إلا ومعها مركبة من المرور ترشدها وتنبّه مستعملي الطريق، ليلاً ونهاراً.",
    "key": "أعرض من 2.5 متر على السريع: فقط بمرافقة المرور.",
    "art": null
   },
@@ -4988,7 +4988,7 @@
     "الحبس"
    ],
    "answer": 0,
-   "explain": "تذكّر: التراب والحصى ومواد البناء إذا سقطت من الشاحنة تؤذي السيارات خلفها وتوسّخ الشارع. حسب دليل مديرية مرور أربيل، السائق يتحمّل مسؤولية رفع هذه المواد وتنظيف الشارع وتعويض الأضرار. فغطِّ حمولتك جيداً من البداية.",
+   "explain": "تذكّر: التراب والحصى ومواد البناء إذا سقطت من الشاحنة تؤذي السيارات خلفها وتوسّخ الشارع. حسب دليل مديرية المرور العامة، السائق يتحمّل مسؤولية رفع هذه المواد وتنظيف الشارع وتعويض الأضرار. فغطِّ حمولتك جيداً من البداية.",
    "key": "ما يسقط من شاحنتك ترفعه، وتنظّف وتعوّض الضرر.",
    "art": null
   },
@@ -5005,7 +5005,7 @@
     "الغرامة"
    ],
    "answer": 2,
-   "explain": "انتبه: بعد إصلاح سيارتك على الطريق لا تترك خلفك قطع الإطار المنفجر أو غيرها، فقد تصدمها سيارة أخرى. حسب دليل مديرية مرور أربيل، عقوبة ترك هذه المخلفات هي الغرامة.",
+   "explain": "انتبه: بعد إصلاح سيارتك على الطريق لا تترك خلفك قطع الإطار المنفجر أو غيرها، فقد تصدمها سيارة أخرى. حسب دليل مديرية المرور العامة، عقوبة ترك هذه المخلفات هي الغرامة.",
    "key": "ترك مخلفات التصليح على الطريق: عقوبته الغرامة.",
    "art": null
   },
@@ -5039,7 +5039,7 @@
     "لا يجوز لانه يؤدي الى زيادة حرارة المحرك"
    ],
    "answer": 0,
-   "explain": "انتبه: ترك المحرك يعمل والسيارة واقفة (السلولي) مدة طويلة لا فائدة منه، يصرف الوقود ويلوّث الهواء. حسب دليل مديرية مرور أربيل، لا حاجة لأكثر من دقيقة واحدة. والقول بأنه بلا أثر على المحرك غير صحيح.",
+   "explain": "انتبه: ترك المحرك يعمل والسيارة واقفة (السلولي) مدة طويلة لا فائدة منه، يصرف الوقود ويلوّث الهواء. حسب دليل مديرية المرور العامة، لا حاجة لأكثر من دقيقة واحدة. والقول بأنه بلا أثر على المحرك غير صحيح.",
    "key": "لا حاجة لتشغيل المحرك واقفاً أكثر من دقيقة.",
    "art": null
   },
@@ -5124,7 +5124,7 @@
     "المركبات الانشائية"
    ],
    "answer": 0,
-   "explain": "تذكّر: إذا كانت السيارة مقطورة بمركبة مخصصة للسحب (سيارة الإنقاذ) فلا يلزم أن يجلس فيها سائق. حسب دليل مديرية مرور أربيل، هذا يجوز لجميع أنواع المركبات، لا للشاحنات أو الإنشائية وحدها.",
+   "explain": "تذكّر: إذا كانت السيارة مقطورة بمركبة مخصصة للسحب (سيارة الإنقاذ) فلا يلزم أن يجلس فيها سائق. حسب دليل مديرية المرور العامة، هذا يجوز لجميع أنواع المركبات، لا للشاحنات أو الإنشائية وحدها.",
    "key": "المقطورة بمركبة سحب مخصصة: يجوز بلا سائق لكل الأنواع.",
    "art": null
   },
@@ -5175,7 +5175,7 @@
     "5دقائق إستراحة"
    ],
    "answer": 2,
-   "explain": "انتبه: القيادة الطويلة تتعب العقل والعين ويأتي النعاس دون أن تشعر. حسب دليل مديرية مرور أربيل، جواب الاختبار هو 5 دقائق استراحة لكل ساعة قيادة. وفي الحياة: متى شعرت بالتعب فقف واسترح أكثر، ولا تكتفِ بالحد الأدنى.",
+   "explain": "انتبه: القيادة الطويلة تتعب العقل والعين ويأتي النعاس دون أن تشعر. حسب دليل مديرية المرور العامة، جواب الاختبار هو 5 دقائق استراحة لكل ساعة قيادة. وفي الحياة: متى شعرت بالتعب فقف واسترح أكثر، ولا تكتفِ بالحد الأدنى.",
    "key": "جواب الدليل: 5 دقائق استراحة لكل ساعة قيادة.",
    "art": null
   },
@@ -5413,7 +5413,7 @@
     "عندما تكون محاصرا في شارع مزدحم"
    ],
    "answer": 0,
-   "explain": "انتبه: الرجوع إلى الخلف خطر لأنك لا ترى جيداً ما وراءك. حسب دليل مديرية مرور أربيل، يُسمح به عند ركن السيارة وفي الضرورة القصوى، حيث الرؤية جيدة، لمسافة لا تزيد على 5 أمتار وبسرعة واطئة جداً. لا رجوع على الطريق السريع، ولا لأنك محاصر في الزحام.",
+   "explain": "انتبه: الرجوع إلى الخلف خطر لأنك لا ترى جيداً ما وراءك. حسب دليل مديرية المرور العامة، يُسمح به عند ركن السيارة وفي الضرورة القصوى، حيث الرؤية جيدة، لمسافة لا تزيد على 5 أمتار وبسرعة واطئة جداً. لا رجوع على الطريق السريع، ولا لأنك محاصر في الزحام.",
    "key": "الرجوع للخلف: للركن أو الضرورة، قصيراً وببطء شديد.",
    "art": null
   },
@@ -5464,7 +5464,7 @@
     "نعم يجوز اذا كان عمره يقل عمره عن 5 سنوات"
    ],
    "answer": 0,
-   "explain": "تذكّر: لا يجلس الطفل في المقعد الأمامي، ولا في حضن أمه أو أي راكب، مهما كان صغيراً. في الصدمة لا تستطيع اليدان أن تمسكاه، والكيس الهوائي قد يؤذيه. الجواب «ممنوع ولا يجوز بشكل مطلق»، ولا عمر يُستثنى.",
+   "explain": "تذكّر: لا يجلس الطفل في المقعد الأمامي، ولا في حضن أمه أو أي راكب، مهما كان صغيراً. في الصدمة لا تستطيع اليدان أن تمسكاه، والكيس الهوائي قد يؤذيه. الجواب «ممنوع ولا يجوز بشكل مطلق»، ولا عمر يُستثنى. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: يُمنع جلوس الأطفال حتى سن 8 سنوات في المقعد الأمامي، والغرامة 50,000 دينار (المادة 25).",
    "key": "الطفل لا يجلس في الأمام ولا في الحضن أبداً.",
    "art": null
   },
@@ -5481,7 +5481,7 @@
     "في المقعد الخلفي وفي الكرسي المخصص بجلوسهم"
    ],
    "answer": 2,
-   "explain": "انتبه: مكان الأطفال الصغار المقعد الخلفي، في الكرسي المخصص لجلوسهم (كرسي الطفل). هذا الكرسي يمسكه في الصدمة. صندوق السيارة ليس مكاناً لأحد، وحضن الراكب الأمامي ممنوع.",
+   "explain": "انتبه: مكان الأطفال الصغار المقعد الخلفي، في الكرسي المخصص لجلوسهم (كرسي الطفل). هذا الكرسي يمسكه في الصدمة. صندوق السيارة ليس مكاناً لأحد، وحضن الراكب الأمامي ممنوع. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: يُمنع جلوس الأطفال حتى سن 8 سنوات في المقعد الأمامي، والغرامة 50,000 دينار (المادة 25).",
    "key": "الأطفال: في المقعد الخلفي وفي كرسيهم المخصص.",
    "art": null
   },
@@ -5532,7 +5532,7 @@
     "الدراجات الالية والمركبات العموميةالصغيرة"
    ],
    "answer": 0,
-   "explain": "تذكّر: حسب دليل مديرية مرور أربيل، حامل إجازة السوق العمومية يقود جميع أنواع المركبات في الإقليم، عدا المركبات الإنشائية والزراعية والدراجة النارية، فلهذه إجازاتها الخاصة. فهي لا تقتصر على الشاحنات، ولا تشمل الدراجات.",
+   "explain": "تذكّر: حسب دليل مديرية المرور العامة، حامل إجازة السوق العمومية يقود جميع أنواع المركبات، عدا المركبات الإنشائية والزراعية والدراجة النارية، فلهذه إجازاتها الخاصة. فهي لا تقتصر على الشاحنات، ولا تشمل الدراجات.",
    "key": "العمومية: كل المركبات عدا الإنشائية والزراعية والدراجة النارية.",
    "art": null
   },
@@ -5549,7 +5549,7 @@
     "50كم / ساعة"
    ],
    "answer": 1,
-   "explain": "انتبه: قرب عبور المشاة ورياض الأطفال والمدارس والدوائر الحكومية يكثر الناس والأطفال. حسب دليل مديرية مرور أربيل، أقصى سرعة هناك 30 كم في الساعة. تخيّل طفلاً يركض وراء كرة: بهذه السرعة تستطيع أن تقف قبله.",
+   "explain": "انتبه: قرب عبور المشاة ورياض الأطفال والمدارس والدوائر الحكومية يكثر الناس والأطفال. حسب دليل مديرية المرور العامة، أقصى سرعة هناك 30 كم في الساعة. تخيّل طفلاً يركض وراء كرة: بهذه السرعة تستطيع أن تقف قبله.",
    "key": "قرب المدارس والعبور: 30 كم/ساعة أقصى سرعة.",
    "art": null
   },
@@ -5566,7 +5566,7 @@
     "تنبيه المالك فقط"
    ],
    "answer": 1,
-   "explain": "تذكّر: لا تعطِ سيارتك لمن لا يملك إجازة سوق، حتى لو كان قريبك. حسب دليل مديرية مرور أربيل، صاحب السيارة يُعاقب بالحبس أو الغرامة أو بالعقوبتين معاً، لا مجرد تنبيه.",
+   "explain": "تذكّر: لا تعطِ سيارتك لمن لا يملك إجازة سوق، حتى لو كان قريبك. حسب دليل مديرية المرور العامة، صاحب السيارة يُعاقب بالحبس أو الغرامة أو بالعقوبتين معاً، لا مجرد تنبيه. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: الحبس من شهر إلى 3 أشهر أو غرامة من 100,000 إلى 150,000 دينار أو كلتاهما (المادة 33).",
    "key": "سلّمت سيارتك لغير مُجاز؟ الحبس أو الغرامة أو كلاهما.",
    "art": null
   },
@@ -5583,7 +5583,7 @@
     "الغرامة بمبلغ 40,000 دينار"
    ],
    "answer": 2,
-   "explain": "انتبه: الطفل في حضن السائق يعيق التوجيه، وفي الصدمة يُسحق بين السائق والمقود. حسب دليل مديرية مرور أربيل، عقوبة هذه المخالفة غرامة بمبلغ 40,000 دينار.",
+   "explain": "انتبه: الطفل في حضن السائق يعيق التوجيه، وفي الصدمة يُسحق بين السائق والمقود. حسب دليل مديرية المرور العامة، عقوبة هذه المخالفة غرامة بمبلغ 40,000 دينار. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: يُمنع جلوس الأطفال حتى سن 8 سنوات في المقعد الأمامي بجانب السائق، والغرامة 50,000 دينار (المادة 25)، ولا يذكر القانون مبلغ 40,000.",
    "key": "طفل في حضن السائق: مخالفة، فلا تفعلها أبداً.",
    "art": null
   },
@@ -5685,8 +5685,8 @@
     "104"
    ],
    "answer": 0,
-   "explain": "تذكّر: حسب دليل مديرية مرور أربيل، رقم هاتف الطوارئ لشرطة المرور هو 188. احفظه قبل أن تحتاجه، فوقت الحادث لا وقت للبحث. الرقمان الآخران في الخيارات ليسا جواب هذا السؤال.",
-   "key": "طوارئ شرطة المرور حسب دليل أربيل: 188.",
+   "explain": "تذكّر: حسب دليل مديرية المرور العامة، رقم هاتف الطوارئ لشرطة المرور هو 188. احفظه قبل أن تحتاجه، فوقت الحادث لا وقت للبحث. الرقمان الآخران في الخيارات ليسا جواب هذا السؤال.",
+   "key": "طوارئ شرطة المرور حسب دليل مديرية المرور العامة: 188.",
    "art": null
   },
   {
@@ -5702,7 +5702,7 @@
     "خصوصي و عمومي"
    ],
    "answer": 1,
-   "explain": "انتبه: حسب دليل مديرية مرور أربيل، يجوز منح غير العراقي إجازة سوق خصوصي فقط، أي لقيادة سيارته الشخصية، لا إجازة عمومية للعمل بالأجرة أو الحمل. فالجواب «خصوصي فقط».",
+   "explain": "انتبه: حسب دليل مديرية المرور العامة، يجوز منح غير العراقي إجازة سوق خصوصي فقط، أي لقيادة سيارته الشخصية، لا إجازة عمومية للعمل بالأجرة أو الحمل. فالجواب «خصوصي فقط».",
    "key": "غير العراقي: إجازة خصوصي فقط.",
    "art": null
   },
@@ -6161,7 +6161,7 @@
     "توخى الحذر بطول200 متر"
    ],
    "answer": 1,
-   "explain": "هذا عمود أبيض عليه خطوط حمراء مائلة. يوضع قبل مكان خطر (مثل تقاطع مع سكة الحديد) ليعدّ لك المسافة. حسب دليل مديرية مرور أربيل: الخطان يعنيان توخَّ الحذر لمسافة 100 متر. كلما قلّت الخطوط اقتربت من الخطر، فخفّف سرعتك.",
+   "explain": "هذا عمود أبيض عليه خطوط حمراء مائلة. يوضع قبل مكان خطر (مثل تقاطع مع سكة الحديد) ليعدّ لك المسافة. حسب دليل مديرية المرور العامة: الخطان يعنيان توخَّ الحذر لمسافة 100 متر. كلما قلّت الخطوط اقتربت من الخطر، فخفّف سرعتك.",
    "key": "عمود بخطين أحمرين: توخَّ الحذر، 100 متر حسب الدليل.",
    "art": "sign_27.png"
   },
@@ -6178,7 +6178,7 @@
     "2متر"
    ],
    "answer": 0,
-   "explain": "عند ركن سيارتك خلف سيارة أخرى، اترك بينكما فراغاً حتى يستطيع كل منكما أن يخرج دون أن يصدم الآخر. حسب دليل مديرية مرور أربيل: أدنى مسافة هي متر واحد. نصف متر قليل جداً، فلا تقترب أكثر من ذلك.",
+   "explain": "عند ركن سيارتك خلف سيارة أخرى، اترك بينكما فراغاً حتى يستطيع كل منكما أن يخرج دون أن يصدم الآخر. حسب دليل مديرية المرور العامة: أدنى مسافة هي متر واحد. نصف متر قليل جداً، فلا تقترب أكثر من ذلك.",
    "key": "اترك متراً واحداً على الأقل بين سيارتك والسيارة الأخرى.",
    "art": "sign_28.png"
   },
@@ -6297,7 +6297,7 @@
     "15م قبل و 10 م بعد موقف الباص"
    ],
    "answer": 0,
-   "explain": "لا تقف قريباً من موقف الباص، لأن الباص يحتاج مكاناً ليقترب من الرصيف ويخرج منه، والركاب يحتاجون أن يروا الطريق. حسب دليل مديرية مرور أربيل: 20 متراً قبل الموقف و 10 أمتار بعده. والوقوف في موقف الباص نفسه ليس للسيارات الخاصة.",
+   "explain": "لا تقف قريباً من موقف الباص، لأن الباص يحتاج مكاناً ليقترب من الرصيف ويخرج منه، والركاب يحتاجون أن يروا الطريق. حسب دليل مديرية المرور العامة: 20 متراً قبل الموقف و 10 أمتار بعده. والوقوف في موقف الباص نفسه ليس للسيارات الخاصة.",
    "key": "لا تقف قرب موقف الباص: 20 م قبله و 10 م بعده.",
    "art": "sign_35.png"
   },
@@ -6331,7 +6331,7 @@
     "الاجتياز ممنوع"
    ],
    "answer": 0,
-   "explain": "الخطوط المائلة على شكل سهام في وسط الطريق ترسم منطقة لا يُسار فيها. حسب دليل مديرية مرور أربيل: هذه بداية اندماج طريقين، والمرور في الجزيرة الوسطية المخططة ممنوع. ابقَ في مسارك ولا تقطع المنطقة المخططة.",
+   "explain": "الخطوط المائلة على شكل سهام في وسط الطريق ترسم منطقة لا يُسار فيها. حسب دليل مديرية المرور العامة: هذه بداية اندماج طريقين، والمرور في الجزيرة الوسطية المخططة ممنوع. ابقَ في مسارك ولا تقطع المنطقة المخططة.",
    "key": "المنطقة المخططة في الوسط: لا تسِر فوقها.",
    "art": "sign_37.png"
   },
@@ -6365,7 +6365,7 @@
     "الاجتياز ممنوع"
    ],
    "answer": 1,
-   "explain": "هذه أيضاً منطقة مخططة بسهام في وسط الطريق، والسيارتان تقتربان منها. حسب دليل مديرية مرور أربيل: هذه نهاية اندماج طريقين، والمرور في الجزيرة الوسطية المخططة ممنوع. القاعدة العملية واحدة: لا تسِر فوق الخطوط المخططة.",
+   "explain": "هذه أيضاً منطقة مخططة بسهام في وسط الطريق، والسيارتان تقتربان منها. حسب دليل مديرية المرور العامة: هذه نهاية اندماج طريقين، والمرور في الجزيرة الوسطية المخططة ممنوع. القاعدة العملية واحدة: لا تسِر فوق الخطوط المخططة.",
    "key": "لا تسِر فوق المنطقة المخططة في الوسط.",
    "art": "sign_39.png"
   },
@@ -6416,7 +6416,7 @@
     "5م قبل خط العبور و 5 م بعده"
    ],
    "answer": 0,
-   "explain": "لا تقف قرب خطوط عبور المشاة، لأن سيارتك المركونة تحجب الماشي عن السائقين وتحجب السائقين عن الماشي، كأنك وضعت جداراً أمام طفل يريد العبور. حسب دليل مديرية مرور أربيل: 20 متراً قبل الخط و 10 أمتار بعده. فالمهم ليس فقط ألا تقف فوق الخطوط.",
+   "explain": "لا تقف قرب خطوط عبور المشاة، لأن سيارتك المركونة تحجب الماشي عن السائقين وتحجب السائقين عن الماشي، كأنك وضعت جداراً أمام طفل يريد العبور. حسب دليل مديرية المرور العامة: 20 متراً قبل الخط و 10 أمتار بعده. فالمهم ليس فقط ألا تقف فوق الخطوط.",
    "key": "لا تقف قرب معبر المشاة: 20 م قبله و 10 م بعده.",
    "art": "sign_42.png"
   },
@@ -6484,7 +6484,7 @@
     "ليس من الضروري وضع الإشارة"
    ],
    "answer": 1,
-   "explain": "إذا تعطلت سيارتك ضع المثلث العاكس خلفها بمسافة، حتى يراه القادم من بعيد ويخفّف قبل أن يصل إليك. حسب دليل مديرية مرور أربيل: 50 متراً داخل المدينة، و 100 إلى 150 متراً حسب السرعة المحددة للطريق. كلما كانت السرعة أعلى ابتعد بالمثلث أكثر. ووضعه ضروري دائماً.",
+   "explain": "إذا تعطلت سيارتك ضع المثلث العاكس خلفها بمسافة، حتى يراه القادم من بعيد ويخفّف قبل أن يصل إليك. حسب دليل مديرية المرور العامة: 50 متراً داخل المدينة، و 100 إلى 150 متراً حسب السرعة المحددة للطريق. كلما كانت السرعة أعلى ابتعد بالمثلث أكثر. ووضعه ضروري دائماً.",
    "key": "المثلث العاكس: 50 م في المدينة، 100–150 م خارجها.",
    "art": "sign_46.png"
   },
@@ -6586,7 +6586,7 @@
     "نعم وبدون شروط"
    ],
    "answer": 0,
-   "explain": "حسب دليل مديرية مرور أربيل: نعم يمكن لحامل إجازة المركبة الخصوصية أن يقود بيك آب دبل قمارة، بشرط ألا تُستعمل للأجرة وأن يُكتب عليها «نقل خاص». الشرطان مهمان: بدونهما لا يصح.",
+   "explain": "حسب دليل مديرية المرور العامة: نعم يمكن لحامل إجازة المركبة الخصوصية أن يقود بيك آب دبل قمارة، بشرط ألا تُستعمل للأجرة وأن يُكتب عليها «نقل خاص». الشرطان مهمان: بدونهما لا يصح.",
    "key": "بيك آب دبل قمارة بإجازة خصوصي: «نقل خاص» ولا أجرة.",
    "art": "sign_52.png"
   },
@@ -6666,7 +6666,7 @@
    "chapter": "driver_law",
    "q": "هل يسمح بتغطية لوحة المركبة أو الزجاج بالأعلام أو الصور؟",
    "options": [
-    "نعم يسمح شرط أن يكون العلم علم كوردستان",
+    "نعم يسمح شرط أن يكون العلم علماً رسمياً",
     "تغطية النوافذ ممنوع فقط",
     "كلا ممنوع، لا يسمح بأي شكل من الاشكال تغطية لوحة المركبة أو النوافذ"
    ],
@@ -6688,7 +6688,7 @@
     "ممنوع الدخول"
    ],
    "answer": 0,
-   "explain": "دائرة زرقاء بإطار أحمر وعليها خط أحمر واحد مائل. حسب دليل مديرية مرور أربيل: معناها ممنوع الوقوف لمدة تزيد عن 5 دقائق. فرّق بينها وبين علامة X التي تمنع الوقوف والانتظار كلياً: الخط الواحد أخفّ من علامة X.",
+   "explain": "دائرة زرقاء بإطار أحمر وعليها خط أحمر واحد مائل. حسب دليل مديرية المرور العامة: معناها ممنوع الوقوف لمدة تزيد عن 5 دقائق. فرّق بينها وبين علامة X التي تمنع الوقوف والانتظار كلياً: الخط الواحد أخفّ من علامة X.",
    "key": "خط أحمر واحد على أزرق: لا وقوف أطول من 5 دقائق.",
    "art": "sign_58.png"
   },
@@ -6756,7 +6756,7 @@
     "ضابط المرور"
    ],
    "answer": 0,
-   "explain": "حسب دليل مديرية مرور أربيل: رجل المرور هو من يحق له إيقاف المركبات لفحص شروط المتانة والأمان. فإذا أشار إليك رجل المرور بالوقوف فقف في مكان آمن، وأعطه وثائقك بهدوء واحترام.",
+   "explain": "حسب دليل مديرية المرور العامة: رجل المرور هو من يحق له إيقاف المركبات لفحص شروط المتانة والأمان. فإذا أشار إليك رجل المرور بالوقوف فقف في مكان آمن، وأعطه وثائقك بهدوء واحترام.",
    "key": "رجل المرور يحق له إيقافك لفحص سلامة المركبة.",
    "art": "sign_62.png"
   },
@@ -6841,7 +6841,7 @@
     "الحبس والغرامة"
    ],
    "answer": 0,
-   "explain": "حسب دليل مديرية مرور أربيل: السائق الذي لا يملك رخصة قيادة يُعاقب بالحبس. لا تقد أبداً قبل أن تحصل على إجازتك، فالقيادة تحتاج تعلّماً واختباراً حتى لا تؤذي نفسك وغيرك.",
+   "explain": "حسب دليل مديرية المرور العامة: السائق الذي لا يملك رخصة قيادة يُعاقب بالحبس. لا تقد أبداً قبل أن تحصل على إجازتك، فالقيادة تحتاج تعلّماً واختباراً حتى لا تؤذي نفسك وغيرك. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: من يقود بلا إجازة سوق يُعاقب بالحبس من شهر إلى 3 أشهر أو بغرامة 200,000 دينار، وتُحجز المركبة مدة لا تزيد على 10 أيام (المادة 32).",
    "key": "القيادة بلا رخصة عقوبتها الحبس حسب الدليل.",
    "art": "sign_67.png"
   },
@@ -6892,7 +6892,7 @@
     "طبيعية"
    ],
    "answer": 0,
-   "explain": "حسب دليل مديرية مرور أربيل: السياقة تحت تأثير المسكرات أو المخدرات جريمة وخطيرة. هذه المواد تبطئ ردّ فعلك وتخدع عينيك، فلا ترى الخطر في الوقت المناسب. إن شربت أو تعاطيت فلا تقد أبداً.",
+   "explain": "حسب دليل مديرية المرور العامة: السياقة تحت تأثير المسكرات أو المخدرات جريمة وخطيرة. هذه المواد تبطئ ردّ فعلك وتخدع عينيك، فلا ترى الخطر في الوقت المناسب. إن شربت أو تعاطيت فلا تقد أبداً.",
    "key": "السياقة تحت تأثير المسكر أو المخدر جريمة وخطيرة.",
    "art": "sign_70.png"
   },
@@ -7147,7 +7147,7 @@
     "أمامك مطبات بحدة 12% درجة"
    ],
    "answer": 1,
-   "explain": "مثلث تحذير فيه منحدر ورقم 12%. الرقم يخبرك بشدة الميل: كلما كبر الرقم كان الطريق أشد ميلاً. جواب الاختبار حسب دليل مديرية مرور أربيل: أمامك منحدر خطير بحدة 12%. عند رؤيته خفّف سرعتك مبكراً واستعمل غياراً واطئاً، ولا تعتمد على الفرامل وحدها.",
+   "explain": "مثلث تحذير فيه منحدر ورقم 12%. الرقم يخبرك بشدة الميل: كلما كبر الرقم كان الطريق أشد ميلاً. جواب الاختبار حسب دليل مديرية المرور العامة: أمامك منحدر خطير بحدة 12%. عند رؤيته خفّف سرعتك مبكراً واستعمل غياراً واطئاً، ولا تعتمد على الفرامل وحدها.",
    "key": "مثلث بميلان و12%: منحدر خطير، خفّف سرعتك.",
    "art": "sign_85.png"
   },
@@ -7215,7 +7215,7 @@
     "او كلاهما"
    ],
    "answer": 0,
-   "explain": "في هذه الصورة جواب الاختبار حسب دليل مديرية مرور أربيل: الأسبقية للمركبة البيضاء. انظر جيداً إلى الصورة في الاختبار وتذكّر جوابها. وفي الحياة: قبل دخول أي تقاطع بلا إشارة خفّف سرعتك وانظر يميناً ويساراً، ولا تدخل حتى تتأكد أن الطريق خالٍ.",
+   "explain": "في هذه الصورة جواب الاختبار حسب دليل مديرية المرور العامة: الأسبقية للمركبة البيضاء. انظر جيداً إلى الصورة في الاختبار وتذكّر جوابها. وفي الحياة: قبل دخول أي تقاطع بلا إشارة خفّف سرعتك وانظر يميناً ويساراً، ولا تدخل حتى تتأكد أن الطريق خالٍ.",
    "key": "في هذه الصورة: الأسبقية للبيضاء.",
    "art": "sign_89.png"
   },
@@ -7283,7 +7283,7 @@
     "لا يكون أي منهما مسؤولاً عن المخالفة"
    ],
    "answer": 1,
-   "explain": "جواب الاختبار حسب دليل مديرية مرور أربيل: أثناء التدريب يكون المدرّب مسؤولاً عن المخالفة، لأنه هو صاحب الخبرة والإشراف ويجلس بجانب المتدرّب ليمنعه من الخطأ. وهذا لا يعني أن يقود المتدرّب بإهمال: التزم بالقواعد كأنك وحدك.",
+   "explain": "جواب الاختبار حسب دليل مديرية المرور العامة: أثناء التدريب يكون المدرّب مسؤولاً عن المخالفة، لأنه هو صاحب الخبرة والإشراف ويجلس بجانب المتدرّب ليمنعه من الخطأ. وهذا لا يعني أن يقود المتدرّب بإهمال: التزم بالقواعد كأنك وحدك.",
    "key": "أثناء التدريب: المدرّب مسؤول عن المخالفة.",
    "art": "sign_93.png"
   },
@@ -7334,7 +7334,7 @@
     "احذرأمامك مرتفع شاهق بحدة 12% درجة"
    ],
    "answer": 2,
-   "explain": "مثلث تحذير فيه ميلان ورقم 12%. جواب الاختبار حسب دليل مديرية مرور أربيل: احذر أمامك مرتفع شاهق بحدة 12%. في الصعود الشديد قد تتباطأ السيارة، فاختر غياراً مناسباً قبل البدء بالصعود، ولا تتجاوز قرب القمة لأنك لا ترى ما خلفها.",
+   "explain": "مثلث تحذير فيه ميلان ورقم 12%. جواب الاختبار حسب دليل مديرية المرور العامة: احذر أمامك مرتفع شاهق بحدة 12%. في الصعود الشديد قد تتباطأ السيارة، فاختر غياراً مناسباً قبل البدء بالصعود، ولا تتجاوز قرب القمة لأنك لا ترى ما خلفها.",
    "key": "مثلث بميلان و12%: مرتفع شديد أمامك.",
    "art": "sign_96.png"
   },
@@ -7538,7 +7538,7 @@
     "ممنوع مرور المركبات التي تزيد وزن حمولتها عن 2 طن"
    ],
    "answer": 2,
-   "explain": "دائرة حمراء فيها 2t وسهم إلى الأسفل نحو محور عجلات. الحرف t يعني طن، وهو وزن لا عرض. جواب الاختبار حسب دليل مديرية مرور أربيل: ممنوع مرور المركبات التي يزيد وزن حمولتها عن 2 طن. أما «يسمح» فعكس معنى الدائرة الحمراء.",
+   "explain": "دائرة حمراء فيها 2t وسهم إلى الأسفل نحو محور عجلات. الحرف t يعني طن، وهو وزن لا عرض. جواب الاختبار حسب دليل مديرية المرور العامة: ممنوع مرور المركبات التي يزيد وزن حمولتها عن 2 طن. أما «يسمح» فعكس معنى الدائرة الحمراء.",
    "key": "2t مع محور عجلات: ممنوع ما حمولته أكثر من 2 طن.",
    "art": "sign_108.png"
   },
@@ -7589,7 +7589,7 @@
     "احذر من راكبي الاحصنة"
    ],
    "answer": 0,
-   "explain": "مثلث تحذير فيه بقرة: الطريق يمر بمنطقة زراعية، وقد تعبر حيوانات داجنة (أبقار، أغنام). جواب الاختبار حسب دليل مديرية مرور أربيل هو هذا المعنى. خفّف سرعتك، وإذا رأيت حيوانات فتوقّف بهدوء ولا تستعمل البوق بقوة لأنه يخيفها.",
+   "explain": "مثلث تحذير فيه بقرة: الطريق يمر بمنطقة زراعية، وقد تعبر حيوانات داجنة (أبقار، أغنام). جواب الاختبار حسب دليل مديرية المرور العامة هو هذا المعنى. خفّف سرعتك، وإذا رأيت حيوانات فتوقّف بهدوء ولا تستعمل البوق بقوة لأنه يخيفها.",
    "key": "بقرة في المثلث: منطقة زراعية وحيوانات داجنة.",
    "art": "sign_111.png"
   },
@@ -7725,7 +7725,7 @@
     "كلاهما لا يملك الاسبقية"
    ],
    "answer": 1,
-   "explain": "داخل الدوّار مساران. G في المسار الداخلي وH في المسار الخارجي. جواب الاختبار حسب دليل مديرية مرور أربيل: الأسبقية للمركبة G. إذا أردت الخروج من المسار الداخلي فانتبه لمن بجانبك في الخارجي، وأشِر مبكراً.",
+   "explain": "داخل الدوّار مساران. G في المسار الداخلي وH في المسار الخارجي. جواب الاختبار حسب دليل مديرية المرور العامة: الأسبقية للمركبة G. إذا أردت الخروج من المسار الداخلي فانتبه لمن بجانبك في الخارجي، وأشِر مبكراً.",
    "key": "في هذه الصورة: الأسبقية لـ G في المسار الداخلي.",
    "art": "sign_119.png"
   },
@@ -7759,7 +7759,7 @@
     "150متر"
    ],
    "answer": 0,
-   "explain": "جواب الاختبار حسب دليل مديرية مرور أربيل: يجب أن تكون المصابيح مضاءة باستمرار، فالدليل لا يعطي هنا رقماً للمسافة. في الليل لا تطفئ مصابيحك أبداً، وحين تقترب منك سيارة قادمة استعمل الضوء الواطئ حتى لا تبهر سائقها.",
+   "explain": "جواب الاختبار حسب دليل مديرية المرور العامة: يجب أن تكون المصابيح مضاءة باستمرار، فالدليل لا يعطي هنا رقماً للمسافة. في الليل لا تطفئ مصابيحك أبداً، وحين تقترب منك سيارة قادمة استعمل الضوء الواطئ حتى لا تبهر سائقها.",
    "key": "في الليل: المصابيح مضاءة دائماً، والواطئ أمام القادم.",
    "art": "sign_121.png"
   },
@@ -7776,7 +7776,7 @@
     "300متر"
    ],
    "answer": 0,
-   "explain": "جواب الاختبار حسب دليل مديرية مرور أربيل: يجب أن تكون المصابيح مضاءة باستمرار، ولا يعطي الدليل رقماً للمسافة. حين تسير خلف سيارة ليلاً استعمل الضوء الواطئ، لأن الضوء العالي يبهر سائقها في مراياه.",
+   "explain": "جواب الاختبار حسب دليل مديرية المرور العامة: يجب أن تكون المصابيح مضاءة باستمرار، ولا يعطي الدليل رقماً للمسافة. حين تسير خلف سيارة ليلاً استعمل الضوء الواطئ، لأن الضوء العالي يبهر سائقها في مراياه.",
    "key": "خلف سيارة ليلاً: الضوء الواطئ، والمصابيح مضاءة دائماً.",
    "art": "sign_122.png"
   },
@@ -7997,7 +7997,7 @@
     "خزان سائل الماسحات"
    ],
    "answer": 0,
-   "explain": "الخزان الصغير المشار إليه هو خزان سائل الباور (سائل المقود الهيدروليكي) حسب دليل مديرية مرور أربيل. هذا السائل يجعل إدارة المقود خفيفة. إذا نقص صار المقود ثقيلاً وقد تسمع صوتاً عند تدويره، فافحصه وأنت تفحص الزيت والماء.",
+   "explain": "الخزان الصغير المشار إليه هو خزان سائل الباور (سائل المقود الهيدروليكي) حسب دليل مديرية المرور العامة. هذا السائل يجعل إدارة المقود خفيفة. إذا نقص صار المقود ثقيلاً وقد تسمع صوتاً عند تدويره، فافحصه وأنت تفحص الزيت والماء.",
    "key": "سائل الباور يجعل المقود خفيفاً.",
    "art": "sign_135.png"
   },
@@ -8031,7 +8031,7 @@
     "خزان سائل البريك"
    ],
    "answer": 2,
-   "explain": "الخزان المشار إليه هو خزان سائل البريك (الفرامل) حسب دليل مديرية مرور أربيل. بدون هذا السائل لا تعمل الفرامل جيداً. افحص مستواه دائماً، وإذا نقص كثيراً فاذهب إلى الفنّي فوراً.",
+   "explain": "الخزان المشار إليه هو خزان سائل البريك (الفرامل) حسب دليل مديرية المرور العامة. بدون هذا السائل لا تعمل الفرامل جيداً. افحص مستواه دائماً، وإذا نقص كثيراً فاذهب إلى الفنّي فوراً.",
    "key": "خزان سائل البريك: الفرامل تعتمد عليه.",
    "art": "sign_137.png"
   },
@@ -8048,7 +8048,7 @@
     "خزان سائل بريك"
    ],
    "answer": 1,
-   "explain": "الصندوق الأسود الكبير المشار إليه هو فلتر الهواء حسب دليل مديرية مرور أربيل. المحرك يتنفس الهواء من خلاله، والفلتر يحجز الغبار. في الأجواء المتربة نظّفه أو بدّله في موعده حتى لا يضعف المحرك.",
+   "explain": "الصندوق الأسود الكبير المشار إليه هو فلتر الهواء حسب دليل مديرية المرور العامة. المحرك يتنفس الهواء من خلاله، والفلتر يحجز الغبار. في الأجواء المتربة نظّفه أو بدّله في موعده حتى لا يضعف المحرك.",
    "key": "الصندوق الكبير: فلتر الهواء.",
    "art": "sign_138.png"
   },
@@ -8065,7 +8065,7 @@
     "خزان سائل الماسحات"
    ],
    "answer": 1,
-   "explain": "القطعة المشار إليها هي الباتري (البطارية) حسب دليل مديرية مرور أربيل، صندوق أسود له قطبان أحدهما أحمر. منها تبدأ السيارة بالتشغيل وتعمل المصابيح. لا تلمس القطبين معاً بأداة معدنية.",
+   "explain": "القطعة المشار إليها هي الباتري (البطارية) حسب دليل مديرية المرور العامة، صندوق أسود له قطبان أحدهما أحمر. منها تبدأ السيارة بالتشغيل وتعمل المصابيح. لا تلمس القطبين معاً بأداة معدنية.",
    "key": "الصندوق ذو القطبين: الباتري.",
    "art": "sign_139.png"
   },
@@ -8082,7 +8082,7 @@
     "مقياس زيت باور"
    ],
    "answer": 1,
-   "explain": "الحلقة الصفراء المشار إليها هي مقياس زيت المحرك حسب دليل مديرية مرور أربيل. تسحبه والمحرك مطفأ والسيارة على أرض مستوية، تمسحه ثم تعيده وتسحبه لترى مستوى الزيت بين العلامتين.",
+   "explain": "الحلقة الصفراء المشار إليها هي مقياس زيت المحرك حسب دليل مديرية المرور العامة. تسحبه والمحرك مطفأ والسيارة على أرض مستوية، تمسحه ثم تعيده وتسحبه لترى مستوى الزيت بين العلامتين.",
    "key": "الحلقة الصفراء: مقياس زيت المحرك.",
    "art": "sign_140.png"
   },
@@ -8099,7 +8099,7 @@
     "خزان سائل باور"
    ],
    "answer": 1,
-   "explain": "الغطاء المشار إليه هو خزان سائل الماسحات حسب دليل مديرية مرور أربيل، أي الماء الذي يُرش على الزجاج الأمامي. املأه دائماً، فالزجاج المتسخ بالغبار أو الطين يحجب رؤيتك.",
+   "explain": "الغطاء المشار إليه هو خزان سائل الماسحات حسب دليل مديرية المرور العامة، أي الماء الذي يُرش على الزجاج الأمامي. املأه دائماً، فالزجاج المتسخ بالغبار أو الطين يحجب رؤيتك.",
    "key": "خزان الماسحات: ماء لتنظيف الزجاج.",
    "art": "sign_141.png"
   },
@@ -8133,7 +8133,7 @@
     "الغرامة"
    ],
    "answer": 2,
-   "explain": "جواب الاختبار حسب دليل مديرية مرور أربيل: عدم ربط حزام الأمان في سيارة فيها أحزمة ممنوع وعقوبته الغرامة. لكن السبب الحقيقي للحزام ليس الغرامة: في التوقف المفاجئ يمنعك الحزام من الاصطدام بالمقود والزجاج. اربطه في كل مرة ولو لمسافة قصيرة.",
+   "explain": "جواب الاختبار حسب دليل مديرية المرور العامة: عدم ربط حزام الأمان في سيارة فيها أحزمة ممنوع وعقوبته الغرامة. لكن السبب الحقيقي للحزام ليس الغرامة: في التوقف المفاجئ يمنعك الحزام من الاصطدام بالمقود والزجاج. اربطه في كل مرة ولو لمسافة قصيرة. وفي قانون المرور رقم 8 لسنة 2019 المعمول به في هذه اللعبة: عدم ربط السائق والراكب الذي بجانبه لحزام الأمان غرامته 50,000 دينار (المادة 25).",
    "key": "عدم ربط الحزام: غرامة، والحزام يحميك.",
    "art": null
   },
@@ -8235,7 +8235,7 @@
     "إضاءة مصباح التحذير تكفي للتحذير عن توقف المركبة إضطرارياً"
    ],
    "answer": 0,
-   "explain": "إذا توقفت مضطراً على الطريق ضع مثلث التحذير العاكس خلف السيارة في مكان يُرى من بعيد. حسب دليل مديرية مرور أربيل: لا يقل عن 50 م في الطرق الداخلية و 130 م في الطرق الخارجية. مصباح التحذير وحده لا يكفي، فالسيارات السريعة تحتاج وقتاً لتنتبه وتبطئ.",
+   "explain": "إذا توقفت مضطراً على الطريق ضع مثلث التحذير العاكس خلف السيارة في مكان يُرى من بعيد. حسب دليل مديرية المرور العامة: لا يقل عن 50 م في الطرق الداخلية و 130 م في الطرق الخارجية. مصباح التحذير وحده لا يكفي، فالسيارات السريعة تحتاج وقتاً لتنتبه وتبطئ.",
    "key": "توقف اضطراري: مثلث التحذير بعيداً خلف السيارة.",
    "art": null
   },

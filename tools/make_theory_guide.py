@@ -27,6 +27,13 @@ art_dir = os.path.join(ROOT, 'assets', 'theory')
 shutil.rmtree(art_dir, ignore_errors=True)
 os.makedirs(art_dir, exist_ok=True)
 
+# بأمر صاحب المشروع (القرار 152) تُذكر مديرية المرور العامة وحدها: ثلاثة نصوص في الدليل تسمّي إقليماً بعينه
+# فتُصاغ صياغة وطنية. الجواب المعلَّم لا يتغير في أي منها.
+NATIONAL = {
+    ('mechanics', 49): {'q': 'ما هي اقصى سرعة مسموح بها للمركبات في الطرق السريعة؟'},
+    ('mechanics', 55): {'replace': ('إقليم كوردستان / العراق', 'العراق')},
+    ('signs', 57): {'option': (0, 'نعم يسمح شرط أن يكون العلم علماً رسمياً')},
+}
 out, missing, review = [], [], []
 for q in questions:
     key = (q['section'], int(q['n']))
@@ -34,6 +41,15 @@ for q in questions:
     if item is None or item.get('chapter') not in chapter_ids:
         missing.append(key)
         continue
+    fix = NATIONAL.get(key, {})
+    if 'q' in fix:
+        q = dict(q, q=fix['q'])
+    if 'replace' in fix:
+        q = dict(q, q=q['q'].replace(*fix['replace']))
+    if 'option' in fix:
+        options = list(q['options'])
+        options[fix['option'][0]] = fix['option'][1]
+        q = dict(q, options=options)
     record = {
         'id': ('g%d' if q['section'] == 'mechanics' else 's%d') % q['n'],
         'section': q['section'], 'n': q['n'], 'page': q['page'], 'chapter': item['chapter'],
@@ -73,5 +89,4 @@ open(os.path.join(ROOT, 'docs', 'THEORY_REVIEW.md'), 'w', encoding='utf-8').writ
     '# مراجعة الدورة النظرية\n\nأسئلة من الدليل علّم عليها كاتب الشرح للمراجعة (جواب الدليل يبدو مشكوكاً، أو يحتاج رأي مختص). الأجوبة في اللعبة كما في الدليل.\n\n'
     + '\n'.join('- ' + line for line in review) + '\n')
 print('questions', len(out), 'missing', len(missing), missing[:10], 'review', len(review), 'art', sum(1 for r in out if r['art']))
-for c in chapters:
-    print(c['id'], sum(1 for r in out if r['chapter'] == c['id']))
+
