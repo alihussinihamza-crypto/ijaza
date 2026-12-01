@@ -32,7 +32,7 @@ CARS = {
     "Sedan Body": ("sedan", False),
     "Coupe Body": ("saloon", False),
     "Hatchback Body": ("hatchback", False),
-    "Compact Body": ("compact", False),
+    "Compact Body": ("compact", True),
     "SUV Body": ("suv", False),
     "Offroad Body": ("offroad", False),
     "Pickup Body": ("pickup", True),
