@@ -14,6 +14,8 @@ var _title: Label
 var _content: VBoxContainer
 var _scroll: ScrollContainer
 var _stack: Array[Callable] = []
+## موضع التمرير في كل صفحة من المكدّس: الرجوع يعيد اللاعب إلى حيث كان في الصفحة الطويلة.
+var _scrolls: Array[int] = []
 var _exam_left := -1.0
 var _exam_clock: Label
 var _exam_quiz: QuizSession
@@ -77,9 +79,14 @@ func go_back() -> void:
 		visible = false
 	else:
 		_render()
+		if _scrolls.size() >= _stack.size():
+			_restore_scroll(_scrolls[_stack.size() - 1])
 
 
 func _push(page: Callable) -> void:
+	if not _stack.is_empty():
+		_scrolls.resize(_stack.size())
+		_scrolls[_stack.size() - 1] = _scroll.scroll_vertical
 	_stack.append(page)
 	_render()
 
@@ -271,6 +278,13 @@ func _page_question(quiz: QuizSession, unit: Dictionary, exam: bool) -> void:
 			# الشرح وزر «التالي» قد يقعان تحت أسفل الشاشة مع سؤال بصورة: تنزل الصفحة إليهما.
 			_reveal.call_deferred(onward))
 	_content.add_child(feedback)
+
+
+func _restore_scroll(value: int) -> void:
+	# الصفحة تُبنى الآن: ارتفاعها يُعرف بعد إطارين.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_scroll.scroll_vertical = value
 
 
 func _reveal(control: Control) -> void:

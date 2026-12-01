@@ -81,6 +81,17 @@ func play(motion: String) -> void:
 				player.play("idle", 0.4))
 
 
+func _process(_delta: float) -> void:
+	_sync()
+
+
+## يُرسم ويتحرك فقط وهو ظاهر على الشاشة فعلاً (لا حين يُمرَّر بعيداً في صفحة طويلة أو تُغلق شاشته).
 func _sync() -> void:
-	if _view != null:
-		_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if is_visible_in_tree() else SubViewport.UPDATE_DISABLED
+	if _view == null:
+		return
+	var showing := is_visible_in_tree() and get_global_rect().intersects(get_viewport_rect())
+	var mode := SubViewport.UPDATE_ALWAYS if showing else SubViewport.UPDATE_DISABLED
+	if _view.render_target_update_mode != mode:
+		_view.render_target_update_mode = mode
+	if player != null:
+		player.active = showing

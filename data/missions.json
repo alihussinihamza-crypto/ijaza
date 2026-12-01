@@ -253,13 +253,13 @@
     {
      "id": "speed",
      "text": {
-      "ar": "انطلق بهدوء وابلغ 20 كم/ساعة.",
-      "en": "Move off gently and reach 20 km/h."
+      "ar": "انطلق بهدوء وابلغ 15 كم/ساعة.",
+      "en": "Move off gently and reach 15 km/h."
      },
      "all": [
       {
        "key": "speed_kmh",
-       "min": 20.0
+       "min": 15.0
       }
      ]
     },
@@ -307,13 +307,13 @@
     {
      "id": "forward",
      "text": {
-      "ar": "اختر D وتقدّم ثلاثين مترًا على المسار، وانعطف معه باتجاه الأسهم.",
-      "en": "Select D and drive thirty metres along the ring, turning with it the way of the arrows."
+      "ar": "اختر D وتقدّم ثمانية أمتار على المسار باتجاه الأسهم، والمنحدر أمامك بعد المنعطف.",
+      "en": "Select D and drive eight metres along the ring the way of the arrows; the ramp is ahead after the corner."
      },
      "all": [
       {
        "key": "distance_m",
-       "gain": 30.0
+       "gain": 8.0
       },
       {
        "key": "selector",

@@ -22,3 +22,12 @@ for name, (texture, edge) in slots.items():
     image = Image.open(io.BytesIO(binary[start:start + view['byteLength']])).convert('RGB').resize((edge, edge), Image.LANCZOS)
     image.save(out + name, **({'quality': 90} if name.endswith('.jpg') else {}))
     print(name, edge)
+
+# خامات رجل المرور تُضغط في ذاكرة كرت الشاشة وتُصغَّر نسخها من بعيد (mipmaps): غير مضغوطة كانت نحو 20MB.
+import os
+for name in slots:
+    path = out + name + '.import'
+    settings = ('[params]\n\ncompress/mode=2\ncompress/high_quality=false\nmipmaps/generate=true\n'
+                'compress/normal_map=%d\ndetect_3d/compress_to=0\n' % (1 if 'normal' in name else 2))
+    open(path, 'w').write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n' + settings)
+    print('import settings', path)

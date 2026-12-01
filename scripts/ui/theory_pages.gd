@@ -141,8 +141,12 @@ func page_question(chapter_id: String, exam: bool) -> void:
 	screen.set_title(screen.tr("QUIZ_QUESTION_OF") % [_quiz.index + 1, _quiz.total()])
 	var top := screen.row(20)
 	screen.add(top)
-	_officer = OfficerPortrait.new("bust", "talk" if not exam else "idle")
-	_officer.custom_minimum_size = SMALL_PORTRAIT
+	# رجل مرور واحد يرافق الجولة كلها: لا يُبنى عالمه ونموذجه من جديد مع كل سؤال.
+	if _officer == null or not is_instance_valid(_officer):
+		_officer = OfficerPortrait.new("bust", "talk" if not exam else "idle")
+		_officer.custom_minimum_size = SMALL_PORTRAIT
+	elif _officer.get_parent() != null:
+		_officer.get_parent().remove_child(_officer)
 	top.add_child(_officer)
 	if question.has("image"):
 		top.add_child(_art(str(question.image), 200))
@@ -273,6 +277,8 @@ func _master(question_id: String) -> void:
 	var mastered: Dictionary = theory.get("mastered", {})
 	mastered[question_id] = true
 	theory["mastered"] = mastered
+	# يُحفظ فوراً: من يخرج من التدريب في منتصفه لا يخسر ما أتقنه.
+	screen.progress.save()
 
 
 func _record(chapter_id: String, exam: bool, passed: bool) -> void:

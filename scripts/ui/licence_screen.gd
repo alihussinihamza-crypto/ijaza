@@ -103,6 +103,13 @@ func open_named(page: String) -> void:
 
 func _extend_home() -> void:
 	if TheoryCourse.available():
+		# زر الاختبار القديم (من بنك اللعبة) يفتح اختبار الدليل: اختبار نظري واحد يفتح خطوة المسار والشهادة.
+		for node in _content.find_children("*", "Button", true, false):
+			if (node as Button).text == tr("ACADEMY_EXAM"):
+				for connection in (node as Button).pressed.get_connections():
+					(node as Button).pressed.disconnect(connection.callable)
+				(node as Button).text = tr("THEORY_EXAM")
+				(node as Button).pressed.connect(_push.bind(theory.page_exam_intro))
 		# الدورة النظرية الرسمية أول ما في الأكاديمية: رجل المرور يرحّب ويدلّ عليها.
 		var course := _entry(tr("THEORY_TITLE"), "", UiTheme.PALM_GREEN.darkened(0.15))
 		course.name = "TheoryCourse"
