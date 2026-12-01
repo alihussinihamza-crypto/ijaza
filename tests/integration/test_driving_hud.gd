@@ -394,10 +394,18 @@ func test_warning_light_card_shows_meaning_and_action() -> void:
 
 
 func test_manual_car_shows_a_clutch_and_numbered_gears() -> void:
+	# السيارة اليدوية تُشترى من الكراج أولاً (في سجل اختبار، لا سجل اللاعب).
+	var record_path := DriverRecord.save_path
+	DriverRecord.save_path = "user://test_hud_record.json"
+	var economy := Economy.open()
+	assert_true(economy.buy("sedan_manual"))
+	economy.save()
 	SaveSystem.set_setting("game/vehicle", "sedan_manual")
 	var manual: DrivingSession = load(SESSION_SCENE).instantiate()
 	add_child_autofree(manual)
 	await _frames(10)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(DriverRecord.save_path))
+	DriverRecord.save_path = record_path
 	assert_true(manual.hud._clutch.visible)
 	assert_true(manual.hud._gear_buttons.has("5"))
 	assert_false(manual.hud._gear_buttons.has("P"))

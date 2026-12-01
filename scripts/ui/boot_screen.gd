@@ -18,7 +18,9 @@ var _record_screen: DriverRecordScreen
 var _suspended_dialog: ColorRect
 var _about_dialog: ColorRect
 var _exit_dialog: ColorRect
-var _academy: AcademyScreen
+var _academy: LicenceScreen
+var _balance: Label
+var _garage_button: Button
 var _backdrop: MenuBackdrop
 var _loading: Control
 var _backdrop_requested := false
@@ -169,9 +171,13 @@ func _build() -> void:
 
 	_record_screen = DriverRecordScreen.new()
 	add_child(_record_screen)
-	_academy = AcademyScreen.new()
+	_academy = LicenceScreen.new()
 	add_child(_academy)
 	_academy.mission_requested.connect(_on_mission_requested)
+	# الرصيد وتنبيه الصيانة يتغيّران داخل الشاشات: يُحدَّثان حين تُغلق.
+	_academy.visibility_changed.connect(_refresh_wallet)
+	_record_screen.visibility_changed.connect(_refresh_wallet)
+	_refresh_wallet()
 	# الأكاديمية تغطي الشاشة كلها: المشهد خلفها يتوقف حتى تُغلق، ويُبنى عند إغلاقها إن لم يكن بُني.
 	_academy.visibility_changed.connect(func() -> void:
 		if _backdrop != null:
@@ -242,11 +248,18 @@ func _build_header() -> Control:
 	side.add_theme_constant_override("separation", 8)
 	side.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(side)
+	side.add_child(_build_wallet())
 	var record := Button.new()
 	record.text = "MENU_RECORD"
 	record.custom_minimum_size = Vector2(190, 70)
 	record.pressed.connect(func() -> void: _record_screen.open())
 	side.add_child(record)
+	_garage_button = Button.new()
+	_garage_button.name = "Garage"
+	_garage_button.text = "MENU_GARAGE"
+	_garage_button.custom_minimum_size = Vector2(190, 70)
+	_garage_button.pressed.connect(func() -> void: _academy.open_garage())
+	side.add_child(_garage_button)
 	var about := Button.new()
 	about.text = "ABOUT_HEADING"
 	about.custom_minimum_size = Vector2(190, 70)
@@ -258,6 +271,40 @@ func _build_header() -> Control:
 	language.pressed.connect(_on_language_pressed)
 	side.add_child(language)
 	return header
+
+
+## الرصيد بدنانير اللعبة فوق أزرار الجانب: عنوان صغير ورقم في عنصر يسار-يمين.
+func _build_wallet() -> Control:
+	var chip := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(UiTheme.ASPHALT_DARK, 0.84)
+	style.set_corner_radius_all(14)
+	style.set_content_margin_all(6)
+	chip.add_theme_stylebox_override("panel", style)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", -10)
+	chip.add_child(box)
+	var caption := _label("MENU_BALANCE", UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED)
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(caption)
+	_balance = _label("", UiTheme.SIZE_VALUE, UiTheme.TAXI_YELLOW, true)
+	_balance.name = "Balance"
+	_balance.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_balance.text_direction = Control.TEXT_DIRECTION_LTR
+	_balance.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_balance)
+	return chip
+
+
+func _refresh_wallet() -> void:
+	if _balance == null or _garage_button == null:
+		return
+	var economy := Economy.open()
+	_balance.text = LawHud.format_iqd(economy.balance())
+	# صيانة فات موعدها على السيارة المختارة: زر الكراج يقول ذلك.
+	var due := not economy.due_services(GaragePages.current_vehicle(economy)).is_empty()
+	_garage_button.text = "MENU_GARAGE_DUE" if due else "MENU_GARAGE"
+	_garage_button.add_theme_color_override("font_color", UiTheme.TAXI_YELLOW if due else UiTheme.LANE_WHITE)
 
 
 ## ستار داكن فوق المشهد: أغمق في الأعلى والأسفل حيث النص، وشفاف في الوسط.

@@ -1,0 +1,129 @@
+class_name LicenceScreen
+extends AcademyScreen
+## شاشة التقدّم فوق القائمة: الأكاديمية نفسها (الصنف الأب)، ومعها صفحات المرحلة 6:
+## الكراج. كل مجموعة صفحات في ملفها (GaragePages...) وتبني بعناصر هذه الشاشة.
+## الرصيد ظاهر في رأس الشاشة دائماً: اللاعب يرى أثر كل درس وكل دفعة.
+
+var garage: GaragePages
+
+var _wallet: Label
+
+
+func _init() -> void:
+	super()
+	garage = GaragePages.new(self)
+
+
+func _ready() -> void:
+	super()
+	var header := _title.get_parent()
+	var purse := HBoxContainer.new()
+	purse.add_theme_constant_override("separation", 10)
+	header.add_child(purse)
+	header.move_child(purse, 1)
+	purse.add_child(_label("WALLET_BALANCE", UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED))
+	_wallet = number("", UiTheme.SIZE_VALUE, UiTheme.TAXI_YELLOW)
+	purse.add_child(_wallet)
+
+
+func open_garage() -> void:
+	open_page(garage.page_home)
+
+
+## يفتح الشاشة على صفحة بعينها. الرجوع منها يغلق الشاشة.
+func open_page(page: Callable) -> void:
+	progress = AcademyProgress.load_saved()
+	_stack.clear()
+	visible = true
+	_push(page)
+
+
+func _render() -> void:
+	super()
+	refresh_wallet()
+
+
+func refresh_wallet() -> void:
+	if _wallet != null:
+		_wallet.text = LawHud.format_iqd(Economy.open().balance())
+
+
+# --- ما تبني به صفحات الملفات الأخرى ------------------------------------------
+
+func set_title(text: String) -> void:
+	_title.text = text
+
+
+func add(control: Control) -> Control:
+	_content.add_child(control)
+	return control
+
+
+func push(page: Callable) -> void:
+	_push(page)
+
+
+func replace(page: Callable) -> void:
+	_replace(page)
+
+
+func refresh() -> void:
+	_render()
+
+
+func label(key: String, font_size: int, font_color: Color, bold: bool = false) -> Label:
+	return _label(key, font_size, font_color, bold)
+
+
+func text(content: String, font_size: int, font_color: Color) -> Label:
+	return _text(content, font_size, font_color)
+
+
+## نص قصير من المحتوى في سطر واحد (لا يلتفّ): لعناوين الصفوف بجانب أرقامها.
+func plain(content: String, font_size: int, font_color: Color, bold: bool = false) -> Label:
+	var result := _label(content, font_size, font_color, bold)
+	result.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	return result
+
+
+## زر في صف: لا يتمدد على ارتفاع الصف.
+func button(key: String, minimum: Vector2, tint: Color = UiTheme.SIGN_BLUE) -> Button:
+	var result := _button(key, minimum, tint)
+	result.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return result
+
+
+func entry(caption: String, status: String, tint: Color) -> Button:
+	return _entry(caption, status, tint)
+
+
+## رقم أو قيمة لاتينية في عنصر يسار-يمين: لا يختلّ ترتيبه داخل العربية.
+func number(value: String, font_size: int, font_color: Color = UiTheme.LANE_WHITE) -> Label:
+	var result := _label(value, font_size, font_color, true)
+	result.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	result.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	result.text_direction = Control.TEXT_DIRECTION_LTR
+	return result
+
+
+## بطاقة بعمود داخلها. تعيد العمود، والبطاقة أبوه.
+func card(tint: Color = UiTheme.ASPHALT, separation: int = 6) -> VBoxContainer:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _entry_style(tint))
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", separation)
+	panel.add_child(box)
+	return box
+
+
+func row(separation: int = 14) -> HBoxContainer:
+	var result := HBoxContainer.new()
+	result.add_theme_constant_override("separation", separation)
+	return result
+
+
+## نص يملأ ما بقي من الصف.
+func wide(control: Control) -> Control:
+	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return control

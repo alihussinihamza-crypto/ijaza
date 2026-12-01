@@ -298,3 +298,28 @@ TOAST_STRUCK_PEDESTRIAN,صدمت ماشيًا بسرعة %d كم/ساعة. قف 
 TOAST_AMBULANCE_COMING,الإسعاف في الطريق. ابقَ في مكانك.,The ambulance is on its way. Stay where you are.
 SUMMARY_TITLE_STRUCK_PEDESTRIAN,صدمت ماشيًا: انتهت القيادة,You hit a pedestrian: the drive is over
 AMBULANCE_SIGN,إسعاف,Ambulance
+SUMMARY_MONEY,القيادة النظيفة | الوقود (دينار),Clean driving | fuel (IQD)
+TOAST_SERVICE_DUE,سيارتك تحتاج صيانة فات موعدها، وتستهلك وقوداً أكثر حتى تُجرى. ادفعها من «الكراج» في القائمة.,Your car is overdue for a service and burns more fuel until it is done. Pay for it in 'Garage' on the menu.
+PAUSE_ONE_CAR,تملك سيارة واحدة. السيارات الأخرى تُشترى من «الكراج» في القائمة الرئيسية.,You own one car. Buy others in 'Garage' on the main menu.
+MENU_GARAGE,الكراج,Garage
+MENU_GARAGE_DUE,الكراج: صيانة,Garage: service
+MENU_BALANCE,الرصيد (دينار),Balance (IQD)
+WALLET_BALANCE,الرصيد,Balance
+REWARD_EARNED,مكافأة (دينار),Reward (IQD)
+GARAGE_TITLE,الكراج,Garage
+GARAGE_NOTE,دنانير اللعبة تكسبها من القيادة النظيفة والدروس والمهمات، وتُخصم منها الغرامات والوقود والصيانة. الأسعار هنا أسعار لعبة مكبَّرة لأن مشاويرها قصيرة، وليست أسعار السوق. لا شراء بمال حقيقي.,"You earn game dinars from clean driving, lessons and missions; fines, fuel and servicing come out of them. Prices here are game prices, scaled up because trips are short: they are not market prices. Nothing is bought with real money."
+GARAGE_KM,قطعت (كم),Driven (km)
+GARAGE_SELECT,اختر هذه,Drive this one
+GARAGE_SELECTED,سيارتك الآن,Your car now
+GARAGE_PRICE,السعر (دينار),Price (IQD)
+GARAGE_BUY,شراء,Buy
+GARAGE_NOT_ENOUGH,رصيدك لا يكفي بعد. القيادة النظيفة وإتمام المهمات يزيدانه.,Your balance is not enough yet. Clean driving and finished missions build it up.
+GARAGE_DUE,فات موعدها: الوقود يزيد,Overdue: fuel use is up
+GARAGE_KM_LEFT,باقٍ لها (كم),Due in (km)
+GARAGE_PAY,ادفع,Pay
+GARAGE_FUEL,الوقود وكلفة السيارة,Fuel and running costs
+GARAGE_FUEL_TEXT,بعد كل قيادة بسيارتك يُملأ الخزان ويُخصم ثمن ما استهلكته: الضغط القوي على الوقود والوقوف والمحرك دائر يزيدانه. والصيانة التي يفوت موعدها تزيد استهلاك الوقود حتى تُجرى. مهمات الأكاديمية والاختبار تُقاد بسيارة المدرسة ووقودها عليها.,"After every drive in your own car the tank is refilled and what you burned is charged: a heavy foot and idling both raise it. A service that is overdue raises fuel use until it is done. Academy missions and the exam are driven in the school's car, and the school pays its fuel."
+GARAGE_FUEL_PRICE,سعر اللتر في اللعبة (دينار),Game price per litre (IQD)
+GARAGE_SPENT_FUEL,ما دفعته للوقود (دينار),Spent on fuel (IQD)
+GARAGE_SPENT_SERVICE,ما دفعته للصيانة (دينار),Spent on servicing (IQD)
+GARAGE_EARNED,ما كسبته من القيادة والدروس (دينار),Earned from driving and lessons (IQD)

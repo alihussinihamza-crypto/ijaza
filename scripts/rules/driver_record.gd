@@ -30,6 +30,8 @@ var serious_since_lift := 0
 var note_counts: Dictionary = {}
 ## عدد كل ما حُرِّر من وصولات: منه رقم الوصل.
 var receipts := 0
+## حالة الكراج والمكافآت (السيارات المملوكة، عدّادات الصيانة، ما دُفع). يقرؤها ويكتبها Economy وحده.
+var garage: Dictionary = {}
 
 var _serious_tier := ""
 var _suspend_after := 3
@@ -116,7 +118,7 @@ func to_dict() -> Dictionary:
 		"drive_seconds": drive_seconds, "distance_m": distance_m, "clean_points": clean_points,
 		"stops": stops, "impounds": impounds, "fled": fled, "suspended": suspended,
 		"suspensions": suspensions, "serious_since_lift": serious_since_lift, "note_counts": note_counts,
-		"receipts": receipts,
+		"receipts": receipts, "garage": garage,
 	}
 
 
@@ -140,6 +142,9 @@ func load_dict(data: Dictionary) -> void:
 	note_counts = {}
 	for id: String in data.get("note_counts", {}):
 		note_counts[id] = int(data.note_counts[id])
+	# سجل من نسخة قبل الاقتصاد لا يحمل الحقل: يبدأ الكراج فارغاً والرصيد كما هو.
+	var saved_garage: Variant = data.get("garage", {})
+	garage = (saved_garage as Dictionary).duplicate(true) if saved_garage is Dictionary else {}
 
 
 func save() -> void:

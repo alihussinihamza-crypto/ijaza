@@ -801,8 +801,7 @@ func _refresh_pause_texts() -> void:
 	_set_pause_text("auto_quality", "SETTING_AUTO_QUALITY", on_off.call(GameSettings.value(QualityGovernor.SETTING)))
 	_set_pause_text("time", "SETTING_TIME", tr("TIME_" + session.time_of_day().to_upper()))
 	_set_pause_text("weather", "SETTING_WEATHER", tr("WEATHER_" + session.weather().to_upper()))
-	var vehicle := ContentDB.find_record("vehicles", GameSettings.vehicle_id())
-	_set_pause_text("vehicle", "SETTING_VEHICLE", ContentDB.localized(vehicle.get("name", "")))
+	_set_pause_text("vehicle", "SETTING_VEHICLE", ContentDB.localized(session.car.spec.get("name", "")))
 	var surfaces: Dictionary = ContentDB.get_doc("physics").get("surfaces", {})
 	var surface: Dictionary = surfaces.get(GameSettings.surface_id(session.yard.layout.get("surface", "")), {})
 	_set_pause_text("surface", "SETTING_SURFACE", ContentDB.localized(surface.get("label", "")))
@@ -917,10 +916,16 @@ func _next_vehicle() -> void:
 		# المهمة تُشرح على السيارة الأوتوماتيك، وتبديل السيارة يبني الجلسة من جديد فتضيع المهمة.
 		show_toast(tr("MISSION_CAR_FIXED"))
 		return
+	# السيارات التي يملكها اللاعب فقط: الشراء من الكراج في القائمة الرئيسية.
+	var owned := Economy.open().owned()
 	var ids: Array = []
 	for record: Dictionary in ContentDB.get_records("vehicles"):
-		ids.append(record.id)
-	var next: String = ids[(ids.find(GameSettings.vehicle_id()) + 1) % ids.size()]
+		if owned.has(record.id):
+			ids.append(record.id)
+	if ids.size() < 2:
+		show_toast(tr("PAUSE_ONE_CAR"))
+		return
+	var next: String = ids[(ids.find(session.car.spec.get("id", "")) + 1) % ids.size()]
 	GameSettings.set_value("game/vehicle", next)
 
 

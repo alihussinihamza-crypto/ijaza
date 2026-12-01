@@ -58,6 +58,8 @@ var _judge_timer := 0.0
 var atmosphere: Atmosphere
 ## مهمة الأكاديمية الجارية، إن دخل اللاعب من درس. فارغة في القيادة الحرة.
 var mission: MissionRunner
+## دفتر هذه القيادة: المسافة والوقود والمقاطع النظيفة، ومنه حساب الاقتصاد عند نهايتها.
+var ledger: DriveLedger
 ## اللاعب فتح بطاقة ضوء تحذير وقرأها (تسأل عنه مهمة الوحدة الأولى).
 var light_card_seen := false
 var _adjusted_seen := false
@@ -91,9 +93,13 @@ func _ready() -> void:
 		mission.completed.connect(_on_mission_completed)
 
 	# المهمة تُشرح على السيارة الأوتوماتيك (D و P في كلام المدرّب): تُقاد بها مهما كانت السيارة المختارة.
-	var vehicle_id := GameSettings.vehicle_id() if mission == null else str(ContentDB.get_doc("vehicles").get("default_vehicle", ""))
+	# في القيادة الحرة يقود اللاعب سيارة يملكها (الكراج)، والمهمة تُقاد بسيارة المدرسة.
+	var vehicle_id := Economy.open().usable(GameSettings.vehicle_id()) if mission == null else str(ContentDB.get_doc("vehicles").get("default_vehicle", ""))
 	car = PlayerCar.create(ContentDB.find_record("vehicles", vehicle_id))
 	add_child(car)
+	ledger = DriveLedger.new()
+	add_child(ledger)
+	ledger.setup(self, vehicle_id, mission == null)
 	car.global_transform = yard.spawn_pose
 	car.crashed.connect(_on_crashed)
 	car.bumped.connect(_on_bumped)
@@ -131,6 +137,9 @@ func _ready() -> void:
 	governor.lowered.connect(func(_key: String) -> void: toast.emit(tr("QUALITY_LOWERED")))
 	PerfHud.set_scene_budget(map_id)
 	PerfHud.set_compact(true)
+	if not ledger.due_services().is_empty():
+		# صيانة فات موعدها: يُذكَّر اللاعب عند الانطلاق، والدفع في الكراج.
+		toast.emit.call_deferred(tr("TOAST_SERVICE_DUE"))
 
 
 func _exit_tree() -> void:
@@ -241,6 +250,9 @@ func exit_to_academy() -> void:
 
 func exit_to_menu() -> void:
 	get_tree().paused = false
+	if law == null:
+		# الساحة بلا محاسبة تنهي القيادة: وقودها ومسافتها يُحسبان عند الخروج.
+		ledger.settle_saved()
 	get_tree().change_scene_to_file(MENU_SCENE)
 
 
@@ -262,6 +274,8 @@ func request_restart() -> void:
 ## تغيير السيارة يحتاج بناء الجلسة من جديد.
 func reload() -> void:
 	get_tree().paused = false
+	if law == null:
+		ledger.settle_saved()
 	get_tree().reload_current_scene()
 
 
