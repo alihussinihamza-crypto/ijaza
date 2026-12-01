@@ -323,3 +323,30 @@ GARAGE_FUEL_PRICE,سعر اللتر في اللعبة (دينار),Game price pe
 GARAGE_SPENT_FUEL,ما دفعته للوقود (دينار),Spent on fuel (IQD)
 GARAGE_SPENT_SERVICE,ما دفعته للصيانة (دينار),Spent on servicing (IQD)
 GARAGE_EARNED,ما كسبته من القيادة والدروس (دينار),Earned from driving and lessons (IQD)
+EXAMINER,الفاحص,Examiner
+EXAM_PRACTICAL,الاختبار العملي التدريبي,Practical training exam
+EXAM_PRACTICAL_NOTE,هذا اختبار تدريبي من تصميم اللعبة، وليس الاختبار الرسمي: مناورات الاختبار الرسمي ودرجاته لم تصلنا من مصدر رسمي. تدرّب به ولا تعتمد عليه وحده.,"This is a training exam designed by the game, not the official test: the official manoeuvres and marks have not reached us from an official source. Practise with it, and do not rely on it alone."
+EXAM_PRACTICAL_HOW,فاحص يجلس بجانبك ويقيّم بصمت. لا يقول إلا المطلوب منك، ولا تنبيه ولا ملاحظة في أثناء القيادة. ورقة التقييم تظهر كاملة بعد آخر مرحلة. تُقاد المراحل بسيارة المدرسة الأوتوماتيك.,An examiner sits beside you and marks in silence. He says only what you must do: no warnings and no remarks while you drive. The full sheet appears after the last stage. The stages are driven in the school's automatic car.
+EXAM_PASS_MARK,درجة النجاح في اللعبة,Pass mark in the game
+EXAM_STAGE_TAKEN,أُنجزت,Done
+EXAM_STAGE_NEXT,التالية,Next
+EXAM_PRACTICAL_START,ابدأ الاختبار,Start the exam
+EXAM_PRACTICAL_CONTINUE,تابع إلى المرحلة التالية,Go on to the next stage
+EXAM_PRACTICAL_RESTART,ابدأ من جديد,Start over
+EXAM_PRACTICAL_AGAIN,أعد الاختبار,Take the exam again
+EXAM_LAST_SHEET,ورقة آخر اختبار,Last exam sheet
+EXAM_SHEET,ورقة التقييم,Assessment sheet
+EXAM_SHEET_NONE,لم تُكمل اختباراً عملياً بعد.,You have not finished a practical exam yet.
+EXAM_PASSED,ناجح,Passed
+EXAM_NOT_PASSED,لم تنجح بعد,Not passed yet
+EXAM_FAILED_VIOLATION,انتهى الاختبار فوراً بمخالفة جسيمة. راجع وحدتها في الأكاديمية ثم أعد الاختبار.,"The exam ended at once on a grave violation. Review its unit in the Academy, then take the exam again."
+EXAM_FAILED_ACCIDENT,انتهى الاختبار فوراً بحادث. القيادة الهادئة ومسافة الأمان تحميانك: راجع وحدة السرعة ثم أعد الاختبار.,"The exam ended at once on a crash. Calm driving and a safe gap protect you: review the unit on speed, then take the exam again."
+EXAM_STAGE_NOT_TAKEN,لم تُقَد هذه المرحلة: انتهى الاختبار قبلها.,This stage was not driven: the exam ended before it.
+EXAM_DRIVE_ENDED,انتهت القيادة بأمر من رجل المرور,The drive was ended by the traffic officer
+EXAM_STAGE_DONE,انتهت هذه المرحلة,This stage is over
+EXAM_STAGE_DONE_TEXT,الفاحص لا يقول شيئاً قبل نهاية الاختبار. المرحلة التالية: %s,The examiner says nothing until the exam is over. Next stage: %s
+EXAM_OVER,انتهى الاختبار,The exam is over
+EXAM_OVER_TEXT,ورقة التقييم جاهزة: فيها كل بند وما نلته منه.,The assessment sheet is ready: every item and what you earned for it.
+EXAM_CONTINUE,تابع إلى المرحلة التالية,Go on to the next stage
+EXAM_SHOW_SHEET,اعرض ورقة التقييم,Show the sheet
+EXAM_LATER,لاحقاً,Later

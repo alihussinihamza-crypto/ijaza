@@ -31,6 +31,7 @@ const FILES := {
 	"people_models": "people_models.json",
 	"academy": "academy.json",
 	"economy": "economy.json",
+	"exam": "exam.json",
 }
 
 ## الملفات التي تحمل سجلات قانونية وتخضع لقاعدة المصادر.

@@ -6,9 +6,13 @@ const Step := PreDriveChecklist.Step
 
 var _session: DrivingSession
 var _saved: Dictionary = {}
+var _saved_record_path := ""
 
 
 func before_all() -> void:
+	# الخروج من الساحة وإعادتها يحاسبان القيادة في سجل السائق: سجل اختبار، لا سجل اللاعب.
+	_saved_record_path = DriverRecord.save_path
+	DriverRecord.save_path = "user://test_hud_yard_record.json"
 	for key: String in GameSettings.DEFAULTS:
 		_saved[key] = GameSettings.value(key)
 	# واجهة إطار الاختبارات نفسها تغطي جزءاً من الشاشة وتلتقط اللمس المحاكى، فتُخفى هنا.
@@ -30,6 +34,9 @@ func after_each() -> void:
 
 
 func after_all() -> void:
+	if FileAccess.file_exists(DriverRecord.save_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(DriverRecord.save_path))
+	DriverRecord.save_path = _saved_record_path
 	for key: String in _saved:
 		SaveSystem.set_setting(key, _saved[key])
 	_set_gut_layer_visible(true)

@@ -174,6 +174,7 @@ func _build() -> void:
 	_academy = LicenceScreen.new()
 	add_child(_academy)
 	_academy.mission_requested.connect(_on_mission_requested)
+	_academy.drive_requested.connect(_on_drive_requested)
 	# الرصيد وتنبيه الصيانة يتغيّران داخل الشاشات: يُحدَّثان حين تُغلق.
 	_academy.visibility_changed.connect(_refresh_wallet)
 	_record_screen.visibility_changed.connect(_refresh_wallet)
@@ -188,6 +189,11 @@ func _build() -> void:
 	if bool(SaveSystem.get_setting(DrivingSession.OPEN_ACADEMY_SETTING, false)):
 		SaveSystem.set_setting(DrivingSession.OPEN_ACADEMY_SETTING, false)
 		_academy.open()
+	# العائد من اختبار أو تحدٍّ يجد صفحته مفتوحة.
+	var page := str(SaveSystem.get_setting(LicenceScreen.OPEN_PAGE_SETTING, ""))
+	if not page.is_empty():
+		SaveSystem.set_setting(LicenceScreen.OPEN_PAGE_SETTING, "")
+		_academy.open_named(page)
 	_build_suspended_dialog()
 	_build_about_dialog()
 	_build_exit_dialog()
@@ -556,6 +562,18 @@ func _on_mission_requested(mission: Dictionary) -> void:
 	if _suspended_dialog.visible:
 		# الإجازة مسحوبة: لا مهمة في الشارع الآن.
 		SaveSystem.set_setting(DrivingSession.MISSION_SETTING, "")
+		_academy.visible = false
+
+
+## قيادة تطلبها صفحة (مرحلة اختبار، تحدٍّ): إعداداتها تُسجَّل ليقرأها مشهد القيادة، ثم تُفتح خريطتها.
+func _on_drive_requested(map_id: String, settings: Dictionary) -> void:
+	for key: String in settings:
+		SaveSystem.set_setting(key, settings[key])
+	_on_start_pressed(map_id)
+	if _suspended_dialog.visible:
+		# الإجازة مسحوبة: لا قيادة في الشارع الآن، والطلب يُلغى.
+		for key: String in settings:
+			SaveSystem.set_setting(key, "")
 		_academy.visible = false
 
 

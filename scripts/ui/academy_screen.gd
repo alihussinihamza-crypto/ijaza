@@ -140,6 +140,12 @@ func _page_home() -> void:
 	var exam := _entry(tr("ACADEMY_EXAM"), "", UiTheme.ASPHALT_LIGHT)
 	exam.pressed.connect(_push.bind(_page_exam_intro))
 	row.add_child(exam)
+	_extend_home()
+
+
+## ما تضيفه الشاشة الوارثة إلى صفحة الأكاديمية الأولى (الاختبار العملي، «ماذا تفعل لو؟»...).
+func _extend_home() -> void:
+	pass
 
 
 func _page_unit(unit: Dictionary) -> void:

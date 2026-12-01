@@ -90,6 +90,7 @@ var _yard_label: Label
 var _adjust_panel: PanelContainer
 var _pause_menu: Control
 var _mission: MissionHud
+var _exam: ExamHud
 var _pause_buttons: Dictionary = {}
 var _card: Control
 var _card_labels: Dictionary = {}
@@ -157,7 +158,8 @@ func is_paused() -> bool:
 
 
 func _law_blocks() -> bool:
-	return (_law != null and _law.is_blocking()) or (_mission != null and _mission.is_blocking())
+	return (_law != null and _law.is_blocking()) or (_mission != null and _mission.is_blocking()) \
+		or (_exam != null and _exam.is_blocking())
 
 
 # ---------------------------------------------------------------------------
@@ -344,6 +346,10 @@ func _build() -> void:
 		_mission = MissionHud.new()
 		_root.add_child(_mission)
 		_mission.setup(self, session)
+	if session.proctor != null:
+		_exam = ExamHud.new()
+		_root.add_child(_exam)
+		_exam.setup(self, session)
 	_layout()
 
 
@@ -688,6 +694,8 @@ func _layout_toast() -> void:
 ## لوحة المدرّب في المهمات تأخذ أعلى الوسط: ما كان يُعرض هناك (التنبيه، لوحة ضبط المقعد) ينزل تحتها،
 ## وإلا غطّته فلا يقرأ اللاعب لماذا رُفض طلبه ولا يرى زر «تم».
 func _below_instructor(y: float) -> float:
+	if _exam != null:
+		return maxf(y, _exam.panel_bottom() + 8.0)
 	if _mission == null:
 		return y
 	return maxf(y, _mission.panel_bottom() + 8.0)
@@ -817,6 +825,11 @@ func _refresh_checklist() -> void:
 	var checklist := session.checklist
 	for step: PreDriveChecklist.Step in _ticks:
 		_ticks[step].done = checklist.is_done(step)
+	if session.proctor != null:
+		# في الاختبار العملي لا قائمة تذكّر بالخطوات ولا علامات: الفاحص يقيّم ما يتذكره اللاعب.
+		_checklist_panel.visible = false
+		_layout()
+		return
 	if checklist.is_finished:
 		if _checklist_hide_in < 0.0 and _checklist_panel.visible:
 			_checklist_hide_in = CHECK_RESULT_S
@@ -837,7 +850,7 @@ func _refresh_yard() -> void:
 	if session.licence_goal:
 		text += "\n" + tr("YARD_LICENCE_GOAL")
 	_yard_label.text = text.strip_edges()
-	_yard_label.visible = not _yard_label.text.is_empty()
+	_yard_label.visible = not _yard_label.text.is_empty() and not session.silent()
 	_layout()
 
 

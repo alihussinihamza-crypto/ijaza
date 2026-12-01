@@ -4,18 +4,26 @@ extends GutTest
 
 const SESSION_SCENE := "res://scenes/world/driving_session.tscn"
 const SAVE := "user://test_academy_mission.json"
+const RECORD := "user://test_academy_mission_record.json"
 
 var _session: DrivingSession
 var _saved_path := ""
+var _saved_record_path := ""
 
 
 func before_all() -> void:
 	_saved_path = AcademyProgress.save_path
 	AcademyProgress.save_path = SAVE
+	# إنجاز المهمة وإعادة الساحة يكتبان في سجل السائق (المكافأة وحساب القيادة): سجل اختبار.
+	_saved_record_path = DriverRecord.save_path
+	DriverRecord.save_path = RECORD
 
 
 func after_all() -> void:
 	AcademyProgress.save_path = _saved_path
+	if FileAccess.file_exists(RECORD):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(RECORD))
+	DriverRecord.save_path = _saved_record_path
 	if FileAccess.file_exists(SAVE):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 

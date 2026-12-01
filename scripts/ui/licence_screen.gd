@@ -1,10 +1,17 @@
 class_name LicenceScreen
 extends AcademyScreen
 ## شاشة التقدّم فوق القائمة: الأكاديمية نفسها (الصنف الأب)، ومعها صفحات المرحلة 6:
-## الكراج. كل مجموعة صفحات في ملفها (GaragePages...) وتبني بعناصر هذه الشاشة.
+## الكراج والاختبار العملي. كل مجموعة صفحات في ملفها (GaragePages, ExamPages...) وتبني بعناصر هذه الشاشة.
 ## الرصيد ظاهر في رأس الشاشة دائماً: اللاعب يرى أثر كل درس وكل دفعة.
 
+## قيادة تُطلب من صفحة (مرحلة اختبار، تحدٍّ): الخريطة، وإعدادات يقرؤها مشهد القيادة مرة ثم يمحوها.
+signal drive_requested(map_id: String, settings: Dictionary)
+
+## صفحة تُفتح عليها القائمة عند العودة من القيادة (exam, exam_sheet...). تُقرأ مرة وتُمحى.
+const OPEN_PAGE_SETTING := "menu/open_page"
+
 var garage: GaragePages
+var exam: ExamPages
 
 var _wallet: Label
 
@@ -12,6 +19,7 @@ var _wallet: Label
 func _init() -> void:
 	super()
 	garage = GaragePages.new(self)
+	exam = ExamPages.new(self)
 
 
 func _ready() -> void:
@@ -28,6 +36,35 @@ func _ready() -> void:
 
 func open_garage() -> void:
 	open_page(garage.page_home)
+
+
+func open_exam() -> void:
+	open_page(exam.page_home)
+
+
+## يفتح الصفحة المسماة (من OPEN_PAGE_SETTING). اسم مجهول يفتح الأكاديمية.
+func open_named(page: String) -> void:
+	match page:
+		"exam":
+			open_exam()
+		"exam_sheet":
+			open_exam()
+			_push(exam.page_sheet)
+		"garage":
+			open_garage()
+		_:
+			open()
+
+
+func _extend_home() -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	_content.add_child(row)
+	var practical := _entry(tr("EXAM_PRACTICAL"), tr("EXAM_PASSED") if progress.practical_passed() else "",
+		UiTheme.PALM_GREEN if progress.practical_passed() else UiTheme.ASPHALT_LIGHT)
+	practical.name = "PracticalExam"
+	practical.pressed.connect(_push.bind(exam.page_home))
+	row.add_child(practical)
 
 
 ## يفتح الشاشة على صفحة بعينها. الرجوع منها يغلق الشاشة.
