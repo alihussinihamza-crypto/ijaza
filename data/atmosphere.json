@@ -76,7 +76,7 @@
       "sky_sun_u": 0.5875,
       "sky_exposure": 0.95,
       "sky_glare": 1.0,
-      "shadow_normal_bias": 1.1
+      "shadow_normal_bias": 1.0
     },
     "night": {
       "label_key": "TIME_NIGHT",
