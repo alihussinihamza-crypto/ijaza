@@ -147,7 +147,8 @@ def _leaves(size, rng, base, bright, leaf_len, count):
     for layer in range(count):
         depth = layer / (count - 1.0)
         # انتشار دائري أكثف في الوسط.
-        radius = s * 0.46 * math.sqrt(rng.random())
+        # أكثف في الوسط ومتفرّق عند الحافة: حافة العنقود مشرشرة لا قرصاً مستديراً.
+        radius = s * 0.46 * rng.random() ** 0.8
         angle = rng.uniform(0, 2 * math.pi)
         cx, cy = s / 2 + math.cos(angle) * radius, s / 2 + math.sin(angle) * radius
         length = leaf_len * scale * rng.uniform(0.7, 1.25)
@@ -171,8 +172,8 @@ def foliage(folder):
     atlas = Image.new("RGBA", (ATLAS, ATLAS), (0, 0, 0, 0))
     # الصف العلوي: سعفة (1024x256). الوسط: عنقودا أوراق (512x512). الأسفل: لحاء النخلة ولحاء الشجرة (512x256).
     atlas.paste(_bleed(_frond(1024, 256, rng)), (0, 0))
-    atlas.paste(_bleed(_leaves(512, rng, (22, 52, 20), (96, 142, 58), 46, 520)), (0, 256))
-    atlas.paste(_bleed(_leaves(512, rng, (40, 62, 30), (132, 158, 86), 34, 620)), (512, 256))
+    atlas.paste(_bleed(_leaves(512, rng, (22, 52, 20), (96, 142, 58), 50, 380)), (0, 256))
+    atlas.paste(_bleed(_leaves(512, rng, (40, 62, 30), (132, 158, 86), 38, 460)), (512, 256))
     for index, key in enumerate(("palm", "tree")):
         bark = load(folder, BARK[key], "Diffuse").resize((512, 512), Image.LANCZOS).crop((0, 0, 512, 256)).convert("RGBA")
         atlas.paste(bark, (index * 512, 768))
