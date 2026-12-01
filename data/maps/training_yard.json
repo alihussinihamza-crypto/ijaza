@@ -70,6 +70,13 @@
    "facing": 90
   }
  ],
+ "pole_signs": [
+  {
+   "sign": "stop",
+   "position": [-2.3, 11.457],
+   "facing": -90
+  }
+ ],
  "course": {
   "lane_width": 3.6,
   "centerline": [
@@ -348,7 +355,7 @@
  "lines": [
   {
    "color": "orange",
-   "width": 0.18,
+   "width": 0.24,
    "closed": false,
    "points": [
     [17.52, 2.009],
@@ -586,7 +593,7 @@
   },
   {
    "color": "orange",
-   "width": 0.18,
+   "width": 0.24,
    "closed": true,
    "points": [
     [-15.834, -7.733],

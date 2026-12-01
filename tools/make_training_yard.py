@@ -194,8 +194,9 @@ corridor_south = fillet_path(
      (STEM_E, CORR_S), (CORR_EAST, CORR_S), (CORR_EAST, CORR_N), (BOX[2], CORR_N)],
     [0, 1.6, 1.4, 0.05, 0.05, 1.4, 0.2, 0.05, 0], False)
 
-lines = [polyline(piece, "orange", 0.18) for piece in inner_pieces]
-lines.append(polyline(outer, "orange", 0.18, True))
+# حافتا المسار في المقطع أعرض من خطوط الداخل (نحو 6 بكسل: ربع متر).
+lines = [polyline(piece, "orange", 0.24) for piece in inner_pieces]
+lines.append(polyline(outer, "orange", 0.24, True))
 lines += [polyline(corridor_north), polyline(corridor_south)]
 bx0, by0, bx1, by1 = BOX
 lines.append(polyline([m(bx0, by0), m(bx1, by0), m(bx1, by1), m(bx0, by1)], "orange", 0.15, True))
@@ -309,6 +310,11 @@ wall_signs = [
     {"sign": "stop", "position": wp(WALL_E, 600), "facing": WEST},
 ]
 
+# شاخصة «قف» على عمود عند الحافة الداخلية لقمة المنحدر، تواجه الصاعد (في المقطع عمود بلوحة حمراء هناك).
+pole_signs = [
+    {"sign": "stop", "position": wp(RAMP_MID_X - 20, ramp_inner_y + RAMP_HEIGHT * 0.55 / S + 8), "facing": EAST},
+]
+
 # --- ما حول الساحة (من اللقطة) --------------------------------------------------------
 parked_cars = [
     # صف سيارات الاختبار البيضاء خارج السور الغربي، ومقدماتها نحو السور.
@@ -349,6 +355,7 @@ layout = {
     "spawn": spawn,
     "walls": walls,
     "wall_signs": wall_signs,
+    "pole_signs": pole_signs,
     "course": {
         # خط وسط المسار المحيطي باتجاه السير، مغلق. منه يُرسم المسار الأغمق وتُعدّ اللفّات.
         "lane_width": LANE,

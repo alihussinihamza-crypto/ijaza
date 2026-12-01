@@ -270,6 +270,11 @@ func _build_walls() -> void:
 				for side: float in [1.0, -1.0]:
 					_disc(Vector3(centre.x, height * 0.55, centre.y) + Vector3(inward.x, 0, inward.y) * (0.012 if side > 0.0 else -thickness - 0.012),
 						Vector3(inward.x, 0, inward.y) * side, 0.38, TEAL)
+	for entry: Dictionary in layout.get("pole_signs", []):
+		var facing := Basis(Vector3.UP, deg_to_rad(float(entry.facing))).z
+		var foot := Vector3(entry.position[0], 0.0, entry.position[1])
+		_signs.add(str(entry.sign), foot, Vector2(facing.x, facing.z), _solid)
+		_add_collider(Transform3D(Basis(), foot + Vector3(0, 1.0, 0)), Vector3(0.1, 2.0, 0.1))
 	for entry: Dictionary in layout.get("wall_signs", []):
 		var facing := Basis(Vector3.UP, deg_to_rad(float(entry.facing))).z
 		var foot := Vector3(entry.position[0], 0.0, entry.position[1]) + facing * 0.025
