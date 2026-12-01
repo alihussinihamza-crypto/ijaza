@@ -1,7 +1,7 @@
 class_name LicenceScreen
 extends AcademyScreen
 ## شاشة التقدّم فوق القائمة: الأكاديمية نفسها (الصنف الأب)، ومعها صفحات المرحلة 6:
-## مسار الإجازة والكراج والاختبار العملي. كل مجموعة صفحات في ملفها (GaragePages, ExamPages...) وتبني بعناصر هذه الشاشة.
+## مسار الإجازة والكراج والاختبار العملي والشهادة. كل مجموعة صفحات في ملفها (GaragePages, ExamPages...) وتبني بعناصر هذه الشاشة.
 ## الرصيد ظاهر في رأس الشاشة دائماً: اللاعب يرى أثر كل درس وكل دفعة.
 
 ## قيادة تُطلب من صفحة (مرحلة اختبار، تحدٍّ): الخريطة، وإعدادات يقرؤها مشهد القيادة مرة ثم يمحوها.
@@ -13,6 +13,7 @@ const OPEN_PAGE_SETTING := "menu/open_page"
 var garage: GaragePages
 var exam: ExamPages
 var path: PathPages
+var certificate: CertificatePages
 
 var _wallet: Label
 
@@ -22,6 +23,7 @@ func _init() -> void:
 	garage = GaragePages.new(self)
 	exam = ExamPages.new(self)
 	path = PathPages.new(self)
+	certificate = CertificatePages.new(self)
 
 
 func _ready() -> void:

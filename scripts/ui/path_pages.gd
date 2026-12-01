@@ -70,7 +70,7 @@ func _next_card(progress: AcademyProgress) -> void:
 	line.add_child(screen.wide(words))
 	words.add_child(screen.label("PATH_NEXT", UiTheme.SIZE_SMALL, UiTheme.TAXI_YELLOW, true))
 	words.add_child(screen.text(next_text(step), UiTheme.SIZE_VALUE, UiTheme.LANE_WHITE))
-	if step.kind in [LicencePath.NEXT_DONE, LicencePath.NEXT_CERTIFICATE]:
+	if step.kind == LicencePath.NEXT_DONE:
 		return
 	var go := screen.button("PATH_GO", Vector2(240, AcademyScreen.TOUCH), UiTheme.PALM_GREEN)
 	go.name = "PathGo"
@@ -104,6 +104,8 @@ func open_step(step: Dictionary) -> void:
 			screen.push(screen.theory_page())
 		LicencePath.NEXT_PRACTICAL:
 			screen.push(screen.exam.page_home)
+		LicencePath.NEXT_CERTIFICATE:
+			screen.push(screen.certificate.page_home)
 
 
 func page_stage(stage: Dictionary) -> void:
@@ -157,3 +159,9 @@ func _exam_entries(progress: AcademyProgress) -> void:
 	practical.name = "PathPractical"
 	practical.pressed.connect(screen.push.bind(screen.exam.page_home))
 	screen.add(practical)
+	var unlocked := LicencePath.certificate_unlocked(progress)
+	var paper := screen.entry(screen.tr("CERT_TITLE"), "" if unlocked else screen.tr("CERT_NEEDS_EXAMS"),
+		UiTheme.TAXI_YELLOW.darkened(0.3) if unlocked else UiTheme.ASPHALT)
+	paper.name = "PathCertificate"
+	paper.pressed.connect(screen.push.bind(screen.certificate.page_home))
+	screen.add(paper)

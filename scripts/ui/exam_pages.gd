@@ -105,10 +105,18 @@ func page_sheet() -> void:
 			box.add_child(_sheet_row(_item(stage, str(line.get("id", ""))), line))
 		for entry: Dictionary in result.get("violations", []):
 			box.add_child(_violation_row(entry))
+	var buttons := screen.row()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	screen.add(buttons)
 	var again := screen.button("EXAM_PRACTICAL_AGAIN", Vector2(340, AcademyScreen.TOUCH), UiTheme.PALM_GREEN)
-	again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	again.pressed.connect(screen.replace.bind(page_home))
-	screen.add(again)
+	buttons.add_child(again)
+	if LicencePath.certificate_unlocked(screen.progress):
+		# اجتاز الاختبارين: الشهادة على بعد زر.
+		var paper := screen.button("CERT_TITLE", Vector2(380, AcademyScreen.TOUCH), UiTheme.TAXI_YELLOW.darkened(0.3))
+		paper.name = "SheetCertificate"
+		paper.pressed.connect(screen.push.bind(screen.certificate.page_home))
+		buttons.add_child(paper)
 
 
 func _item(stage: Dictionary, item_id: String) -> Dictionary:

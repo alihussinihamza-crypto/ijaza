@@ -366,3 +366,18 @@ PATH_STAGE_LOCKED,تُفتح بإتمام ما قبلها,Opens when the one bef
 PATH_STAGE_UNITS,%d من %d وحدات,%d of %d units
 PATH_EXAMS_NOTE,الاختباران تدريبيان من تصميم اللعبة ومفتوحان دائماً: جرّبهما متى شئت. من اجتازهما نال شهادة إتمام التدريب داخل اللعبة.,Both exams are training exams designed by the game and are always open: try them whenever you like. Passing both earns the in-game training certificate.
 MISSION_STARS_HINT,ثلاث نجوم لمن يُنهيها بلا مخالفة ولا ملاحظة ولا قمع ساقط ولا إعادة خطوة.,"Three stars for finishing with no violation, no note, no cone down and no step repeated."
+CERT_TITLE,شهادة إتمام التدريب,Training completion certificate
+CERT_NEEDS_EXAMS,تُفتح باجتياز الاختبارين,Opens when both exams are passed
+CERT_LOCKED,شهادة إتمام التدريب تُمنح داخل اللعبة لمن يجتاز الاختبارين التدريبيين، النظري والعملي.,"The training certificate is given inside the game to whoever passes both training exams, theory and practical."
+CERT_ASK_NAME,مبروك! اجتزت الاختبارين. اكتب اسمك كما تريده على الشهادة.,Congratulations! You passed both exams. Type your name as you want it on the certificate.
+CERT_NAME_PLACEHOLDER,الاسم,Name
+CERT_NAME_LOCAL,الاسم يُحفظ على هذا الهاتف فقط، ولا يُرسل إلى أي مكان.,The name is kept on this phone only and is sent nowhere.
+CERT_ISSUE,أصدر الشهادة,Issue the certificate
+CERT_RENAME,غيّر الاسم,Change the name
+CERT_BODY_BEFORE,تُمنح هذه الشهادة إلى,This certificate is awarded to
+CERT_BODY_AFTER,لإتمام التدريب داخل لعبة «إجازة» واجتياز اختباريها التدريبيين، النظري والعملي.,"for completing the training inside the game 'Ijaza' and passing its two training exams, theory and practical."
+CERT_THEORY,الاختبار النظري,Theory exam
+CERT_PRACTICAL,الاختبار العملي,Practical exam
+CERT_DATE,التاريخ,Date
+CERT_STARS,نجوم المهمات,Mission stars
+CERT_NOT_OFFICIAL,هذه شهادة داخل اللعبة فقط. ليست وثيقة رسمية ولا إجازة سوق، ولا تخوّل قيادة أي مركبة.,"This certificate exists inside the game only. It is not an official document or a driving licence, and it does not entitle anyone to drive any vehicle."
