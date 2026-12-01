@@ -17,6 +17,7 @@ const DEFAULTS := {
 	"graphics/resolution_scale": 1.0,
 	"graphics/shadows": true,
 	"graphics/glow": true,
+	"graphics/auto_quality": true,
 	"graphics/time_of_day": "",
 	"game/map": "training_yard",
 	"game/vehicle": "",
@@ -24,8 +25,32 @@ const DEFAULTS := {
 }
 
 
+## الخيارات التي يخفّفها حارس الأداء. تغيير اللاعب لأحدها بيده يوقف الحارس (driving_hud).
+const QUALITY_KEYS: PackedStringArray = ["graphics/mirrors", "graphics/resolution_scale", "graphics/shadows", "graphics/glow"]
+
+
 func value(key: String) -> Variant:
-	return SaveSystem.get_setting(key, DEFAULTS.get(key))
+	var fallback: Variant = DEFAULTS.get(key)
+	if key == "graphics/resolution_scale":
+		fallback = default_resolution_scale()
+	return SaveSystem.get_setting(key, fallback)
+
+
+## دقة العرض الافتراضية على الهاتف: أعلى خيار يُبقي ارتفاع الصورة ثلاثية الأبعاد ضمن الحد.
+## شاشات الهواتف أدقّ مما تحتمله بطاقاتها: هاتف صاحب المشروع (1100 بكسل) نزل إلى 25 إطاراً بالدقة الكاملة.
+func default_resolution_scale() -> float:
+	if not OS.has_feature("mobile"):
+		return 1.0
+	var window := DisplayServer.window_get_size()
+	return scale_for_height(mini(window.x, window.y))
+
+
+func scale_for_height(height_px: int) -> float:
+	var limit := float(ContentDB.get_doc("perf_budget").get("governor", {}).get("default_3d_height_px", 900))
+	for scale: float in RESOLUTION_SCALES:
+		if height_px * scale <= limit:
+			return scale
+	return RESOLUTION_SCALES[RESOLUTION_SCALES.size() - 1]
 
 
 func set_value(key: String, new_value: Variant) -> void:

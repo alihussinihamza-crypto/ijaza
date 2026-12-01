@@ -120,6 +120,10 @@ func _ready() -> void:
 
 	apply_settings()
 	GameSettings.changed.connect(_on_setting_changed)
+	# حارس الأداء: إن نزلت الإطارات تحت الحد خفّف خياراً من الرسوم وأخبر اللاعب.
+	var governor := QualityGovernor.new()
+	add_child(governor)
+	governor.lowered.connect(func(_key: String) -> void: toast.emit(tr("QUALITY_LOWERED")))
 	PerfHud.set_scene_budget(map_id)
 	PerfHud.set_compact(true)
 

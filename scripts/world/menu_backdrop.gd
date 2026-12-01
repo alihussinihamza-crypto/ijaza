@@ -21,7 +21,10 @@ func _ready() -> void:
 	add_child(atmosphere)
 	var chosen := str(GameSettings.value("graphics/time_of_day"))
 	atmosphere.apply(chosen if Atmosphere.time_ids().has(chosen) else Atmosphere.default_time())
-	atmosphere.set_quality(bool(GameSettings.value("graphics/shadows")), bool(GameSettings.value("graphics/glow")))
+	_apply_quality()
+	GameSettings.changed.connect(func(_key: String) -> void: _apply_quality())
+	# القائمة تُرسم بخيارات الرسوم نفسها، ويخفّفها حارس الأداء إن ثقلت على الهاتف.
+	add_child(QualityGovernor.new())
 	add_child(map)
 	map.setup(ContentDB.get_doc(MAP_ID))
 	map.set_night(atmosphere.night)
@@ -34,6 +37,26 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 	_place()
+
+
+## يوقف المشهد ورسمه حين تغطيه شاشة كاملة (الأكاديمية): لا يُرسم ما لا يُرى، والهاتف لا يسخن على درس يُقرأ.
+func set_live(live: bool) -> void:
+	if visible == live:
+		return
+	visible = live
+	process_mode = Node.PROCESS_MODE_INHERIT if live else Node.PROCESS_MODE_DISABLED
+	get_viewport().disable_3d = not live
+
+
+func _exit_tree() -> void:
+	# مشهد القيادة يرث نافذة العرض نفسها.
+	get_viewport().disable_3d = false
+
+
+func _apply_quality() -> void:
+	get_viewport().mesh_lod_threshold = DrivingSession.MESH_LOD_PIXELS
+	get_viewport().scaling_3d_scale = float(GameSettings.value("graphics/resolution_scale"))
+	atmosphere.set_quality(bool(GameSettings.value("graphics/shadows")), bool(GameSettings.value("graphics/glow")))
 
 
 func _process(delta: float) -> void:

@@ -504,10 +504,20 @@ func _build_pause_menu() -> void:
 		"sensitivity": func() -> void: GameSettings.cycle("controls/sensitivity", GameSettings.SENSITIVITY_LEVELS),
 		"left_handed": func() -> void: GameSettings.set_value("controls/left_handed", not GameSettings.value("controls/left_handed")),
 		"vibration": func() -> void: GameSettings.set_value("controls/vibration", not GameSettings.value("controls/vibration")),
-		"mirrors": func() -> void: GameSettings.cycle("graphics/mirrors", GameSettings.MIRROR_COUNTS),
-		"resolution": func() -> void: GameSettings.cycle("graphics/resolution_scale", GameSettings.RESOLUTION_SCALES),
-		"shadows": func() -> void: GameSettings.set_value("graphics/shadows", not GameSettings.value("graphics/shadows")),
-		"glow": func() -> void: GameSettings.set_value("graphics/glow", not GameSettings.value("graphics/glow")),
+		# من غيّر الرسوم بيده لا يُعاكسه حارس الأداء: يتوقف حتى يعيد تشغيله.
+		"mirrors": func() -> void:
+			GameSettings.set_value(QualityGovernor.SETTING, false)
+			GameSettings.cycle("graphics/mirrors", GameSettings.MIRROR_COUNTS),
+		"resolution": func() -> void:
+			GameSettings.set_value(QualityGovernor.SETTING, false)
+			GameSettings.cycle("graphics/resolution_scale", GameSettings.RESOLUTION_SCALES),
+		"shadows": func() -> void:
+			GameSettings.set_value(QualityGovernor.SETTING, false)
+			GameSettings.set_value("graphics/shadows", not GameSettings.value("graphics/shadows")),
+		"glow": func() -> void:
+			GameSettings.set_value(QualityGovernor.SETTING, false)
+			GameSettings.set_value("graphics/glow", not GameSettings.value("graphics/glow")),
+		"auto_quality": func() -> void: GameSettings.set_value(QualityGovernor.SETTING, not GameSettings.value(QualityGovernor.SETTING)),
 		"time": func() -> void:
 			var times := Atmosphere.time_ids()
 			GameSettings.set_value("graphics/time_of_day", times[(times.find(session.time_of_day()) + 1) % times.size()]),
@@ -771,6 +781,7 @@ func _refresh_pause_texts() -> void:
 	_set_pause_text("resolution", "SETTING_RESOLUTION", "%d%%" % roundi(float(GameSettings.value("graphics/resolution_scale")) * 100.0))
 	_set_pause_text("shadows", "SETTING_SHADOWS", on_off.call(GameSettings.value("graphics/shadows")))
 	_set_pause_text("glow", "SETTING_GLOW", on_off.call(GameSettings.value("graphics/glow")))
+	_set_pause_text("auto_quality", "SETTING_AUTO_QUALITY", on_off.call(GameSettings.value(QualityGovernor.SETTING)))
 	_set_pause_text("time", "SETTING_TIME", tr("TIME_" + session.time_of_day().to_upper()))
 	var vehicle := ContentDB.find_record("vehicles", GameSettings.vehicle_id())
 	_set_pause_text("vehicle", "SETTING_VEHICLE", ContentDB.localized(vehicle.get("name", "")))
