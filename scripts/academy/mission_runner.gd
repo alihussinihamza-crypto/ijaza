@@ -34,6 +34,14 @@ func progress() -> float:
 	return float(index) / maxf(float(steps().size()), 1.0)
 
 
+## يعود إلى الخطوة الأولى (اللاعب أعاد القيادة من البداية).
+func restart() -> void:
+	index = 0
+	_base = {}
+	_held = 0.0
+	step_changed.emit(index)
+
+
 func step(delta: float, facts: Dictionary) -> void:
 	if done or steps().is_empty():
 		return

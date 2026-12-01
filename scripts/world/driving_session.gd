@@ -87,7 +87,9 @@ func _ready() -> void:
 		mission = MissionRunner.new(mission_record)
 		mission.completed.connect(_on_mission_completed)
 
-	car = PlayerCar.create(ContentDB.find_record("vehicles", GameSettings.vehicle_id()))
+	# المهمة تُشرح على السيارة الأوتوماتيك (D و P في كلام المدرّب): تُقاد بها مهما كانت السيارة المختارة.
+	var vehicle_id := GameSettings.vehicle_id() if mission == null else str(ContentDB.get_doc("vehicles").get("default_vehicle", ""))
+	car = PlayerCar.create(ContentDB.find_record("vehicles", vehicle_id))
 	add_child(car)
 	car.global_transform = yard.spawn_pose
 	car.crashed.connect(_on_crashed)
@@ -164,6 +166,10 @@ func restart() -> void:
 	apply_settings()
 	if law != null:
 		law.reset()
+	_reversed_m = 0.0
+	if mission != null and not mission.done:
+		# «إعادة من البداية» تعيد المهمة إلى خطوتها الأولى: العدّادات التي تقيس عليها صُفّرت.
+		mission.restart()
 	restarted.emit()
 	checklist_changed.emit()
 	yard_changed.emit()
@@ -186,14 +192,17 @@ func mission_facts() -> Dictionary:
 		"check_mirror": checklist.is_done(PreDriveChecklist.Step.MIRROR), "light_card": light_card_seen,
 		"seatbelt": controls.seatbelt, "engine": train.engine_running, "handbrake": controls.handbrake,
 		"selector": selector, "lights": int(controls.lights),
-		"indicator": controls.indicator, "hazards": controls.hazards,
+		# 1 يسار، -1 يمين، 0 مطفأة: كما يراها محرك القواعد، لا رقم التعداد في CarControls.
+		"indicator": 1 if controls.indicator == CarControls.Indicator.LEFT else (-1 if controls.indicator == CarControls.Indicator.RIGHT else 0),
+		"hazards": controls.hazards,
 		"speed_kmh": car.speed_kmh(), "stopped": absf(car.forward_speed) < 0.15,
 		"distance_m": car.odometer_m - _reversed_m, "reversed_m": _reversed_m, "parked_bay": parked_bay,
 		"violations": 0, "notes": 0, "legal_crossings": 0, "stops_at_minor": 0, "signalled_turns": 0,
 	}
 	if law != null:
 		facts.violations = law.engine.detected.size()
-		facts.notes = law.engine.notes.size()
+		# ما قيل للاعب فعلاً، لا ما كتمته المحاسبة (المرآة في المنظور العلوي).
+		facts.notes = law.notes_shown
 		facts.legal_crossings = law.engine.legal_crossings
 		facts.stops_at_minor = law.engine.stops_at_minor
 		facts.signalled_turns = law.engine.signalled_turns

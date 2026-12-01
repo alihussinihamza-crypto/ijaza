@@ -95,6 +95,25 @@ func test_mission_steps_use_only_facts_the_session_reports() -> void:
 
 # --- المهمة ------------------------------------------------------------------
 
+func test_restarting_the_drive_takes_the_mission_back_to_its_first_step() -> void:
+	var runner := MissionRunner.new({"steps": [
+		{"id": "go", "all": [{"key": "distance_m", "gain": 10.0}]},
+		{"id": "far", "all": [{"key": "distance_m", "gain": 100.0}]},
+	]})
+	runner.step(0.1, {"distance_m": 0.0})
+	runner.step(0.1, {"distance_m": 12.0})
+	assert_eq(runner.index, 1)
+	runner.step(0.1, {"distance_m": 80.0})
+	# «إعادة من البداية»: عدّاد المسافة يعود إلى الصفر.
+	runner.restart()
+	assert_eq(runner.index, 0)
+	runner.step(0.1, {"distance_m": 0.0})
+	runner.step(0.1, {"distance_m": 11.0})
+	assert_eq(runner.index, 1, "ten metres from the new start, not from the old odometer")
+	runner.step(0.1, {"distance_m": 90.0})
+	assert_eq(runner.index, 1, "the second step measures from where it began")
+
+
 func test_a_mission_advances_step_by_step_and_completes() -> void:
 	var runner := MissionRunner.new({"steps": [
 		{"id": "belt", "all": [{"key": "seatbelt", "is": true}]},

@@ -100,6 +100,13 @@ func _build_done() -> void:
 	row.add_child(back)
 
 
+## أسفل لوحة المدرّب بوحدات اللوحة، أو صفر إن لم تكن ظاهرة.
+func panel_bottom() -> float:
+	if _panel == null or not _panel.visible:
+		return 0.0
+	return _panel.position.y + _panel.size.y
+
+
 func is_blocking() -> bool:
 	return _done.visible
 

@@ -232,6 +232,9 @@ func _page_question(quiz: QuizSession, unit: Dictionary, exam: bool) -> void:
 	var feedback := VBoxContainer.new()
 	var buttons: Array[Button] = []
 	var choices: Array = [true, false] if question.type == "tf" else range((question.options as Array).size())
+	if question.type != "tf":
+		# ترتيب الخيارات يتغير في كل مرة: الجواب يُعرف بمعناه لا بموضعه (كان الثاني في أغلب البنك).
+		choices.shuffle()
 	for choice: Variant in choices:
 		var caption := (tr("QUIZ_TRUE") if choice else tr("QUIZ_FALSE")) if question.type == "tf" else ContentDB.localized(question.options[choice])
 		var option := _entry(caption, "", UiTheme.ASPHALT_LIGHT)
@@ -255,8 +258,16 @@ func _page_question(quiz: QuizSession, unit: Dictionary, exam: bool) -> void:
 			var onward := _button("ACADEMY_NEXT", Vector2(260, TOUCH), UiTheme.PALM_GREEN)
 			onward.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			onward.pressed.connect(_advance.bind(quiz, unit, exam))
-			feedback.add_child(onward))
+			feedback.add_child(onward)
+			# الشرح وزر «التالي» قد يقعان تحت أسفل الشاشة مع سؤال بصورة: تنزل الصفحة إليهما.
+			_reveal.call_deferred(onward))
 	_content.add_child(feedback)
+
+
+func _reveal(control: Control) -> void:
+	await get_tree().process_frame
+	if is_instance_valid(control) and control.is_inside_tree():
+		_scroll.ensure_control_visible(control)
 
 
 func _advance(quiz: QuizSession, unit: Dictionary, exam: bool) -> void:

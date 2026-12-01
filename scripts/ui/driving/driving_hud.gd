@@ -665,7 +665,7 @@ func _layout() -> void:
 	_yard_label.reset_size()
 	_yard_label.position = Vector2(right - _yard_label.size.x, top + _checklist_panel.size.y + 6.0 if _checklist_panel.visible else top)
 	_adjust_panel.reset_size()
-	_adjust_panel.position = Vector2(middle - _adjust_panel.size.x * 0.5, top + 190.0)
+	_adjust_panel.position = Vector2(middle - _adjust_panel.size.x * 0.5, _below_instructor(top + 190.0))
 	# تحت موضع لافتة أمر التوقف، فلا تغطيه وهو مطلوب.
 	_recover.position = Vector2(middle - _recover.size.x * 0.5, top + 396.0)
 	_layout_toast()
@@ -673,7 +673,15 @@ func _layout() -> void:
 
 func _layout_toast() -> void:
 	var area := safe_area()
-	_toast_panel.position = Vector2(area.get_center().x - _toast_panel.size.x * 0.5, area.position.y + 184.0)
+	_toast_panel.position = Vector2(area.get_center().x - _toast_panel.size.x * 0.5, _below_instructor(area.position.y + 184.0))
+
+
+## لوحة المدرّب في المهمات تأخذ أعلى الوسط: ما كان يُعرض هناك (التنبيه، لوحة ضبط المقعد) ينزل تحتها،
+## وإلا غطّته فلا يقرأ اللاعب لماذا رُفض طلبه ولا يرى زر «تم».
+func _below_instructor(y: float) -> float:
+	if _mission == null:
+		return y
+	return maxf(y, _mission.panel_bottom() + 8.0)
 
 
 ## المساحة الآمنة بوحدات اللوحة، بعيداً عن ثقب الكاميرا والحواف المنحنية.
@@ -895,6 +903,10 @@ func _toggle_adjust() -> void:
 
 
 func _next_vehicle() -> void:
+	if session.mission != null and not session.mission.done:
+		# المهمة تُشرح على السيارة الأوتوماتيك، وتبديل السيارة يبني الجلسة من جديد فتضيع المهمة.
+		show_toast(tr("MISSION_CAR_FIXED"))
+		return
 	var ids: Array = []
 	for record: Dictionary in ContentDB.get_records("vehicles"):
 		ids.append(record.id)

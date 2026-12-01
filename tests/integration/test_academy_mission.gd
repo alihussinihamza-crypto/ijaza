@@ -69,13 +69,15 @@ func test_unit_one_can_be_finished_by_doing_what_the_instructor_says() -> void:
 	get_tree().paused = false
 	await _frames(3)
 	assert_eq(_step_id(), "left")
-	controls.indicator = 1
+	# كما يضغطها اللاعب: زرّا الإشارة ينادیان toggle_indicator. (الاختبار كان يكتب -1 مباشرة، والزر يكتب 2:
+	# فمرّ الاختبار والمهمة لا تكتمل على الهاتف.)
+	controls.toggle_indicator(CarControls.Indicator.LEFT)
 	await _frames(3)
 	assert_eq(_step_id(), "right")
-	controls.indicator = -1
+	controls.toggle_indicator(CarControls.Indicator.RIGHT)
 	await _frames(3)
 	assert_eq(_step_id(), "hazards")
-	controls.indicator = 0
+	controls.toggle_indicator(CarControls.Indicator.RIGHT)
 	controls.hazards = true
 	await _frames(3)
 	assert_eq(_step_id(), "hazards_off")
