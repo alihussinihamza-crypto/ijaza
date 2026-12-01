@@ -9,6 +9,9 @@ const BACK := Color("8d9299")
 
 var _tools: Dictionary = {}
 var count := 0
+## قواعد الأعمدة المزروعة، ليُسأل عنها قبل زرع غيرها (شاخصتان في موضع واحد تغطي إحداهما الأخرى).
+var feet: PackedVector3Array = []
+var _reserved: PackedVector3Array = []
 
 
 static func has(sign_id: String) -> bool:
@@ -21,6 +24,7 @@ func add(sign_id: String, foot: Vector3, facing: Vector2, posts: MeshBuilder, he
 	if not has(sign_id):
 		return
 	count += 1
+	feet.append(foot)
 	var pose := Transform3D(Basis(Vector3.UP, atan2(facing.x, facing.y)), foot)
 	posts.add_cylinder(pose * Transform3D(Basis(), Vector3(0, (height + side * 0.5) * 0.5, -0.04)), 0.035, height + side * 0.5, 5, POLE)
 	posts.add_box(pose * Transform3D(Basis(), Vector3(0, height, -0.012)), Vector3(side * 0.92, side * 0.92, 0.015), BACK)
@@ -38,6 +42,19 @@ func add(sign_id: String, foot: Vector3, facing: Vector2, posts: MeshBuilder, he
 		tool.set_normal(pose.basis.z)
 		tool.set_uv(corners[corner][1])
 		tool.add_vertex(pose * (corners[corner][0] as Vector3))
+
+
+## يحجز موضعاً لشيء آخر على الرصيف (عمود إشارة ضوئية)، فلا تُزرع شاخصة ملاصقة له.
+func reserve(foot: Vector3) -> void:
+	_reserved.append(foot)
+
+
+## هل الموضع بعيد عن كل شاخصة مزروعة بمقدار gap متراً على الأقل؟
+func is_free(foot: Vector3, gap: float) -> bool:
+	for other: Vector3 in feet + _reserved:
+		if other.distance_to(foot) < gap:
+			return false
+	return true
 
 
 func build() -> Array[MeshInstance3D]:
