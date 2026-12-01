@@ -1,7 +1,7 @@
 class_name LicenceScreen
 extends AcademyScreen
 ## شاشة التقدّم فوق القائمة: الأكاديمية نفسها (الصنف الأب)، ومعها صفحات المرحلة 6:
-## مسار الإجازة والكراج والاختبار العملي والشهادة و«ماذا تفعل لو؟». كل مجموعة صفحات في ملفها (GaragePages, ExamPages...) وتبني بعناصر هذه الشاشة.
+## مسار الإجازة والكراج والاختبار العملي والشهادة و«ماذا تفعل لو؟» والتحديات اليومية. كل مجموعة صفحات في ملفها (GaragePages, ExamPages...) وتبني بعناصر هذه الشاشة.
 ## الرصيد ظاهر في رأس الشاشة دائماً: اللاعب يرى أثر كل درس وكل دفعة.
 
 ## قيادة تُطلب من صفحة (مرحلة اختبار، تحدٍّ): الخريطة، وإعدادات يقرؤها مشهد القيادة مرة ثم يمحوها.
@@ -15,6 +15,7 @@ var exam: ExamPages
 var path: PathPages
 var certificate: CertificatePages
 var whatif: WhatIfPages
+var challenges: ChallengePages
 
 var _wallet: Label
 
@@ -26,6 +27,7 @@ func _init() -> void:
 	path = PathPages.new(self)
 	certificate = CertificatePages.new(self)
 	whatif = WhatIfPages.new(self)
+	challenges = ChallengePages.new(self)
 
 
 func _ready() -> void:
@@ -52,6 +54,10 @@ func open_path() -> void:
 	open_page(path.page_home)
 
 
+func open_challenges() -> void:
+	open_page(challenges.page_home)
+
+
 ## صفحة الوحدة في الأكاديمية (دروسها وأسئلتها ومهمتها).
 func unit_page(unit: Dictionary) -> Callable:
 	return _page_unit.bind(unit)
@@ -76,6 +82,8 @@ func open_named(page: String) -> void:
 			open_path()
 		"what_if":
 			open_page(whatif.page_intro)
+		"challenges":
+			open_challenges()
 		_:
 			open()
 

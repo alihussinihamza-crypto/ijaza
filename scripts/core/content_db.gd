@@ -34,6 +34,7 @@ const FILES := {
 	"exam": "exam.json",
 	"licence_path": "licence_path.json",
 	"what_if": "what_if.json",
+	"challenges": "challenges.json",
 }
 
 ## الملفات التي تحمل سجلات قانونية وتخضع لقاعدة المصادر.

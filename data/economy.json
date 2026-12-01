@@ -17,7 +17,7 @@
  },
  "meter": {
   "sample_s": 0.25,
-  "harsh_brake_ms2": 6.0,
+  "harsh_brake_ms2": 5.0,
   "harsh_accel_ms2": 3.2,
   "pedal_min": 0.5,
   "event_gap_s": 1.0

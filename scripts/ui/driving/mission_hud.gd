@@ -12,6 +12,9 @@ var session: DrivingSession
 var _panel: PanelContainer
 var _text: Label
 var _count: Label
+var _clock: Label
+var _failed: Control
+var _failed_reason: Label
 var _flash := 0.0
 var _done: Control
 var _done_title: Label
@@ -48,7 +51,13 @@ func setup(owner_hud: DrivingHud, driving_session: DrivingSession) -> void:
 	_count.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_count.text_direction = Control.TEXT_DIRECTION_LTR
 	head.add_child(_count)
-	var who := hud.text_label("INSTRUCTOR", 20, UiTheme.TAXI_YELLOW, true)
+	# زمن الخطوة في التحديات التي لها وقت: عدّ تنازلي بجانب رقم الخطوة.
+	_clock = hud.text_label("", 20, UiTheme.LANE_WHITE, true)
+	_clock.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_clock.text_direction = Control.TEXT_DIRECTION_LTR
+	head.add_child(_clock)
+	head.add_theme_constant_override("separation", 18)
+	var who := hud.text_label("CHALLENGE" if session.is_challenge() else "INSTRUCTOR", 20, UiTheme.TAXI_YELLOW, true)
 	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	who.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if Localization.is_rtl() else HORIZONTAL_ALIGNMENT_LEFT
 	head.add_child(who)
@@ -59,6 +68,8 @@ func setup(owner_hud: DrivingHud, driving_session: DrivingSession) -> void:
 	_text.add_theme_constant_override("line_spacing", -6)
 	box.add_child(_text)
 	_build_done()
+	_build_failed()
+	session.mission_failed.connect(_on_failed)
 	var runner := session.mission
 	runner.step_changed.connect(func(_index: int) -> void:
 		_flash = 1.0
@@ -112,11 +123,66 @@ func _build_done() -> void:
 		_done.visible = false
 		get_tree().paused = hud.pause_open())
 	row.add_child(stay)
-	var back := HudButton.new("MISSION_BACK_TO_ACADEMY", Vector2(320, 76))
+	var back := HudButton.new("CHALLENGE_BACK" if session.is_challenge() else "MISSION_BACK_TO_ACADEMY", Vector2(320, 76))
 	back.accent = Color("5fc27e")
 	back.lit = true
 	back.pressed.connect(session.exit_to_academy)
 	row.add_child(back)
+
+
+## لوحة «لم يكتمل التحدي»: السبب، ثم إعادة المحاولة أو العودة.
+func _build_failed() -> void:
+	_failed = hud.overlay(self)
+	var panel := PanelContainer.new()
+	panel.layout_direction = Control.LAYOUT_DIRECTION_APPLICATION_LOCALE
+	panel.add_theme_stylebox_override("panel", hud.panel_style(0.96))
+	panel.custom_minimum_size = Vector2(700, 0)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_failed.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	panel.add_child(box)
+	var title := hud.text_label("CHALLENGE_FAILED", 32, UiTheme.TAXI_YELLOW, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title)
+	_failed_reason = hud.text_label("", 24, UiTheme.LANE_WHITE)
+	_failed_reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_failed_reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_failed_reason.custom_minimum_size = Vector2(660, 0)
+	box.add_child(_failed_reason)
+	var row := HBoxContainer.new()
+	row.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	row.add_theme_constant_override("separation", 14)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(row)
+	var leave := HudButton.new("PAUSE_EXIT", Vector2(260, 76))
+	leave.pressed.connect(func() -> void:
+		_failed.visible = false
+		get_tree().paused = false
+		SaveSystem.set_setting(LicenceScreen.OPEN_PAGE_SETTING, "challenges" if session.is_challenge() else "")
+		session.request_exit())
+	row.add_child(leave)
+	var again := HudButton.new("CHALLENGE_RETRY", Vector2(320, 76))
+	again.accent = Color("5fc27e")
+	again.lit = true
+	again.pressed.connect(retry)
+	row.add_child(again)
+
+
+## «أعد المحاولة»: القيادة تُعاد من البداية (على الطريق بعد ملخصها) والمهمة من خطوتها الأولى.
+func retry() -> void:
+	_failed.visible = false
+	get_tree().paused = false
+	session.request_restart()
+
+
+func _on_failed(reason: String) -> void:
+	var key := "CHALLENGE_FAIL_" + reason.to_upper()
+	_failed_reason.text = key if tr(key) != key else "CHALLENGE_FAIL_OTHER"
+	_failed.visible = true
+	get_tree().paused = true
 
 
 ## أسفل لوحة المدرّب بوحدات اللوحة، أو صفر إن لم تكن ظاهرة.
@@ -127,7 +193,7 @@ func panel_bottom() -> float:
 
 
 func is_blocking() -> bool:
-	return _done.visible
+	return _done.visible or _failed.visible
 
 
 func _refresh() -> void:
@@ -142,6 +208,11 @@ func _on_completed() -> void:
 	_done_stars.earned = session.mission_stars
 	_done_reward.text = "+" + LawHud.format_iqd(session.mission_reward)
 	_done_hint.visible = session.mission_stars < LicencePath.MAX_STARS
+	if session.is_challenge():
+		# التحدي بلا نجوم. إن كان أُنجز اليوم من قبل فلا مكافأة ثانية، ويقال ذلك.
+		_done_stars.visible = false
+		_done_hint.text = "CHALLENGE_ALREADY_PAID"
+		_done_hint.visible = session.mission_reward <= 0
 	_done.visible = true
 	get_tree().paused = true
 
@@ -153,6 +224,8 @@ func _process(delta: float) -> void:
 	_panel.visible = not session.mission.done and not hud.pause_open() and not hud.law_on_screen()
 	if not _panel.visible:
 		return
+	var left := session.mission.time_left()
+	_clock.text = "%d:%02d" % [int(left) / 60, int(left) % 60] if left >= 0.0 else ""
 	_panel.modulate = Color.WHITE.lerp(Color(1.0, 0.95, 0.6), _flash)
 	_panel.reset_size()
 	var area := hud.safe_area()

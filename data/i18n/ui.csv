@@ -392,3 +392,24 @@ WHATIF_TIME_UP,انتهى الوقت,Time is up
 WHATIF_ALL_RIGHT,كل تصرفاتك صحيحة. أبقِها جاهزة في رأسك.,Every action was right. Keep them ready in your head.
 WHATIF_REVIEW,اقرأ ما فاتك على مهل، ثم أعد الجولة.,"Read what you missed at your own pace, then play the round again."
 WHATIF_AGAIN,جولة أخرى,Another round
+MENU_CHALLENGES,تحديات اليوم,Today's challenges
+CHALLENGES_TITLE,تحديات اليوم,Today's challenges
+CHALLENGES_NOTE,مهمات قصيرة تتجدد كل يوم. مكافأة كل تحدٍّ مرة واحدة في اليوم، وتُقاد كلها بسيارة المدرسة الأوتوماتيك.,"Short missions that change every day. Each challenge pays once a day, and all are driven in the school's automatic car."
+CHALLENGE,التحدي,Challenge
+CHALLENGE_START,ابدأ,Start
+CHALLENGE_AGAIN,أعده,Again
+CHALLENGE_DONE_TODAY,أُنجز اليوم,Done today
+CHALLENGE_BACK,العودة إلى التحديات,Back to the challenges
+CHALLENGE_ALREADY_PAID,أنجزته اليوم من قبل: مكافأته مرة واحدة في اليوم.,You already finished it today: it pays once a day.
+CHALLENGE_FAILED,لم يكتمل التحدي,The challenge was not completed
+CHALLENGE_RETRY,أعد المحاولة,Try again
+CHALLENGE_FAIL_TIME,انتهى الوقت. الهدوء والتدرّب يختصران الوقت أكثر من العجلة.,Time ran out. Calm and practice save more time than haste.
+CHALLENGE_FAIL_FUEL_ML,استهلكت وقوداً أكثر من المسموح. خفّف قدمك وحافظ على سرعة ثابتة معتدلة.,"You burned more fuel than allowed. Ease your foot and hold a steady, moderate speed."
+CHALLENGE_FAIL_HARSH_BRAKES,فرملة قوية. انظر أبعد أمامك وخفّف مبكراً.,Hard braking. Look further ahead and slow down earlier.
+CHALLENGE_FAIL_HARSH_ACCELS,انطلاق عنيف. اضغط الوقود شيئاً فشيئاً.,A hard take-off. Press the accelerator little by little.
+CHALLENGE_FAIL_VIOLATIONS,وقعت مخالفة. التحدي يُنجز بقيادة ضمن القواعد.,There was a violation. The challenge is done by driving within the rules.
+CHALLENGE_FAIL_NOTES,سجّل المدرّب ملاحظة على قيادتك. أعد المحاولة بهدوء.,The instructor made a note on your driving. Try again calmly.
+CHALLENGE_FAIL_COLLISIONS,اصطدمت بشيء. خفّف السرعة واترك مسافة.,You hit something. Slow down and leave room.
+CHALLENGE_FAIL_ACCIDENTS,وقع حادث. خفّف السرعة واترك مسافة أمان.,There was a crash. Slow down and leave a safe gap.
+CHALLENGE_FAIL_CONES_KNOCKED,أسقطت قمعاً. خذ وقتك في التوجيه.,You knocked a cone over. Take your time with the steering.
+CHALLENGE_FAIL_OTHER,لم تتحقق شروط التحدي. أعد المحاولة.,The challenge's conditions were not met. Try again.

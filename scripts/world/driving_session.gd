@@ -9,6 +9,8 @@ signal yard_changed
 signal restarted
 signal stuck_changed(stuck: bool)
 signal mission_completed
+## فشلت محاولة التحدي: reason هو "time" أو مفتاح الحقيقة التي خالفها اللاعب.
+signal mission_failed(reason: String)
 
 const MENU_SCENE := "res://scenes/ui/boot_screen.tscn"
 const SKY := Color("a8cbe6")
@@ -84,7 +86,8 @@ var _safe_poses: Array[Transform3D] = []
 func _ready() -> void:
 	_build_environment()
 	map_id = GameSettings.map_id()
-	var map_layout := ContentDB.get_doc(map_id)
+	# تحدٍّ يزيد زحام خريطته (ساعة الذروة) يبنيها بنسخة من تخطيطها بأعداد أكبر.
+	var map_layout := DailyChallenges.scaled_layout(ContentDB.get_doc(map_id), str(SaveSystem.get_setting(MISSION_SETTING, "")))
 	# الخريطة التي فيها شبكة قطع تُبنى طرقاً، وما عداها ساحة تدريب.
 	yard = RoadMap.new() if map_layout.has("grid") else TrainingYard.new()
 	yard.setup(map_layout)
@@ -97,11 +100,17 @@ func _ready() -> void:
 
 	# مهمة من الأكاديمية تُطلب مرة واحدة: تُقرأ ثم تُمحى، فالدخول التالي قيادة حرة.
 	var mission_record := ContentDB.find_record("missions", str(SaveSystem.get_setting(MISSION_SETTING, "")))
+	if mission_record.is_empty():
+		# التحديات اليومية مهمات بالصيغة نفسها، وتُطلب بالإعداد نفسه.
+		mission_record = DailyChallenges.find(str(SaveSystem.get_setting(MISSION_SETTING, "")))
 	SaveSystem.set_setting(MISSION_SETTING, "")
 	if not mission_record.is_empty():
 		mission = MissionRunner.new(mission_record)
 		mission.completed.connect(_on_mission_completed)
 		mission.step_restarted.connect(func(_index: int) -> void: _mission_restarts += 1)
+		mission.failed.connect(func(reason: String) -> void:
+			GameSettings.vibrate(120)
+			mission_failed.emit(reason))
 
 	# مرحلة من الاختبار العملي تُطلب بالطريقة نفسها.
 	var exam_stage := ExamProctor.requested() if mission == null else ""
@@ -277,6 +286,14 @@ func _on_mission_completed() -> void:
 	var progress := AcademyProgress.load_saved()
 	var facts := mission_facts()
 	var mission_id := str(mission.mission.id)
+	if is_challenge():
+		# تحدٍّ يومي: لا نجوم ولا تقدّم في الأكاديمية، ومكافأته مرة واحدة في اليوم.
+		var today := DailyChallenges.today()
+		var prize := int(mission.mission.get("reward_iqd", 0))
+		mission_reward = int(ledger.with_economy(func(economy: Economy) -> int: return economy.reward_daily(mission_id, today, prize)))
+		GameSettings.vibrate(60)
+		mission_completed.emit()
+		return
 	# النجوم من نظافة المحاولة (قاعدتها في licence_path.json)، والمكافأة بدنانير اللعبة عن أول إنجاز وكل نجمة جديدة.
 	mission_stars = LicencePath.stars_for({"violations": facts.violations, "notes": facts.notes,
 		"cones": facts.cones_knocked, "restarts": _mission_restarts})
@@ -286,9 +303,17 @@ func _on_mission_completed() -> void:
 	mission_completed.emit()
 
 
-## العودة إلى القائمة وفتح الأكاديمية فيها.
+## المهمة الجارية تحدٍّ يومي لا مهمة أكاديمية؟
+func is_challenge() -> bool:
+	return mission != null and DailyChallenges.is_challenge(mission.mission)
+
+
+## العودة إلى القائمة وفتح الأكاديمية فيها (أو صفحة التحديات لمن عاد من تحدٍّ).
 func exit_to_academy() -> void:
-	SaveSystem.set_setting(OPEN_ACADEMY_SETTING, true)
+	if is_challenge():
+		SaveSystem.set_setting(LicenceScreen.OPEN_PAGE_SETTING, "challenges")
+	else:
+		SaveSystem.set_setting(OPEN_ACADEMY_SETTING, true)
 	exit_to_menu()
 
 

@@ -255,6 +255,17 @@ func _build_header() -> Control:
 	academy.add_theme_stylebox_override("pressed", _start_style(UiTheme.SIGN_BLUE_DARK))
 	academy.pressed.connect(func() -> void: _academy.open())
 	study.add_child(academy)
+	var daily := Button.new()
+	daily.name = "Challenges"
+	daily.text = "MENU_CHALLENGES"
+	daily.custom_minimum_size = Vector2(216, 66)
+	daily.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	daily.add_theme_font_size_override("font_size", UiTheme.SIZE_BODY)
+	daily.add_theme_stylebox_override("normal", _start_style(UiTheme.SIGN_BLUE))
+	daily.add_theme_stylebox_override("hover", _start_style(UiTheme.SIGN_BLUE_LIGHT))
+	daily.add_theme_stylebox_override("pressed", _start_style(UiTheme.SIGN_BLUE_DARK))
+	daily.pressed.connect(func() -> void: _academy.open_challenges())
+	study.add_child(daily)
 	# الخرائط الأربع في شبكة من عمودين تحت زر الأكاديمية: عمود واحد من خمسة أزرار يبلغ بطاقة التنبيهات.
 	var map_grid := GridContainer.new()
 	map_grid.columns = 2

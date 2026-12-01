@@ -106,7 +106,8 @@ static func holds(condition: Dictionary, facts: Dictionary, base: Dictionary = {
 	if condition.has("is"):
 		var wanted: Variant = condition["is"]
 		if wanted is bool:
-			return bool(value) == wanted
+			# حقيقة غائبة لا تحقق شرطاً (ولا تُحوَّل: bool(null) خطأ).
+			return value != null and bool(value) == wanted
 		if wanted is String:
 			return str(value) == wanted
 		return value != null and is_equal_approx(float(value), float(wanted))
