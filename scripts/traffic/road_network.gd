@@ -189,6 +189,9 @@ func _new_segment(tile: Dictionary, kind: LaneSegment.Kind, arm: String, lane_in
 
 func _build_connectors(tile: Dictionary, piece: Dictionary) -> void:
 	var junction: RoadJunction = tile.junction
+	# منعطف (ذراعان متعامدان، بلا خيار آخر): كل مسار ينعطف إلى المسار المقابل له، كما في شارع السور في النجف.
+	var arm_list: Array = tile.arms.keys()
+	var bend: bool = arm_list.size() == 2 and OPPOSITE[arm_list[0]] != arm_list[1]
 	for from_arm: String in tile.arms:
 		var lanes_in: Array = tile.arms[from_arm]["in"]
 		var heading: Vector2 = -DIRS[from_arm]
@@ -209,15 +212,19 @@ func _build_connectors(tile: Dictionary, piece: Dictionary) -> void:
 					target = mini(lane_in.lane_index, lanes_out.size() - 1)
 				elif out_dir.is_equal_approx(right_of(heading)):
 					# الانعطاف يميناً من المسار الأيمن إلى المسار الأيمن.
-					if not outermost:
-						continue
 					turn = LaneSegment.Turn.RIGHT
 					target = lanes_out.size() - 1
+					if bend:
+						target = mini(lane_in.lane_index, lanes_out.size() - 1)
+					elif not outermost:
+						continue
 				else:
 					# الانعطاف يساراً من المسار الأيسر إلى المسار الأيسر.
-					if not innermost:
-						continue
 					turn = LaneSegment.Turn.LEFT
+					if bend:
+						target = mini(lane_in.lane_index, lanes_out.size() - 1)
+					elif not innermost:
+						continue
 				var lane_out: LaneSegment = lanes_out[target]
 				var connector := _new_segment(tile, LaneSegment.Kind.CONNECTOR, from_arm, lane_in.lane_index, {"speed_limit_kmh": 0})
 				connector.turn = turn
