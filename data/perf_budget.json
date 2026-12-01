@@ -48,7 +48,7 @@
       "max_static_mem_mb": 250
     },
     "training_yard": {
-      "note": "Measured on the build machine in Phase 1: about 200 draw calls while driving, of which about 180 are the 2D driving HUD and about 20 are the 3D scene with one mirror pass. 17,000 primitives. After the 0.3.1 visual pass: 160 draw calls and 28,000 primitives with sun shadows on.",
+      "note": "Rebuilt in 2026-12 from the drone video of a real test yard (decision 160). Build machine, 1600x720, chase camera at the start: 20 draw calls and 15,500 primitives for the 3D scene; 150 calls and 42,600 primitives with the driving HUD and one mirror. From straight above with the parked cars in view: 27 calls, 37,000 primitives (the seven parked car models are 25,000 of them). Not measured on a phone.",
       "min_fps": 30,
       "max_draw_calls": 240,
       "max_primitives": 45000,
