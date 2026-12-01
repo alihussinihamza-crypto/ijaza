@@ -79,6 +79,7 @@ func _physics_process(_delta: float) -> void:
 func _make_mesh() -> ArrayMesh:
 	var builder := MeshBuilder.new()
 	builder.add_box(Transform3D(Basis(), Vector3(0, 0.015, 0)), Vector3(0.36, 0.03, 0.36), BASE)
-	builder.add_cylinder(Transform3D(Basis(), Vector3(0, CONE_HEIGHT * 0.5, 0)), 0.13, CONE_HEIGHT - 0.03, 8, ORANGE, 0.03)
-	builder.add_cylinder(Transform3D(Basis(), Vector3(0, CONE_HEIGHT * 0.55, 0)), 0.085, 0.09, 8, BAND, 0.068)
+	# ستة أضلاع تكفي لقمع صغير، والشريط بلا قاعدة (لا تُرى): الساحة فيها أكثر من سبعين قمعاً.
+	builder.add_cylinder(Transform3D(Basis(), Vector3(0, CONE_HEIGHT * 0.5, 0)), 0.13, CONE_HEIGHT - 0.03, 6, ORANGE, 0.03, false)
+	builder.add_cylinder(Transform3D(Basis(), Vector3(0, CONE_HEIGHT * 0.55, 0)), 0.088, 0.09, 6, BAND, 0.07, false)
 	return builder.build()

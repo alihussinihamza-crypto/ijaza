@@ -328,11 +328,11 @@ func test_parking_inside_a_bay_is_recognised() -> void:
 
 func test_hitting_a_cone_knocks_it_over_and_is_counted() -> void:
 	var car := _session.car
-	var slalom: Array = []
+	var corridor: Array = []
 	for group: Dictionary in _session.yard.layout.cone_groups:
-		if group.id == "slalom":
-			slalom = group.positions
-	var cone: Array = slalom[0]
+		if group.id == "corridor":
+			corridor = group.positions
+	var cone: Array = corridor[0]
 	car.reset_to(TrainingYard.pose_at([cone[0], cone[1] - 6.0], 0.0, 0.05))
 	car.controls.handbrake = false
 	car.drivetrain.selector = Drivetrain.Selector.NEUTRAL

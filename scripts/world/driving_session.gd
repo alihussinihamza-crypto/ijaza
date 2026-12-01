@@ -31,6 +31,8 @@ const MISSION_FACTS: PackedStringArray = [
 	# المرحلة 6 (الاختبار العملي والتحديات): ما سُجّل في فحص ما قبل الانطلاق، وعدّادات القيادة.
 	"check_belt", "check_signal", "check_handbrake", "check_in_order", "cones_knocked", "collisions", "accidents",
 	"harsh_brakes", "harsh_accels", "fuel_ml", "elapsed_s",
+	# ساحة التدريب (YardCourse): لفّات المسار المحيطي، خطوط التوقف، والبدء على المنحدر.
+	"laps", "stop_lines_stopped", "stop_lines_run", "hill_starts", "rolled_back",
 ]
 const STUCK_SPEED := 0.3
 const STUCK_THROTTLE := 0.3
@@ -275,7 +277,9 @@ func mission_facts() -> Dictionary:
 		"cones_knocked": yard.cones.knocked_count() if yard.cones != null else 0, "collisions": _collisions, "accidents": 0,
 		"harsh_brakes": ledger.meter.harsh_brakes, "harsh_accels": ledger.meter.harsh_accels,
 		"fuel_ml": ledger.meter.fuel_l * 1000.0, "elapsed_s": ledger.meter.seconds,
+		"laps": 0, "stop_lines_stopped": 0, "stop_lines_run": 0, "hill_starts": 0, "rolled_back": 0,
 	}
+	facts.merge(yard.course_facts(), true)
 	if law != null:
 		facts.violations = law.engine.detected.size()
 		# ما قيل للاعب فعلاً، لا ما كتمته المحاسبة (المرآة في المنظور العلوي).

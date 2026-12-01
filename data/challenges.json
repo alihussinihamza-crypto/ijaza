@@ -28,18 +28,18 @@
    "map": "training_yard",
    "reward_iqd": 10000,
    "title": {"ar": "ركن بزمن محدد", "en": "Parking against the clock"},
-   "brief": {"ar": "موقفان في الساحة والوقت يجري: العمودي ثم الطولي، دون إسقاط قمع. الهدوء أسرع من العجلة.", "en": "Two bays in the yard against the clock: perpendicular, then parallel, without knocking a cone. Calm is quicker than haste."},
+   "brief": {"ar": "موقفان في الساحة الداخلية والوقت يجري: العمودي ثم الصندوق، دون إسقاط قمع. الهدوء أسرع من العجلة.", "en": "Two bays inside the yard against the clock: the perpendicular bay, then the box, without knocking a cone. Calm is quicker than haste."},
    "steps": [
     {
      "id": "perpendicular",
-     "text": {"ar": "اركن في الموقف العمودي واسحب فرامل اليد قبل أن ينتهي الوقت.", "en": "Park in the perpendicular bay and apply the parking brake before time runs out."},
+     "text": {"ar": "ادخل الساحة من الفتحة على يسار المسار، واركن في الموقف العمودي شرق الصندوق، واسحب فرامل اليد قبل أن ينتهي الوقت.", "en": "Turn in through the opening on the left of the ring, park in the perpendicular bay east of the box and apply the parking brake before time runs out."},
      "all": [{"key": "parked_bay", "is": "perpendicular"}],
-     "time_limit_s": 100,
+     "time_limit_s": 160,
      "fail": [{"key": "cones_knocked", "gain": 1}]
     },
     {
      "id": "parallel",
-     "text": {"ar": "والآن الركن الطولي بين السيارتين.", "en": "Now parallel park between the two cars."},
+     "text": {"ar": "والآن اركن ركنًا طوليًا داخل الصندوق بين الخطين الأبيضين.", "en": "Now parallel park inside the box between the two white lines."},
      "all": [{"key": "parked_bay", "is": "parallel"}],
      "time_limit_s": 150,
      "fail": [{"key": "cones_knocked", "gain": 1}]
