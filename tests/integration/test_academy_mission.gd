@@ -117,3 +117,45 @@ func test_unit_one_can_be_finished_by_doing_what_the_instructor_says() -> void:
 	assert_true(AcademyProgress.load_saved().mission_done("m_unit_1"), "progress is saved")
 	assert_true(_session.hud._mission._done.visible, "the completion panel offers the way back to the Academy")
 	get_tree().paused = false
+
+
+## قائمة ما قبل الانطلاق تُقفل عند أول حركة، والأوتوماتيك يزحف حين يُرفع القدم عن الفرامل.
+## من حرّر الفرامل أولاً (كما تعلّمه المهمات السابقة) ثم ضبط المقعد يجب أن تُحسب له الخطوة.
+func test_adjusting_the_seat_after_the_car_has_crept_still_counts_for_a_mission() -> void:
+	var car := _session.car
+	car.controls.seatbelt = true
+	_session.toggle_engine()
+	car.drivetrain.selector = Drivetrain.Selector.DRIVE
+	car.controls.handbrake = false
+	await _frames(120)
+	assert_true(_session.checklist.is_finished, "the car crept and the pre-drive list is closed")
+	assert_false(_session.mission_facts().check_adjust)
+	_session.note_adjusted()
+	_session.note_mirror_checked()
+	assert_true(_session.mission_facts().check_adjust, "the mission still sees the seat was set")
+	assert_true(_session.mission_facts().check_mirror)
+	_session.restart()
+	assert_false(_session.mission_facts().check_adjust, "a restart starts the checks again")
+
+
+func test_a_mission_with_its_own_weather_keeps_the_players_choice() -> void:
+	var saved: Variant = SaveSystem.get_setting("graphics/weather")
+	SaveSystem.set_setting("graphics/weather", "")
+	SaveSystem.set_setting("game/map", "residential")
+	SaveSystem.set_setting(DrivingSession.MISSION_SETTING, "m_unit_8")
+	var path := DriverRecord.save_path
+	DriverRecord.save_path = "user://test_mission_record.json"
+	var rainy: DrivingSession = load(SESSION_SCENE).instantiate()
+	add_child_autofree(rainy)
+	await _frames(5)
+	assert_eq(rainy.weather(), "rain")
+	assert_eq(rainy.time_of_day(), "night")
+	assert_true(rainy.atmosphere.is_raining())
+	assert_true(rainy.mission_fixes("weather"))
+	# زر الطقس في قائمة الإيقاف لا يغيّر اختيار اللاعب المحفوظ.
+	rainy.hud._pause_buttons["weather"].pressed.emit()
+	assert_eq(str(SaveSystem.get_setting("graphics/weather")), "", "the saved choice is untouched")
+	rainy.queue_free()
+	await _frames(2)
+	DriverRecord.save_path = path
+	SaveSystem.set_setting("graphics/weather", saved)

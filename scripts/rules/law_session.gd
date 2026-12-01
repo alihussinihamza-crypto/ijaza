@@ -221,7 +221,9 @@ func _warn_before_edge(delta: float, o: DrivingObservation) -> void:
 	_edge_cooldown = maxf(_edge_cooldown - delta, 0.0)
 	if _edge_cooldown > 0.0 or o.speed() < 2.0:
 		return
-	if map.distance_to_edge(o.position, o.heading) < EDGE_WARNING_M:
+	# على الطريق السريع 45 متراً ثانية ونصف: التنبيه يسبق الحد بمسافة وقوف مريح من السرعة الحالية.
+	var speed := o.speed()
+	if map.distance_to_edge(o.position, o.heading) < maxf(EDGE_WARNING_M, speed * speed / 6.0 + speed * 2.0):
 		_edge_cooldown = 25.0
 		toast.emit(ContentDB.localized(_hints.get("map_edge_ahead", {}).get("text", "")))
 
@@ -256,6 +258,10 @@ func _observe(delta: float) -> DrivingObservation:
 	var slowing := (_last_forward_speed - car.forward_speed) / delta
 	o.braking = slowing if car.input.brake > 0.5 and car.forward_speed > 0.0 else 0.0
 	o.throttle = car.input.throttle
+	o.raining = session.atmosphere.is_raining()
+	o.low_visibility = session.atmosphere.low_visibility()
+	o.lights_on = controls.lights == CarControls.Lights.LOW
+	o.wipers_on = controls.wipers != CarControls.Wipers.OFF
 	_last_forward_speed = car.forward_speed
 	for agent: TrafficAgent in map.traffic.agents:
 		o.vehicles.append({"id": agent.id, "position": agent.position(),

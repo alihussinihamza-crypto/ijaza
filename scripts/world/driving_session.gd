@@ -24,7 +24,8 @@ const OPEN_ACADEMY_SETTING := "academy/open_on_menu"
 const MISSION_FACTS: PackedStringArray = [
 	"check_adjust", "check_warning_lights", "check_mirror", "light_card", "seatbelt", "engine", "handbrake", "selector", "lights",
 	"indicator", "hazards", "speed_kmh", "stopped", "distance_m", "reversed_m", "parked_bay",
-	"violations", "notes", "legal_crossings", "stops_at_minor", "signalled_turns",
+	"violations", "notes", "legal_crossings", "stops_at_minor", "signalled_turns", "checkpoints_passed",
+	"wipers", "high_beam", "weather", "night",
 ]
 const STUCK_SPEED := 0.3
 const STUCK_THROTTLE := 0.3
@@ -59,6 +60,8 @@ var atmosphere: Atmosphere
 var mission: MissionRunner
 ## اللاعب فتح بطاقة ضوء تحذير وقرأها (تسأل عنه مهمة الوحدة الأولى).
 var light_card_seen := false
+var _adjusted_seen := false
+var _mirror_seen := false
 var _reversed_m := 0.0
 var _hinted_handbrake := false
 var _stuck_time := 0.0
@@ -140,8 +143,8 @@ func apply_settings() -> void:
 	# نماذج السيارات تحمل مستويات تفصيل: ما صغر على الشاشة يُرسم بمضلعات أقل.
 	get_viewport().mesh_lod_threshold = MESH_LOD_PIXELS
 	get_viewport().scaling_3d_scale = float(GameSettings.value("graphics/resolution_scale"))
-	if atmosphere.time_id != time_of_day():
-		atmosphere.apply(time_of_day())
+	if atmosphere.time_id != time_of_day() or atmosphere.weather_id != weather():
+		atmosphere.apply(time_of_day(), weather())
 	atmosphere.set_quality(bool(GameSettings.value("graphics/shadows")), bool(GameSettings.value("graphics/glow")))
 	if yard.has_method("set_night"):
 		yard.set_night(atmosphere.night)
@@ -150,7 +153,13 @@ func apply_settings() -> void:
 		blob.visible = not atmosphere.shadows_active()
 	var surfaces: Dictionary = ContentDB.get_doc("physics").get("surfaces", {})
 	var surface: Dictionary = surfaces.get(GameSettings.surface_id(yard.layout.get("surface", "")), {})
-	car.set_surface_friction(surface.get("friction", 0.7))
+	# المطر يبلّل الطريق مهما كان السطح المختار: القبضة تنزل إلى قبضة الإسفلت المبتل.
+	var rained: Dictionary = surfaces.get(atmosphere.weather_surface(), {})
+	car.set_surface_friction(minf(float(surface.get("friction", 0.7)), float(rained.get("friction", 1.0))))
+	# أجواء الشارع: مركز المدينة أعلى ضجيجاً من الحي، والساحة والطريق الخارجي بلا ضجيج شارع.
+	var style := str(yard.layout.get("style", ""))
+	var street := 0.0 if law == null or style == "open" else (1.0 if style == "downtown" else 0.55)
+	audio.set_surroundings(atmosphere.is_raining(), street)
 
 
 func restart() -> void:
@@ -167,6 +176,9 @@ func restart() -> void:
 	if law != null:
 		law.reset()
 	_reversed_m = 0.0
+	_adjusted_seen = false
+	_mirror_seen = false
+	light_card_seen = false
 	if mission != null and not mission.done:
 		# «إعادة من البداية» تعيد المهمة إلى خطوتها الأولى: العدّادات التي تقيس عليها صُفّرت.
 		mission.restart()
@@ -187,9 +199,11 @@ func mission_facts() -> Dictionary:
 	elif train.direction() < 0:
 		selector = "R"
 	var facts := {
-		"check_adjust": checklist.is_done(PreDriveChecklist.Step.ADJUST),
+		# قائمة ما قبل الانطلاق تُقفل عند أول حركة (والأوتوماتيك يزحف). المهمة تعدّ ما فعله اللاعب ولو بعد ذلك،
+		# وإلا علقت خطوة «اضبط المقعد» إلى الأبد على من حرّر الفرامل أولاً.
+		"check_adjust": checklist.is_done(PreDriveChecklist.Step.ADJUST) or _adjusted_seen,
 		"check_warning_lights": checklist.is_done(PreDriveChecklist.Step.WARNING_LIGHTS),
-		"check_mirror": checklist.is_done(PreDriveChecklist.Step.MIRROR), "light_card": light_card_seen,
+		"check_mirror": checklist.is_done(PreDriveChecklist.Step.MIRROR) or _mirror_seen, "light_card": light_card_seen,
 		"seatbelt": controls.seatbelt, "engine": train.engine_running, "handbrake": controls.handbrake,
 		"selector": selector, "lights": int(controls.lights),
 		# 1 يسار، -1 يمين، 0 مطفأة: كما يراها محرك القواعد، لا رقم التعداد في CarControls.
@@ -197,7 +211,9 @@ func mission_facts() -> Dictionary:
 		"hazards": controls.hazards,
 		"speed_kmh": car.speed_kmh(), "stopped": absf(car.forward_speed) < 0.15,
 		"distance_m": car.odometer_m - _reversed_m, "reversed_m": _reversed_m, "parked_bay": parked_bay,
-		"violations": 0, "notes": 0, "legal_crossings": 0, "stops_at_minor": 0, "signalled_turns": 0,
+		"violations": 0, "notes": 0, "legal_crossings": 0, "stops_at_minor": 0, "signalled_turns": 0, "checkpoints_passed": 0,
+		"wipers": int(controls.wipers), "high_beam": controls.high_beam,
+		"weather": atmosphere.weather_id, "night": atmosphere.is_night(),
 	}
 	if law != null:
 		facts.violations = law.engine.detected.size()
@@ -206,6 +222,7 @@ func mission_facts() -> Dictionary:
 		facts.legal_crossings = law.engine.legal_crossings
 		facts.stops_at_minor = law.engine.stops_at_minor
 		facts.signalled_turns = law.engine.signalled_turns
+		facts.checkpoints_passed = law.engine.checkpoints_passed
 	return facts
 
 
@@ -278,12 +295,14 @@ func _warn(key: String) -> void:
 
 
 func note_mirror_checked() -> void:
+	_mirror_seen = true
 	_mark(PreDriveChecklist.Step.MIRROR)
 	if law != null:
 		law.mirror_checked()
 
 
 func note_adjusted() -> void:
+	_adjusted_seen = true
 	_mark(PreDriveChecklist.Step.ADJUST)
 
 
@@ -444,10 +463,26 @@ func _on_setting_changed(key: String) -> void:
 func _build_environment() -> void:
 	atmosphere = Atmosphere.new()
 	add_child(atmosphere)
-	atmosphere.apply(time_of_day())
+	atmosphere.apply(time_of_day(), weather())
+
+
+## هل تفرض المهمة الجارية هذا الخيار (time أو weather)؟ زرّه في قائمة الإيقاف لا يغيّره عندها.
+func mission_fixes(option: String) -> bool:
+	return mission != null and mission.mission.has(option)
+
+
+## الطقس المختار، أو الصحو.
+func weather() -> String:
+	# المهمة قد تفرض طقسها ووقتها (ليلة ماطرة للوحدة 8)، من غير أن تغيّر اختيار اللاعب المحفوظ.
+	if mission != null and mission.mission.has("weather"):
+		return str(mission.mission.weather)
+	var chosen := str(GameSettings.value("graphics/weather"))
+	return chosen if Atmosphere.weather_ids().has(chosen) else "clear"
 
 
 ## وقت اليوم المختار، أو الافتراضي من ملف الجو.
 func time_of_day() -> String:
+	if mission != null and mission.mission.has("time"):
+		return str(mission.mission.time)
 	var chosen := str(GameSettings.value("graphics/time_of_day"))
 	return chosen if Atmosphere.time_ids().has(chosen) else Atmosphere.default_time()

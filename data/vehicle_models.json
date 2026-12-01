@@ -145,6 +145,48 @@
    "wheel_side": -1.0,
    "tintable": true,
    "triangles": 6982
+  },
+  "van": {
+   "size": [
+    2.446,
+    1.999,
+    5.1
+   ],
+   "wheel_radius": 0.364,
+   "wheelbase": 3.265,
+   "track": 1.727,
+   "wheel_height": 0.364,
+   "axle_front": 1.848,
+   "axle_rear": -1.416,
+   "wheel_side": 1.0,
+   "tintable": true,
+   "triangles": 17923
+  },
+  "box_truck": {
+   "size": [
+    2.863,
+    3.111,
+    6.6
+   ],
+   "wheel_radius": 0.391,
+   "wheelbase": 3.666,
+   "track": 2.069,
+   "wheel_height": 0.391,
+   "axle_front": 1.963,
+   "axle_rear": -1.704,
+   "wheel_side": 1.0,
+   "tintable": true,
+   "triangles": 13942
+  },
+  "tuktuk": {
+   "size": [
+    1.403,
+    1.785,
+    2.7
+   ],
+   "tintable": false,
+   "lamps": false,
+   "triangles": 8128
   }
  }
 }

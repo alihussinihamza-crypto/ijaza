@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "note": "Practical missions for units 1 to 7. Each step is done when all its conditions hold on the facts the driving session reports (see MissionRunner). gain = increase since the step began; reset_on = facts whose increase starts the step again.",
+ "note": "Practical missions for units 1 to 14. Each step is done when all its conditions hold on the facts the driving session reports (see MissionRunner). gain = increase since the step began; reset_on = facts whose increase starts the step again. A mission may fix time and weather (keys of data/atmosphere.json) for its drive.",
  "records": [
   {
    "id": "m_unit_1",
@@ -637,6 +637,696 @@
       {
        "key": "parked_bay",
        "is": "parallel"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_unit_8",
+   "unit": "unit_8",
+   "map": "residential",
+   "time": "night",
+   "weather": "rain",
+   "title": {
+    "ar": "ليلة ماطرة",
+    "en": "A rainy night"
+   },
+   "brief": {
+    "ar": "الليل والمطر معًا: أسوأ ما تقود فيه. جهّز السيارة للرؤية قبل أن تتحرك، ثم قُد بنعومة.",
+    "en": "Night and rain together: the worst you will drive in. Set the car up to see and be seen before you move, then drive gently."
+   },
+   "steps": [
+    {
+     "id": "lights",
+     "text": {
+      "ar": "شغّل الضوء الواطئ: «مفاتيح» ثم «المصابيح» حتى «واطئة».",
+      "en": "Switch on dipped headlights: 'Switches', then 'Lights' until 'Low'."
+     },
+     "all": [
+      {
+       "key": "lights",
+       "is": 2
+      }
+     ]
+    },
+    {
+     "id": "wipers",
+     "text": {
+      "ar": "شغّل الماسحات: «مفاتيح» ثم «الماسحات».",
+      "en": "Switch on the wipers: 'Switches', then 'Wipers'."
+     },
+     "all": [
+      {
+       "key": "wipers",
+       "min": 1
+      }
+     ]
+    },
+    {
+     "id": "ready",
+     "text": {
+      "ar": "حزام، محرك، حرّر فرامل اليد، واختر D.",
+      "en": "Belt, engine, release the parking brake and select D."
+     },
+     "all": [
+      {
+       "key": "seatbelt",
+       "is": true
+      },
+      {
+       "key": "engine",
+       "is": true
+      },
+      {
+       "key": "handbrake",
+       "is": false
+      },
+      {
+       "key": "selector",
+       "is": "D"
+      }
+     ]
+    },
+    {
+     "id": "steady",
+     "text": {
+      "ar": "قُد ثلاثمئة متر بلا ملاحظة من المدرّب: سرعة أقل، مسافة أكبر، وفرملة ناعمة. الطريق مبلل.",
+      "en": "Drive three hundred metres with no remark from the instructor: less speed, more distance and gentle braking. The road is wet."
+     },
+     "all": [
+      {
+       "key": "distance_m",
+       "gain": 300.0
+      }
+     ],
+     "reset_on": [
+      "violations",
+      "notes"
+     ]
+    },
+    {
+     "id": "finish",
+     "text": {
+      "ar": "ادخل شارعًا فرعيًا، وقف في شريط الوقوف على يمينه بإشارة يمين، بعيدًا عن التقاطع، واسحب فرامل اليد.",
+      "en": "Turn into a side street, pull up in the parking strip on its right with a right signal, away from the junction, and apply the parking brake."
+     },
+     "all": [
+      {
+       "key": "stopped",
+       "is": true
+      },
+      {
+       "key": "handbrake",
+       "is": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_unit_9",
+   "unit": "unit_9",
+   "map": "highway",
+   "title": {
+    "ar": "على الطريق السريع",
+    "en": "On the highway"
+   },
+   "brief": {
+    "ar": "ثلاثة مسارات وسرعة عالية. ابقَ في مسارك، واترك مسافة واسعة، وخفّف مبكرًا لما أمامك.",
+    "en": "Three lanes and high speed. Keep your lane, leave a wide gap, and slow early for what is ahead."
+   },
+   "steps": [
+    {
+     "id": "ready",
+     "text": {
+      "ar": "حزام، محرك، حرّر فرامل اليد، واختر D.",
+      "en": "Belt, engine, release the parking brake and select D."
+     },
+     "all": [
+      {
+       "key": "seatbelt",
+       "is": true
+      },
+      {
+       "key": "engine",
+       "is": true
+      },
+      {
+       "key": "handbrake",
+       "is": false
+      },
+      {
+       "key": "selector",
+       "is": "D"
+      }
+     ]
+    },
+    {
+     "id": "speed",
+     "text": {
+      "ar": "انطلق وابلغ 80 كم/ساعة في المسار الأيمن.",
+      "en": "Set off and reach 80 km/h in the right-hand lane."
+     },
+     "all": [
+      {
+       "key": "speed_kmh",
+       "min": 80.0
+      }
+     ]
+    },
+    {
+     "id": "steady",
+     "text": {
+      "ar": "ثلاثمئة متر متصلة بلا ملاحظة: ضمن الحد المكتوب، وثلاث ثوانٍ بينك وبين من أمامك. خفّف مبكرًا للسيطرة. وإن بلغت آخر الطريق فاستدر من فتحة الجزرة وأكمل.",
+      "en": "Three hundred metres in one go with no remark: within the posted limit, three seconds behind the vehicle ahead. Slow early for the checkpoint. If you reach the end of the road, turn at the opening in the median and carry on."
+     },
+     "all": [
+      {
+       "key": "distance_m",
+       "gain": 300.0
+      }
+     ],
+     "reset_on": [
+      "violations",
+      "notes"
+     ]
+    },
+    {
+     "id": "finish",
+     "text": {
+      "ar": "خفّف، وتنحَّ إلى كتف الطريق على اليمين بإشارة يمين، وقف واسحب فرامل اليد وشغّل أضواء التحذير.",
+      "en": "Slow down, move onto the shoulder on the right with a right signal, stop, apply the parking brake and switch on the hazard lights."
+     },
+     "all": [
+      {
+       "key": "stopped",
+       "is": true
+      },
+      {
+       "key": "handbrake",
+       "is": true
+      },
+      {
+       "key": "hazards",
+       "is": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_unit_10",
+   "unit": "unit_10",
+   "map": "highway",
+   "title": {
+    "ar": "المرور من السيطرة",
+    "en": "Through the checkpoint"
+   },
+   "brief": {
+    "ar": "في منتصف الطريق سيطرة. المطلوب أن تمرّ منها كما يجب: تخفيف مبكر، وسرعة المشي داخلها، ولا تغيير مسار.",
+    "en": "There is a checkpoint half-way along the road. Pass through it properly: slow early, walking pace inside, no change of lane."
+   },
+   "steps": [
+    {
+     "id": "ready",
+     "text": {
+      "ar": "حزام، محرك، حرّر فرامل اليد، واختر D.",
+      "en": "Belt, engine, release the parking brake and select D."
+     },
+     "all": [
+      {
+       "key": "seatbelt",
+       "is": true
+      },
+      {
+       "key": "engine",
+       "is": true
+      },
+      {
+       "key": "handbrake",
+       "is": false
+      },
+      {
+       "key": "selector",
+       "is": "D"
+      }
+     ]
+    },
+    {
+     "id": "go",
+     "text": {
+      "ar": "انطلق نحو السيطرة. المدرّب ينبّهك قبلها.",
+      "en": "Set off towards the checkpoint. The instructor will warn you before it."
+     },
+     "all": [
+      {
+       "key": "distance_m",
+       "gain": 60.0
+      }
+     ]
+    },
+    {
+     "id": "pass",
+     "text": {
+      "ar": "خفّف قبل السيطرة ومرّ تحت مظلتها بسرعة المشي (أقل من 25 كم/ساعة). إن علّق المدرّب فاستدر من الفتحة التالية وعُد إليها.",
+      "en": "Slow before the checkpoint and pass under its canopy at walking pace (under 25 km/h). If the instructor remarks on it, turn at the next opening and come back to it."
+     },
+     "all": [
+      {
+       "key": "checkpoints_passed",
+       "gain": 1
+      }
+     ],
+     "reset_on": [
+      "notes"
+     ]
+    },
+    {
+     "id": "on",
+     "text": {
+      "ar": "أكمل مئتي متر بعدها ضمن الحد.",
+      "en": "Carry on for two hundred metres after it, within the limit."
+     },
+     "all": [
+      {
+       "key": "distance_m",
+       "gain": 200.0
+      }
+     ],
+     "reset_on": [
+      "violations"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_unit_11",
+   "unit": "unit_11",
+   "map": "downtown",
+   "title": {
+    "ar": "جولة بلا مخالفة",
+    "en": "A round without an offence"
+   },
+   "brief": {
+    "ar": "مركز المدينة مزدحم: إشارات، مشاة، وسيارات واقفة. قُد خمسمئة متر فيه دون مخالفة واحدة.",
+    "en": "The city centre is busy: lights, pedestrians and parked cars. Drive five hundred metres through it without a single offence."
+   },
+   "steps": [
+    {
+     "id": "ready",
+     "text": {
+      "ar": "حزام، محرك، حرّر فرامل اليد، واختر D.",
+      "en": "Belt, engine, release the parking brake and select D."
+     },
+     "all": [
+      {
+       "key": "seatbelt",
+       "is": true
+      },
+      {
+       "key": "engine",
+       "is": true
+      },
+      {
+       "key": "handbrake",
+       "is": false
+      },
+      {
+       "key": "selector",
+       "is": "D"
+      }
+     ]
+    },
+    {
+     "id": "clean",
+     "text": {
+      "ar": "خمسمئة متر بلا مخالفة. قف عند كل إشارة حمراء قبل خطها، وأعطِ المشاة أسبقيتهم.",
+      "en": "Five hundred metres with no offence. Stop before the line at every red light, and give pedestrians their priority."
+     },
+     "all": [
+      {
+       "key": "distance_m",
+       "gain": 500.0
+      }
+     ],
+     "reset_on": [
+      "violations"
+     ]
+    },
+    {
+     "id": "lights",
+     "text": {
+      "ar": "اعبر خطَّي توقف عبورًا صحيحًا.",
+      "en": "Cross two stop lines correctly."
+     },
+     "all": [
+      {
+       "key": "legal_crossings",
+       "gain": 2
+      }
+     ],
+     "reset_on": [
+      "violations"
+     ]
+    },
+    {
+     "id": "finish",
+     "text": {
+      "ar": "قف في شريط الوقوف على اليمين بإشارة يمين، بعيدًا عن التقاطع، واسحب فرامل اليد.",
+      "en": "Pull up in the parking strip on the right with a right signal, away from the junction, and apply the parking brake."
+     },
+     "all": [
+      {
+       "key": "stopped",
+       "is": true
+      },
+      {
+       "key": "handbrake",
+       "is": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_unit_12",
+   "unit": "unit_12",
+   "map": "training_yard",
+   "title": {
+    "ar": "تمرين التعطل",
+    "en": "The breakdown drill"
+   },
+   "brief": {
+    "ar": "السيارة تعطلت وأنت تسير. تدرّب على ما تفعله بالترتيب، حتى تفعله بلا تفكير يوم يقع.",
+    "en": "The car has broken down while you were driving. Practise what you do, in order, so you do it without thinking on the day."
+   },
+   "steps": [
+    {
+     "id": "ready",
+     "text": {
+      "ar": "حزام، محرك، حرّر فرامل اليد، واختر D، وسِر ثلاثين مترًا.",
+      "en": "Belt, engine, release the parking brake, select D, and drive thirty metres."
+     },
+     "all": [
+      {
+       "key": "distance_m",
+       "gain": 30.0
+      }
+     ]
+    },
+    {
+     "id": "hazards",
+     "text": {
+      "ar": "«تعطلت السيارة»: شغّل أضواء التحذير الآن وأنت تسير. المثلث فوق العدادات.",
+      "en": "'The car has failed': switch on the hazard lights now, while moving. The triangle above the gauges."
+     },
+     "all": [
+      {
+       "key": "hazards",
+       "is": true
+      }
+     ]
+    },
+    {
+     "id": "stop",
+     "text": {
+      "ar": "خفّف وقف تمامًا.",
+      "en": "Slow down and stop completely."
+     },
+     "all": [
+      {
+       "key": "stopped",
+       "is": true
+      },
+      {
+       "key": "hazards",
+       "is": true
+      }
+     ],
+     "hold_s": 0.6
+    },
+    {
+     "id": "secure",
+     "text": {
+      "ar": "ثبّت السيارة: فرامل اليد، والناقل على P.",
+      "en": "Secure the car: parking brake, gearbox in P."
+     },
+     "all": [
+      {
+       "key": "handbrake",
+       "is": true
+      },
+      {
+       "key": "selector",
+       "is": "P"
+      }
+     ]
+    },
+    {
+     "id": "off",
+     "text": {
+      "ar": "أطفئ المحرك، وأبقِ أضواء التحذير مشتعلة. في الواقع تضع الآن مثلث التحذير خلف السيارة.",
+      "en": "Switch off the engine and leave the hazard lights on. In real life you would now place the warning triangle behind the car."
+     },
+     "all": [
+      {
+       "key": "engine",
+       "is": false
+      },
+      {
+       "key": "hazards",
+       "is": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_unit_13",
+   "unit": "unit_13",
+   "map": "training_yard",
+   "title": {
+    "ar": "فحص الأضواء",
+    "en": "The lights check"
+   },
+   "brief": {
+    "ar": "مرة في الأسبوع تدور حول سيارتك والأضواء مشتعلة. هنا تشغّلها واحدًا واحدًا لتعرف مكان كل مفتاح.",
+    "en": "Once a week you walk round your car with the lights on. Here you switch them on one by one to learn where each switch is."
+   },
+   "steps": [
+    {
+     "id": "engine",
+     "text": {
+      "ar": "شغّل المحرك: زر «محرك».",
+      "en": "Start the engine: the 'Engine' button."
+     },
+     "all": [
+      {
+       "key": "engine",
+       "is": true
+      }
+     ]
+    },
+    {
+     "id": "low",
+     "text": {
+      "ar": "الضوء الواطئ: «مفاتيح» ثم «المصابيح» حتى «واطئة».",
+      "en": "Dipped headlights: 'Switches', then 'Lights' until 'Low'."
+     },
+     "all": [
+      {
+       "key": "lights",
+       "is": 2
+      }
+     ]
+    },
+    {
+     "id": "left",
+     "text": {
+      "ar": "إشارة اليسار.",
+      "en": "Left indicator."
+     },
+     "all": [
+      {
+       "key": "indicator",
+       "is": 1
+      }
+     ]
+    },
+    {
+     "id": "right",
+     "text": {
+      "ar": "إشارة اليمين.",
+      "en": "Right indicator."
+     },
+     "all": [
+      {
+       "key": "indicator",
+       "is": -1
+      }
+     ]
+    },
+    {
+     "id": "hazards",
+     "text": {
+      "ar": "أضواء التحذير الأربعة.",
+      "en": "The four hazard lights."
+     },
+     "all": [
+      {
+       "key": "hazards",
+       "is": true
+      }
+     ]
+    },
+    {
+     "id": "hazards_off",
+     "text": {
+      "ar": "أطفئ أضواء التحذير.",
+      "en": "Switch the hazard lights off."
+     },
+     "all": [
+      {
+       "key": "hazards",
+       "is": false
+      }
+     ]
+    },
+    {
+     "id": "wipers",
+     "text": {
+      "ar": "الماسحات: «مفاتيح» ثم «الماسحات».",
+      "en": "Wipers: 'Switches', then 'Wipers'."
+     },
+     "all": [
+      {
+       "key": "wipers",
+       "min": 1
+      }
+     ]
+    },
+    {
+     "id": "card",
+     "text": {
+      "ar": "اضغط ضوء «زيت» في شريط الأضواء واقرأ ما تفعله إن أضاء.",
+      "en": "Tap the 'Oil' light in the strip and read what to do if it comes on."
+     },
+     "all": [
+      {
+       "key": "light_card",
+       "is": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_unit_14",
+   "unit": "unit_14",
+   "map": "downtown",
+   "title": {
+    "ar": "كأنه الاختبار",
+    "en": "As if it were the test"
+   },
+   "brief": {
+    "ar": "من أول الجلوس إلى الوقوف الأخير، كما يريد الفاحص أن يراك: نظر قبل الحركة، سيطرة هادئة، والتزام بلا تذكير.",
+    "en": "From sitting down to the final stop, as the examiner wants to see you: looking before moving, calm control, and keeping the rules without reminders."
+   },
+   "steps": [
+    {
+     "id": "checks",
+     "text": {
+      "ar": "الفحص كله قبل الحركة: ضبط المقعد والمرايا، الحزام، المحرك.",
+      "en": "All the checks before moving: seat and mirrors, belt, engine."
+     },
+     "all": [
+      {
+       "key": "check_adjust",
+       "is": true
+      },
+      {
+       "key": "seatbelt",
+       "is": true
+      },
+      {
+       "key": "engine",
+       "is": true
+      }
+     ]
+    },
+    {
+     "id": "off",
+     "text": {
+      "ar": "مرآة، إشارة يسار، حرّر فرامل اليد، D، ثم انطلق.",
+      "en": "Mirror, left signal, release the parking brake, D, then move off."
+     },
+     "all": [
+      {
+       "key": "check_mirror",
+       "is": true
+      },
+      {
+       "key": "distance_m",
+       "gain": 15.0
+      }
+     ]
+    },
+    {
+     "id": "round",
+     "text": {
+      "ar": "ستمئة متر بلا مخالفة ولا ملاحظة.",
+      "en": "Six hundred metres with no offence and no remark."
+     },
+     "all": [
+      {
+       "key": "distance_m",
+       "gain": 600.0
+      }
+     ],
+     "reset_on": [
+      "violations",
+      "notes"
+     ]
+    },
+    {
+     "id": "turns",
+     "text": {
+      "ar": "انعطف مرتين بإشارة ومرآة.",
+      "en": "Make two turns with signal and mirror."
+     },
+     "all": [
+      {
+       "key": "signalled_turns",
+       "gain": 2
+      }
+     ],
+     "reset_on": [
+      "violations"
+     ]
+    },
+    {
+     "id": "finish",
+     "text": {
+      "ar": "قف في شريط الوقوف على اليمين بإشارة يمين، فرامل اليد، P، ثم أطفئ المحرك.",
+      "en": "Pull up in the parking strip on the right with a right signal, parking brake, P, then switch off the engine."
+     },
+     "all": [
+      {
+       "key": "stopped",
+       "is": true
+      },
+      {
+       "key": "handbrake",
+       "is": true
+      },
+      {
+       "key": "selector",
+       "is": "P"
+      },
+      {
+       "key": "engine",
+       "is": false
       }
      ]
     }

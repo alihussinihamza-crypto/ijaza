@@ -14,7 +14,7 @@ NOTICES_HEADING,تنبيهات,Notices
 NOTICE_TRAINING,اللعبة وسيلة تدريب وتوعية، ولا تغني عن التدريب العملي ولا عن الاختبار الرسمي.,"This game is a training and awareness aid. It does not replace practical training or the official test."
 NOTICE_UNOFFICIAL,اللعبة غير تابعة لمديرية المرور العامة ولا لوزارة الداخلية.,"This game is not affiliated with the General Traffic Directorate or the Ministry of Interior."
 NOTICE_LAW_CHANGES,القوانين والغرامات قد تتغير، والمرجع هو النص الرسمي النافذ.,"Laws and fines may change. The official text in force is the reference."
-BUILD_PHASE,نسخة تجريبية — المرحلة 4: الأكاديمية,Test build — Phase 4: The academy
+BUILD_PHASE,نسخة تجريبية — المرحلة 5: العراق الحي,Test build — Phase 5: Living Iraq
 BUILD_VERSION,الإصدار %s,Version %s
 PERF_FPS,الإطارات/ث,FPS
 PERF_DRAW_CALLS,نداءات الرسم,Draw calls
@@ -111,7 +111,10 @@ ADJUST_SEAT_DOWN,المقعد أسفل,Seat down
 ADJUST_DONE,تم,Done
 HUD_RECOVER,أعد السيارة إلى المسار,Put the car back on track
 HINT_STUCK,السيارة عالقة. اضغط الزر لإعادتها إلى المسار,The car is stuck. Press the button to put it back on track
-MENU_START_RESIDENTIAL,الحي السكني والشارع الرئيسي,Residential quarter and main street
+MENU_START_RESIDENTIAL,الحي السكني,Residential quarter
+MENU_START_DOWNTOWN,مركز المدينة,City centre
+MENU_START_HIGHWAY,الطريق السريع,The highway
+CHECKPOINT_SIGN,سيطرة · خفّف السرعة,Checkpoint · slow down
 TOAST_PEDESTRIAN,انتبه! مررت قريباً جداً من أحد المشاة,Careful! You passed very close to a pedestrian
 STOP_BANNER_TITLE,دورية المرور خلفك: قف يمين الطريق,Traffic patrol behind you: pull over to the right
 STOP_BANNER_HINT,إشارة يمين، خفّف، قف في مكان آمن، اسحب فرامل اليد، أنزل الزجاج,"Signal right, slow down, stop somewhere safe, apply the handbrake, lower the window"
@@ -269,3 +272,24 @@ SETTING_AUTO_QUALITY,ضبط الرسوم تلقائياً,Auto graphics
 QUALITY_LOWERED,خُفّفت الرسوم لتبقى الحركة سلسة. يمكنك تغييرها من قائمة الإيقاف.,Graphics were lowered to keep the game smooth. You can change them in the pause menu.
 LOADING,جارٍ التحميل…,Loading…
 MISSION_CAR_FIXED,المهمة تُقاد بسيارة الأكاديمية. بدّل السيارة بعد أن تنهيها.,The mission is driven in the Academy car. Change car after you finish it.
+SETTING_WEATHER,الطقس,Weather
+WEATHER_CLEAR,صحو,Clear
+WEATHER_RAIN,مطر,Rain
+WEATHER_DUST,غبار,Dust
+WEATHER_FOG,ضباب,Fog
+GUIDE_LICENCE,الإجازة والمركبة في القانون,The licence and the car in law
+GUIDE_LAW_UNVERIFIED,كما وردت في النصوص التي عندنا (نسخة غير رسمية للقانون وتعليمات 2009)، ولم تُراجَع بعد على النص الرسمي. اسأل مديرية المرور قبل أن تعتمد عليها.,"As they appear in the texts we hold (an unofficial copy of the law and the 2009 instructions), not yet checked against the official text. Ask the traffic directorate before relying on them."
+LAW_CATEGORIES,الفئات,Categories
+LAW_MIN_AGE_BY_CATEGORY,العمر الأدنى لكل فئة (سنة),Minimum age by category (years)
+LAW_CONDITIONS_AR,الشروط,Conditions
+LAW_VALIDITY_YEARS,مدة النفاذ (سنة),Validity (years)
+LAW_RENEWAL_GRACE_DAYS,مهلة التجديد (يوم),Renewal grace (days)
+LAW_TESTS_AR,الاختبارات,Tests
+LAW_PASS_MARKS_AR,درجات النجاح,Pass marks
+LAW_ITEMS_AR,المعدات,Equipment
+LAW_NOTE_AR,ملاحظة,Note
+LAW_DEFINITIONS_AR,ما تخوّله كل فئة,What each category allows
+LAW_EARLY_PAYMENT_DISCOUNT_PERCENT,تخفيض الدفع المبكر (بالمئة),Early payment discount (per cent)
+LAW_EARLY_PAYMENT_WINDOW_HOURS,مهلة الدفع المبكر (ساعة),Early payment window (hours)
+LAW_DOUBLES_ONCE_AFTER_DAYS,تتضاعف مرة واحدة بعد (يوم),Doubles once after (days)
+MISSION_WEATHER_FIXED,هذه المهمة لها وقتها وطقسها. غيّرهما بعد أن تنهيها.,This mission has its own time and weather. Change them after you finish it.

@@ -9,7 +9,8 @@ const NOTICE_KEYS: PackedStringArray = [
 
 const DRIVING_SCENE := "res://scenes/world/driving_session.tscn"
 ## الخرائط المتاحة: [معرّف الخريطة، مفتاح نص الزر].
-const MAPS := [["training_yard", "MENU_START_YARD"], ["residential", "MENU_START_RESIDENTIAL"]]
+const MAPS := [["training_yard", "MENU_START_YARD"], ["residential", "MENU_START_RESIDENTIAL"],
+	["downtown", "MENU_START_DOWNTOWN"], ["highway", "MENU_START_HIGHWAY"]]
 
 var _margin: MarginContainer
 var _version_label: Label
@@ -220,16 +221,22 @@ func _build_header() -> Control:
 	academy.add_theme_stylebox_override("pressed", _start_style(UiTheme.TAXI_YELLOW.darkened(0.4)))
 	academy.pressed.connect(func() -> void: _academy.open())
 	maps.add_child(academy)
+	# الخرائط الأربع في شبكة من عمودين تحت زر الأكاديمية: عمود واحد من خمسة أزرار يبلغ بطاقة التنبيهات.
+	var map_grid := GridContainer.new()
+	map_grid.columns = 2
+	map_grid.add_theme_constant_override("h_separation", 8)
+	map_grid.add_theme_constant_override("v_separation", 8)
+	maps.add_child(map_grid)
 	for entry: Array in MAPS:
 		var start := Button.new()
 		start.text = entry[1]
-		start.custom_minimum_size = Vector2(440, 70)
-		start.add_theme_font_size_override("font_size", UiTheme.SIZE_VALUE)
+		start.custom_minimum_size = Vector2(216, 70)
+		start.add_theme_font_size_override("font_size", UiTheme.SIZE_BODY)
 		start.add_theme_stylebox_override("normal", _start_style(UiTheme.PALM_GREEN))
 		start.add_theme_stylebox_override("hover", _start_style(UiTheme.PALM_GREEN.lightened(0.12)))
 		start.add_theme_stylebox_override("pressed", _start_style(UiTheme.PALM_GREEN.darkened(0.2)))
 		start.pressed.connect(_on_start_pressed.bind(entry[0]))
-		maps.add_child(start)
+		map_grid.add_child(start)
 
 	var side := VBoxContainer.new()
 	side.add_theme_constant_override("separation", 8)

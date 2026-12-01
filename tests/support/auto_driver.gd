@@ -61,9 +61,18 @@ func step(delta: float) -> void:
 	var target_speed := lane.posted_limit * cruise_factor
 	if lane.kind == LaneSegment.Kind.CONNECTOR and lane.turn != LaneSegment.Turn.STRAIGHT:
 		target_speed = minf(target_speed, turn_speed)
-	for zone in lane.slow_zones:
-		if s > zone.x - 12.0 and s < zone.y:
-			target_speed = minf(target_speed, zone.z)
+	# المناطق البطيئة (مطب، سيطرة) على الطريق أمامه: يخفّف لها من بعيد بقدر سرعته، لا من 12 متراً.
+	var before := -s
+	for hop in 10:
+		if index + hop >= route.size() or before > 220.0:
+			break
+		var upcoming := route[index + hop]
+		for zone in upcoming.slow_zones:
+			if before + zone.y < 0.0:
+				continue
+			var to_zone := before + zone.x - car.body_size.z * 0.5 - 2.0
+			target_speed = minf(target_speed, _approach_speed(to_zone, zone.z * 0.9) if to_zone > 0.0 else zone.z * 0.9)
+		before += upcoming.length
 	var following: LaneSegment = route[index + 1] if index < route.size() - 1 else null
 	var turning := following != null and following.kind == LaneSegment.Kind.CONNECTOR \
 		and following.turn != LaneSegment.Turn.STRAIGHT

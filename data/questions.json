@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "note": "Question bank for units 1 to 7: seventy written questions. Sign-recognition questions are generated in the game from data/signs.json. No fines or article numbers appear in questions. To be reviewed with a driving instructor.",
+ "note": "Question bank for units 1 to 14: 140 written questions. Sign-recognition questions are generated in the game from data/signs.json. No fines or article numbers appear in questions. To be reviewed with a driving instructor.",
  "records": [
   {
    "id": "q1_01",
@@ -1657,6 +1657,1644 @@
     "en": "The letter P on a blue rectangle: parking is allowed here."
    },
    "image": "signs/parking.svg"
+  },
+  {
+   "id": "q8_01",
+   "unit": 8,
+   "type": "mcq",
+   "text": {
+    "ar": "متى تشغّل الضوء الواطئ في المساء؟",
+    "en": "When do you switch on dipped headlights in the evening?"
+   },
+   "options": [
+    {
+     "ar": "حين يحلّ الظلام تمامًا",
+     "en": "Once it is fully dark"
+    },
+    {
+     "ar": "عند الغروب",
+     "en": "At dusk"
+    },
+    {
+     "ar": "حين لا ترى الطريق",
+     "en": "When you cannot see the road"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "الأضواء ليراك الآخرون أيضًا، لا لترى أنت فقط.",
+    "en": "Lights are for others to see you too, not only for you to see."
+   }
+  },
+  {
+   "id": "q8_02",
+   "unit": 8,
+   "type": "mcq",
+   "text": {
+    "ar": "سيارة قادمة نحوك في الليل وضوؤك عالٍ. ماذا تفعل؟",
+    "en": "A car is coming towards you at night and you are on main beam. What do you do?"
+   },
+   "options": [
+    {
+     "ar": "تخفضه إلى الواطئ",
+     "en": "Dip to low beam"
+    },
+    {
+     "ar": "تبقيه لترى أفضل",
+     "en": "Keep it to see better"
+    },
+    {
+     "ar": "تطفئ الأضواء كلها",
+     "en": "Switch all lights off"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "الضوء العالي يعمي السائق القادم.",
+    "en": "Main beam blinds the oncoming driver."
+   }
+  },
+  {
+   "id": "q8_03",
+   "unit": 8,
+   "type": "mcq",
+   "text": {
+    "ar": "بهرك ضوء سيارة قادمة. إلى أين تنظر؟",
+    "en": "Oncoming lights dazzle you. Where do you look?"
+   },
+   "options": [
+    {
+     "ar": "إلى الضوء نفسه",
+     "en": "At the lights"
+    },
+    {
+     "ar": "إلى حافة الطريق اليمنى",
+     "en": "At the right edge of the road"
+    },
+    {
+     "ar": "تغمض عينيك لحظة",
+     "en": "You close your eyes for a moment"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "انظر إلى حافة الطريق اليمنى وخفّف حتى تمرّ السيارة.",
+    "en": "Look at the right edge of the road and slow until the car has passed."
+   }
+  },
+  {
+   "id": "q8_04",
+   "unit": 8,
+   "type": "tf",
+   "text": {
+    "ar": "أول المطر أخطر من المطر المتواصل.",
+    "en": "The first rain is more dangerous than steady rain."
+   },
+   "answer": true,
+   "explanation": {
+    "ar": "الماء يختلط بالزيت والغبار فيصير الطريق زلقًا جدًا.",
+    "en": "Water mixes with oil and dust and the road becomes very slippery."
+   }
+  },
+  {
+   "id": "q8_05",
+   "unit": 8,
+   "type": "mcq",
+   "text": {
+    "ar": "كم تترك من مسافة أمان في المطر؟",
+    "en": "How much following distance do you leave in rain?"
+   },
+   "options": [
+    {
+     "ar": "نفس مسافة الجو الصحو",
+     "en": "The same as in dry weather"
+    },
+    {
+     "ar": "ضعفها على الأقل",
+     "en": "At least double"
+    },
+    {
+     "ar": "نصفها",
+     "en": "Half"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "الطريق المبلل يطيل مسافة الوقوف كثيرًا.",
+    "en": "A wet road lengthens stopping distance a great deal."
+   }
+  },
+  {
+   "id": "q8_06",
+   "unit": 8,
+   "type": "mcq",
+   "text": {
+    "ar": "خفّ المقود فجأة فوق ماء متجمع. ما التصرف الصحيح؟",
+    "en": "The steering suddenly goes light over standing water. What is right?"
+   },
+   "options": [
+    {
+     "ar": "تفرمل بقوة",
+     "en": "Brake hard"
+    },
+    {
+     "ar": "ترفع قدمك عن الوقود وتبقي المقود مستقيمًا",
+     "en": "Lift off the accelerator and keep the wheel straight"
+    },
+    {
+     "ar": "تدير المقود يمينًا ويسارًا",
+     "en": "Turn the wheel left and right"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "السيارة تطفو على الماء: دعها تبطئ حتى تعود الإطارات إلى الأرض.",
+    "en": "The car is floating on water: let it slow until the tyres grip again."
+   }
+  },
+  {
+   "id": "q8_07",
+   "unit": 8,
+   "type": "mcq",
+   "text": {
+    "ar": "أي ضوء تستعمل في العاصفة الترابية والضباب؟",
+    "en": "Which lights do you use in a dust storm or fog?"
+   },
+   "options": [
+    {
+     "ar": "العالي",
+     "en": "Main beam"
+    },
+    {
+     "ar": "الواطئ",
+     "en": "Dipped"
+    },
+    {
+     "ar": "لا ضوء",
+     "en": "None"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "الضوء العالي ينعكس على الغبار والضباب ويعود إلى عينيك.",
+    "en": "Main beam reflects off dust and fog back into your eyes."
+   }
+  },
+  {
+   "id": "q8_08",
+   "unit": 8,
+   "type": "tf",
+   "text": {
+    "ar": "إن انعدمت الرؤية في الغبار تقف في مسارك وتشغّل أضواء التحذير.",
+    "en": "If you cannot see at all in dust, you stop in your lane with the hazard lights on."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "تخرج من الطريق كله إلى مكان آمن: القادم خلفك لا يراك في المسار.",
+    "en": "You leave the road entirely for a safe place: the driver behind cannot see you in the lane."
+   }
+  },
+  {
+   "id": "q8_09",
+   "unit": 8,
+   "type": "tf",
+   "text": {
+    "ar": "في الضباب تهتدي بأضواء السيارة التي أمامك وتبقى قريبًا منها.",
+    "en": "In fog you follow the lights of the car ahead and stay close to it."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "إن وقفت فجأة لم تجد مسافة لتقف. زِد المسافة.",
+    "en": "If it stops suddenly you will have no room to stop. Open the gap."
+   }
+  },
+  {
+   "id": "q8_10",
+   "unit": 8,
+   "type": "mcq",
+   "text": {
+    "ar": "في الليل تسير بسرعة تسمح لك أن:",
+    "en": "At night you drive at a speed that lets you:"
+   },
+   "options": [
+    {
+     "ar": "تقف ضمن ما تضيئه مصابيحك",
+     "en": "Stop within the distance your headlights show"
+    },
+    {
+     "ar": "تلحق بمن أمامك",
+     "en": "Keep up with the car ahead"
+    },
+    {
+     "ar": "تصل قبل اشتداد الظلام",
+     "en": "Arrive before it gets darker"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "ما لا تراه لا تستطيع أن تقف له.",
+    "en": "You cannot stop for what you cannot see."
+   }
+  },
+  {
+   "id": "q9_01",
+   "unit": 9,
+   "type": "mcq",
+   "text": {
+    "ar": "تدخل الطريق السريع من مدخله. من له الأسبقية؟",
+    "en": "You are joining the highway from its entry. Who has priority?"
+   },
+   "options": [
+    {
+     "ar": "أنت، لأنك تدخل",
+     "en": "You, because you are joining"
+    },
+    {
+     "ar": "من يسير في الطريق السريع",
+     "en": "Traffic already on the highway"
+    },
+    {
+     "ar": "الأسرع",
+     "en": "Whoever is faster"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "من في الطريق له الأسبقية على من يدخله.",
+    "en": "Traffic on the road has priority over traffic joining it."
+   }
+  },
+  {
+   "id": "q9_02",
+   "unit": 9,
+   "type": "mcq",
+   "text": {
+    "ar": "بأي سرعة تدخل الطريق السريع؟",
+    "en": "At what speed do you join the highway?"
+   },
+   "options": [
+    {
+     "ar": "ببطء شديد لتكون آمنًا",
+     "en": "Very slowly to be safe"
+    },
+    {
+     "ar": "بسرعة قريبة من سرعة السير فيه",
+     "en": "Close to the speed of its traffic"
+    },
+    {
+     "ar": "بأقصى سرعة سيارتك",
+     "en": "As fast as your car goes"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "فرق السرعة الكبير هو الخطر.",
+    "en": "A large difference in speed is the danger."
+   }
+  },
+  {
+   "id": "q9_03",
+   "unit": 9,
+   "type": "mcq",
+   "text": {
+    "ar": "في أي مسار تسير على الطريق السريع؟",
+    "en": "Which lane do you drive in on the highway?"
+   },
+   "options": [
+    {
+     "ar": "الأيسر دائمًا",
+     "en": "Always the left"
+    },
+    {
+     "ar": "الأيمن، واليسار للاجتياز",
+     "en": "The right; the left is for overtaking"
+    },
+    {
+     "ar": "الأوسط دائمًا",
+     "en": "Always the middle"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "تجتاز من اليسار ثم تعود إلى اليمين.",
+    "en": "You overtake on the left, then return to the right."
+   }
+  },
+  {
+   "id": "q9_04",
+   "unit": 9,
+   "type": "tf",
+   "text": {
+    "ar": "يجوز الاجتياز من اليمين إذا كان المسار الأيمن خاليًا.",
+    "en": "You may overtake on the right if the right-hand lane is empty."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "الاجتياز من اليسار فقط: السائق لا يتوقع أحدًا من يمينه.",
+    "en": "Overtake on the left only: a driver does not expect anyone on his right."
+   }
+  },
+  {
+   "id": "q9_05",
+   "unit": 9,
+   "type": "mcq",
+   "text": {
+    "ar": "اجتزت سيارة. متى تعود إلى المسار الأيمن؟",
+    "en": "You have passed a car. When do you move back to the right?"
+   },
+   "options": [
+    {
+     "ar": "فور أن تتجاوز مقدمتها",
+     "en": "As soon as you clear its front"
+    },
+    {
+     "ar": "حين تراها كاملة في مرآتك الوسطى",
+     "en": "When you see the whole of it in your centre mirror"
+    },
+    {
+     "ar": "بعد كيلومتر",
+     "en": "After a kilometre"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "هكذا تترك لها مسافة أمان أمامها.",
+    "en": "That leaves it a safe gap in front."
+   }
+  },
+  {
+   "id": "q9_06",
+   "unit": 9,
+   "type": "mcq",
+   "text": {
+    "ar": "فاتك المخرج على الطريق السريع. ماذا تفعل؟",
+    "en": "You missed your exit on the highway. What do you do?"
+   },
+   "options": [
+    {
+     "ar": "ترجع إلى الخلف على الكتف",
+     "en": "Reverse along the shoulder"
+    },
+    {
+     "ar": "تكمل إلى المخرج أو فتحة الاستدارة التالية",
+     "en": "Carry on to the next exit or U-turn opening"
+    },
+    {
+     "ar": "تستدير في مكانك",
+     "en": "Turn round where you are"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "الرجوع والاستدارة من غير فتحتها من أخطر ما يُفعل.",
+    "en": "Reversing or turning round elsewhere is among the most dangerous things you can do."
+   }
+  },
+  {
+   "id": "q9_07",
+   "unit": 9,
+   "type": "mcq",
+   "text": {
+    "ar": "كم تترك بينك وبين من أمامك على السرعة العالية؟",
+    "en": "How much do you leave behind the vehicle ahead at high speed?"
+   },
+   "options": [
+    {
+     "ar": "ثانية واحدة",
+     "en": "One second"
+    },
+    {
+     "ar": "ثلاث ثوانٍ على الأقل",
+     "en": "At least three seconds"
+    },
+    {
+     "ar": "طول سيارة",
+     "en": "One car length"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "وأكثر في المطر والغبار.",
+    "en": "And more in rain or dust."
+   }
+  },
+  {
+   "id": "q9_08",
+   "unit": 9,
+   "type": "mcq",
+   "text": {
+    "ar": "تعطلت سيارتك على الطريق السريع. أين تضعها؟",
+    "en": "Your car breaks down on the highway. Where do you put it?"
+   },
+   "options": [
+    {
+     "ar": "في المسار الأيسر",
+     "en": "In the left lane"
+    },
+    {
+     "ar": "على أقصى اليمين أو الكتف",
+     "en": "On the far right or the shoulder"
+    },
+    {
+     "ar": "حيث توقفت",
+     "en": "Where it stopped"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "ثم أضواء التحذير والمثلث خلفها بمسافة كافية.",
+    "en": "Then hazard lights and the triangle far enough behind."
+   }
+  },
+  {
+   "id": "q9_09",
+   "unit": 9,
+   "type": "tf",
+   "text": {
+    "ar": "إن غلبك النعاس على الطريق الخارجي تكفي نافذة مفتوحة وقهوة.",
+    "en": "If sleep overcomes you on an open road, an open window and coffee are enough."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "لا شيء يغني عن النوم: قف في مكان آمن ونَم.",
+    "en": "Nothing replaces sleep: stop somewhere safe and sleep."
+   }
+  },
+  {
+   "id": "q9_10",
+   "unit": 9,
+   "type": "mcq",
+   "text": {
+    "ar": "تريد الاستدارة من فتحة الجزرة الوسطية. ما أول ما تفعله؟",
+    "en": "You want to turn at the opening in the median. What do you do first?"
+   },
+   "options": [
+    {
+     "ar": "تنتقل إلى المسار الأيسر مبكرًا بإشارة",
+     "en": "Move to the left lane early with a signal"
+    },
+    {
+     "ar": "تفرمل فجأة عند الفتحة",
+     "en": "Brake suddenly at the opening"
+    },
+    {
+     "ar": "تستدير من المسار الأيمن",
+     "en": "Turn from the right-hand lane"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "ثم تخفّف قبل الفتحة وتستدير حين يخلو الاتجاه المقابل.",
+    "en": "Then slow before the opening and turn when the opposite carriageway is clear."
+   }
+  },
+  {
+   "id": "q10_01",
+   "unit": 10,
+   "type": "mcq",
+   "text": {
+    "ar": "ترى سيطرة أمامك. ماذا تفعل؟",
+    "en": "You see a checkpoint ahead. What do you do?"
+   },
+   "options": [
+    {
+     "ar": "تخفّف مبكرًا وتدخلها بسرعة المشي",
+     "en": "Slow early and enter at walking pace"
+    },
+    {
+     "ar": "تحافظ على سرعتك",
+     "en": "Keep your speed"
+    },
+    {
+     "ar": "تغيّر مسارك إلى الأسرع",
+     "en": "Change to the fastest lane"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "ولا تغيّر مسارك فجأة ولا تجتز أحدًا عندها.",
+    "en": "And do not change lane suddenly or overtake anyone there."
+   }
+  },
+  {
+   "id": "q10_02",
+   "unit": 10,
+   "type": "tf",
+   "text": {
+    "ar": "في الليل تخفض الضوء العالي قبل السيطرة.",
+    "en": "At night you dip your main beam before a checkpoint."
+   },
+   "answer": true,
+   "explanation": {
+    "ar": "الضوء في عين من يقف فيها يمنعه من رؤيتك.",
+    "en": "Light in the eyes of whoever stands there stops him seeing you."
+   }
+  },
+  {
+   "id": "q10_03",
+   "unit": 10,
+   "type": "mcq",
+   "text": {
+    "ar": "رجل المرور يشير لك بالمرور والإشارة الضوئية حمراء. ماذا تفعل؟",
+    "en": "The traffic officer waves you on while the light is red. What do you do?"
+   },
+   "options": [
+    {
+     "ar": "تنتظر الأخضر",
+     "en": "Wait for green"
+    },
+    {
+     "ar": "تتبع إشارة رجل المرور",
+     "en": "Follow the officer"
+    },
+    {
+     "ar": "تستعمل المنبّه",
+     "en": "Sound the horn"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "تعليماته تتقدم على الإشارة والشاخصة.",
+    "en": "His instructions come before the light and the sign."
+   }
+  },
+  {
+   "id": "q10_04",
+   "unit": 10,
+   "type": "mcq",
+   "text": {
+    "ar": "أشار لك رجل المرور بالتوقف. ما الترتيب الصحيح؟",
+    "en": "The officer signals you to stop. What is the right order?"
+   },
+   "options": [
+    {
+     "ar": "تقف فورًا في مسارك",
+     "en": "Stop at once in your lane"
+    },
+    {
+     "ar": "إشارة يمين، تقف على اليمين في مكان آمن، فرامل اليد",
+     "en": "Signal right, pull up on the right somewhere safe, parking brake"
+    },
+    {
+     "ar": "تكمل إلى أقرب موقف",
+     "en": "Carry on to the nearest car park"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "وتبقى في مقعدك حتى يصل إليك.",
+    "en": "And you stay in your seat until he reaches you."
+   }
+  },
+  {
+   "id": "q10_05",
+   "unit": 10,
+   "type": "tf",
+   "text": {
+    "ar": "إن رأيت أن المخالفة غير صحيحة تجادل رجل المرور حتى يلغيها.",
+    "en": "If you think the ticket is wrong, you argue with the officer until he cancels it."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "تقول رأيك بأدب، وللاعتراض طريقه الرسمي.",
+    "en": "You say so politely; an objection has its official route."
+   }
+  },
+  {
+   "id": "q10_06",
+   "unit": 10,
+   "type": "mcq",
+   "text": {
+    "ar": "عرض مال على رجل المرور ليترك المخالفة هو:",
+    "en": "Offering the officer money to drop a ticket is:"
+   },
+   "options": [
+    {
+     "ar": "تصرف مقبول",
+     "en": "Acceptable"
+    },
+    {
+     "ar": "رشوة، وهي جريمة",
+     "en": "Bribery, which is a crime"
+    },
+    {
+     "ar": "طريقة لتوفير الوقت",
+     "en": "A way to save time"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "تضيف إلى مخالفتك ما هو أكبر منها.",
+    "en": "It adds something far worse to your offence."
+   }
+  },
+  {
+   "id": "q10_07",
+   "unit": 10,
+   "type": "tf",
+   "text": {
+    "ar": "الهروب من رجل المرور يحلّ المشكلة إن كانت المخالفة بسيطة.",
+    "en": "Driving off from the officer solves the problem if the offence is minor."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "يحوّل مخالفة بسيطة إلى مشكلة كبيرة ويعرّض الناس للخطر.",
+    "en": "It turns a simple ticket into a serious problem and endangers people."
+   }
+  },
+  {
+   "id": "q10_08",
+   "unit": 10,
+   "type": "mcq",
+   "text": {
+    "ar": "ما الذي تحمله معك دائمًا وأنت تقود؟",
+    "en": "What do you always carry when you drive?"
+   },
+   "options": [
+    {
+     "ar": "إجازة السوق وسنوية المركبة",
+     "en": "Your driving licence and the vehicle registration"
+    },
+    {
+     "ar": "فاتورة شراء السيارة",
+     "en": "The car's purchase invoice"
+    },
+    {
+     "ar": "لا شيء، تكفي لوحة الأرقام",
+     "en": "Nothing, the number plate is enough"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "ومن يجدها في ثانية يُنهي التوقيف في دقيقة.",
+    "en": "And whoever finds them in a second finishes the stop in a minute."
+   }
+  },
+  {
+   "id": "q10_09",
+   "unit": 10,
+   "type": "tf",
+   "text": {
+    "ar": "تبحث عن وثائقك في السيارة وأنت تقود لتكون جاهزًا عند السيطرة.",
+    "en": "You look for your documents while driving, to be ready at the checkpoint."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "البحث يكون والسيارة واقفة.",
+    "en": "You look for them with the car stopped."
+   }
+  },
+  {
+   "id": "q10_10",
+   "unit": 10,
+   "type": "mcq",
+   "text": {
+    "ar": "لوحة أرقام مغطاة بالطين:",
+    "en": "A number plate covered in mud:"
+   },
+   "options": [
+    {
+     "ar": "لا تهم ما دامت السيارة سليمة",
+     "en": "Does not matter if the car is sound"
+    },
+    {
+     "ar": "سبب للتوقيف: نظّفها",
+     "en": "Is a reason to be stopped: clean it"
+    },
+    {
+     "ar": "تحمي اللوحة",
+     "en": "Protects the plate"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "اللوحة يجب أن تُقرأ.",
+    "en": "The plate must be readable."
+   }
+  },
+  {
+   "id": "q11_01",
+   "unit": 11,
+   "type": "mcq",
+   "text": {
+    "ar": "أي هذه من أخطر المخالفات؟",
+    "en": "Which of these is among the gravest offences?"
+   },
+   "options": [
+    {
+     "ar": "تجاوز الإشارة الحمراء",
+     "en": "Running a red light"
+    },
+    {
+     "ar": "غبار على السيارة",
+     "en": "Dust on the car"
+    },
+    {
+     "ar": "صوت مرتفع للمذياع",
+     "en": "A loud radio"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "لأنها تقتل: من له الأخضر لا يتوقعك.",
+    "en": "Because it kills: whoever has green does not expect you."
+   }
+  },
+  {
+   "id": "q11_02",
+   "unit": 11,
+   "type": "tf",
+   "text": {
+    "ar": "الهاتف باليد أثناء القيادة مخالفة.",
+    "en": "Holding a phone while driving is an offence."
+   },
+   "answer": true,
+   "explanation": {
+    "ar": "عين على الهاتف ثانيتين تعني عشرات الأمتار بلا نظر.",
+    "en": "Two seconds looking at the phone is dozens of metres driven blind."
+   }
+  },
+  {
+   "id": "q11_03",
+   "unit": 11,
+   "type": "mcq",
+   "text": {
+    "ar": "أين تجد نص كل مخالفة ومبلغها في اللعبة؟",
+    "en": "Where in the game do you find the text and amount of each offence?"
+   },
+   "options": [
+    {
+     "ar": "في «دليل السائق»",
+     "en": "In the 'Driver's guide'"
+    },
+    {
+     "ar": "في قائمة الإيقاف",
+     "en": "In the pause menu"
+    },
+    {
+     "ar": "لا توجد",
+     "en": "Nowhere"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "الجدول هناك كما وصلنا، معلَّمًا بأنه غير مؤكد حتى يُراجَع.",
+    "en": "The table is there as we received it, marked unverified until it is checked."
+   }
+  },
+  {
+   "id": "q11_04",
+   "unit": 11,
+   "type": "tf",
+   "text": {
+    "ar": "ما في «دليل السائق» من مبالغ هو المرجع النهائي حتى لو تغيّر القانون.",
+    "en": "The amounts in the 'Driver's guide' are the final reference even if the law changes."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "المرجع هو النص الرسمي النافذ.",
+    "en": "The reference is the official text in force."
+   }
+  },
+  {
+   "id": "q11_05",
+   "unit": 11,
+   "type": "mcq",
+   "text": {
+    "ar": "من يسجّل المخالفة؟",
+    "en": "Who records an offence?"
+   },
+   "options": [
+    {
+     "ar": "رجل المرور فقط",
+     "en": "Only the traffic officer"
+    },
+    {
+     "ar": "رجل المرور أو الكاميرا",
+     "en": "The traffic officer or a camera"
+    },
+    {
+     "ar": "السائق نفسه",
+     "en": "The driver himself"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "الكاميرا تسجّل من غير أن تقف.",
+    "en": "A camera records without you stopping."
+   }
+  },
+  {
+   "id": "q11_06",
+   "unit": 11,
+   "type": "tf",
+   "text": {
+    "ar": "كاميرا السرعة تعمل في النهار فقط.",
+    "en": "The speed camera works by day only."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "تعمل ليلًا ونهارًا.",
+    "en": "It works day and night."
+   }
+  },
+  {
+   "id": "q11_07",
+   "unit": 11,
+   "type": "mcq",
+   "text": {
+    "ar": "خفّفت عند الكاميرا ثم أسرعت بعدها. ماذا يعني ذلك؟",
+    "en": "You slowed at the camera and sped up after it. What does that mean?"
+   },
+   "options": [
+    {
+     "ar": "أنك ذكي",
+     "en": "That you are clever"
+    },
+    {
+     "ar": "أنك لم تفهم لماذا وُضع الحد",
+     "en": "That you have not understood why the limit is there"
+    },
+    {
+     "ar": "لا شيء",
+     "en": "Nothing"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "الحد للطريق كله، لا للكاميرا.",
+    "en": "The limit is for the road, not for the camera."
+   }
+  },
+  {
+   "id": "q11_08",
+   "unit": 11,
+   "type": "mcq",
+   "text": {
+    "ar": "أين ترى ما تكرر منك من مخالفات؟",
+    "en": "Where do you see the offences you keep repeating?"
+   },
+   "options": [
+    {
+     "ar": "في «سجل السائق»",
+     "en": "In 'Driver record'"
+    },
+    {
+     "ar": "على لوحة العدادات",
+     "en": "On the dashboard"
+    },
+    {
+     "ar": "في المرآة",
+     "en": "In the mirror"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "هناك تعرف نقطة ضعفك.",
+    "en": "That is where you find your weak point."
+   }
+  },
+  {
+   "id": "q11_09",
+   "unit": 11,
+   "type": "tf",
+   "text": {
+    "ar": "ترك حزام الأمان مخالفة حتى في مشوار قصير.",
+    "en": "Leaving the seat belt off is an offence even on a short trip."
+   },
+   "answer": true,
+   "explanation": {
+    "ar": "أغلب الحوادث تقع قرب البيت.",
+    "en": "Most crashes happen close to home."
+   }
+  },
+  {
+   "id": "q11_10",
+   "unit": 11,
+   "type": "mcq",
+   "text": {
+    "ar": "ما الذي تقوله بطاقة المخالفة في اللعبة؟",
+    "en": "What does a ticket in the game tell you?"
+   },
+   "options": [
+    {
+     "ar": "المبلغ فقط",
+     "en": "Only the amount"
+    },
+    {
+     "ar": "ما فعلت، ولماذا هو خطر، وما الصحيح",
+     "en": "What you did, why it is dangerous and what is right"
+    },
+    {
+     "ar": "اسم رجل المرور",
+     "en": "The officer's name"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "الغاية أن لا تتكرر.",
+    "en": "The aim is that it does not happen again."
+   }
+  },
+  {
+   "id": "q12_01",
+   "unit": 12,
+   "type": "mcq",
+   "text": {
+    "ar": "وقع حادث أمامك وتوقفت. ما أول ما تفعله؟",
+    "en": "A crash happens in front of you and you stop. What do you do first?"
+   },
+   "options": [
+    {
+     "ar": "تصوّر الحادث",
+     "en": "Photograph the crash"
+    },
+    {
+     "ar": "تؤمّن المكان: أضواء التحذير والمثلث",
+     "en": "Make the scene safe: hazard lights and triangle"
+    },
+    {
+     "ar": "تحرّك المصابين",
+     "en": "Move the injured"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "حادث ثانٍ فوق الأول أسوأ ما يقع.",
+    "en": "A second crash on top of the first is the worst outcome."
+   }
+  },
+  {
+   "id": "q12_02",
+   "unit": 12,
+   "type": "tf",
+   "text": {
+    "ar": "يجوز ترك مكان الحادث إن كانت الأضرار بسيطة ولا أحد ينظر.",
+    "en": "You may leave the scene if the damage is slight and nobody is looking."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "لا تترك مكان الحادث، وانتظر رجل المرور.",
+    "en": "Do not leave the scene; wait for the traffic police."
+   }
+  },
+  {
+   "id": "q12_03",
+   "unit": 12,
+   "type": "mcq",
+   "text": {
+    "ar": "متى يجوز أن تحرّك مصابًا؟",
+    "en": "When may you move an injured person?"
+   },
+   "options": [
+    {
+     "ar": "دائمًا، ليستريح",
+     "en": "Always, to make him comfortable"
+    },
+    {
+     "ar": "إن كان في خطر مباشر كحريق",
+     "en": "If he is in immediate danger such as fire"
+    },
+    {
+     "ar": "ليجلس في سيارتك",
+     "en": "To sit him in your car"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "تحريك من أصيب في رقبته أو ظهره قد يزيد إصابته.",
+    "en": "Moving someone with a neck or back injury can make it worse."
+   }
+  },
+  {
+   "id": "q12_04",
+   "unit": 12,
+   "type": "mcq",
+   "text": {
+    "ar": "مصاب ينزف. ماذا تفعل؟",
+    "en": "An injured person is bleeding. What do you do?"
+   },
+   "options": [
+    {
+     "ar": "تضغط على الجرح بقماش نظيف",
+     "en": "Press on the wound with a clean cloth"
+    },
+    {
+     "ar": "تغسل الجرح بالماء",
+     "en": "Wash the wound with water"
+    },
+    {
+     "ar": "تتركه حتى تصل النجدة",
+     "en": "Leave it until help arrives"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "ولا ترفع يدك حتى تصل النجدة.",
+    "en": "And do not let go until help arrives."
+   }
+  },
+  {
+   "id": "q12_05",
+   "unit": 12,
+   "type": "tf",
+   "text": {
+    "ar": "تسقي المصاب ماءً ليهدأ.",
+    "en": "You give the injured person water to calm him."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "لا تسقه ولا تطعمه: قد يحتاج عملية.",
+    "en": "Give him nothing to eat or drink: he may need an operation."
+   }
+  },
+  {
+   "id": "q12_06",
+   "unit": 12,
+   "type": "tf",
+   "text": {
+    "ar": "تنزع خوذة سائق الدراجة المصاب ليتنفس.",
+    "en": "You remove an injured motorcyclist's helmet so he can breathe."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "نزع الخوذة قد يؤذي رقبته.",
+    "en": "Removing the helmet can injure his neck."
+   }
+  },
+  {
+   "id": "q12_07",
+   "unit": 12,
+   "type": "mcq",
+   "text": {
+    "ar": "انفجر إطار وأنت تسير بسرعة. ما التصرف الصحيح؟",
+    "en": "A tyre bursts while you are driving fast. What is right?"
+   },
+   "options": [
+    {
+     "ar": "تفرمل بأقصى قوة",
+     "en": "Brake as hard as you can"
+    },
+    {
+     "ar": "تمسك المقود بقوة وترفع قدمك عن الوقود",
+     "en": "Grip the wheel firmly and lift off the accelerator"
+    },
+    {
+     "ar": "تدير المقود بسرعة إلى اليمين",
+     "en": "Turn the wheel sharply right"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "دع السيارة تبطئ ثم تنحَّ إلى اليمين.",
+    "en": "Let the car slow, then move over to the right."
+   }
+  },
+  {
+   "id": "q12_08",
+   "unit": 12,
+   "type": "mcq",
+   "text": {
+    "ar": "ارتفعت حرارة المحرك. ماذا لا تفعل؟",
+    "en": "The engine overheats. What do you not do?"
+   },
+   "options": [
+    {
+     "ar": "تقف في مكان آمن",
+     "en": "Stop somewhere safe"
+    },
+    {
+     "ar": "تفتح غطاء المشعّ وهو ساخن",
+     "en": "Open the radiator cap while it is hot"
+    },
+    {
+     "ar": "تطفئ المحرك",
+     "en": "Switch off the engine"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "الماء المغلي يندفع منه ويحرق.",
+    "en": "Boiling water bursts out and scalds."
+   }
+  },
+  {
+   "id": "q12_09",
+   "unit": 12,
+   "type": "mcq",
+   "text": {
+    "ar": "لم تستجب دواسة الفرامل. ماذا تفعل؟",
+    "en": "The brake pedal does not respond. What do you do?"
+   },
+   "options": [
+    {
+     "ar": "تضغطها مرات متتالية وتنزل الغيار وتسحب فرامل اليد بالتدريج",
+     "en": "Pump it, change down and pull the parking brake gradually"
+    },
+    {
+     "ar": "تطفئ المحرك فورًا",
+     "en": "Switch the engine off at once"
+    },
+    {
+     "ar": "تسحب فرامل اليد دفعة واحدة",
+     "en": "Pull the parking brake in one go"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "ونبّه الآخرين بالمنبّه وأضواء التحذير.",
+    "en": "And warn others with the horn and hazard lights."
+   }
+  },
+  {
+   "id": "q12_10",
+   "unit": 12,
+   "type": "mcq",
+   "text": {
+    "ar": "حين تطلب النجدة، ما أهم ما تقوله؟",
+    "en": "When you call for help, what matters most to say?"
+   },
+   "options": [
+    {
+     "ar": "اسمك الكامل",
+     "en": "Your full name"
+    },
+    {
+     "ar": "أين أنت، وكم مصابًا، وما حالهم",
+     "en": "Where you are, how many are hurt and how they are"
+    },
+    {
+     "ar": "نوع سيارتك",
+     "en": "The make of your car"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "الموقع أولًا: بلا موقع لا تصل النجدة.",
+    "en": "Location first: without it help cannot reach you."
+   }
+  },
+  {
+   "id": "q13_01",
+   "unit": 13,
+   "type": "mcq",
+   "text": {
+    "ar": "كيف تفحص زيت المحرك؟",
+    "en": "How do you check the engine oil?"
+   },
+   "options": [
+    {
+     "ar": "والمحرك يعمل",
+     "en": "With the engine running"
+    },
+    {
+     "ar": "على أرض مستوية والمحرك مطفأ منذ دقائق",
+     "en": "On level ground with the engine off for a few minutes"
+    },
+    {
+     "ar": "على منحدر",
+     "en": "On a slope"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "تسحب عصا القياس، تمسحها، تعيدها، ثم تقرأ.",
+    "en": "Pull the dipstick, wipe it, push it back, then read."
+   }
+  },
+  {
+   "id": "q13_02",
+   "unit": 13,
+   "type": "mcq",
+   "text": {
+    "ar": "أضاء ضوء الزيت الأحمر وأنت تسير. ماذا تفعل؟",
+    "en": "The red oil light comes on while driving. What do you do?"
+   },
+   "options": [
+    {
+     "ar": "تكمل إلى البيت",
+     "en": "Carry on home"
+    },
+    {
+     "ar": "تقف وتطفئ المحرك فورًا",
+     "en": "Stop and switch off the engine at once"
+    },
+    {
+     "ar": "تزيد السرعة",
+     "en": "Speed up"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "السير به يتلف المحرك في دقائق.",
+    "en": "Driving on destroys the engine within minutes."
+   }
+  },
+  {
+   "id": "q13_03",
+   "unit": 13,
+   "type": "tf",
+   "text": {
+    "ar": "ماء التبريد يُفحص والمحرك ساخن.",
+    "en": "Coolant is checked with the engine hot."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "يُفحص في خزانه والمحرك بارد.",
+    "en": "It is checked in its tank with the engine cold."
+   }
+  },
+  {
+   "id": "q13_04",
+   "unit": 13,
+   "type": "mcq",
+   "text": {
+    "ar": "متى تفحص ضغط الإطارات؟",
+    "en": "When do you check the tyre pressures?"
+   },
+   "options": [
+    {
+     "ar": "كل شهر وقبل السفر، وهي باردة",
+     "en": "Every month and before a long trip, when cold"
+    },
+    {
+     "ar": "بعد قيادة طويلة مباشرة",
+     "en": "Straight after a long drive"
+    },
+    {
+     "ar": "مرة في السنة",
+     "en": "Once a year"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "الإطار الساخن يعطي قراءة أعلى من الحقيقة.",
+    "en": "A hot tyre reads higher than it really is."
+   }
+  },
+  {
+   "id": "q13_05",
+   "unit": 13,
+   "type": "mcq",
+   "text": {
+    "ar": "أين تجد الضغط الصحيح لإطارات سيارتك؟",
+    "en": "Where do you find the right pressure for your tyres?"
+   },
+   "options": [
+    {
+     "ar": "على ملصق عند باب السائق أو في دليل السيارة",
+     "en": "On a label by the driver's door or in the handbook"
+    },
+    {
+     "ar": "على الإطار الاحتياطي",
+     "en": "On the spare wheel"
+    },
+    {
+     "ar": "كل السيارات مثل بعضها",
+     "en": "All cars are the same"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "لكل سيارة ضغطها.",
+    "en": "Each car has its own."
+   }
+  },
+  {
+   "id": "q13_06",
+   "unit": 13,
+   "type": "tf",
+   "text": {
+    "ar": "إطار ظهر فيه انتفاخ يبقى صالحًا إن كان نقشه جيدًا.",
+    "en": "A tyre with a bulge is still fit if its tread is good."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "الانتفاخ أو التشقق يعني أن الإطار انتهى.",
+    "en": "A bulge or a crack means the tyre is finished."
+   }
+  },
+  {
+   "id": "q13_07",
+   "unit": 13,
+   "type": "mcq",
+   "text": {
+    "ar": "أضاء ضوء البطارية الأحمر وأنت تسير. ماذا يعني؟",
+    "en": "The red battery light comes on while driving. What does it mean?"
+   },
+   "options": [
+    {
+     "ar": "البطارية لا تُشحن",
+     "en": "The battery is not charging"
+    },
+    {
+     "ar": "البطارية ممتلئة",
+     "en": "The battery is full"
+    },
+    {
+     "ar": "المصابيح مضاءة",
+     "en": "The lights are on"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "أطفئ ما لا تحتاجه واتجه إلى أقرب مكان آمن.",
+    "en": "Switch off what you do not need and head for the nearest safe place."
+   }
+  },
+  {
+   "id": "q13_08",
+   "unit": 13,
+   "type": "tf",
+   "text": {
+    "ar": "مصباح فرامل محترق لا يهم ما دام الآخر يعمل.",
+    "en": "A blown brake light does not matter while the other one works."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "مصباح محترق يجعلك غير مفهوم لمن خلفك.",
+    "en": "A blown bulb makes you impossible to read for the driver behind."
+   }
+  },
+  {
+   "id": "q13_09",
+   "unit": 13,
+   "type": "mcq",
+   "text": {
+    "ar": "الماسحات تترك خطوطًا على الزجاج. ماذا تفعل؟",
+    "en": "The wipers leave streaks on the glass. What do you do?"
+   },
+   "options": [
+    {
+     "ar": "تنتظر المطر ليغسلها",
+     "en": "Wait for rain to wash them"
+    },
+    {
+     "ar": "تبدّلها",
+     "en": "Replace them"
+    },
+    {
+     "ar": "تسرع ليجف الزجاج",
+     "en": "Drive faster so the glass dries"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "قبل أول مطر، لا بعده.",
+    "en": "Before the first rain, not after."
+   }
+  },
+  {
+   "id": "q13_10",
+   "unit": 13,
+   "type": "mcq",
+   "text": {
+    "ar": "ما الذي يربط سيارتك بالأرض؟",
+    "en": "What connects your car to the ground?"
+   },
+   "options": [
+    {
+     "ar": "الفرامل",
+     "en": "The brakes"
+    },
+    {
+     "ar": "أربع بقع من الإطارات بحجم الكف",
+     "en": "Four patches of tyre the size of a hand"
+    },
+    {
+     "ar": "وزن السيارة",
+     "en": "The car's weight"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "حال الإطارات يحدد هل تقف السيارة حين تفرمل.",
+    "en": "The state of the tyres decides whether the car stops when you brake."
+   }
+  },
+  {
+   "id": "q14_01",
+   "unit": 14,
+   "type": "mcq",
+   "text": {
+    "ar": "لأي إجازة تهيّئك هذه اللعبة؟",
+    "en": "Which licence does this game prepare you for?"
+   },
+   "options": [
+    {
+     "ar": "السيارة الخصوصي",
+     "en": "The private car"
+    },
+    {
+     "ar": "الشاحنة",
+     "en": "The lorry"
+    },
+    {
+     "ar": "الحافلة",
+     "en": "The bus"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "الإصدار الأول للسيارة الخصوصي.",
+    "en": "The first release is for the private car."
+   }
+  },
+  {
+   "id": "q14_02",
+   "unit": 14,
+   "type": "mcq",
+   "text": {
+    "ar": "من المرجع في أوراق التقديم ورسومه؟",
+    "en": "Who is the reference for the papers and fees of an application?"
+   },
+   "options": [
+    {
+     "ar": "اللعبة",
+     "en": "The game"
+    },
+    {
+     "ar": "مديرية المرور في محافظتك",
+     "en": "The traffic directorate in your governorate"
+    },
+    {
+     "ar": "صديق حصل على الإجازة",
+     "en": "A friend who has a licence"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "اسألها قبل أن تتقدم.",
+    "en": "Ask it before you apply."
+   }
+  },
+  {
+   "id": "q14_03",
+   "unit": 14,
+   "type": "mcq",
+   "text": {
+    "ar": "كم جزءًا للاختبار في التعليمات التي وصلتنا؟",
+    "en": "How many parts does the test have in the instructions we received?"
+   },
+   "options": [
+    {
+     "ar": "واحد",
+     "en": "One"
+    },
+    {
+     "ar": "ثلاثة: نظري، مناورة، ميداني",
+     "en": "Three: theory, manoeuvre, road"
+    },
+    {
+     "ar": "خمسة",
+     "en": "Five"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "كما في «دليل السائق»، وغير مؤكدة النفاذ.",
+    "en": "As shown in the 'Driver's guide', and not confirmed as in force."
+   }
+  },
+  {
+   "id": "q14_04",
+   "unit": 14,
+   "type": "tf",
+   "text": {
+    "ar": "أرقام «الاختبار النظري التجريبي» في اللعبة هي أرقام الاختبار الرسمي.",
+    "en": "The numbers of the game's 'Mock theory test' are those of the official test."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "أرقام اللعبة، والشاشة تقول ذلك.",
+    "en": "They are the game's own, and the screen says so."
+   }
+  },
+  {
+   "id": "q14_05",
+   "unit": 14,
+   "type": "mcq",
+   "text": {
+    "ar": "ما أول ما ينظر إليه الفاحص في الاختبار العملي؟",
+    "en": "What does the examiner look at first in the practical test?"
+   },
+   "options": [
+    {
+     "ar": "سرعتك في إنهاء المسار",
+     "en": "How fast you finish the route"
+    },
+    {
+     "ar": "هل تنظر قبل أن تتحرك",
+     "en": "Whether you look before you move"
+    },
+    {
+     "ar": "نوع سيارتك",
+     "en": "The make of your car"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "ثم السيطرة الهادئة، ثم الالتزام بالقواعد بلا تذكير.",
+    "en": "Then calm control, then keeping the rules without reminders."
+   }
+  },
+  {
+   "id": "q14_06",
+   "unit": 14,
+   "type": "mcq",
+   "text": {
+    "ar": "أي هذه من أكثر أسباب الرسوب؟",
+    "en": "Which of these is a common reason for failing?"
+   },
+   "options": [
+    {
+     "ar": "نسيان المرآة والإشارة",
+     "en": "Forgetting the mirror and the signal"
+    },
+    {
+     "ar": "القيادة ببطء في الساحة",
+     "en": "Driving slowly in the yard"
+    },
+    {
+     "ar": "ربط الحزام",
+     "en": "Fastening the belt"
+    }
+   ],
+   "answer": 0,
+   "explanation": {
+    "ar": "ومعها تجاوز خط التوقف والسرعة غير المناسبة.",
+    "en": "Along with crossing the stop line and unsuitable speed."
+   }
+  },
+  {
+   "id": "q14_07",
+   "unit": 14,
+   "type": "tf",
+   "text": {
+    "ar": "اللعبة تغني عن التدريب العملي مع مدرّب مرخّص.",
+    "en": "The game replaces practical training with a licensed instructor."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "وسيلة تدريب وتوعية، لا بديل.",
+    "en": "It is a training aid, not a substitute."
+   }
+  },
+  {
+   "id": "q14_08",
+   "unit": 14,
+   "type": "tf",
+   "text": {
+    "ar": "الشهادة داخل اللعبة وثيقة رسمية.",
+    "en": "The certificate inside the game is an official document."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "شهادة داخل اللعبة فقط.",
+    "en": "It exists inside the game only."
+   }
+  },
+  {
+   "id": "q14_09",
+   "unit": 14,
+   "type": "mcq",
+   "text": {
+    "ar": "متى تكون جاهزًا؟",
+    "en": "When are you ready?"
+   },
+   "options": [
+    {
+     "ar": "حين تنهي كل الدروس مرة",
+     "en": "When you have read every lesson once"
+    },
+    {
+     "ar": "حين تقود جولة كاملة بلا مخالفة ولا ملاحظة، وتنجح في التجريبي مرات متتالية",
+     "en": "When you drive a full round with no offence or remark and pass the mock test several times running"
+    },
+    {
+     "ar": "حين تحفظ الأسئلة",
+     "en": "When you have memorised the questions"
+    }
+   ],
+   "answer": 1,
+   "explanation": {
+    "ar": "العادة لا الحفظ.",
+    "en": "Habit, not memory."
+   }
+  },
+  {
+   "id": "q14_10",
+   "unit": 14,
+   "type": "tf",
+   "text": {
+    "ar": "بعد الحصول على الإجازة لا يبقى ما تتعلمه.",
+    "en": "Once you have the licence there is nothing left to learn."
+   },
+   "answer": false,
+   "explanation": {
+    "ar": "الإجازة بداية: السائق الجيد يتعلم من كل مشوار.",
+    "en": "The licence is a beginning: a good driver learns from every trip."
+   }
   }
  ]
 }

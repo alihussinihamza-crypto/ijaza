@@ -10,5 +10,29 @@
   "pass_percent": 80,
   "minutes": 15
  },
- "sign_questions_per_quiz": 3
+ "sign_questions_per_quiz": 3,
+ "guide_law_records": [
+  "license_categories_ages",
+  "license_category_definitions",
+  "license_grant_conditions",
+  "license_validity",
+  "license_tests",
+  "mandatory_equipment",
+  "fine_payment_rule"
+ ],
+ "guide_law_fields": [
+  "categories",
+  "min_age_by_category",
+  "definitions_ar",
+  "conditions_ar",
+  "validity_years",
+  "renewal_grace_days",
+  "tests_ar",
+  "pass_marks_ar",
+  "items_ar",
+  "early_payment_discount_percent",
+  "early_payment_window_hours",
+  "doubles_once_after_days",
+  "note_ar"
+ ]
 }

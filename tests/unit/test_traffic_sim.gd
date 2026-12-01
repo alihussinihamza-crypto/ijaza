@@ -172,6 +172,37 @@ func test_traffic_stops_for_the_players_car_and_moves_on_when_it_leaves() -> voi
 	assert_gt(agent.speed, 3.0, "drives on once the way is clear")
 
 
+## منعطف الحي ضيق (نصف قطره الداخلي 3.8 م): مقدمة مركبة طولها خمسة أمتار تكنس المسار المقابل فيه.
+func test_a_long_vehicle_waits_for_the_player_coming_round_a_tight_bend() -> void:
+	var into_bend := _lane(0, 5, "w", "in")
+	var inner := _connector(0, 5, "w", "s")
+	var outer := _connector(0, 5, "s", "w")
+	# سيارة اللاعب على القوس الخارجي في منتصف المنعطف، مائلة إلى الداخل قليلاً كما يقطعه المتعلّم.
+	var middle := outer.position_at(outer.length * 0.5)
+	var player := {"position": middle.move_toward(inner.position_at(inner.length * 0.5), 0.8), "velocity": Vector2.ZERO, "radius": 2.2}
+	_sim.obstacles = [player]
+	var minibus := _place(into_bend, 1.0, 5.0, inner)
+	minibus.spec = {"size": [2.0, 1.9, 5.0]}
+	minibus.length = 5.0
+	_run(8.0)
+	assert_eq(minibus.segment, into_bend, "the minibus has not entered the bend")
+	assert_lt(minibus.speed, 0.1, "it waits for the car in the opposite lane to clear")
+	_sim.obstacles = []
+	_run(6.0)
+	assert_ne(minibus.segment, into_bend, "and goes once the bend is clear")
+
+
+func test_a_car_does_not_wait_for_the_opposite_lane_of_a_bend() -> void:
+	var into_bend := _lane(0, 5, "w", "in")
+	var outer := _connector(0, 5, "s", "w")
+	var inner := _connector(0, 5, "w", "s")
+	var middle := outer.position_at(outer.length * 0.5)
+	_sim.obstacles = [{"position": middle.move_toward(inner.position_at(inner.length * 0.5), 0.8), "velocity": Vector2.ZERO, "radius": 2.2}]
+	var car := _place(into_bend, 1.0, 5.0, inner)
+	_run(8.0)
+	assert_ne(car.segment, into_bend, "a car fits in its own lane round the bend")
+
+
 func test_traffic_ignores_a_car_parked_off_the_lane() -> void:
 	var lane := _lane(1, 1, "n", "in")
 	var agent := _place(lane, 1.0, 6.0)

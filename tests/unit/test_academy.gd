@@ -27,9 +27,9 @@ func _units() -> Array:
 
 # --- المحتوى -----------------------------------------------------------------
 
-func test_units_one_to_seven_have_lessons_a_mission_and_enough_questions() -> void:
+func test_all_fourteen_units_have_lessons_a_mission_and_enough_questions() -> void:
 	var units := _units()
-	assert_eq(units.size(), 7)
+	assert_eq(units.size(), 14, "the curriculum of the brief")
 	var needed := int(ContentDB.get_doc("academy").quiz.questions)
 	for unit: Dictionary in units:
 		assert_gt((unit.lessons as Array).size(), 1, str(unit.id))
@@ -84,7 +84,11 @@ func test_lessons_and_questions_state_no_fines() -> void:
 
 func test_mission_steps_use_only_facts_the_session_reports() -> void:
 	for mission: Dictionary in ContentDB.get_records("missions"):
-		assert_has(["training_yard", "residential"], mission.map)
+		assert_has(["training_yard", "residential", "downtown", "highway"], mission.map)
+		if mission.has("time"):
+			assert_has(Atmosphere.time_ids(), mission.time, mission.id)
+		if mission.has("weather"):
+			assert_has(Atmosphere.weather_ids(), mission.weather, mission.id)
 		for step: Dictionary in mission.steps:
 			assert_ne(str(step.text.ar), "")
 			for condition: Dictionary in step.all:

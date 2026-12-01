@@ -97,6 +97,22 @@
    "verified": false
   },
   {
+   "id": "speed_limit_40",
+   "category": "regulatory",
+   "image": "signs/speed_limit_40.svg",
+   "name": {
+    "ar": "الحد الأقصى للسرعة 40",
+    "en": "Maximum speed 40"
+   },
+   "meaning": {
+    "ar": "لا تتجاوز 40 كم/ساعة من هذه الشاخصة حتى تُلغى أو تتغير.",
+    "en": "Do not exceed 40 km/h from this sign until it is ended or changed."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
    "id": "speed_limit_60",
    "category": "regulatory",
    "image": "signs/speed_limit_60.svg",
@@ -107,6 +123,22 @@
    "meaning": {
     "ar": "لا تتجاوز 60 كم/ساعة من هذه الشاخصة حتى تُلغى أو تتغير.",
     "en": "Do not exceed 60 km/h from this sign until it is ended or changed."
+   },
+   "source_url": "",
+   "verified_date": null,
+   "verified": false
+  },
+  {
+   "id": "speed_limit_100",
+   "category": "regulatory",
+   "image": "signs/speed_limit_100.svg",
+   "name": {
+    "ar": "الحد الأقصى للسرعة 100",
+    "en": "Maximum speed 100"
+   },
+   "meaning": {
+    "ar": "لا تتجاوز 100 كم/ساعة من هذه الشاخصة حتى تُلغى أو تتغير.",
+    "en": "Do not exceed 100 km/h from this sign until it is ended or changed."
    },
    "source_url": "",
    "verified_date": null,

@@ -13,6 +13,8 @@ const TURN_SPEED_KMH := 20.0
 const UTURN_SPEED_KMH := 12.0
 const BUMP_SPEED_KMH := 10.0
 const BUMP_HALF_ZONE := 3.5
+## سرعة المرور داخل السيطرة. من تصميمنا (لا نص عندنا في آداب السيطرات).
+const CHECKPOINT_SPEED_KMH := 15.0
 const CONFLICT_DISTANCE := 1.3
 const CROSSING_OFFSET := 2.4
 const STOP_BEFORE_CROSSING := 2.2
@@ -34,9 +36,16 @@ var exits: Array[LaneSegment] = []
 var crossings: Array[Dictionary] = []
 ## المطبات: center, across, half.
 var bumps: Array[Dictionary] = []
+## السيطرات: كل عنصر {center, axis, half, cell}. axis اتجاه الطريق عندها.
+var checkpoints: Array[Dictionary] = []
 var errors: PackedStringArray = []
 
 var _signal_times: Dictionary = {}
+
+
+## طريق رئيسي (له الأسبقية على الفرعي، وإشارته الخضراء أطول): خاصية major في مقطعه.
+func is_major(profile_id: String) -> bool:
+	return bool(profiles.get(profile_id, {}).get("major", false))
 
 
 ## يمين اتجاه السير: من يتجه شمالاً يمينه الشرق (-X).
@@ -111,9 +120,6 @@ func _build_tile(cell: Vector2i, piece_id: String, piece: Dictionary) -> void:
 		"arms": {}, "junction": junction, "segments": []}
 	tiles[cell] = tile
 
-	var has_main := false
-	for arm: String in arms:
-		has_main = has_main or arms[arm] == "main"
 	for arm: String in arms:
 		var profile: Dictionary = profiles[arms[arm]]
 		var outward: Vector2 = DIRS[arm]
@@ -129,7 +135,7 @@ func _build_tile(cell: Vector2i, piece_id: String, piece: Dictionary) -> void:
 			var lane_in := _new_segment(tile, LaneSegment.Kind.ARM_IN, arm, index, profile)
 			lane_in.set_points(PackedVector2Array([edge - right * offset, box - right * offset]))
 			lane_in.junction = junction
-			lane_in.is_minor = junction.control == "stop_minor" and arms[arm] != "main"
+			lane_in.is_minor = junction.control == "stop_minor" and not is_major(arms[arm])
 			var back := STOP_BEFORE_BOX
 			if has_crossing:
 				back = CROSSING_OFFSET + STOP_BEFORE_CROSSING + 1.0
@@ -144,7 +150,7 @@ func _build_tile(cell: Vector2i, piece_id: String, piece: Dictionary) -> void:
 			crossings.append({"center": center + outward * (half + CROSSING_OFFSET), "across": right,
 				"outward": outward, "half": profile.half_width, "sidewalk": profile.sidewalk,
 				"reach": tile_size * 0.5 - half - CROSSING_OFFSET - 1.0,
-				"quiet_street": arms[arm] != "main", "cell": cell, "arm": arm})
+				"quiet_street": not is_major(arms[arm]), "cell": cell, "arm": arm})
 		if piece.get("bumps", []).has(arm):
 			var middle := (tile_size * 0.5 + half) * 0.5
 			bumps.append({"center": center + outward * middle, "across": right, "half": profile.half_width})
@@ -158,6 +164,13 @@ func _build_tile(cell: Vector2i, piece_id: String, piece: Dictionary) -> void:
 	_build_connectors(tile, piece)
 	if junction.control == "signals":
 		_build_signals(tile, arms)
+	if piece.get("checkpoint", false):
+		# السيطرة في صندوق القطعة: الوصلات المستقيمة فيه كلها منطقة بطيئة.
+		var axis: Vector2 = DIRS[arms.keys()[0]]
+		checkpoints.append({"center": center, "axis": axis, "half": half, "cell": cell})
+		for connector: LaneSegment in junction.connectors:
+			connector.checkpoint = true
+			connector.slow_zones.append(Vector3(0.0, connector.length, CHECKPOINT_SPEED_KMH * KMH))
 
 
 func _new_segment(tile: Dictionary, kind: LaneSegment.Kind, arm: String, lane_index: int, profile: Dictionary) -> LaneSegment:
@@ -263,7 +276,7 @@ func _build_signals(tile: Dictionary, arms: Dictionary) -> void:
 	var major: Array = []
 	var minor: Array = []
 	for arm: String in arms:
-		if arms[arm] == "main":
+		if is_major(arms[arm]):
 			major.append(arm)
 		else:
 			minor.append(arm)

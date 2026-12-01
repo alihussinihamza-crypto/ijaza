@@ -28,6 +28,12 @@ var in_park := false
 var engine_running := true
 var phone_in_use := false
 var night := false
+## الطقس: مطر الآن، ورؤية ضعيفة (ليل أو مطر أو غبار أو ضباب).
+var raining := false
+var low_visibility := false
+## الضوء الواطئ مضاء، والماسحات تعمل.
+var lights_on := true
+var wipers_on := true
 ## آخر مرة نظر فيها السائق في مرآة أو فوق كتفه.
 var last_mirror_check := -INF
 ## تباطؤ الفرملة بالمتر/ثانية² (موجب عند الفرملة).

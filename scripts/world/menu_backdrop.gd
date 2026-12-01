@@ -20,7 +20,9 @@ func _ready() -> void:
 	name = "MenuBackdrop"
 	add_child(atmosphere)
 	var chosen := str(GameSettings.value("graphics/time_of_day"))
-	atmosphere.apply(chosen if Atmosphere.time_ids().has(chosen) else Atmosphere.default_time())
+	var weather := str(GameSettings.value("graphics/weather"))
+	atmosphere.apply(chosen if Atmosphere.time_ids().has(chosen) else Atmosphere.default_time(),
+		weather if Atmosphere.weather_ids().has(weather) else "clear")
 	_apply_quality()
 	GameSettings.changed.connect(func(_key: String) -> void: _apply_quality())
 	# القائمة تُرسم بخيارات الرسوم نفسها، ويخفّفها حارس الأداء إن ثقلت على الهاتف.

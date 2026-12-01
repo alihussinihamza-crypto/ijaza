@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "Time-of-day looks. Colours are sRGB hex. Angles in degrees: sun_pitch is negative for a sun above the horizon, sun_yaw turns it round the vertical. A design choice, not measured from anywhere.",
+  "note": "Time-of-day looks. Colours are sRGB hex. Angles in degrees: sun_pitch is negative for a sun above the horizon, sun_yaw turns it round the vertical. A design choice, not measured from anywhere. weather entries modify the time-of-day look: factors multiply, colours are mixed in by their *_mix. wetness and rain are 0..1; surface names a road surface in physics.json whose grip replaces the map's; low_visibility makes the instructor ask for dipped headlights.",
   "default": "sunset",
   "order": [
     "morning",
@@ -108,6 +108,72 @@
       "cloud_opacity": 0.7,
       "exposure": 1.05,
       "glow": 0.85
+    }
+  },
+  "default_weather": "clear",
+  "weather_order": [
+    "clear",
+    "rain",
+    "dust",
+    "fog"
+  ],
+  "weather": {
+    "clear": {
+      "label_key": "WEATHER_CLEAR"
+    },
+    "rain": {
+      "label_key": "WEATHER_RAIN",
+      "rain": 1.0,
+      "wetness": 1.0,
+      "surface": "wet_asphalt",
+      "low_visibility": true,
+      "sun_factor": 0.42,
+      "ambient_factor": 0.8,
+      "shadow_factor": 0.35,
+      "fog_color": "8f98a0",
+      "fog_mix": 0.8,
+      "fog_density": 0.012,
+      "sky_tint": "7d8791",
+      "sky_mix": 0.78,
+      "cloud_cover": 0.92,
+      "cloud_opacity": 1.0,
+      "cloud_tint": "8a9199",
+      "exposure_factor": 0.9
+    },
+    "dust": {
+      "label_key": "WEATHER_DUST",
+      "low_visibility": true,
+      "sun_factor": 0.5,
+      "ambient_factor": 0.95,
+      "shadow_factor": 0.25,
+      "fog_color": "c9a368",
+      "fog_mix": 0.95,
+      "fog_density": 0.03,
+      "sky_tint": "c7a56e",
+      "sky_mix": 0.9,
+      "cloud_cover": 0.15,
+      "cloud_opacity": 0.3,
+      "cloud_tint": "c9a970",
+      "exposure_factor": 0.95,
+      "sun_tint": "ffb060",
+      "sun_tint_mix": 0.6
+    },
+    "fog": {
+      "label_key": "WEATHER_FOG",
+      "wetness": 0.25,
+      "low_visibility": true,
+      "sun_factor": 0.4,
+      "ambient_factor": 1.0,
+      "shadow_factor": 0.15,
+      "fog_color": "c3c8cc",
+      "fog_mix": 0.95,
+      "fog_density": 0.045,
+      "sky_tint": "c0c6ca",
+      "sky_mix": 0.92,
+      "cloud_cover": 0.6,
+      "cloud_opacity": 0.5,
+      "cloud_tint": "c3c8cc",
+      "exposure_factor": 0.95
     }
   }
 }

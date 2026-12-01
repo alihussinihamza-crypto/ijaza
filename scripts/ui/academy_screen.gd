@@ -348,6 +348,54 @@ func _page_guide() -> void:
 	var fines := _entry(tr("GUIDE_FINES"), str(ContentDB.get_records("violations").size()), UiTheme.SIGN_BLUE)
 	fines.pressed.connect(_push.bind(_page_fines))
 	_content.add_child(fines)
+	var licence := _entry(tr("GUIDE_LICENCE"), "", UiTheme.SIGN_BLUE)
+	licence.pressed.connect(_push.bind(_page_licence))
+	_content.add_child(licence)
+
+
+## الإجازة والمركبة كما في السجلات القانونية (data/law.json): الفئات والأعمار، شروط المنح، مدة النفاذ،
+## الاختبارات، ومعدات السيارة الإلزامية. تُعرض حقول السجل كما هي: لا رقم ولا نص من عندنا.
+func _page_licence() -> void:
+	_title.text = tr("GUIDE_LICENCE")
+	_content.add_child(_text(tr("GUIDE_LAW_UNVERIFIED"), UiTheme.SIZE_SMALL, UiTheme.TAXI_YELLOW))
+	var shown: Array = ContentDB.get_doc("academy").get("guide_law_records", [])
+	var fields: Array = ContentDB.get_doc("academy").get("guide_law_fields", [])
+	for record: Dictionary in ContentDB.get_records("law"):
+		if not shown.has(record.get("id", "")):
+			continue
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", _entry_style(UiTheme.ASPHALT))
+		var box := VBoxContainer.new()
+		box.add_theme_constant_override("separation", 2)
+		card.add_child(box)
+		box.add_child(_text(ContentDB.localized(record.get("title", "")), UiTheme.SIZE_VALUE, UiTheme.TAXI_YELLOW))
+		box.add_child(_text("%s · %s %s" % [str(record.get("law", "")), tr("GUIDE_ARTICLE"), str(record.get("article", ""))],
+			UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED))
+		for field: String in fields:
+			if not record.has(field) or record[field] == null:
+				continue
+			var value: Variant = record[field]
+			var lines: Array = []
+			if value is Array:
+				for item: Variant in value:
+					lines.append("• " + str(item))
+			elif value is Dictionary:
+				for key: Variant in value:
+					lines.append("• %s: %s" % [str(key), _plain(value[key])])
+			else:
+				lines.append(_plain(value))
+			var label_key := "LAW_" + field.to_upper()
+			if tr(label_key) != label_key:
+				box.add_child(_text(tr(label_key), UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED))
+			box.add_child(_text("\n".join(lines), UiTheme.SIZE_BODY, UiTheme.LANE_WHITE))
+		_content.add_child(card)
+
+
+## رقم صحيح بلا كسر عشري (JSON يقرأ 10 على أنها 10.0).
+func _plain(value: Variant) -> String:
+	if value is float and is_equal_approx(value, roundf(value)):
+		return str(int(value))
+	return str(value)
 
 
 func _page_signs() -> void:

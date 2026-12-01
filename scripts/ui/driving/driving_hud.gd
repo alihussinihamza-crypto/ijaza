@@ -519,8 +519,17 @@ func _build_pause_menu() -> void:
 			GameSettings.set_value("graphics/glow", not GameSettings.value("graphics/glow")),
 		"auto_quality": func() -> void: GameSettings.set_value(QualityGovernor.SETTING, not GameSettings.value(QualityGovernor.SETTING)),
 		"time": func() -> void:
+			if session.mission_fixes("time"):
+				show_toast(tr("MISSION_WEATHER_FIXED"))
+				return
 			var times := Atmosphere.time_ids()
 			GameSettings.set_value("graphics/time_of_day", times[(times.find(session.time_of_day()) + 1) % times.size()]),
+		"weather": func() -> void:
+			if session.mission_fixes("weather"):
+				show_toast(tr("MISSION_WEATHER_FIXED"))
+				return
+			var kinds := Atmosphere.weather_ids()
+			GameSettings.set_value("graphics/weather", kinds[(kinds.find(session.weather()) + 1) % kinds.size()]),
 		"vehicle": _next_vehicle,
 		"surface": _next_surface,
 		"language": func() -> void: Localization.apply_locale(Localization.next_locale()),
@@ -791,6 +800,7 @@ func _refresh_pause_texts() -> void:
 	_set_pause_text("glow", "SETTING_GLOW", on_off.call(GameSettings.value("graphics/glow")))
 	_set_pause_text("auto_quality", "SETTING_AUTO_QUALITY", on_off.call(GameSettings.value(QualityGovernor.SETTING)))
 	_set_pause_text("time", "SETTING_TIME", tr("TIME_" + session.time_of_day().to_upper()))
+	_set_pause_text("weather", "SETTING_WEATHER", tr("WEATHER_" + session.weather().to_upper()))
 	var vehicle := ContentDB.find_record("vehicles", GameSettings.vehicle_id())
 	_set_pause_text("vehicle", "SETTING_VEHICLE", ContentDB.localized(vehicle.get("name", "")))
 	var surfaces: Dictionary = ContentDB.get_doc("physics").get("surfaces", {})

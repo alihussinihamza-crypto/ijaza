@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "Road pieces. Every piece is a square tile with up to four arms (n, e, s, w) meeting at a junction box in the middle. Lanes, asphalt and markings are generated from this description. Speed limits are game design placeholders shown on signs; the traffic law does not state numeric limits (see docs/LEGAL_REVIEW.md). uturn_forbidden marks pieces where the game treats a U-turn as forbidden; it is a design choice until real signs are placed.",
+  "note": "Road pieces. Every piece is a square tile with up to four arms (n, e, s, w) meeting at a junction box in the middle. Lanes, asphalt and markings are generated from this description. Speed limits are game design placeholders shown on signs; the traffic law does not state numeric limits (see docs/LEGAL_REVIEW.md). uturn_forbidden marks pieces where the game treats a U-turn as forbidden; it is a design choice until real signs are placed. Profile flags: major = a priority road (longer green, the other road stops); frontage = what lines the street (houses, shops, open = guard rails and bare land); shoulder = a hard shoulder inside half_width. A piece with checkpoint = true carries a checkpoint in its box (through pieces only).",
   "tile_size": 44.0,
   "profiles": {
     "residential": {
@@ -12,7 +12,8 @@
       "median_half": 0.0,
       "sidewalk": 2.2,
       "speed_limit_kmh": 30,
-      "centre_line": "dashed"
+      "centre_line": "dashed",
+      "frontage": "houses"
     },
     "main": {
       "lane_offsets": [
@@ -24,7 +25,37 @@
       "median_half": 1.0,
       "sidewalk": 2.6,
       "speed_limit_kmh": 60,
-      "centre_line": "median"
+      "centre_line": "median",
+      "major": true,
+      "frontage": "shops"
+    },
+    "downtown": {
+      "lane_offsets": [
+        1.75
+      ],
+      "half_width": 5.7,
+      "parking_strip": 2.2,
+      "median_half": 0.0,
+      "sidewalk": 3.0,
+      "speed_limit_kmh": 40,
+      "centre_line": "dashed",
+      "frontage": "shops"
+    },
+    "highway": {
+      "lane_offsets": [
+        3.25,
+        6.75,
+        10.25
+      ],
+      "half_width": 13.4,
+      "parking_strip": 0.0,
+      "median_half": 1.5,
+      "sidewalk": 0.9,
+      "speed_limit_kmh": 100,
+      "centre_line": "median",
+      "major": true,
+      "frontage": "open",
+      "shoulder": 1.4
     }
   },
   "pieces": {
@@ -164,6 +195,197 @@
         "w"
       ],
       "uturn_forbidden": true
+    },
+    "dt_ns": {
+      "arms": {
+        "n": "downtown",
+        "s": "downtown"
+      },
+      "control": "none"
+    },
+    "dt_ew": {
+      "arms": {
+        "e": "downtown",
+        "w": "downtown"
+      },
+      "control": "none"
+    },
+    "dt_se": {
+      "arms": {
+        "s": "downtown",
+        "e": "downtown"
+      },
+      "control": "none"
+    },
+    "dt_sw": {
+      "arms": {
+        "s": "downtown",
+        "w": "downtown"
+      },
+      "control": "none"
+    },
+    "dt_ne": {
+      "arms": {
+        "n": "downtown",
+        "e": "downtown"
+      },
+      "control": "none"
+    },
+    "dt_nw": {
+      "arms": {
+        "n": "downtown",
+        "w": "downtown"
+      },
+      "control": "none"
+    },
+    "dt_x": {
+      "arms": {
+        "n": "downtown",
+        "s": "downtown",
+        "e": "downtown",
+        "w": "downtown"
+      },
+      "control": "signals",
+      "crossings": [
+        "n",
+        "s",
+        "e",
+        "w"
+      ]
+    },
+    "dt_t_n": {
+      "arms": {
+        "e": "downtown",
+        "w": "downtown",
+        "n": "downtown"
+      },
+      "control": "signals",
+      "crossings": [
+        "n",
+        "e",
+        "w"
+      ]
+    },
+    "dt_t_s": {
+      "arms": {
+        "e": "downtown",
+        "w": "downtown",
+        "s": "downtown"
+      },
+      "control": "signals",
+      "crossings": [
+        "s",
+        "e",
+        "w"
+      ]
+    },
+    "dt_t_e": {
+      "arms": {
+        "n": "downtown",
+        "s": "downtown",
+        "e": "downtown"
+      },
+      "control": "signals",
+      "crossings": [
+        "e",
+        "n",
+        "s"
+      ]
+    },
+    "dt_t_w": {
+      "arms": {
+        "n": "downtown",
+        "s": "downtown",
+        "w": "downtown"
+      },
+      "control": "signals",
+      "crossings": [
+        "w",
+        "n",
+        "s"
+      ]
+    },
+    "av_ew": {
+      "arms": {
+        "e": "main",
+        "w": "main"
+      },
+      "control": "none",
+      "median_through": true
+    },
+    "av_ew_uturn": {
+      "arms": {
+        "e": "main",
+        "w": "main"
+      },
+      "control": "none",
+      "uturn": true
+    },
+    "av_x": {
+      "arms": {
+        "e": "main",
+        "w": "main",
+        "n": "downtown",
+        "s": "downtown"
+      },
+      "control": "signals",
+      "crossings": [
+        "n",
+        "s",
+        "e",
+        "w"
+      ],
+      "uturn_forbidden": true
+    },
+    "av_t_n": {
+      "arms": {
+        "e": "main",
+        "w": "main",
+        "n": "downtown"
+      },
+      "control": "signals",
+      "crossings": [
+        "n",
+        "e"
+      ],
+      "uturn_forbidden": true
+    },
+    "av_t_s": {
+      "arms": {
+        "e": "main",
+        "w": "main",
+        "s": "downtown"
+      },
+      "control": "stop_minor",
+      "crossings": [
+        "s"
+      ],
+      "uturn_forbidden": true
+    },
+    "hw_ew": {
+      "arms": {
+        "e": "highway",
+        "w": "highway"
+      },
+      "control": "none",
+      "median_through": true
+    },
+    "hw_ew_uturn": {
+      "arms": {
+        "e": "highway",
+        "w": "highway"
+      },
+      "control": "none",
+      "uturn": true
+    },
+    "hw_ew_checkpoint": {
+      "arms": {
+        "e": "highway",
+        "w": "highway"
+      },
+      "control": "none",
+      "median_through": true,
+      "checkpoint": true
     }
   },
   "signals": {

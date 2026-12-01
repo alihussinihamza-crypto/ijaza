@@ -33,15 +33,19 @@ func test_every_vehicle_class_points_at_car_models_that_exist() -> void:
 	for id: String in models:
 		assert_true(ResourceLoader.exists(VehicleModels.DIR + id + ".gltf"), "%s has its mesh" % id)
 		assert_true(ResourceLoader.exists(VehicleModels.DIR + id + ".png"), "%s has its texture" % id)
-		for part in ["Full", "Body", "Wheel"]:
+		# نموذج من شبكة واحدة (التكتك) بلا عجلات منفصلة: يصلح للمرور لا لسيارة اللاعب.
+		var whole: bool = not models[id].has("wheelbase")
+		for part in ["Full", "Body"] if whole else ["Full", "Body", "Wheel"]:
 			assert_not_null(VehicleModels.mesh(id, part), "%s.%s" % [id, part])
-		assert_gt(float(models[id].wheelbase), 1.5)
+		if not whole:
+			assert_gt(float(models[id].wheelbase), 1.5)
 	for record: Dictionary in ContentDB.get_records("traffic_vehicles"):
 		assert_gt((record.get("models", []) as Array).size(), 0, "%s names its models" % record.id)
 		for model: String in record.models:
 			assert_has(models, model, "traffic class %s" % record.id)
 	for record: Dictionary in ContentDB.get_records("vehicles"):
 		assert_has(models, str(record.body.get("model", "")), "player car %s" % record.id)
+		assert_true(models.get(str(record.body.get("model", "")), {}).has("wheelbase"), "a player car needs separate wheels")
 
 
 func test_every_pedestrian_model_loads_with_its_walk_and_idle() -> void:
