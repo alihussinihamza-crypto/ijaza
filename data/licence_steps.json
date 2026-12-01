@@ -121,8 +121,20 @@
    },
    "items": [
     {
-     "ar": "غرامة 50,000 دينار إن لم تجدد خلال 30 يوماً من انتهاء الصلاحية، وتنخفض إلى النصف (25,000) إن دفعتها خلال 72 يوماً، وفق قانون المرور رقم (8) لسنة 2019، المادة 25.",
-     "en": "A 50,000 IQD fine if you don't renew within 30 days of expiry, halved to 25,000 if paid within 72 days, under Traffic Law No. 8 of 2019, article 25."
+     "ar": "لك مهلة 30 يوماً بعد انتهاء نفاذ الإجازة تجدّدها فيها بلا غرامة.",
+     "en": "You have 30 days after the licence expires to renew it without a fine."
+    },
+    {
+     "ar": "بعد المهلة: غرامة 50,000 دينار لعدم تجديد إجازة السوق بعد مهلة الشهر، وفق قانون المرور رقم (8) لسنة 2019، المادة 25.",
+     "en": "After that: a 50,000 IQD fine for not renewing after the one-month grace, under Traffic Law No. 8 of 2019, article 25."
+    },
+    {
+     "ar": "تخفيض النصف قاعدة لدفع غرامات المخالفات: من يدفع الغرامة خلال 72 ساعة يدفع نصفها، وفق المادة 28. وليس مهلة خاصة بتأخير التجديد.",
+     "en": "The half-fine is a rule for paying traffic fines: paid within 72 hours it is halved, under article 28. It is not a special grace for late renewal."
+    },
+    {
+     "ar": "للتأكد من الرسوم والغرامات النافذة اليوم: الموقع الرسمي لوزارة الداخلية، مديرية المرور العامة.",
+     "en": "To confirm current fees and fines: the official website of the Ministry of Interior, General Traffic Directorate."
     }
    ]
   },
