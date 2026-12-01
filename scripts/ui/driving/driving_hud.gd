@@ -539,6 +539,8 @@ func _build_pause_menu() -> void:
 		"vehicle": _next_vehicle,
 		"surface": _next_surface,
 		"language": func() -> void: Localization.apply_locale(Localization.next_locale()),
+		"music": func() -> void: GameSettings.cycle(AudioMix.MUSIC_SETTING, AudioMix.VOLUME_LEVELS),
+		"effects": func() -> void: GameSettings.cycle(AudioMix.EFFECTS_SETTING, AudioMix.VOLUME_LEVELS),
 	}
 	for id: String in actions:
 		var button := HudButton.new("", Vector2(250, 70))
@@ -814,6 +816,14 @@ func _refresh_pause_texts() -> void:
 	var surface: Dictionary = surfaces.get(GameSettings.surface_id(session.yard.layout.get("surface", "")), {})
 	_set_pause_text("surface", "SETTING_SURFACE", ContentDB.localized(surface.get("label", "")))
 	_set_pause_text("language", "LANG_SWITCH", "")
+	_set_pause_text("music", "SETTING_MUSIC", volume_text(GameSettings.value(AudioMix.MUSIC_SETTING)))
+	_set_pause_text("effects", "SETTING_EFFECTS", volume_text(GameSettings.value(AudioMix.EFFECTS_SETTING)))
+
+
+## مستوى صوت كما يراه اللاعب: نسبة مئوية، أو «مطفأ».
+static func volume_text(amount: Variant) -> String:
+	var level := float(amount)
+	return TranslationServer.translate("STATE_OFF") if level <= 0.0 else "%d%%" % roundi(level * 100.0)
 
 
 func _set_pause_text(id: String, key: String, value: String) -> void:

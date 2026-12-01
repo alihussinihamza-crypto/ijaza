@@ -18,8 +18,11 @@ func setup(law_session: LawSession) -> void:
 	_ring.stream = make_ring_loop()
 	_ring.volume_db = -9.0
 	_shutter.stream = make_shutter()
-	_shutter.volume_db = -6.0
+	# طقّة الكاميرا ضجيج أبيض قصير: كانت -6 dB فتعلو قمتها على المحرك كله (القرار 170).
+	_shutter.volume_db = -13.0
+	AudioMix.ensure_buses()
 	for player: AudioStreamPlayer in [_siren, _ring, _shutter]:
+		player.bus = AudioMix.EFFECTS_BUS
 		add_child(player)
 	law.camera_flashed.connect(func() -> void: _shutter.play())
 

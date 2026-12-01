@@ -72,3 +72,24 @@ func test_about_window_fits_a_phone_screen() -> void:
 	# لوحة التصميم 1280x720، والهاتف أعرض لا أطول.
 	assert_lt(panel.size.y, 620.0)
 	assert_lt(panel.size.x, 1100.0)
+
+
+func test_sound_window_cycles_music_and_effects_and_back_closes_it() -> void:
+	var saved_music: Variant = GameSettings.value(AudioMix.MUSIC_SETTING)
+	var saved_effects: Variant = GameSettings.value(AudioMix.EFFECTS_SETTING)
+	GameSettings.set_value(AudioMix.MUSIC_SETTING, 1.0)
+	GameSettings.set_value(AudioMix.EFFECTS_SETTING, 1.0)
+	(_menu.find_child("Sound", true, false) as Button).pressed.emit()
+	assert_true(_menu.sound_dialog_open())
+	var music := _menu._sound_buttons[AudioMix.MUSIC_SETTING] as Button
+	assert_eq(music.text, "100%")
+	music.pressed.emit()
+	assert_eq(GameSettings.value(AudioMix.MUSIC_SETTING), 0.5)
+	assert_eq(music.text, "50%")
+	(_menu._sound_buttons[AudioMix.EFFECTS_SETTING] as Button).pressed.emit()
+	assert_eq(GameSettings.value(AudioMix.EFFECTS_SETTING), 0.5)
+	_back()
+	assert_false(_menu.sound_dialog_open())
+	assert_false(_menu.exit_dialog_open(), "back closes the window first")
+	GameSettings.set_value(AudioMix.MUSIC_SETTING, saved_music)
+	GameSettings.set_value(AudioMix.EFFECTS_SETTING, saved_effects)

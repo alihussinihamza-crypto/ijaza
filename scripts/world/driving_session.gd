@@ -206,7 +206,7 @@ func apply_settings() -> void:
 	# أجواء الشارع: مركز المدينة أعلى ضجيجاً من الحي، والساحة والطريق الخارجي بلا ضجيج شارع.
 	var style := str(yard.layout.get("style", ""))
 	var street := 0.0 if law == null or style == "open" else (1.0 if style == "downtown" else 0.55)
-	audio.set_surroundings(atmosphere.is_raining(), street)
+	audio.set_surroundings(atmosphere.is_raining(), street, atmosphere.night)
 
 
 func restart() -> void:

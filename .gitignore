@@ -29,3 +29,6 @@ assets/characters/officer_photo/*.png
 assets/characters/officer_photo/*.import
 # مجسّم رجل المرور الذي زوّده صاحب المشروع: يحمل ملامح شخص، فيبقى خارج المستودع العام مثل الصورة.
 assets/characters/officer_model/
+# موسيقى اللعبة من صاحب المشروع (Pixabay): رخصتها تسمح باستعمالها داخل اللعبة لا بنشر الملف وحده،
+# والمستودع عام. تدخل ملف APK إن وُجدت على جهاز البناء (القرار 171).
+assets/audio/music/
