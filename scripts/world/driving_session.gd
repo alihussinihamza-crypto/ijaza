@@ -455,11 +455,16 @@ func _build_environment() -> void:
 
 ## الطقس المختار، أو الصحو.
 func weather() -> String:
+	# المهمة قد تفرض طقسها ووقتها (ليلة ماطرة للوحدة 8)، من غير أن تغيّر اختيار اللاعب المحفوظ.
+	if mission != null and mission.mission.has("weather"):
+		return str(mission.mission.weather)
 	var chosen := str(GameSettings.value("graphics/weather"))
 	return chosen if Atmosphere.weather_ids().has(chosen) else "clear"
 
 
 ## وقت اليوم المختار، أو الافتراضي من ملف الجو.
 func time_of_day() -> String:
+	if mission != null and mission.mission.has("time"):
+		return str(mission.mission.time)
 	var chosen := str(GameSettings.value("graphics/time_of_day"))
 	return chosen if Atmosphere.time_ids().has(chosen) else Atmosphere.default_time()

@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "note": "Units 1 to 7 of the Academy. Safety advice here is general driving knowledge written for the game and is to be reviewed with a driving instructor. Where a card states that something is a violation, the violation is listed in data/violations.json; no fines, article numbers or legal figures are written in lessons.",
+ "note": "Units 1 to 14 of the Academy. Safety advice here is general driving knowledge written for the game and is to be reviewed with a driving instructor. Where a card states that something is a violation, the violation is listed in data/violations.json; no fines, article numbers or legal figures are written in lessons.",
  "records": [
   {
    "id": "unit_1",
@@ -708,6 +708,777 @@
        "text": {
         "ar": "قبل فتح الباب انظر في المرآة وفوق كتفك: دراجة أو سيارة قد تمرّ بمحاذاتك.",
         "en": "Before opening the door, check the mirror and over your shoulder: a motorcycle or car may be passing close by."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "unit_8",
+   "number": 8,
+   "title": {
+    "ar": "الليل والمطر والغبار والضباب",
+    "en": "Night, rain, dust and fog"
+   },
+   "summary": {
+    "ar": "حين تقلّ الرؤية أو تبتلّ الأرض تتغير القيادة كلها: سرعة أقل، مسافة أكبر، وأضواء صحيحة.",
+    "en": "When you see less or the road is wet, all of your driving changes: less speed, more distance and the right lights."
+   },
+   "mission": "m_unit_8",
+   "lessons": [
+    {
+     "id": "u8_night",
+     "title": {
+      "ar": "القيادة في الليل",
+      "en": "Driving at night"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "شغّل الضوء الواطئ عند الغروب، لا حين يحلّ الظلام تمامًا. الأضواء ليست لترى فقط، بل ليراك الآخرون.",
+        "en": "Switch on dipped headlights at dusk, not when it is fully dark. Lights are not only for you to see, but for others to see you."
+       }
+      },
+      {
+       "text": {
+        "ar": "الضوء العالي للطرق الخالية غير المضاءة فقط. اخفضه حالما ترى سيارة قادمة، أو حين تسير خلف سيارة: ضوؤك في مرآتها يعمي سائقها.",
+        "en": "Main beam is only for empty, unlit roads. Dip it as soon as you see an oncoming car, or when you follow one: your light in its mirror blinds the driver."
+       }
+      },
+      {
+       "text": {
+        "ar": "إن بهرك ضوء سيارة قادمة فلا تنظر إليه. انظر إلى حافة الطريق اليمنى وخفّف حتى تمرّ.",
+        "en": "If oncoming lights dazzle you, do not look at them. Look at the right edge of the road and slow down until the car has passed."
+       }
+      },
+      {
+       "text": {
+        "ar": "في الليل ترى أقل وتقدّر المسافات أسوأ. سِر بسرعة تستطيع معها أن تقف ضمن المسافة التي تضيئها مصابيحك.",
+        "en": "At night you see less and judge distance worse. Drive at a speed that lets you stop within the distance your headlights show."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u8_rain",
+     "title": {
+      "ar": "القيادة في المطر",
+      "en": "Driving in rain"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "أول المطر أخطره: الماء يختلط بالزيت والغبار على الإسفلت فيصير الطريق زلقًا جدًا. خفّف من أول قطرة.",
+        "en": "The first rain is the most dangerous: water mixes with oil and dust on the asphalt and the road becomes very slippery. Slow down from the first drop."
+       },
+       "image": "signs/warn_slippery.svg"
+      },
+      {
+       "text": {
+        "ar": "شغّل الماسحات والضوء الواطئ، وضاعف مسافة الأمان: أربع ثوانٍ بدل ثانيتين.",
+        "en": "Switch on the wipers and dipped headlights, and double your following distance: four seconds instead of two."
+       }
+      },
+      {
+       "text": {
+        "ar": "اضغط الفرامل والوقود وأدر المقود بنعومة. كل حركة عنيفة على طريق مبلل قد تُفقد الإطارات تماسكها.",
+        "en": "Brake, accelerate and steer gently. Any harsh movement on a wet road can make the tyres lose grip."
+       }
+      },
+      {
+       "text": {
+        "ar": "إن شعرت أن المقود خفّ فجأة فوق ماء متجمع فالسيارة تطفو على الماء: ارفع قدمك عن الوقود، أبقِ المقود مستقيمًا، ولا تفرمل بعنف حتى تعود الإطارات إلى الأرض.",
+        "en": "If the steering suddenly feels light over standing water, the car is floating on it: lift off the accelerator, keep the wheel straight and do not brake hard until the tyres grip again."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u8_dust_fog",
+     "title": {
+      "ar": "الغبار والضباب",
+      "en": "Dust and fog"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "في العاصفة الترابية والضباب: ضوء واطئ لا عالٍ. الضوء العالي ينعكس على الغبار والضباب فيعود إلى عينيك وترى أقل.",
+        "en": "In a dust storm or fog: dipped headlights, not main beam. Main beam reflects off the dust and fog back into your eyes and you see less."
+       }
+      },
+      {
+       "text": {
+        "ar": "خفّف كثيرًا وزِد المسافة. لا تلحق بأضواء السيارة التي أمامك لتهتدي بها: إن وقفت فجأة لم تجد مسافة لتقف.",
+        "en": "Slow right down and open the gap. Do not hang on to the lights of the car ahead to find your way: if it stops suddenly you will have no room to stop."
+       }
+      },
+      {
+       "text": {
+        "ar": "إن انعدمت الرؤية فاخرج من الطريق كله إلى مكان آمن وقف هناك بأضواء التحذير. لا تقف أبدًا في مسار السير: القادم خلفك لا يراك.",
+        "en": "If you cannot see at all, leave the road entirely for a safe place and stop there with your hazard lights on. Never stop in a traffic lane: the driver behind cannot see you."
+       }
+      },
+      {
+       "text": {
+        "ar": "أغلق النوافذ في الغبار، وشغّل مزيل الضباب إن تغبّش الزجاج من الداخل.",
+        "en": "Close the windows in dust, and use the demister if the glass mists up inside."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "unit_9",
+   "number": 9,
+   "title": {
+    "ar": "الطريق السريع والطرق الخارجية",
+    "en": "The highway and open roads"
+   },
+   "summary": {
+    "ar": "السرعة العالية لا تسامح: القرار يُتخذ مبكرًا، والمسافة تُترك واسعة، والخطأ الصغير يكبر.",
+    "en": "High speed forgives nothing: decide early, leave a wide gap, and remember that a small mistake grows."
+   },
+   "mission": "m_unit_9",
+   "lessons": [
+    {
+     "id": "u9_joining",
+     "title": {
+      "ar": "الدخول والخروج",
+      "en": "Joining and leaving"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "ادخل الطريق السريع بسرعة قريبة من سرعة السير فيه. انظر في المرآة، أعطِ الإشارة، والتفت فوق كتفك، ثم ادخل في فراغ يكفيك.",
+        "en": "Join the highway at a speed close to that of its traffic. Check the mirror, signal, look over your shoulder, then merge into a gap big enough for you."
+       }
+      },
+      {
+       "text": {
+        "ar": "من في الطريق السريع له الأسبقية على من يدخله. لا تُجبر أحدًا على الفرملة.",
+        "en": "Traffic already on the highway has priority over traffic joining it. Do not make anyone brake."
+       }
+      },
+      {
+       "text": {
+        "ar": "للخروج: انتقل إلى المسار الأيمن مبكرًا، أعطِ الإشارة، وخفّف السرعة في مخرج الطريق لا في الطريق نفسه.",
+        "en": "To leave: move to the right-hand lane early, signal, and lose your speed on the exit road, not on the highway itself."
+       }
+      },
+      {
+       "text": {
+        "ar": "فاتك المخرج؟ أكمل إلى المخرج التالي أو إلى فتحة الاستدارة التالية. الرجوع إلى الخلف والاستدارة من غير فتحتها على الطريق السريع من أخطر ما يُفعل.",
+        "en": "Missed your exit? Carry on to the next one, or to the next U-turn opening. Reversing or turning round anywhere else on a highway is among the most dangerous things you can do."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u9_lanes",
+     "title": {
+      "ar": "المسارات والاجتياز",
+      "en": "Lanes and overtaking"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "سِر في المسار الأيمن. المسارات التي على يساره للاجتياز: تجتاز ثم تعود إلى اليمين.",
+        "en": "Drive in the right-hand lane. The lanes to its left are for overtaking: you pass, then return to the right."
+       }
+      },
+      {
+       "text": {
+        "ar": "الاجتياز من اليسار فقط. قبله: مرآة، إشارة يسار، نظرة فوق الكتف. وبعده: لا تعد إلى اليمين حتى ترى السيارة التي اجتزتها كاملة في مرآتك الوسطى.",
+        "en": "Overtake on the left only. Before: mirror, left signal, shoulder check. After: do not move back to the right until you can see the whole of the car you passed in your centre mirror."
+       }
+      },
+      {
+       "text": {
+        "ar": "على السرعة العالية اترك ثلاث ثوانٍ على الأقل بينك وبين من أمامك، وأكثر في المطر والغبار.",
+        "en": "At high speed leave at least three seconds between you and the vehicle ahead, and more in rain or dust."
+       }
+      },
+      {
+       "text": {
+        "ar": "فتحة الاستدارة في الجزرة الوسطية: انتقل إلى المسار الأيسر مبكرًا بإشارة، خفّف قبل الفتحة، واستدر حين يخلو الاتجاه المقابل تمامًا، فالقادم فيه سريع.",
+        "en": "The U-turn opening in the median: move to the left lane early with a signal, slow before the opening, and turn only when the opposite carriageway is completely clear, because traffic there is fast."
+       },
+       "image": "signs/no_u_turn.svg"
+      }
+     ]
+    },
+    {
+     "id": "u9_long",
+     "title": {
+      "ar": "المسافات الطويلة والتعطل",
+      "en": "Long distances and breakdowns"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "قبل السفر: افحص ضغط الإطارات والإطار الاحتياطي، الزيت، ماء التبريد، والوقود.",
+        "en": "Before a long trip: check the tyre pressures and the spare, the oil, the coolant and the fuel."
+       }
+      },
+      {
+       "text": {
+        "ar": "التعب يقتل على الطرق الخارجية. استرح ربع ساعة كل ساعتين، وإن غلبك النعاس فقف في مكان آمن ونَم: لا قهوة ولا نافذة مفتوحة تغني عن النوم.",
+        "en": "Tiredness kills on open roads. Rest for a quarter of an hour every two hours, and if sleep overcomes you, stop somewhere safe and sleep: no coffee or open window replaces sleep."
+       }
+      },
+      {
+       "text": {
+        "ar": "إن تعطلت السيارة: اخرج بها إلى أقصى يمين الطريق أو كتفه، شغّل أضواء التحذير، وضع مثلث التحذير خلفها بمسافة كافية ليراه القادم مبكرًا.",
+        "en": "If the car breaks down: get it to the far right of the road or onto the shoulder, switch on the hazard lights, and place the warning triangle far enough behind for approaching drivers to see it early."
+       }
+      },
+      {
+       "text": {
+        "ar": "أنزل الركاب من جهة اليمين وأبعدهم عن الطريق. الوقوف بجانب سيارة معطلة على طريق سريع أخطر من الجلوس فيها.",
+        "en": "Get passengers out on the right-hand side and away from the road. Standing beside a broken-down car on a highway is more dangerous than sitting in it."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "unit_10",
+   "number": 10,
+   "title": {
+    "ar": "السيطرات والتعامل مع رجل المرور",
+    "en": "Checkpoints and the traffic officer"
+   },
+   "summary": {
+    "ar": "هدوء، وضوح، واحترام: ثلاثة تكفي لتمرّ من السيطرة ولتنهي أي توقيف في دقيقة.",
+    "en": "Calm, clarity and respect: these three get you through a checkpoint and finish any stop within a minute."
+   },
+   "mission": "m_unit_10",
+   "lessons": [
+    {
+     "id": "u10_checkpoint",
+     "title": {
+      "ar": "الاقتراب من السيطرة",
+      "en": "Approaching a checkpoint"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "خفّف السرعة مبكرًا حين ترى السيطرة أو شاخصتها، وادخلها بسرعة المشي. لا تغيّر مسارك فجأة ولا تجتز أحدًا عندها.",
+        "en": "Slow down early when you see a checkpoint or its sign, and enter it at walking pace. Do not change lane suddenly or overtake anyone there."
+       }
+      },
+      {
+       "text": {
+        "ar": "في الليل اخفض الضوء العالي قبل السيطرة بمسافة: الضوء في عين من يقف فيها يمنعه من رؤيتك.",
+        "en": "At night, dip your main beam well before the checkpoint: light in the eyes of the person standing there stops him seeing you."
+       }
+      },
+      {
+       "text": {
+        "ar": "اتبع إشارة من يقف في السيطرة: إن أشار لك بالمرور فمرّ بهدوء، وإن أشار بالتوقف فقف حيث يشير وأنزل زجاج نافذتك.",
+        "en": "Follow the signal of whoever is manning the checkpoint: if he waves you through, pass gently; if he signals you to stop, stop where he points and lower your window."
+       }
+      },
+      {
+       "text": {
+        "ar": "ما في هذا الدرس آداب عامة للسلامة كتبناها للعبة، وتُراجَع مع الجهات المختصة.",
+        "en": "This lesson is general safety courtesy written for the game, to be reviewed with the competent authorities."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u10_officer",
+     "title": {
+      "ar": "حين يوقفك رجل المرور",
+      "en": "When the traffic officer stops you"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "تعليمات رجل المرور تُتَّبع حتى لو خالفت الإشارة الضوئية أو الشاخصة: هو يرى ما لا تراه من حال الطريق.",
+        "en": "The traffic officer's instructions are followed even where they differ from the traffic light or the sign: he can see what you cannot about the road."
+       }
+      },
+      {
+       "text": {
+        "ar": "إن أشار لك بالتوقف: أعطِ إشارة اليمين، وقف على يمين الطريق في مكان آمن، واسحب فرامل اليد. ابقَ في مقعدك حتى يصل إليك.",
+        "en": "If he signals you to stop: signal right, pull up on the right somewhere safe, and apply the parking brake. Stay in your seat until he reaches you."
+       }
+      },
+      {
+       "text": {
+        "ar": "سلّم عليه، وقدّم ما يطلبه من وثائق، واستمع. إن رأيت أن المخالفة غير صحيحة فقل ذلك بأدب، واعتراضك له طريقه الرسمي لا جدال الشارع.",
+        "en": "Greet him, hand over the documents he asks for, and listen. If you believe the ticket is wrong, say so politely; an objection has its official route, not an argument at the roadside."
+       }
+      },
+      {
+       "text": {
+        "ar": "لا تعرض مالًا ولا هدية لتفلت من مخالفة. هذه رشوة، وهي جريمة تضيف إلى مخالفتك ما هو أكبر منها.",
+        "en": "Never offer money or a gift to escape a ticket. That is bribery, a crime that adds something far worse to your offence."
+       }
+      },
+      {
+       "text": {
+        "ar": "لا تهرب. الهروب يحوّل مخالفة بسيطة إلى مشكلة كبيرة، ويعرّضك وغيرك للخطر.",
+        "en": "Do not drive off. Fleeing turns a simple ticket into a serious problem and puts you and others in danger."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u10_documents",
+     "title": {
+      "ar": "ما تحمله معك",
+      "en": "What you carry"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "احمل دائمًا إجازة السوق وسنوية المركبة. السائق الذي يجد وثائقه في ثانية يُنهي التوقيف في دقيقة.",
+        "en": "Always carry your driving licence and the vehicle's registration. A driver who finds his documents in a second finishes the stop in a minute."
+       }
+      },
+      {
+       "text": {
+        "ar": "ضع الوثائق في مكان ثابت تعرفه، لا تحت المقعد ولا بين الأوراق. والبحث عنها يكون والسيارة واقفة، لا وأنت تقود.",
+        "en": "Keep the documents in a fixed place you know, not under the seat or among loose papers. And you look for them with the car stopped, never while driving."
+       }
+      },
+      {
+       "text": {
+        "ar": "تأكد من سلامة أضواء سيارتك ولوحتَي أرقامها ونظافتهما: لوحة لا تُقرأ سبب للتوقيف.",
+        "en": "Make sure your car's lights and both number plates are sound and clean: a plate that cannot be read is a reason to be stopped."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "unit_11",
+   "number": 11,
+   "title": {
+    "ar": "المخالفات والعقوبات",
+    "en": "Offences and penalties"
+   },
+   "summary": {
+    "ar": "كل قاعدة في قانون المرور كُتبت بعد حوادث. من فهم لماذا وُضعت القاعدة التزم بها بلا رقيب.",
+    "en": "Every rule in the traffic law was written after crashes. Whoever understands why a rule exists keeps it with nobody watching."
+   },
+   "mission": "m_unit_11",
+   "lessons": [
+    {
+     "id": "u11_why",
+     "title": {
+      "ar": "لماذا تُعاقَب المخالفة",
+      "en": "Why an offence is punished"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "أخطر المخالفات هي التي تقتل: تجاوز الإشارة الحمراء، السرعة فوق الحد، السير عكس الاتجاه، والقيادة برعونة. لذلك عقوبتها أشد.",
+        "en": "The gravest offences are those that kill: running a red light, speeding, driving against the traffic and reckless driving. That is why they carry the heaviest penalties."
+       }
+      },
+      {
+       "text": {
+        "ar": "ومخالفات تبدو صغيرة وتصنع الحوادث كل يوم: الهاتف باليد، ترك حزام الأمان، الانعطاف بلا إشارة، والوقوف حيث يُمنع الوقوف.",
+        "en": "Then there are offences that look small and cause crashes every day: the phone in your hand, the seat belt left off, turning without a signal and stopping where it is forbidden."
+       }
+      },
+      {
+       "text": {
+        "ar": "جدول المخالفات كما وصلنا في «دليل السائق»، بنص كل مخالفة ومبلغها. اللعبة لا تحفظ عنك الأرقام: اقرأها هناك.",
+        "en": "The table of offences as we received it is in the 'Driver's guide', with the text of each offence and its amount. The game does not make you memorise figures: read them there."
+       }
+      },
+      {
+       "text": {
+        "ar": "ما في الدليل مأخوذ من نسخة غير رسمية للقانون، ومعلَّم بأنه غير مؤكد حتى يُراجَع على النص الرسمي. القوانين تتغير، والمرجع هو النص النافذ.",
+        "en": "What the guide shows comes from an unofficial copy of the law and is marked unverified until it is checked against the official text. Laws change; the text in force is the reference."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u11_how",
+     "title": {
+      "ar": "كيف تُسجَّل المخالفة",
+      "en": "How an offence is recorded"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "المخالفة يسجّلها رجل المرور حين يوقفك، أو الكاميرا من غير أن تقف. في اللعبة ترى الطريقتين.",
+        "en": "An offence is recorded by the traffic officer when he stops you, or by a camera without you stopping. You will meet both in the game."
+       }
+      },
+      {
+       "text": {
+        "ar": "بطاقة المخالفة تقول ما فعلت، ولماذا هو خطر، وما التصرف الصحيح. اقرأها: الغاية أن لا تتكرر.",
+        "en": "The ticket says what you did, why it is dangerous and what the right action is. Read it: the aim is that it does not happen again."
+       }
+      },
+      {
+       "text": {
+        "ar": "كاميرا السرعة وكاميرا الإشارة الحمراء تعملان ليلًا ونهارًا. من يخفّف عند الكاميرا ثم يسرع بعدها لم يفهم لماذا وُضع الحد.",
+        "en": "The speed camera and the red-light camera work day and night. A driver who slows at the camera and speeds up after it has not understood why the limit is there."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u11_record",
+     "title": {
+      "ar": "سجلّك",
+      "en": "Your record"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "كل مخالفة تدخل سجلّك. افتح «سجل السائق» في القائمة لترى ما تكرر منك: هناك تعرف نقطة ضعفك.",
+        "en": "Every offence goes on your record. Open 'Driver record' in the menu to see what you keep repeating: that is where you find your weak point."
+       }
+      },
+      {
+       "text": {
+        "ar": "في اللعبة، من تتكرر مخالفاته تُسحب إجازته حتى يستعيدها في ساحة التدريب. هذه آلية لعب تعلّمك أن التكرار له ثمن.",
+        "en": "In the game, a driver whose offences pile up loses his licence until he earns it back in the training yard. This is a game mechanic that teaches you repetition has a price."
+       }
+      },
+      {
+       "text": {
+        "ar": "القيادة النظيفة عادة لا حظ: مرآة قبل كل حركة، إشارة قبل كل انعطاف، وعين على الشاخصة.",
+        "en": "Clean driving is a habit, not luck: a mirror check before every move, a signal before every turn and an eye on the sign."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "unit_12",
+   "number": 12,
+   "title": {
+    "ar": "الحوادث والإسعاف والأعطال الطارئة",
+    "en": "Crashes, first aid and emergencies"
+   },
+   "summary": {
+    "ar": "في اللحظة الصعبة يفعل الناس ما تدرّبوا عليه. تعلّم الآن ما تفعله حينها.",
+    "en": "In a hard moment people do what they have practised. Learn now what you will do then."
+   },
+   "mission": "m_unit_12",
+   "lessons": [
+    {
+     "id": "u12_crash",
+     "title": {
+      "ar": "إن وقع حادث",
+      "en": "If there is a crash"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "قف فورًا في مكان آمن. شغّل أضواء التحذير، أطفئ المحرك، واسحب فرامل اليد.",
+        "en": "Stop at once somewhere safe. Switch on the hazard lights, switch off the engine and apply the parking brake."
+       }
+      },
+      {
+       "text": {
+        "ar": "أمّن المكان قبل أي شيء: مثلث التحذير خلف السيارة بمسافة كافية، وأبعد الناس عن مسار السير.",
+        "en": "Make the scene safe before anything else: the warning triangle well behind the car, and people kept out of the traffic lanes."
+       },
+       "image": "signs/warn_other_danger.svg"
+      },
+      {
+       "text": {
+        "ar": "اطلب النجدة وقل بوضوح: أين أنت، كم مصابًا، وما حالهم. ثم انتظر رجل المرور.",
+        "en": "Call for help and say clearly: where you are, how many are hurt and how they are. Then wait for the traffic police."
+       }
+      },
+      {
+       "text": {
+        "ar": "لا تترك مكان الحادث. من ترك مصابًا دون أن يطلب له النجدة ارتكب ما هو أخطر من الحادث نفسه.",
+        "en": "Do not leave the scene. Whoever leaves an injured person without calling for help has done something worse than the crash itself."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u12_first_aid",
+     "title": {
+      "ar": "الإسعاف الأولي",
+      "en": "First aid"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "لا تحرّك المصاب إلا إن كان في خطر مباشر كحريق. تحريك من أصيب في رقبته أو ظهره قد يزيد إصابته.",
+        "en": "Do not move an injured person unless there is immediate danger such as fire. Moving someone with a neck or back injury can make it worse."
+       }
+      },
+      {
+       "text": {
+        "ar": "تكلّم معه وانظر هل يتنفس. إن كان ينزف فاضغط على الجرح بقطعة قماش نظيفة ولا ترفع يدك حتى تصل النجدة.",
+        "en": "Talk to him and check that he is breathing. If he is bleeding, press on the wound with a clean cloth and do not let go until help arrives."
+       }
+      },
+      {
+       "text": {
+        "ar": "دفّئه وطمئنه، ولا تسقه ماءً ولا تعطه طعامًا. ولا تنزع خوذة سائق دراجة مصاب.",
+        "en": "Keep him warm and calm, and give him nothing to eat or drink. And do not remove an injured motorcyclist's helmet."
+       }
+      },
+      {
+       "text": {
+        "ar": "هذه مبادئ عامة لا تغني عن دورة إسعاف أولي. ساعة تدريب عند جهة مختصة قد تنقذ حياة.",
+        "en": "These are general principles and no substitute for a first-aid course. An hour of training with a qualified body may save a life."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u12_failures",
+     "title": {
+      "ar": "الأعطال الطارئة",
+      "en": "Sudden failures"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "انفجر إطار وأنت تسير: أمسك المقود بقوة بيديك الاثنتين، لا تفرمل بعنف، ارفع قدمك عن الوقود ودع السيارة تبطئ، ثم تنحَّ إلى اليمين.",
+        "en": "A tyre bursts while you drive: grip the wheel firmly with both hands, do not brake hard, lift off the accelerator and let the car slow, then move over to the right."
+       }
+      },
+      {
+       "text": {
+        "ar": "ارتفعت حرارة المحرك: قف في مكان آمن وأطفئه. لا تفتح غطاء المشعّ وهو ساخن: الماء المغلي يندفع منه ويحرق.",
+        "en": "The engine overheats: stop somewhere safe and switch it off. Do not open the radiator cap while it is hot: boiling water bursts out and scalds."
+       }
+      },
+      {
+       "text": {
+        "ar": "لم تستجب الفرامل: اضغط الدواسة مرات متتالية، انزل إلى غيار أدنى، واسحب فرامل اليد بالتدريج لا دفعة واحدة. ونبّه الآخرين بالمنبّه وأضواء التحذير.",
+        "en": "The brakes do not respond: pump the pedal, change down to a lower gear, and pull the parking brake gradually, not in one go. Warn others with the horn and hazard lights."
+       }
+      },
+      {
+       "text": {
+        "ar": "بعد أي عطل طارئ لا تكمل الطريق كأن شيئًا لم يكن. افحص السيارة أو اطلب من يفحصها.",
+        "en": "After any sudden failure, do not carry on as if nothing happened. Check the car or have it checked."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "unit_13",
+   "number": 13,
+   "title": {
+    "ar": "ميكانيك أساسي",
+    "en": "Basic mechanics"
+   },
+   "summary": {
+    "ar": "خمس دقائق في الأسبوع تحت غطاء المحرك وحول الإطارات توفّر عليك عطلًا في منتصف الطريق.",
+    "en": "Five minutes a week under the bonnet and round the tyres spare you a breakdown in the middle of the road."
+   },
+   "mission": "m_unit_13",
+   "lessons": [
+    {
+     "id": "u13_fluids",
+     "title": {
+      "ar": "الزيت والماء",
+      "en": "Oil and coolant"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "افحص زيت المحرك والسيارة على أرض مستوية والمحرك مطفأ منذ دقائق: اسحب عصا القياس، امسحها، أعدها، ثم اسحبها واقرأ. المستوى بين العلامتين.",
+        "en": "Check the engine oil with the car on level ground and the engine off for a few minutes: pull the dipstick, wipe it, push it back, then pull it and read. The level belongs between the two marks."
+       }
+      },
+      {
+       "text": {
+        "ar": "ضوء الزيت الأحمر في لوحة العدادات يعني ضغط زيت منخفضًا: قف وأطفئ المحرك فورًا. السير به يتلف المحرك في دقائق.",
+        "en": "The red oil light on the dashboard means low oil pressure: stop and switch off the engine at once. Driving on destroys the engine within minutes."
+       }
+      },
+      {
+       "text": {
+        "ar": "ماء التبريد يُفحص في خزانه الشفاف والمحرك بارد: المستوى بين الحدّين. صيف العراق لا يرحم محركًا ينقصه ماء التبريد.",
+        "en": "Coolant is checked in its translucent tank with the engine cold: the level belongs between the two limits. An Iraqi summer is merciless to an engine short of coolant."
+       }
+      },
+      {
+       "text": {
+        "ar": "واملأ خزان ماء غسيل الزجاج: زجاج مغبّر مع شمس منخفضة يعني أنك لا ترى شيئًا.",
+        "en": "And keep the windscreen washer tank full: a dusty screen with a low sun means you see nothing."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u13_tyres",
+     "title": {
+      "ar": "الإطارات",
+      "en": "Tyres"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "الإطارات هي كل ما يربط سيارتك بالأرض: أربع بقع بحجم الكف. حالها يحدد هل تقف السيارة حين تفرمل.",
+        "en": "Tyres are all that connects your car to the ground: four patches the size of a hand. Their condition decides whether the car stops when you brake."
+       }
+      },
+      {
+       "text": {
+        "ar": "افحص ضغط الإطارات كل شهر وقبل السفر، وهي باردة. الضغط الصحيح مكتوب على ملصق عند باب السائق أو في دليل السيارة.",
+        "en": "Check the tyre pressures every month and before a long trip, when the tyres are cold. The right pressure is on a label by the driver's door or in the car's handbook."
+       }
+      },
+      {
+       "text": {
+        "ar": "انظر إلى نقش الإطار: إن انمسح، أو ظهر فيه تشقق أو انتفاخ، فقد انتهى الإطار مهما بدا سليمًا.",
+        "en": "Look at the tread: if it is worn smooth, or shows a crack or a bulge, the tyre is finished however sound it looks."
+       }
+      },
+      {
+       "text": {
+        "ar": "ولا تنسَ الإطار الاحتياطي: افحص ضغطه أيضًا، وتأكد أن الرافعة ومفتاح العجلات في السيارة.",
+        "en": "And do not forget the spare: check its pressure too, and make sure the jack and wheel brace are in the car."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u13_battery",
+     "title": {
+      "ar": "البطارية والأضواء",
+      "en": "Battery and lights"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "ضوء البطارية الأحمر أثناء السير يعني أن البطارية لا تُشحن. أطفئ ما لا تحتاجه من كهرباء واتجه إلى أقرب مكان آمن أو ورشة.",
+        "en": "The red battery light while driving means the battery is not charging. Switch off the electrics you do not need and head for the nearest safe place or workshop."
+       }
+      },
+      {
+       "text": {
+        "ar": "دُر حول السيارة مرة في الأسبوع والأضواء مشتعلة: الأمامية، الخلفية، الفرامل، والإشارات الأربع. مصباح محترق يجعلك غير مرئي أو غير مفهوم.",
+        "en": "Walk round the car once a week with the lights on: front, rear, brake and all four indicators. A blown bulb makes you invisible or impossible to read."
+       }
+      },
+      {
+       "text": {
+        "ar": "ماسحات الزجاج تتلف من الشمس والغبار. إن تركت خطوطًا على الزجاج فبدّلها قبل أول مطر.",
+        "en": "Wiper blades perish in sun and dust. If they leave streaks on the glass, replace them before the first rain."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "unit_14",
+   "number": 14,
+   "title": {
+    "ar": "طريقك إلى الإجازة",
+    "en": "Your road to the licence"
+   },
+   "summary": {
+    "ar": "اللعبة تهيّئك، والتدريب الفعلي مع مدرّب يكمل الطريق، والاختبار الرسمي هو الحكم.",
+    "en": "The game prepares you, real training with an instructor completes the road, and the official test is the judge."
+   },
+   "mission": "m_unit_14",
+   "lessons": [
+    {
+     "id": "u14_conditions",
+     "title": {
+      "ar": "الفئات والشروط",
+      "en": "Categories and conditions"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "إجازة السوق فئات بحسب نوع المركبة، ولكل فئة عمر أدنى وشروط. هذه اللعبة تهيّئك لإجازة السيارة الخصوصي.",
+        "en": "Driving licences come in categories by type of vehicle, each with a minimum age and conditions. This game prepares you for the private car licence."
+       }
+      },
+      {
+       "text": {
+        "ar": "الفئات والأعمار وشروط المنح ومدة نفاذ الإجازة في «دليل السائق» كما وردت في النص الذي عندنا، وكلها معلَّمة بأنها غير مؤكدة حتى تُراجَع على النص الرسمي.",
+        "en": "The categories, ages, conditions of issue and period of validity are in the 'Driver's guide' as they appear in the text we hold, all marked unverified until checked against the official text."
+       }
+      },
+      {
+       "text": {
+        "ar": "قبل أن تتقدم اسأل مديرية المرور في محافظتك عن الأوراق المطلوبة والرسوم والفحص الطبي: هي المرجع، لا اللعبة.",
+        "en": "Before you apply, ask the traffic directorate in your governorate about the papers, fees and medical examination required: it is the reference, not the game."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u14_tests",
+     "title": {
+      "ar": "الاختبارات",
+      "en": "The tests"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "الاختبار في التعليمات التي وصلتنا ثلاثة أجزاء: نظري في قواعد المرور والشواخص، ومناورة في الساحة، وقيادة في الشارع.",
+        "en": "The test, in the instructions we received, has three parts: theory on traffic rules and signs, a manoeuvre in the yard, and driving on the road."
+       }
+      },
+      {
+       "text": {
+        "ar": "في النظري يُسأل عن الشواخص والأسبقية والسلوك الصحيح. «الاختبار النظري التجريبي» في الأكاديمية يدرّبك على شكله، وأرقامه أرقام اللعبة لا الاختبار الرسمي.",
+        "en": "The theory part asks about signs, priority and correct behaviour. The 'Mock theory test' in the Academy trains you in its form; its numbers are the game's, not the official test's."
+       }
+      },
+      {
+       "text": {
+        "ar": "في العملي ينظر الفاحص إلى ثلاثة: هل تنظر قبل أن تتحرك، هل تسيطر على السيارة بهدوء، وهل تلتزم بالقواعد من غير تذكير.",
+        "en": "In the practical part the examiner watches three things: whether you look before you move, whether you control the car calmly, and whether you keep the rules without being reminded."
+       }
+      },
+      {
+       "text": {
+        "ar": "أكثر أسباب الرسوب: نسيان المرآة والإشارة، تجاوز خط التوقف، والسرعة غير المناسبة. كلها عادات تبنيها هنا.",
+        "en": "The commonest reasons for failing: forgetting the mirror and the signal, crossing the stop line, and unsuitable speed. All are habits you build here."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u14_ready",
+     "title": {
+      "ar": "هل أنت جاهز؟",
+      "en": "Are you ready?"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "أنت جاهز حين تقود في اللعبة جولة كاملة في الحي ومركز المدينة بلا مخالفة ولا ملاحظة من المدرّب، وتنجح في الاختبار التجريبي مرات متتالية.",
+        "en": "You are ready when you can drive a full round of the quarter and the city centre in the game with no offence and no remark from the instructor, and pass the mock test several times running."
+       }
+      },
+      {
+       "text": {
+        "ar": "اللعبة لا تغني عن التدريب العملي مع مدرّب مرخّص ولا عن الاختبار الرسمي. المقود الحقيقي والشارع الحقيقي لهما وزن لا تحاكيه شاشة.",
+        "en": "The game replaces neither practical training with a licensed instructor nor the official test. A real wheel and a real street have a weight no screen can imitate."
+       }
+      },
+      {
+       "text": {
+        "ar": "والإجازة بداية لا نهاية: السائق الجيد يتعلم من كل مشوار.",
+        "en": "And the licence is a beginning, not an end: a good driver learns from every trip."
        }
       }
      ]
