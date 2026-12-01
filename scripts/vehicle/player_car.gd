@@ -151,6 +151,14 @@ func set_surface_friction(friction: float) -> void:
 		wheel.wheel_friction_slip = friction
 
 
+## مواضع العجلات الأربع على الأرض (x, z): مركز كل إطار تحت محوره. يقيس بها LaneBoundaries لمس الخطوط.
+func wheel_contacts() -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for wheel in _front + _rear:
+		points.append(Vector2(wheel.global_position.x, wheel.global_position.z))
+	return points
+
+
 func wheels_on_ground() -> int:
 	var count := 0
 	for wheel in _front + _rear:

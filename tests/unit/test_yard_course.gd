@@ -1,6 +1,7 @@
 extends GutTest
-## مناورات الساحة منطقاً خالصاً: اللفّة وخطوط التوقف والبدء على المنحدر (YardCourse)، والمواقف الثلاثة
-## (ParkingJudge على مواقف الساحة): كل مناورة تُعدّ حين تُنفَّذ صحيحة، ولا تُعدّ حين تُخطأ.
+## مناورات الساحة منطقاً خالصاً: اللفّة وخطوط التوقف والبدء على الرمبة والانعطاف إلى الممر بالإشارة (YardCourse)،
+## والمواقف الثلاثة (ParkingJudge على مواقف الساحة): كل مناورة تُعدّ حين تُنفَّذ صحيحة، ولا تُعدّ حين تُخطأ.
+## حدود الرمبة من data/exam.json (تعليمات الاختبار كما زوّدها صاحب المشروع): وقوف من 3 إلى 30 ثانية، ورجوع 75 سم على الأكثر.
 
 const STEP := 1.0 / 30.0
 const HALF_LENGTH := 2.1
@@ -8,6 +9,7 @@ const CAR := Vector2(1.75, 4.2)
 
 var _layout: Dictionary
 var _course: YardCourse
+var _limits: Dictionary
 
 
 func before_each() -> void:
@@ -16,7 +18,8 @@ func before_each() -> void:
 	for ramp: Dictionary in _layout.ramps:
 		if ramp.id == _layout.course.hill:
 			hill = ramp
-	_course = YardCourse.new(_layout.course, hill)
+	_limits = ExamSession.yard_limits()
+	_course = YardCourse.new(_layout.course, hill, _limits)
 
 
 func _point(s: float) -> Vector2:
@@ -31,7 +34,7 @@ func _point(s: float) -> Vector2:
 
 
 ## يقود «سيارة» على خط الوسط من s إلى s + distance بسرعة ثابتة (سالبة للرجوع).
-func _drive(from: float, distance: float, speed: float, facing: float = 1.0) -> float:
+func _drive(from: float, distance: float, speed: float, facing: float = 1.0, indicator: int = 0, engine_ok: bool = true) -> float:
 	var s := from
 	var travelled := 0.0
 	while travelled < absf(distance):
@@ -39,13 +42,13 @@ func _drive(from: float, distance: float, speed: float, facing: float = 1.0) -> 
 		s += step * signf(distance)
 		travelled += step
 		var forward := _course.tangent_at(fposmod(s, _course.length)) * facing
-		_course.observe(_point(s), forward, speed, STEP, HALF_LENGTH)
+		_course.observe(_point(s), forward, speed, STEP, HALF_LENGTH, indicator, engine_ok)
 	return s
 
 
-func _wait(s: float, seconds: float) -> void:
-	for i in int(seconds / STEP):
-		_course.observe(_point(s), _course.tangent_at(fposmod(s, _course.length)), 0.0, STEP, HALF_LENGTH)
+func _wait(s: float, seconds: float, engine_ok: bool = true) -> void:
+	for i in int(round(seconds / STEP)):
+		_course.observe(_point(s), _course.tangent_at(fposmod(s, _course.length)), 0.0, STEP, HALF_LENGTH, 0, engine_ok)
 
 
 func _line_s(line_id: String) -> float:
@@ -88,30 +91,156 @@ func test_stopping_far_before_the_line_is_not_a_stop_at_it() -> void:
 	assert_eq(_course.stop_lines_run, 1)
 
 
-func test_a_hill_start_counts_only_when_the_car_stops_on_the_slope_and_does_not_roll_back() -> void:
+func test_the_ramp_limits_come_from_the_supplied_test_instructions() -> void:
+	assert_eq(float(_limits.ramp_stop_min_s), 3.0)
+	assert_eq(float(_limits.ramp_stop_max_s), 30.0)
+	assert_eq(float(_limits.ramp_rollback_max_m), 0.75)
+	assert_eq(str(_limits.source.ar), "تعليمات الاختبار العملي كما زوّدها صاحب المشروع")
+	assert_eq(_course.stop_min_s, 3.0)
+	assert_eq(_course.rollback_max_m, 0.75)
+
+
+## يصعد إلى منتصف السفح، ويقف seconds، ثم يرجع back متراً (إن طُلب) وينطلق صاعداً.
+func _ramp_start(seconds: float, back: float = 0.0, engine_ok: bool = true) -> void:
 	var on_slope := _course.hill_from + 2.0
 	var s := _drive(on_slope - 10.0, 10.0, 3.0)
-	_wait(s, YardCourse.HILL_HOLD_S + 0.2)
+	_wait(s, seconds, engine_ok)
+	if back > 0.0:
+		s = _drive(s, -back, -0.6, 1.0, 0, engine_ok)
 	_drive(s, 4.0, 2.0)
+
+
+func test_a_stop_of_three_to_thirty_seconds_without_rolling_back_is_a_hill_start() -> void:
+	_ramp_start(3.5)
+	assert_eq(_course.hill_attempts, 1)
 	assert_eq(_course.hill_starts, 1)
 	assert_eq(_course.rolled_back, 0)
-	# الثانية: يرجع متراً قبل أن ينطلق.
-	s = _drive(_course.hill_from + 4.0 - 6.0, 6.0, 3.0)
-	_wait(s, YardCourse.HILL_HOLD_S + 0.2)
-	s = _drive(s, -1.0, -0.8)
-	_drive(s, 5.0, 2.0)
-	assert_eq(_course.rolled_back, 1, "the roll back is counted")
-	assert_eq(_course.hill_starts, 1, "and that start is not a hill start")
-	# الثالثة: يمرّ على المنحدر دون وقوف.
-	_drive(_course.hill_from - 5.0, 20.0, 3.0)
-	assert_eq(_course.hill_starts, 1, "driving over it without stopping is no hill start")
+	var facts := _course.facts()
+	assert_almost_eq(float(facts.hill_stop_s), 3.5, 0.05, "the stop is measured from the full stop to moving off")
+	assert_almost_eq(float(facts.hill_rollback_m), 0.0, 0.01)
+	assert_eq(int(facts.hill_stalls), 0)
 
 
-func test_a_stop_on_the_flat_before_the_ramp_is_no_hill_start() -> void:
-	var s := _drive(_course.hill_from - 12.0, 9.0, 3.0)
-	_wait(s, 2.0)
-	_drive(s, 10.0, 2.0)
+func test_a_stop_shorter_than_three_seconds_is_measured_and_is_no_hill_start() -> void:
+	watch_signals(_course)
+	_ramp_start(2.0)
+	assert_eq(_course.hill_attempts, 1, "it did stop and move off")
+	assert_eq(_course.hill_starts, 0, "but for two seconds, not three")
+	assert_almost_eq(float(_course.facts().hill_stop_s), 2.0, 0.05)
+	assert_signal_emitted(_course, "hill_attempt_finished")
+	assert_false(bool(_course.last_attempt.good))
+
+
+func test_a_stop_longer_than_thirty_seconds_shows_while_it_lasts_and_is_no_hill_start() -> void:
+	var on_slope := _course.hill_from + 2.0
+	var s := _drive(on_slope - 10.0, 10.0, 3.0)
+	_wait(s, 30.5)
+	assert_gt(float(_course.facts().hill_stop_s), 30.0, "the stop is measured while the car stands: the exam can end it at once")
+	_drive(s, 4.0, 2.0)
+	assert_eq(_course.hill_attempts, 1)
 	assert_eq(_course.hill_starts, 0)
+
+
+func test_rolling_back_up_to_seventy_five_centimetres_passes_and_more_does_not() -> void:
+	_ramp_start(3.5, 0.6)
+	assert_eq(_course.hill_starts, 1, "60 cm back is within the limit")
+	assert_eq(_course.rolled_back, 0)
+	assert_almost_eq(float(_course.facts().hill_rollback_m), 0.6, 0.06, "measured along the ramp from the stop point")
+	_ramp_start(3.5, 1.0)
+	assert_eq(_course.hill_attempts, 2)
+	assert_eq(_course.hill_starts, 1, "a metre back is no hill start")
+	assert_eq(_course.rolled_back, 1, "and it is counted")
+	assert_almost_eq(float(_course.facts().hill_rollback_m), 1.0, 0.06)
+
+
+func test_the_roll_back_shows_while_the_car_is_still_rolling() -> void:
+	var on_slope := _course.hill_from + 2.0
+	var s := _drive(on_slope - 10.0, 10.0, 3.0)
+	_wait(s, 3.5)
+	_drive(s, -0.9, -0.6)
+	assert_eq(_course.hill_attempts, 0, "not moved off yet")
+	assert_gt(float(_course.facts().hill_rollback_m), 0.75, "the exam sees the limit passed at once")
+
+
+func test_creeping_back_too_slowly_to_count_as_moving_is_still_a_roll_back() -> void:
+	var on_slope := _course.hill_from + 2.0
+	var s := _drive(on_slope - 10.0, 10.0, 3.0)
+	_wait(s, 3.5)
+	# أبطأ من حد «الوقوف» (0.15 م/ث): يبدو واقفاً لكنه يرجع.
+	s = _drive(s, -0.9, -0.1)
+	_drive(s, 4.0, 2.0)
+	assert_eq(_course.rolled_back, 1)
+	assert_eq(_course.hill_starts, 0)
+
+
+func test_a_stall_while_moving_off_the_ramp_is_counted_and_is_no_hill_start() -> void:
+	_ramp_start(3.5, 0.2, false)
+	assert_eq(_course.hill_stalls, 1)
+	assert_eq(_course.hill_starts, 0)
+	assert_true(bool(_course.last_attempt.stalled))
+
+
+func test_driving_over_the_ramp_or_stopping_before_it_is_no_attempt() -> void:
+	_drive(_course.hill_from - 5.0, 20.0, 3.0)
+	assert_eq(_course.hill_attempts, 0, "driving over it without stopping")
+	var s := _drive(_course.hill_from - 12.0, 9.0, 3.0)
+	_wait(s, 4.0)
+	_drive(s, 10.0, 2.0)
+	assert_eq(_course.hill_attempts, 0, "a stop on the flat before the ramp")
+	assert_eq(_course.hill_starts, 0)
+
+
+func test_a_jump_forgets_the_last_attempt() -> void:
+	_ramp_start(3.5, 1.0)
+	assert_gt(float(_course.facts().hill_rollback_m), 0.75)
+	_course.forget()
+	assert_eq(float(_course.facts().hill_rollback_m), 0.0, "a restarted exam does not inherit the last roll back")
+
+
+# --- الانعطاف إلى الممر ---------------------------------------------------------
+
+## يقود على المسار حتى فتحة الممر، ثم يخرج منها إلى اليسار (نحو الساحة الداخلية) بالإشارة أو بدونها.
+func _turn_in(indicator: int) -> void:
+	var entry := float(_course.entries[0].s)
+	var s := _drive(entry - 15.0, 15.0, 3.0, 1.0, indicator)
+	var tangent := _course.tangent_at(s)
+	var left := Vector2(tangent.y, -tangent.x)
+	for i in 40:
+		_course.observe(_point(s) + left * (0.15 * i), tangent.lerp(left, 0.7).normalized(), 2.0, STEP, HALF_LENGTH, indicator)
+
+
+func test_the_corridor_opening_is_on_the_left_of_the_west_side() -> void:
+	assert_eq(_course.entries.size(), 1)
+	var entry := _course.entries[0]
+	assert_eq(int(entry.side), 1, "a left turn")
+	var tangent := _course.tangent_at(float(entry.s))
+	assert_gt(tangent.dot(Vector2(0, -1)), 0.95, "the west side runs south")
+	assert_lt(_course.project(_point(float(entry.s))).y, 0.01)
+
+
+func test_turning_into_the_corridor_with_the_left_signal_is_signalled() -> void:
+	_turn_in(1)
+	assert_eq(_course.corridor_turns, 1)
+	assert_eq(_course.corridor_turns_unsignalled, 0)
+
+
+func test_turning_into_the_corridor_without_a_signal_or_with_the_wrong_one_is_counted() -> void:
+	_turn_in(0)
+	assert_eq(_course.corridor_turns, 1)
+	assert_eq(_course.corridor_turns_unsignalled, 1)
+	_course.forget()
+	_turn_in(-1)
+	assert_eq(_course.corridor_turns, 2)
+	assert_eq(_course.corridor_turns_unsignalled, 2, "the right signal is the wrong one")
+
+
+func test_leaving_the_ring_elsewhere_is_no_turn_into_the_corridor() -> void:
+	var tangent := _course.tangent_at(20.0)
+	var left := Vector2(tangent.y, -tangent.x)
+	var s := _drive(5.0, 15.0, 3.0)
+	for i in 40:
+		_course.observe(_point(s) + left * (0.15 * i), tangent, 2.0, STEP, HALF_LENGTH)
+	assert_eq(_course.corridor_turns, 0)
 
 
 func test_leaving_the_ring_or_a_jump_breaks_the_lap() -> void:

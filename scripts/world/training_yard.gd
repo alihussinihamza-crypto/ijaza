@@ -3,7 +3,8 @@ extends DrivingWorld
 ## ساحة التدريب: منقولة عن ساحة اختبار حقيقية (القرار 160)، وتُبنى كلها من data/maps/training_yard.json
 ## (يولّده tools/make_training_yard.py). الأرض والخطوط في شبكة واحدة بلا ظل، والأسوار والمنحدر وما حول الساحة
 ## في شبكة ثانية تلقي ظلاً، فالساحة كلها نداءا رسم وشواخص الجدار ونبات ونماذج السيارات الواقفة.
-## المنحدر جسم تصادم حقيقي بمقطع ناعم يُصعد ويوقف عليه. مناورات المسار المحيطي يعدّها YardCourse.
+## المنحدر جسم تصادم حقيقي بمقطع ناعم يُصعد ويوقف عليه. مناورات المسار المحيطي يعدّها YardCourse،
+## ولمس العجلات للخطوط الصفراء التي تحدّ المسار والممر يعدّه LaneBoundaries.
 
 const GROUND := Color("a38f74", MeshBuilder.KIND_GROUND)
 const PAD := Color("c4b8a8", MeshBuilder.KIND_CONCRETE)
@@ -15,7 +16,8 @@ const KERB := Color("d8d4cc", MeshBuilder.KIND_CONCRETE)
 const WALL := Color("e4e6e1", MeshBuilder.KIND_CONCRETE)
 const WALL_CAP := Color("cfd1cc")
 const TEAL := Color("2f8f8c")
-const LINE_COLORS := {"orange": Color("f2861a"), "white": Color("f2f2ee")}
+## الخطوط الصفراء تحدّ المسار والممر (صاحب المشروع يسمّيها «الخط الأصفر»، القرار 180).
+const LINE_COLORS := {"yellow": Color("f2cf1d"), "white": Color("f2f2ee")}
 const TENT := Color("c49a74")
 const BOOTH := Color("e8e8e2")
 const SHADE := Color("2d3236")
@@ -41,6 +43,8 @@ var _foliage := Foliage.new()
 var _signs := SignPosts.new()
 ## مناورات المسار المحيطي، أو null إن لم يكن في التخطيط مسار.
 var course: YardCourse
+## الخطوط التي تحدّ المسار والممر، ولمس العجلات لها.
+var boundaries: LaneBoundaries
 var _car: PlayerCar
 var _ramps: Array[Dictionary] = []
 
@@ -56,6 +60,7 @@ func setup(yard_layout: Dictionary) -> void:
 		_ramps.append(entry)
 	_build_ground()
 	_build_lane()
+	_build_paved()
 	_build_paint()
 	_build_walls()
 	_build_ramps()
@@ -73,7 +78,8 @@ func setup(yard_layout: Dictionary) -> void:
 	_build_cones()
 	var course_layout: Dictionary = layout.get("course", {})
 	if not course_layout.is_empty():
-		course = YardCourse.new(course_layout, ramp(str(course_layout.get("hill", ""))))
+		course = YardCourse.new(course_layout, ramp(str(course_layout.get("hill", ""))), ExamSession.yard_limits())
+	boundaries = LaneBoundaries.new(layout.get("lines", []))
 	var spawn: Dictionary = layout.get("spawn", {})
 	spawn_pose = pose_at(spawn.get("position", [0, 0]), spawn.get("heading_deg", 0.0), 0.05)
 
@@ -116,18 +122,28 @@ func attach_player(player: PlayerCar) -> void:
 	_car = player
 	if course != null:
 		player.teleported.connect(course.forget)
+	player.teleported.connect(boundaries.forget)
 
 
 func course_facts() -> Dictionary:
-	return course.facts() if course != null else {}
+	var facts := course.facts() if course != null else {}
+	facts["lines_touched"] = boundaries.touches
+	return facts
 
 
 func _physics_process(delta: float) -> void:
-	if _car == null or course == null:
+	if _car == null:
+		return
+	boundaries.observe(_car.wheel_contacts())
+	if course == null:
 		return
 	var forward := _car.global_basis.z
+	var train := _car.drivetrain
+	var indicator := _car.controls.indicator
+	var blinking := 1 if indicator == CarControls.Indicator.LEFT else (-1 if indicator == CarControls.Indicator.RIGHT else 0)
 	course.observe(Vector2(_car.global_position.x, _car.global_position.z), Vector2(forward.x, forward.z),
-		_car.forward_speed, delta, _car.body_size.z * 0.5)
+		_car.forward_speed, delta, _car.body_size.z * 0.5, blinking,
+		train.engine_running and not train.stalled)
 
 
 # --- البناء ----------------------------------------------------------------------
@@ -214,6 +230,17 @@ func _build_lane() -> void:
 		var a: Array = edges[i]
 		var b: Array = edges[(i + 1) % count]
 		_paint_face([a[0], b[0], b[1], a[1]] as Array[Vector2], LANE_HEIGHT, LANE)
+
+
+## ما سُفلت داخل الساحة (الممر وساق T): مضلعات من التخطيط، مقسّمة مثلثات، بلون المسار نفسه.
+func _build_paved() -> void:
+	for area: Dictionary in layout.get("paved", []):
+		var outline := PackedVector2Array()
+		for point: Array in area.get("points", []):
+			outline.append(Vector2(point[0], point[1]))
+		var triangles := Geometry2D.triangulate_polygon(outline)
+		for i in range(0, triangles.size(), 3):
+			_paint_face([outline[triangles[i]], outline[triangles[i + 1]], outline[triangles[i + 2]]] as Array[Vector2], LANE_HEIGHT, LANE)
 
 
 func _build_paint() -> void:

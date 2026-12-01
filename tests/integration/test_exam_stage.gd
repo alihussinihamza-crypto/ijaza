@@ -131,7 +131,8 @@ func test_the_yard_stage_can_be_driven_to_its_end_and_the_examiner_stays_silent(
 	# المسار المحيطي بالمقود والدواسات: وقوف على المنحدر ثم انطلاق، ووقوف تام قبل خطّي التوقف، حتى تتم اللفّة.
 	var yard := _session.yard as TrainingYard
 	var driver: YardDriver = YardDriver.new(car, yard.layout.course)
-	driver.stop_at(yard.course.hill_from + 3.5, 1.5)
+	# على الرمبة: وقوف تام أربع ثوانٍ (تعليمات الاختبار: من 3 إلى 30).
+	driver.stop_at(yard.course.hill_from + 3.5, 4.0)
 	driver.stop_before_line("north_west")
 	driver.stop_before_line("west")
 	var frames := 0
@@ -140,6 +141,14 @@ func test_the_yard_stage_can_be_driven_to_its_end_and_the_examiner_stays_silent(
 		await get_tree().physics_frame
 		frames += 1
 	assert_eq(_task(), "parallel", "the hill start and the lap are done")
+	var measured := {}
+	for line: Dictionary in _session.proctor.exam.rows():
+		measured[line.id] = line
+	gut.p("exam on the ramp: stopped %.1f s, rolled back %.2f m, moved off %.1f s after the start, %d line touches" % [
+		float(measured.ramp_stop.value), float(measured.rollback.value), float(measured.move_off.value), int(measured.lane.count)])
+	assert_between(float(measured.ramp_stop.value), 3.0, 30.0)
+	assert_lt(float(measured.rollback.value), 0.75)
+	assert_eq(int(measured.lane.count), 0, "a clean lap inside the lane")
 	car.input.throttle = 0.0
 	for bay_id: String in ["parallel", "reverse"]:
 		assert_eq(_task(), bay_id)
@@ -172,9 +181,11 @@ func test_the_yard_stage_can_be_driven_to_its_end_and_the_examiner_stays_silent(
 	SaveSystem.set_setting(ExamProctor.SETTING, "")
 
 
-func test_moving_off_unprepared_loses_those_marks_and_a_cone_costs_too() -> void:
-	await _start("yard")
+## يجهّز السيارة بالأزرار ثم ينطلق: المحرك، D بالفرامل، تحرير فرامل اليد، الوقود.
+func _move_off(belt: bool) -> void:
 	var car := _session.car
+	if belt:
+		car.controls.toggle(&"seatbelt")
 	_session.toggle_engine()
 	car.input.brake = 1.0
 	await _frames(2)
@@ -184,13 +195,24 @@ func test_moving_off_unprepared_loses_those_marks_and_a_cone_costs_too() -> void
 	car.input.throttle = 0.4
 	for i in 60 * 10:
 		await get_tree().physics_frame
-		if _task() != "prepare":
+		if _task() != "prepare" or _session.proctor.exam.done:
 			break
-	assert_eq(_task(), "hill")
+	car.input.throttle = 0.0
+
+
+func _rows() -> Dictionary:
 	var rows := {}
 	for line: Dictionary in _session.proctor.exam.rows():
 		rows[line.id] = line
-	assert_eq(float(rows.belt.earned), 0.0, "no seat belt")
+	return rows
+
+
+func test_moving_off_unprepared_loses_those_marks_and_a_cone_costs_too() -> void:
+	await _start("yard")
+	await _move_off(true)
+	assert_eq(_task(), "hill")
+	var rows := _rows()
+	assert_true(bool(rows.belt.passed), "the belt was on when the car moved")
 	assert_eq(float(rows.signal.earned), 0.0, "no signal")
 	assert_eq(float(rows.mirror.earned), 0.0, "no mirror")
 	assert_eq(float(rows.handbrake.earned), float(rows.handbrake.weight), "the handbrake was released")
@@ -200,6 +222,68 @@ func test_moving_off_unprepared_loses_those_marks_and_a_cone_costs_too() -> void
 	await _frames(3)
 	assert_eq(_task(), "prepare")
 	assert_true(_session.proctor.exam.checks.is_empty())
+	assert_eq(_session.proctor.exam.moved_at, -1.0, "and the thirty seconds start again")
+
+
+func test_moving_off_without_the_seat_belt_ends_the_exam_at_the_first_movement() -> void:
+	await _start("yard")
+	await _move_off(false)
+	var exam := _session.proctor.exam
+	assert_true(exam.done)
+	assert_eq(exam.failed_at_once, "belt")
+	assert_lt(_session.car.odometer_m, 1.0, "the examiner stopped it as the car began to move")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var panel: ExamHud = _session.hud._exam
+	assert_true(panel._end.visible)
+	assert_string_contains(panel._end_text.text, str(ExamSession.stage_config("yard").items[0].title.ar), "the end panel says which item")
+	assert_false(_session.proctor.sheet.passed)
+
+
+## يجلس اللاعب عند البداية seconds ثانية يفحص ويتردد (حزام، محرك، ضبط، مرآة) ثم ينطلق.
+func _sit_at_the_start(seconds: float) -> void:
+	await _start("yard")
+	var car := _session.car
+	car.controls.toggle(&"seatbelt")
+	_session.note_adjusted()
+	_session.toggle_engine()
+	_session.note_mirror_checked()
+	car.input.brake = 1.0
+	var frames := 0
+	while frames < int(seconds * 60.0) and not _session.proctor.exam.done:
+		await get_tree().physics_frame
+		frames += 1
+	if _session.proctor.exam.done:
+		return
+	car.drivetrain.request_selector(Drivetrain.Selector.DRIVE, car.forward_speed)
+	car.controls.toggle(&"handbrake")
+	car.input.brake = 0.0
+	car.input.throttle = 0.4
+	for i in 60 * 5:
+		await get_tree().physics_frame
+		if _task() != "prepare" or _session.proctor.exam.done:
+			break
+	car.input.throttle = 0.0
+
+
+func test_a_learner_who_takes_twenty_five_seconds_over_the_checks_moves_off_in_time() -> void:
+	await _sit_at_the_start(25.0)
+	var exam := _session.proctor.exam
+	assert_false(exam.done)
+	assert_eq(_task(), "hill")
+	var row: Dictionary = _rows().move_off
+	gut.p("moved off %.1f s after the first task appeared" % float(row.value))
+	assert_true(bool(row.passed))
+	assert_between(float(row.value), 25.0, 30.0)
+
+
+func test_a_learner_who_sits_thirty_five_seconds_fails_at_thirty() -> void:
+	await _sit_at_the_start(35.0)
+	var exam := _session.proctor.exam
+	assert_true(exam.done)
+	assert_eq(exam.failed_at_once, "move_off")
+	assert_almost_eq(exam.clock, 30.0, 0.1)
+	assert_true(_session.car.forward_speed < 0.1, "it never moved")
 
 
 func test_on_the_street_a_violation_is_written_down_and_a_grave_one_ends_the_exam() -> void:

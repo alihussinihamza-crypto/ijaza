@@ -4,7 +4,7 @@ extends Control
 ## لا درجة ولا ملاحظة في أثناء القيادة: الورقة تُعرض كاملة بعد آخر مرحلة، في القائمة.
 ## حين تنتهي المرحلة تظهر لوحة ختام: «تابع إلى المرحلة التالية» أو «اعرض ورقة التقييم».
 
-const WIDTH := 640.0
+const WIDTH := 720.0
 const TOP := 192.0
 
 var hud: DrivingHud
@@ -142,7 +142,11 @@ func _show_end() -> void:
 	_end_pending = false
 	var over := not session.proctor.sheet.is_empty()
 	_end_title.text = "EXAM_OVER" if over else "EXAM_STAGE_DONE"
-	if over:
+	var item := failed_item(session.proctor.exam)
+	if over and not item.is_empty():
+		# بند من تعليمات الاختبار أنهاه: يُقال فوراً أيّها، والورقة تقول ما قيس.
+		_end_text.text = tr("EXAM_OVER_FAILED") % ContentDB.localized(item.get("title", ""))
+	elif over:
 		_end_text.text = tr("EXAM_OVER_TEXT")
 	else:
 		var next := ExamSession.stage_config(AcademyProgress.load_saved().next_practical_stage())
@@ -151,6 +155,14 @@ func _show_end() -> void:
 	_later.visible = not over
 	_end.visible = true
 	get_tree().paused = true
+
+
+## البند الذي أنهى المرحلة فوراً (fail أو fail_at)، أو قاموس فارغ.
+static func failed_item(exam: ExamSession) -> Dictionary:
+	for item: Dictionary in exam.stage.get("items", []):
+		if str(item.get("id", "")) == exam.failed_at_once:
+			return item
+	return {}
 
 
 ## الزر الأخضر: المرحلة التالية الآن، أو ورقة التقييم إن انتهى الاختبار.

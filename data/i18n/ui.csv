@@ -434,3 +434,20 @@ SETTING_MUSIC,الموسيقى,Music
 SETTING_EFFECTS,أصوات اللعبة,Sound effects
 LICENCE_STEPS_TITLE,طريقك إلى إجازة السوق: الخطوات والأوراق والرسوم,"Your road to a licence: steps, papers and fees"
 LICENCE_REQUIRES,ويُشترط الحصول على الفئة %s أولاً.,Category %s must be held first.
+EXAM_VALUE_MOVED_AFTER,تحرّكت بعد %s ثانية من البدء,Moved off %s s after the start
+EXAM_VALUE_STOPPED_FOR,وقفت %s ثانية,Stopped for %s s
+EXAM_VALUE_ROLLED_BACK,رجعت %s م,Rolled back %s m
+EXAM_VALUE_STALLS,انطفأ المحرك %d مرة,The engine stalled %d times
+EXAM_VALUE_LINE_TOUCHES,لمست عجلةٌ الخط %d مرة,A wheel touched the line %d times
+EXAM_VALUE_NO_SIGNAL,انعطفت بلا إشارة %d مرة,Turned without signalling %d times
+EXAM_VALUE_NONE,لم يُقَس,Not measured
+EXAM_ITEM_OK,سليم,Correct
+EXAM_ITEM_FAILS,يُرسب,Fails
+EXAM_FAILED_ITEM,انتهى الاختبار فوراً في بند: %s. هذا من تعليمات الاختبار، ومن يخطئ فيه يرسب. تدرّب عليه ثم أعد الاختبار.,"The exam ended at once on: %s. This is in the test instructions, and getting it wrong fails the test. Practise it, then take the exam again."
+EXAM_OVER_FAILED,انتهى الاختبار فوراً في بند: %s. ورقة التقييم جاهزة.,The exam ended at once on: %s. The assessment sheet is ready.
+TOAST_HILL_GOOD,وقفت %s ثانية ورجعت %s م: انطلاق صحيح من الرمبة.,Stopped %s s and rolled back %s m: a correct start on the ramp.
+TOAST_HILL_SHORT,وقفت %s ثانية فقط. قف %s ثوانٍ على الأقل قبل أن تنطلق.,You stopped only %s s. Stop for at least %s seconds before moving off.
+TOAST_HILL_LONG,وقفت %s ثانية، أكثر من %s. انطلق قبل ذلك.,"You stopped %s s, more than %s. Move off sooner."
+TOAST_HILL_ROLLED,رجعت السيارة %s م والحد %s م. أبقِ قدمك على الفرامل ثم انقلها مباشرة إلى الوقود، أو اسحب فرامل اليد قبل الانطلاق.,"The car rolled back %s m and the limit is %s m. Keep your foot on the brake, then move it straight to the accelerator, or pull the parking brake before moving off."
+TOAST_HILL_STALLED,انطفأ المحرك على الرمبة. شغّله وأعد المحاولة.,The engine stalled on the ramp. Start it and try again.
+CHALLENGE_FAIL_LINES_TOUCHED,لمست عجلةٌ الخط الأصفر، وفي الاختبار هذا يُرسب. خذ المنعطف أبطأ وأوسع، وانظر إلى حيث تريد أن تذهب.,"A wheel touched the yellow line, and in the test that fails you. Take the turn slower and wider, and look where you want to go."

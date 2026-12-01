@@ -221,8 +221,8 @@
     "en": "Move off, stop and reverse"
    },
    "brief": {
-    "ar": "في الساحة لا أحد غيرك. تدرّب على الانطلاق الهادئ والتوقف السلس والرجوع، ثم على البدء فوق المنحدر.",
-    "en": "The yard is yours alone. Practise a gentle start, a smooth stop and reversing, then moving off on the ramp."
+    "ar": "في الساحة لا أحد غيرك. تدرّب على الانطلاق الهادئ والتوقف السلس والرجوع، ثم على البدء فوق الرمبة كما يطلبه الاختبار: وقوف من 3 إلى 30 ثانية، ورجوع لا يزيد على 75 سم، ودون أن ينطفئ المحرك.",
+    "en": "The yard is yours alone. Practise a gentle start, a smooth stop and reversing, then moving off on the ramp as the test asks: a stop of 3 to 30 seconds, a roll-back of no more than 75 cm, and no stall."
    },
    "steps": [
     {
@@ -324,8 +324,8 @@
     {
      "id": "hill",
      "text": {
-      "ar": "تابع على المسار واصعد المنحدر: قف عليه وقوفًا تامًا بالفرامل، ثم ارفع قدمك عنها واضغط الوقود فورًا وانطلق صاعدًا دون أن ترجع السيارة.",
-      "en": "Carry on along the ring and up the ramp: stop on it completely with the brake, then lift off the brake, press the accelerator at once and move off uphill without rolling back."
+      "ar": "تابع على المسار واصعد الرمبة. قف عليها بـ«فرامل» وعُدّ 3 ثوانٍ على الأقل (لا أكثر من 30)، ثم انقل قدمك من «فرامل» إلى «وقود» مباشرة وانطلق صاعداً بهدوء: الرجوع أكثر من 75 سم يُرسب في الاختبار. إن خفت الرجوع فاسحب «فرامل يد» قبل أن ترفع قدمك، وحرّرها وأنت تضغط «وقود».",
+      "en": "Carry on along the ring and up the ramp. Stop on it with the Brake and count at least 3 seconds (no more than 30), then move your foot from the Brake straight to the Gas and move off uphill smoothly: rolling back more than 75 cm fails the test. If you fear rolling back, pull the Handbrake before lifting your foot, and release it as you press the Gas."
      },
      "all": [
       {
@@ -610,46 +610,64 @@
     "en": "Three bays"
    },
    "brief": {
-    "ar": "ثلاثة مواقف في الساحة الداخلية، يُدخل إليها من الفتحة في الضلع الأيسر للمسار: الصندوق ركنًا طوليًا، ثم ساق T بالرجوع، ثم الموقف العمودي. دون إسقاط قمع.",
-    "en": "Three bays inside the yard, entered through the opening on the left-hand side of the ring: the box by parallel parking, then the T in reverse, then the perpendicular bay. Without knocking a cone."
+    "ar": "ثلاثة مواقف في الساحة الداخلية، يُدخل إليها من الفتحة في الضلع الأيسر للمسار بإشارة اليسار: الصندوق ركنًا طوليًا، ثم ساق T بالرجوع، ثم الموقف العمودي. دون أن تلمس عجلةٌ الخط الأصفر (في الاختبار لمسة واحدة تُرسب)، ودون إسقاط قمع.",
+    "en": "Three bays inside the yard, entered through the opening on the left-hand side of the ring with the left signal: the box by parallel parking, then the T in reverse, then the perpendicular bay. Without a wheel touching the yellow line (in the test one touch fails you), and without knocking a cone."
    },
    "steps": [
     {
      "id": "parallel",
      "text": {
-      "ar": "ادخل الساحة من الفتحة على يسار المسار، واركن ركنًا طوليًا داخل الصندوق بين الخطين الأبيضين، واسحب فرامل اليد.",
-      "en": "Turn in through the opening on the left of the ring and parallel park inside the box between the two white lines. Apply the parking brake."
+      "ar": "أشّر يسارًا قبل الفتحة على يسار المسار، وادخل الساحة واركن ركنًا طوليًا داخل الصندوق بين الخطين الأبيضين، واسحب فرامل اليد. لا تلمس الخط الأصفر بعجلة.",
+      "en": "Signal left before the opening on the left of the ring, turn in and parallel park inside the box between the two white lines. Apply the parking brake. Do not let a wheel touch the yellow line."
      },
      "all": [
       {
        "key": "parked_bay",
        "is": "parallel"
       }
+     ],
+     "fail": [
+      {
+       "key": "lines_touched",
+       "gain": 1
+      }
      ]
     },
     {
      "id": "reverse",
      "text": {
-      "ar": "الآن ادخل ساق T بالرجوع حتى تقف بين الخطين الأبيضين.",
-      "en": "Now reverse into the stem of the T until you stand between the two white lines."
+      "ar": "الآن ادخل ساق T بالرجوع حتى تقف بين الخطين الأبيضين، دون أن تلمس الخطين الأصفرين على جانبيها.",
+      "en": "Now reverse into the stem of the T until you stand between the two white lines, without touching the yellow lines on either side of it."
      },
      "all": [
       {
        "key": "parked_bay",
        "is": "reverse"
       }
+     ],
+     "fail": [
+      {
+       "key": "lines_touched",
+       "gain": 1
+      }
      ]
     },
     {
      "id": "perpendicular",
      "text": {
-      "ar": "وأخيرًا اركن في الموقف العمودي شرق الصندوق، أول موقف بعده.",
-      "en": "And finally, park in the perpendicular bay east of the box, the first one after it."
+      "ar": "وأخيرًا اركن في الموقف العمودي شرق الصندوق، أول موقف بعده. الخط عند فم الموقف يُعبر، والخطوط الصفراء على جانبي الممر لا تُلمس.",
+      "en": "And finally, park in the perpendicular bay east of the box, the first one after it. The line across the bay's mouth may be crossed; the yellow lines along the corridor may not be touched."
      },
      "all": [
       {
        "key": "parked_bay",
        "is": "perpendicular"
+      }
+     ],
+     "fail": [
+      {
+       "key": "lines_touched",
+       "gain": 1
       }
      ]
     }

@@ -196,11 +196,18 @@ def check_progress_files(report):
         for item in stage.get("items", []):
             item_label = f"{label} item '{item.get('id')}'"
             _both_languages(report, item_label, item.get("title"))
-            if item.get("kind") not in ("check", "task", "count", "violations"):
+            if item.get("kind") not in ("check", "task", "count", "violations", "move_off", "at_move", "measure"):
                 report.error(f"{item_label}: unknown kind '{item.get('kind')}'")
-            needed = {"check": "after", "task": "task"}.get(item.get("kind"))
+            needed = {"check": "after", "task": "task", "measure": "after"}.get(item.get("kind"))
             if needed and item.get(needed) not in task_ids:
                 report.error(f"{item_label}: '{needed}' names a task that is not in the stage")
+            # رقم بند قد يكون اسم حدّ من limits المرحلة (تعليمات الاختبار بمصدرها).
+            for field in ("min", "max", "within_s"):
+                value = item.get(field)
+                if isinstance(value, str) and value not in stage.get("limits", {}):
+                    report.error(f"{item_label}: '{field}' names a limit that is not in the stage")
+        if stage.get("limits") and not stage["limits"].get("source"):
+            report.error(f"{label}: limits need their source")
 
     path = load_json(DATA / "licence_path.json", report) or {}
     placed = [unit for stage in path.get("stages", []) for unit in stage.get("units", [])]

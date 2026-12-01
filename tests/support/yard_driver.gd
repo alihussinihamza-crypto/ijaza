@@ -2,13 +2,14 @@ extends RefCounted
 ## سائق آلي للساحة: يقود سيارة اللاعب الحقيقية (مقود ودواسات) على خط وسط المسار المحيطي بتتبّع نقطة أمامه،
 ## ويقف حيث يُطلب منه (قبل خطوط التوقف، على المنحدر) ثم ينطلق. للاختبارات واللقطات.
 
-const LOOKAHEAD := 3.2
 const STOP_GAP := 0.25
 
 var car: PlayerCar
 ## نسخة خاصة من هندسة المسار: لا تمس عدّادات الساحة.
 var path: YardCourse
 var cruise := 3.5
+## بُعد النقطة التي يتبعها على خط الوسط (م). أبعد من ذلك يقطع الزوايا (لاختبار لمس الخط).
+var lookahead := 3.2
 ## [{s (للمقدمة أو للمركز)، hold ثوانٍ، front}]: مواضع الوقوف بالترتيب.
 var stops: Array[Dictionary] = []
 ## يتقدّم حتى يقطع هذه المسافة (م) ثم يقف. سالب: بلا حد.
@@ -57,7 +58,7 @@ func step(delta: float) -> void:
 	var forward := Vector2(car.global_basis.z.x, car.global_basis.z.z)
 	var left := Vector2(car.global_basis.x.x, car.global_basis.x.z)
 	# المقود: تتبّع نقطة على خط الوسط أمام السيارة (pure pursuit).
-	var target := _point_at(fposmod(s + LOOKAHEAD, path.length))
+	var target := _point_at(fposmod(s + lookahead, path.length))
 	var to_target := target - position
 	var alpha := atan2(to_target.dot(left), to_target.dot(forward))
 	var angle := atan(2.0 * car.wheelbase * sin(alpha) / maxf(to_target.length(), 0.5))

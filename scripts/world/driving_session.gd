@@ -33,6 +33,10 @@ const MISSION_FACTS: PackedStringArray = [
 	"harsh_brakes", "harsh_accels", "fuel_ml", "elapsed_s",
 	# ساحة التدريب (YardCourse): لفّات المسار المحيطي، خطوط التوقف، والبدء على المنحدر.
 	"laps", "stop_lines_stopped", "stop_lines_run", "hill_starts", "rolled_back",
+	# تعليمات الاختبار العملي (القرارات 181 إلى 183): الحركة الأولى، لمس الخط الأصفر، قياس البدء على الرمبة،
+	# والانعطاف إلى الممر بالإشارة.
+	"moved", "lines_touched", "hill_attempts", "hill_stop_s", "hill_rollback_m", "hill_stalls",
+	"corridor_turns", "corridor_turns_unsignalled",
 ]
 const STUCK_SPEED := 0.3
 const STUCK_THROTTLE := 0.3
@@ -135,6 +139,8 @@ func _ready() -> void:
 	car.crashed.connect(_on_crashed)
 	car.bumped.connect(_on_bumped)
 	yard.attach_player(car)
+	if yard is TrainingYard and (yard as TrainingYard).course != null:
+		(yard as TrainingYard).course.hill_attempt_finished.connect(_on_hill_attempt)
 
 	if yard is RoadMap:
 		law = LawSession.new()
@@ -278,6 +284,9 @@ func mission_facts() -> Dictionary:
 		"harsh_brakes": ledger.meter.harsh_brakes, "harsh_accels": ledger.meter.harsh_accels,
 		"fuel_ml": ledger.meter.fuel_l * 1000.0, "elapsed_s": ledger.meter.seconds,
 		"laps": 0, "stop_lines_stopped": 0, "stop_lines_run": 0, "hill_starts": 0, "rolled_back": 0,
+		# السيارة تحرّكت منذ بدء القيادة: قائمة ما قبل الانطلاق أُقفلت عند أول حركة (PlayerCar.is_moving).
+		"moved": checklist.is_finished, "lines_touched": 0, "hill_attempts": 0, "hill_stop_s": 0.0, "hill_rollback_m": 0.0,
+		"hill_stalls": 0, "corridor_turns": 0, "corridor_turns_unsignalled": 0,
 	}
 	facts.merge(yard.course_facts(), true)
 	if law != null:
@@ -392,6 +401,25 @@ func _warn(key: String) -> void:
 ## الاختبار العملي جارٍ: الفاحص يقيّم بصمت، فلا تنبيه ولا نتيجة تُقال قبل ورقة التقييم.
 func silent() -> bool:
 	return proctor != null and not proctor.exam.done
+
+
+## خُتمت محاولة بدء على الرمبة: المدرّب يقول ما قاسه، وما أخطأ فيه المتعلم بحدود تعليمات الاختبار (القرار 182).
+func _on_hill_attempt(attempt: Dictionary) -> void:
+	if silent():
+		return
+	var course: YardCourse = (yard as TrainingYard).course
+	var stop := "%.1f" % float(attempt.stop_s)
+	var rolled := "%.2f" % float(attempt.rollback_m)
+	var text := tr("TOAST_HILL_GOOD") % [stop, rolled]
+	if bool(attempt.stalled):
+		text = tr("TOAST_HILL_STALLED")
+	elif float(attempt.rollback_m) > course.rollback_max_m:
+		text = tr("TOAST_HILL_ROLLED") % [rolled, "%.2f" % course.rollback_max_m]
+	elif float(attempt.stop_s) < course.stop_min_s:
+		text = tr("TOAST_HILL_SHORT") % [stop, "%d" % roundi(course.stop_min_s)]
+	elif float(attempt.stop_s) > course.stop_max_s:
+		text = tr("TOAST_HILL_LONG") % [stop, "%d" % roundi(course.stop_max_s)]
+	toast.emit(text)
 
 
 func note_mirror_checked() -> void:

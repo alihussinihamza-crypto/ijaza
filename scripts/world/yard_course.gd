@@ -1,11 +1,12 @@
 class_name YardCourse
 extends RefCounted
 ## مناورات المسار المحيطي في ساحة التدريب: اللفّات في اتجاه الأسهم، الوقوف عند خطوط التوقف،
-## والبدء على المنحدر (وقوف عليه ثم انطلاق دون رجوع). منطق هندسي خالص على المستوى الأفقي:
-## الساحة تعطيه موضع السيارة وسرعتها كل خطوة (observe)، وهو يعدّ.
+## البدء على المنحدر («الرمبة»)، والانعطاف إلى الممر الداخلي بالإشارة. منطق هندسي خالص على المستوى الأفقي:
+## الساحة تعطيه موضع السيارة وسرعتها وإشارتها وحال محركها كل خطوة (observe)، وهو يقيس ويعدّ.
 ##
 ## كل موضع يُقاس بالمسافة s على خط وسط المسار باتجاه السير (data/maps/training_yard.json: course.centerline).
-## حدود القياس هنا من تصميم اللعبة (القرار 161)، لا من تعليمات الاختبار الرسمي.
+## حدود الرمبة (مدة الوقوف، أقصى رجوع) من تعليمات الاختبار العملي كما زوّدها صاحب المشروع، وتصل من
+## data/exam.json (limits في مرحلة الساحة، القرار 182). بقية الحدود هنا من تصميم اللعبة (القرار 161).
 
 ## السيارة على المسار ما دام مركزها لا يبعد عن خط الوسط أكثر من نصف العرض وهذا الهامش.
 const LANE_MARGIN := 0.8
@@ -14,12 +15,18 @@ const STOPPED_SPEED := 0.15
 ## الوقوف عند خط التوقف يُحسب ما دامت مقدمة السيارة قبله بهذا المدى (م)، أو تجاوزته بالقليل.
 const STOP_REACH := 4.0
 const STOP_OVERRUN := 0.3
-## على المنحدر: وقوف ثانية على الأقل، ثم تقدّم مترين. الرجوع أكثر من نصف متر عن موضع الوقوف «رجوع».
-const HILL_HOLD_S := 1.0
+## على المنحدر: محاولة البدء تُفتح بوقوف تام نصف ثانية على الأقل، وتُختم بتقدّم مترين عن موضع الوقوف
+## (أو بالرجوع حتى النزول عن المنحدر).
+const HILL_HOLD_S := 0.5
 const HILL_MOVE_OFF := 2.0
-const HILL_ROLLBACK := 0.5
 ## مركز السيارة على السفح أو القمة: من هذا البعد عن قدم المنحدر.
 const HILL_FROM := 1.5
+## الانعطاف إلى الممر: الخروج من المسار على بعد هذا المدى (م) من فتحته، والإشارة مشتعلة في آخر هذه المدة (ث).
+const ENTRY_REACH := 8.0
+const SIGNAL_MEMORY_S := 3.0
+
+## خُتمت محاولة بدء على المنحدر: {stop_s، rollback_m، stalled، good}.
+signal hill_attempt_finished(attempt: Dictionary)
 
 var points := PackedVector2Array()
 var cumulative := PackedFloat32Array()
@@ -29,12 +36,26 @@ var lane_width := 3.6
 var stop_lines: Array[Dictionary] = []
 var hill_from := -1.0
 var hill_to := -1.0
+## حدود الرمبة: أقل وقوف وأطوله (ث)، وأقصى رجوع (م). بلا حدود من الملف لا تُرفض محاولة.
+var stop_min_s := 0.0
+var stop_max_s := INF
+var rollback_max_m := INF
+## فتحات الخروج من المسار: [{id, s, side}]، side 1 يسار و -1 يمين.
+var entries: Array[Dictionary] = []
 
 var laps := 0
 var stop_lines_stopped := 0
 var stop_lines_run := 0
+## محاولات بدء على المنحدر خُتمت، وما صحّ منها بكل حدوده، وما رجع فيها أكثر من الحد، وما انطفأ فيها المحرك.
+var hill_attempts := 0
 var hill_starts := 0
 var rolled_back := 0
+var hill_stalls := 0
+## آخر محاولة خُتمت، أو قاموس فارغ.
+var last_attempt: Dictionary = {}
+## مرات الانعطاف من المسار إلى الممر، وما كان منها بلا إشارة.
+var corridor_turns := 0
+var corridor_turns_unsignalled := 0
 
 var _s := -1.0
 var _front := -1.0
@@ -42,12 +63,18 @@ var _index := -1
 var _progress := 0.0
 var _ready: Dictionary = {}
 var _still := 0.0
-var _hold := -1.0
-var _hold_rolled := false
+## المحاولة المفتوحة على المنحدر: {stop_s، run، hold، rollback_m، stalled}، أو فارغ.
+var _attempt: Dictionary = {}
+## منذ متى (ث) لم تشتعل إشارة اليسار، وإشارة اليمين.
+var _signal_age := {1: INF, -1: INF}
 
 
 ## course: قسم course من تخطيط الساحة. ramp: المنحدر الذي يسمّيه course.hill، أو قاموس فارغ.
-func _init(course: Dictionary = {}, ramp: Dictionary = {}) -> void:
+## limits: حدود مرحلة الساحة في data/exam.json (ramp_stop_min_s، ramp_stop_max_s، ramp_rollback_max_m).
+func _init(course: Dictionary = {}, ramp: Dictionary = {}, limits: Dictionary = {}) -> void:
+	stop_min_s = float(limits.get("ramp_stop_min_s", stop_min_s))
+	stop_max_s = float(limits.get("ramp_stop_max_s", stop_max_s))
+	rollback_max_m = float(limits.get("ramp_rollback_max_m", rollback_max_m))
 	lane_width = float(course.get("lane_width", lane_width))
 	for point: Array in course.get("centerline", []):
 		points.append(Vector2(point[0], point[1]))
@@ -58,6 +85,10 @@ func _init(course: Dictionary = {}, ramp: Dictionary = {}) -> void:
 	length = total
 	for line: Dictionary in course.get("stop_lines", []):
 		stop_lines.append({"id": str(line.id), "s": project(Vector2(line.position[0], line.position[1])).x})
+	for entry: Dictionary in course.get("entries", []):
+		entries.append({"id": str(entry.id), "s": project(Vector2(entry.position[0], entry.position[1])).x,
+			"side": -1 if str(entry.get("side", "left")) == "right" else 1})
+	_index = -1
 	if not ramp.is_empty():
 		var foot := project(Vector2(ramp.start[0], ramp.start[1])).x
 		hill_from = foot + HILL_FROM
@@ -114,13 +145,18 @@ func tangent_at(s: float) -> Vector2:
 
 
 ## يُنادى كل خطوة فيزياء. center: مركز السيارة (x, z)، forward: اتجاه مقدمتها، speed: سرعتها الأمامية،
-## half_length: نصف طولها.
-func observe(center: Vector2, forward: Vector2, speed: float, delta: float, half_length: float) -> void:
+## half_length: نصف طولها، indicator: الإشارة المشتعلة (1 يسار، -1 يمين، 0 لا شيء)، engine_ok: المحرك دائر لم ينطفئ.
+func observe(center: Vector2, forward: Vector2, speed: float, delta: float, half_length: float,
+		indicator: int = 0, engine_ok: bool = true) -> void:
 	if is_empty():
 		return
+	for side: int in [1, -1]:
+		_signal_age[side] = 0.0 if indicator == side else float(_signal_age[side]) + delta
 	var hit := project(center)
 	if hit.y > lane_width * 0.5 + LANE_MARGIN:
 		# خارج المسار (في الساحة الداخلية): لا لفّة ولا خط توقف يُحسب.
+		if _s >= 0.0:
+			_watch_entries(_s)
 		_leave()
 		return
 	var s := hit.x
@@ -133,7 +169,7 @@ func observe(center: Vector2, forward: Vector2, speed: float, delta: float, half
 			laps += 1
 			_progress -= length
 		_watch_stop_lines(front, still)
-	_watch_hill(s, still, delta)
+	_watch_hill(s, still, delta, engine_ok)
 	_s = s
 	_front = front
 
@@ -143,6 +179,7 @@ func forget() -> void:
 	_leave()
 	_progress = 0.0
 	_index = -1
+	last_attempt = {}
 
 
 func _leave() -> void:
@@ -150,7 +187,17 @@ func _leave() -> void:
 	_front = -1.0
 	_ready.clear()
 	_still = 0.0
-	_hold = -1.0
+	_attempt.clear()
+
+
+## خرجت السيارة من المسار وآخر موضع لها عليه s: إن كان عند فتحة فهو انعطاف إليها، بإشارة أو بدونها.
+func _watch_entries(s: float) -> void:
+	for entry: Dictionary in entries:
+		if absf(delta_s(s, float(entry.s))) <= ENTRY_REACH:
+			corridor_turns += 1
+			if float(_signal_age[int(entry.side)]) > SIGNAL_MEMORY_S:
+				corridor_turns_unsignalled += 1
+			return
 
 
 func _watch_stop_lines(front: float, still: bool) -> void:
@@ -170,30 +217,59 @@ func _watch_stop_lines(front: float, still: bool) -> void:
 			_ready.erase(line.id)
 
 
-func _watch_hill(s: float, still: bool, delta: float) -> void:
+func _watch_hill(s: float, still: bool, delta: float, engine_ok: bool) -> void:
 	if hill_from < 0.0:
 		return
-	var on_hill := delta_s(s, hill_from) >= 0.0 and delta_s(s, hill_to) <= 0.0
-	_still = _still + delta if still and on_hill else 0.0
-	if _hold < 0.0 and _still >= HILL_HOLD_S:
-		_hold = s
-		_hold_rolled = false
-	if _hold < 0.0:
+	if _attempt.is_empty():
+		var on_hill := delta_s(s, hill_from) >= 0.0 and delta_s(s, hill_to) <= 0.0
+		_still = _still + delta if still and on_hill else 0.0
+		if _still >= HILL_HOLD_S:
+			# وقوف تام على السفح أو القمة: تبدأ المحاولة، ووقتها من لحظة الوقوف.
+			_attempt = {"stop_s": _still, "run": _still, "hold": s, "rollback_m": 0.0, "stalled": not engine_ok}
 		return
-	var moved := delta_s(s, _hold)
-	if moved < -HILL_ROLLBACK and not _hold_rolled:
-		rolled_back += 1
-		_hold_rolled = true
-	if moved > HILL_MOVE_OFF:
-		if not _hold_rolled:
-			hill_starts += 1
-		_hold = -1.0
-	elif moved < -HILL_FROM * 2.0:
-		# رجع حتى نزل عن المنحدر: انتهت المحاولة.
-		_hold = -1.0
+	if still:
+		_attempt.run = float(_attempt.run) + delta
+		_attempt.stop_s = maxf(float(_attempt.stop_s), float(_attempt.run))
+		# موضع الوقوف أعلى ما وقفت عنده السيارة: الرجوع يُقاس منه، والزحف الأمامي ثم الوقوف يرفعه.
+		if delta_s(s, float(_attempt.hold)) > 0.0:
+			_attempt.hold = s
+	else:
+		_attempt.run = 0.0
+	var moved := delta_s(s, float(_attempt.hold))
+	_attempt.rollback_m = maxf(float(_attempt.rollback_m), -moved)
+	if not engine_ok:
+		_attempt.stalled = true
+	if moved > HILL_MOVE_OFF or moved < -HILL_FROM * 2.0:
+		# انطلق صاعداً، أو رجع حتى نزل عن المنحدر.
+		_finish_attempt()
+
+
+func _finish_attempt() -> void:
+	var stop_s := float(_attempt.stop_s)
+	var rollback := float(_attempt.rollback_m)
+	var stalled := bool(_attempt.stalled)
+	var good := stop_s >= stop_min_s and stop_s <= stop_max_s and rollback <= rollback_max_m and not stalled
+	hill_attempts += 1
+	hill_starts += 1 if good else 0
+	rolled_back += 1 if rollback > rollback_max_m else 0
+	hill_stalls += 1 if stalled else 0
+	last_attempt = {"stop_s": stop_s, "rollback_m": rollback, "stalled": stalled, "good": good}
+	_attempt = {}
+	_still = 0.0
+	hill_attempt_finished.emit(last_attempt)
+
+
+## المحاولة المفتوحة على المنحدر إن وُجدت، وإلا آخر محاولة خُتمت.
+func hill_attempt() -> Dictionary:
+	return _attempt if not _attempt.is_empty() else last_attempt
 
 
 ## ما تبلّغه الساحة لمهمات الأكاديمية والاختبار (انظر DrivingSession.MISSION_FACTS).
+## hill_stop_s و hill_rollback_m للمحاولة المفتوحة أو آخر محاولة، وتزيد في أثنائها (للاختبار أن يرسب فور تجاوز الحد).
 func facts() -> Dictionary:
+	var attempt := hill_attempt()
 	return {"laps": laps, "stop_lines_stopped": stop_lines_stopped, "stop_lines_run": stop_lines_run,
-		"hill_starts": hill_starts, "rolled_back": rolled_back}
+		"hill_starts": hill_starts, "rolled_back": rolled_back, "hill_attempts": hill_attempts,
+		"hill_stop_s": float(attempt.get("stop_s", 0.0)), "hill_rollback_m": float(attempt.get("rollback_m", 0.0)),
+		"hill_stalls": hill_stalls + (1 if bool(_attempt.get("stalled", false)) else 0),
+		"corridor_turns": corridor_turns, "corridor_turns_unsignalled": corridor_turns_unsignalled}
