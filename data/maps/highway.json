@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "id": "highway",
- "note": "An open highway: three lanes each way, a median with U-turn openings near both ends, a checkpoint in the middle. Open land on both sides. The posted limit is a game placeholder (docs/LEGAL_REVIEW.md).",
+ "note": "An open highway: three lanes each way, a median with U-turn openings at both ends and near them, a checkpoint in the middle. Open land on both sides. The posted limit is a game placeholder (docs/LEGAL_REVIEW.md).",
  "name": {
   "ar": "الطريق السريع",
   "en": "The highway"
@@ -32,7 +32,7 @@
    "."
   ],
   [
-   "hw_ew",
+   "hw_ew_uturn",
    "hw_ew",
    "hw_ew",
    "hw_ew_uturn",
@@ -51,7 +51,7 @@
    "hw_ew_uturn",
    "hw_ew",
    "hw_ew",
-   "hw_ew"
+   "hw_ew_uturn"
   ],
   [
    ".",

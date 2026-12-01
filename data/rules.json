@@ -172,7 +172,7 @@
       "text": {"ar": "الرؤية ضعيفة: شغّل الضوء الواطئ ليراك الآخرون. «مفاتيح» ثم «المصابيح».", "en": "Visibility is poor: switch on dipped headlights so others can see you. 'Switches', then 'Lights'."}},
     {"id": "wipers_off_in_rain", "unit": 8, "params": {"sustain_s": 5.0, "cooldown_s": 25.0},
       "text": {"ar": "تمطر: شغّل الماسحات. «مفاتيح» ثم «الماسحات».", "en": "It is raining: switch on the wipers. 'Switches', then 'Wipers'."}},
-    {"id": "checkpoint_too_fast", "unit": 10, "params": {"max_speed_kmh": 25.0, "zone_half_m": 10.0, "hint_m": 150.0, "cooldown_s": 5.0},
+    {"id": "checkpoint_too_fast", "unit": 10, "params": {"max_speed_kmh": 25.0, "zone_half_m": 6.0, "hint_m": 180.0, "cooldown_s": 5.0},
       "text": {"ar": "دخلت السيطرة مسرعًا. خفّف قبلها وادخلها بسرعة المشي.", "en": "You entered the checkpoint too fast. Slow down before it and enter at walking pace."}},
     {"id": "checkpoint_high_beam", "unit": 10, "params": {"cooldown_s": 5.0},
       "text": {"ar": "اخفض الضوء العالي قبل السيطرة: يعمي من يقف فيها.", "en": "Dip your main beam before the checkpoint: it blinds whoever is standing there."}},

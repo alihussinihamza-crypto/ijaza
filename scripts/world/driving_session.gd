@@ -60,6 +60,8 @@ var atmosphere: Atmosphere
 var mission: MissionRunner
 ## اللاعب فتح بطاقة ضوء تحذير وقرأها (تسأل عنه مهمة الوحدة الأولى).
 var light_card_seen := false
+var _adjusted_seen := false
+var _mirror_seen := false
 var _reversed_m := 0.0
 var _hinted_handbrake := false
 var _stuck_time := 0.0
@@ -174,6 +176,9 @@ func restart() -> void:
 	if law != null:
 		law.reset()
 	_reversed_m = 0.0
+	_adjusted_seen = false
+	_mirror_seen = false
+	light_card_seen = false
 	if mission != null and not mission.done:
 		# «إعادة من البداية» تعيد المهمة إلى خطوتها الأولى: العدّادات التي تقيس عليها صُفّرت.
 		mission.restart()
@@ -194,9 +199,11 @@ func mission_facts() -> Dictionary:
 	elif train.direction() < 0:
 		selector = "R"
 	var facts := {
-		"check_adjust": checklist.is_done(PreDriveChecklist.Step.ADJUST),
+		# قائمة ما قبل الانطلاق تُقفل عند أول حركة (والأوتوماتيك يزحف). المهمة تعدّ ما فعله اللاعب ولو بعد ذلك،
+		# وإلا علقت خطوة «اضبط المقعد» إلى الأبد على من حرّر الفرامل أولاً.
+		"check_adjust": checklist.is_done(PreDriveChecklist.Step.ADJUST) or _adjusted_seen,
 		"check_warning_lights": checklist.is_done(PreDriveChecklist.Step.WARNING_LIGHTS),
-		"check_mirror": checklist.is_done(PreDriveChecklist.Step.MIRROR), "light_card": light_card_seen,
+		"check_mirror": checklist.is_done(PreDriveChecklist.Step.MIRROR) or _mirror_seen, "light_card": light_card_seen,
 		"seatbelt": controls.seatbelt, "engine": train.engine_running, "handbrake": controls.handbrake,
 		"selector": selector, "lights": int(controls.lights),
 		# 1 يسار، -1 يمين، 0 مطفأة: كما يراها محرك القواعد، لا رقم التعداد في CarControls.
@@ -288,12 +295,14 @@ func _warn(key: String) -> void:
 
 
 func note_mirror_checked() -> void:
+	_mirror_seen = true
 	_mark(PreDriveChecklist.Step.MIRROR)
 	if law != null:
 		law.mirror_checked()
 
 
 func note_adjusted() -> void:
+	_adjusted_seen = true
 	_mark(PreDriveChecklist.Step.ADJUST)
 
 
@@ -455,6 +464,11 @@ func _build_environment() -> void:
 	atmosphere = Atmosphere.new()
 	add_child(atmosphere)
 	atmosphere.apply(time_of_day(), weather())
+
+
+## هل تفرض المهمة الجارية هذا الخيار (time أو weather)؟ زرّه في قائمة الإيقاف لا يغيّره عندها.
+func mission_fixes(option: String) -> bool:
+	return mission != null and mission.mission.has(option)
 
 
 ## الطقس المختار، أو الصحو.

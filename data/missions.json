@@ -753,8 +753,8 @@
     "en": "On the highway"
    },
    "brief": {
-    "ar": "ثلاثة مسارات وسرعة عالية. ابقَ في مسارك، واترك مسافة واسعة، وعد من فتحة الاستدارة.",
-    "en": "Three lanes and high speed. Keep your lane, leave a wide gap, and come back through the U-turn opening."
+    "ar": "ثلاثة مسارات وسرعة عالية. ابقَ في مسارك، واترك مسافة واسعة، وخفّف مبكرًا لما أمامك.",
+    "en": "Three lanes and high speed. Keep your lane, leave a wide gap, and slow early for what is ahead."
    },
    "steps": [
     {
@@ -798,13 +798,13 @@
     {
      "id": "steady",
      "text": {
-      "ar": "خمسمئة متر متصلة بلا ملاحظة: ضمن الحد المكتوب، وثلاث ثوانٍ بينك وبين من أمامك. خفّف عند السيطرة.",
-      "en": "Five hundred metres in one go with no remark: within the posted limit, three seconds behind the vehicle ahead. Slow for the checkpoint."
+      "ar": "ثلاثمئة متر متصلة بلا ملاحظة: ضمن الحد المكتوب، وثلاث ثوانٍ بينك وبين من أمامك. خفّف مبكرًا للسيطرة. وإن بلغت آخر الطريق فاستدر من فتحة الجزرة وأكمل.",
+      "en": "Three hundred metres in one go with no remark: within the posted limit, three seconds behind the vehicle ahead. Slow early for the checkpoint. If you reach the end of the road, turn at the opening in the median and carry on."
      },
      "all": [
       {
        "key": "distance_m",
-       "gain": 500.0
+       "gain": 300.0
       }
      ],
      "reset_on": [
@@ -889,8 +889,8 @@
     {
      "id": "pass",
      "text": {
-      "ar": "خفّف قبل السيطرة وادخلها بسرعة المشي (أقل من 25 كم/ساعة)، ثم اخرج منها بهدوء.",
-      "en": "Slow before the checkpoint and enter at walking pace (under 25 km/h), then leave it gently."
+      "ar": "خفّف قبل السيطرة ومرّ تحت مظلتها بسرعة المشي (أقل من 25 كم/ساعة). إن علّق المدرّب فاستدر من الفتحة التالية وعُد إليها.",
+      "en": "Slow before the checkpoint and pass under its canopy at walking pace (under 25 km/h). If the instructor remarks on it, turn at the next opening and come back to it."
      },
      "all": [
       {

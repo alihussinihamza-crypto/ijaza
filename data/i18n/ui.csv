@@ -14,7 +14,7 @@ NOTICES_HEADING,تنبيهات,Notices
 NOTICE_TRAINING,اللعبة وسيلة تدريب وتوعية، ولا تغني عن التدريب العملي ولا عن الاختبار الرسمي.,"This game is a training and awareness aid. It does not replace practical training or the official test."
 NOTICE_UNOFFICIAL,اللعبة غير تابعة لمديرية المرور العامة ولا لوزارة الداخلية.,"This game is not affiliated with the General Traffic Directorate or the Ministry of Interior."
 NOTICE_LAW_CHANGES,القوانين والغرامات قد تتغير، والمرجع هو النص الرسمي النافذ.,"Laws and fines may change. The official text in force is the reference."
-BUILD_PHASE,نسخة تجريبية — المرحلة 4: الأكاديمية,Test build — Phase 4: The academy
+BUILD_PHASE,نسخة تجريبية — المرحلة 5: العراق الحي,Test build — Phase 5: Living Iraq
 BUILD_VERSION,الإصدار %s,Version %s
 PERF_FPS,الإطارات/ث,FPS
 PERF_DRAW_CALLS,نداءات الرسم,Draw calls
@@ -292,3 +292,4 @@ LAW_DEFINITIONS_AR,ما تخوّله كل فئة,What each category allows
 LAW_EARLY_PAYMENT_DISCOUNT_PERCENT,تخفيض الدفع المبكر (بالمئة),Early payment discount (per cent)
 LAW_EARLY_PAYMENT_WINDOW_HOURS,مهلة الدفع المبكر (ساعة),Early payment window (hours)
 LAW_DOUBLES_ONCE_AFTER_DAYS,تتضاعف مرة واحدة بعد (يوم),Doubles once after (days)
+MISSION_WEATHER_FIXED,هذه المهمة لها وقتها وطقسها. غيّرهما بعد أن تنهيها.,This mission has its own time and weather. Change them after you finish it.

@@ -10,6 +10,10 @@ signal agent_removed(agent: TrafficAgent)
 const LOOKAHEAD := 55.0
 ## أقصى عدد مقاطع تنظر المركبة عبرها (القطع المستقيمة قصيرة: ذراع، صندوق، ذراع).
 const MAX_HOPS := 14
+## مركبة أطول من هذا تحتاج في المنعطف عرضاً إضافياً بهذا المقدار على جانبَي مسارها.
+const LONG_VEHICLE := 4.8
+const LONG_SWING := 1.5
+const NO_UTURN_ABOVE := 17.0
 const MAX_ACCEL := 1.9
 const COMFORT_BRAKE := 2.6
 const HARD_BRAKE := 7.0
@@ -283,7 +287,11 @@ func _distance_along_route(agent: TrafficAgent, point: Vector2, corridor: float)
 	var hops := 0
 	while chain != null and offset < _sight(agent) and hops < MAX_HOPS:
 		var hit := chain.project(point)
-		if hit.y <= corridor:
+		# المركبة الطويلة تكنس في المنعطف الضيق مساحة أعرض من مسارها: مقدمتها تدخل المسار المقابل.
+		# فتنتظر من فيه (كانت الحافلة الصغيرة تصدم سيارة اللاعب في منعطف الحي وهو في مساره).
+		var swing := LONG_SWING if agent.length > LONG_VEHICLE and chain.kind == LaneSegment.Kind.CONNECTOR \
+			and chain.turn != LaneSegment.Turn.STRAIGHT else 0.0
+		if hit.y <= corridor + swing:
 			var ahead := offset + hit.x
 			if ahead > 0.0:
 				return ahead
@@ -383,6 +391,10 @@ func _may_pick_up_passenger(agent: TrafficAgent) -> bool:
 
 func _choose_route(agent: TrafficAgent) -> void:
 	var options := agent.segment.next
+	if agent.segment.speed_limit > NO_UTURN_ABOVE and options.size() > 1:
+		# على الطريق السريع لا تستدير مركبات المرور من الفتحة: تختار وجهتها عند ذراع قصير،
+		# فلا مسافة لها لتخفّف من مئة إلى سرعة الاستدارة، ومن خلفها يصدمها.
+		options = options.filter(func(option: LaneSegment) -> bool: return option.turn != LaneSegment.Turn.UTURN)
 	if options.is_empty():
 		agent.route_next = null
 	elif options.size() == 1:

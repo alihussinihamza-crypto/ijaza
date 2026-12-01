@@ -49,7 +49,7 @@ func _physics_process(delta: float) -> void:
 		body.set_meta("spin", fmod(spin, TAU))
 		var visual := body.get_child(1) as MeshInstance3D
 		VehicleModels.set_param(visual, &"wheel_turn", spin)
-		if visual.has_meta("model"):
+		if visual.has_meta("model") and bool(visual.get_meta("own_lamps", true)):
 			# مصابيح النموذج نفسها: فرامل وإشارات.
 			VehicleModels.set_param(visual, &"brake", 1.0 if agent.braking() else 0.0)
 			VehicleModels.set_param(visual, &"turn", (2.0 if hazards else float(indicator)) if lit else 0.0)
@@ -117,6 +117,8 @@ func _visual_for(agent: TrafficAgent, size: Vector3) -> MeshInstance3D:
 	var model := str(usable[absi(hash(agent.color.to_html() + str(agent.get_instance_id()))) % usable.size()])
 	var visual := VehicleModels.instance(model, agent.color, "Full", size.z)
 	visual.set_meta("model", model)
+	# نموذج بلا مصابيح معلَّمة (التكتك): تبقى له مصابيح الصندوق، وإلا لم يُرَ له ضوء فرامل ولا إشارة.
+	visual.set_meta("own_lamps", bool(VehicleModels.info(model).get("lamps", true)))
 	visual.lod_bias = 0.5
 	visual.visibility_range_end = 190.0
 	if agent.spec.get("id", "") == "taxi":

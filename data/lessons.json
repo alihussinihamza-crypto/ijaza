@@ -904,8 +904,7 @@
        "text": {
         "ar": "فتحة الاستدارة في الجزرة الوسطية: انتقل إلى المسار الأيسر مبكرًا بإشارة، خفّف قبل الفتحة، واستدر حين يخلو الاتجاه المقابل تمامًا، فالقادم فيه سريع.",
         "en": "The U-turn opening in the median: move to the left lane early with a signal, slow before the opening, and turn only when the opposite carriageway is completely clear, because traffic there is fast."
-       },
-       "image": "signs/no_u_turn.svg"
+       }
       }
      ]
     },
@@ -936,8 +935,8 @@
       },
       {
        "text": {
-        "ar": "أنزل الركاب من جهة اليمين وأبعدهم عن الطريق. الوقوف بجانب سيارة معطلة على طريق سريع أخطر من الجلوس فيها.",
-        "en": "Get passengers out on the right-hand side and away from the road. Standing beside a broken-down car on a highway is more dangerous than sitting in it."
+        "ar": "أنزل الركاب من جهة اليمين وأبعدهم عن الطريق إلى ما وراء الحاجز. لا يقف أحد بجانب السيارة المعطلة ولا خلفها: سيارة مسرعة قد تصدمها.",
+        "en": "Get passengers out on the right-hand side and well away from the road, behind the barrier. Nobody stands beside or behind the broken-down car: a fast vehicle may hit it."
        }
       }
      ]

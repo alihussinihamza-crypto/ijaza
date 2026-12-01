@@ -221,7 +221,9 @@ func _warn_before_edge(delta: float, o: DrivingObservation) -> void:
 	_edge_cooldown = maxf(_edge_cooldown - delta, 0.0)
 	if _edge_cooldown > 0.0 or o.speed() < 2.0:
 		return
-	if map.distance_to_edge(o.position, o.heading) < EDGE_WARNING_M:
+	# على الطريق السريع 45 متراً ثانية ونصف: التنبيه يسبق الحد بمسافة وقوف مريح من السرعة الحالية.
+	var speed := o.speed()
+	if map.distance_to_edge(o.position, o.heading) < maxf(EDGE_WARNING_M, speed * speed / 6.0 + speed * 2.0):
 		_edge_cooldown = 25.0
 		toast.emit(ContentDB.localized(_hints.get("map_edge_ahead", {}).get("text", "")))
 

@@ -519,9 +519,15 @@ func _build_pause_menu() -> void:
 			GameSettings.set_value("graphics/glow", not GameSettings.value("graphics/glow")),
 		"auto_quality": func() -> void: GameSettings.set_value(QualityGovernor.SETTING, not GameSettings.value(QualityGovernor.SETTING)),
 		"time": func() -> void:
+			if session.mission_fixes("time"):
+				show_toast(tr("MISSION_WEATHER_FIXED"))
+				return
 			var times := Atmosphere.time_ids()
 			GameSettings.set_value("graphics/time_of_day", times[(times.find(session.time_of_day()) + 1) % times.size()]),
 		"weather": func() -> void:
+			if session.mission_fixes("weather"):
+				show_toast(tr("MISSION_WEATHER_FIXED"))
+				return
 			var kinds := Atmosphere.weather_ids()
 			GameSettings.set_value("graphics/weather", kinds[(kinds.find(session.weather()) + 1) % kinds.size()]),
 		"vehicle": _next_vehicle,
