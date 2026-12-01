@@ -28,7 +28,7 @@ static func parked_model(model: String, color: Color, pose: Transform3D, length:
 		return null
 	var node := VehicleModels.instance(model, color, "Full", length)
 	node.transform = pose * Transform3D(Basis().scaled(node.scale), Vector3.ZERO)
-	node.set_instance_shader_parameter("lamps", 0.0)
+	node.material_override = VehicleModels.parked_material(model, color)
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# الواقفة خلفية للمشهد: تنزل إلى تفاصيل أقل أبكر من السائرة.
 	node.lod_bias = 0.3
@@ -69,18 +69,23 @@ static func add_palm(builder: MeshBuilder, base: Vector3, height: float) -> void
 		builder.add_ellipsoid(Transform3D(Basis(), crown + hang * 0.4 + Vector3(0, -0.42, 0)), Vector3(0.16, 0.3, 0.16), DATES, 4, 2)
 
 
-## شجرة شارع: جذع وتاج من ثلاث كتل.
+## شجرة شارع: جذع وتاج من خمس كتل مستديرة.
 static func add_tree(builder: MeshBuilder, base: Vector3, height: float, turn: float = 0.0) -> void:
 	builder.add_cylinder(Transform3D(Basis(), base + Vector3(0, height * 0.28, 0)), 0.15, height * 0.56, 6, BARK, 0.1)
 	var around := Basis(Vector3.UP, turn)
 	var blobs := [
-		[Vector3(0, height * 0.72, 0), Vector3(1.5, 1.15, 1.45), 0.0],
-		[Vector3(0.75, height * 0.62, 0.3), Vector3(1.05, 0.85, 1.0), 0.1],
-		[Vector3(-0.6, height * 0.84, -0.4), Vector3(0.95, 0.8, 0.95), 0.18],
+		[Vector3(0, height * 0.74, 0), Vector3(1.35, 1.1, 1.3), 0.0],
+		[Vector3(0.85, height * 0.63, 0.35), Vector3(0.95, 0.78, 0.9), 0.1],
+		[Vector3(-0.7, height * 0.66, -0.45), Vector3(0.9, 0.74, 0.92), 0.16],
+		[Vector3(-0.25, height * 0.6, 0.8), Vector3(0.82, 0.66, 0.8), 0.07],
+		[Vector3(0.2, height * 0.9, -0.2), Vector3(0.85, 0.62, 0.85), -0.06],
 	]
 	for blob: Array in blobs:
-		var green := MeshBuilder.surface(CANOPY.darkened(float(blob[2])), MeshBuilder.KIND_LEAF)
-		builder.add_ellipsoid(Transform3D(around, base + around * (blob[0] as Vector3)), blob[1], green, 6, 3)
+		var shade := float(blob[2])
+		var leaf := CANOPY.darkened(shade) if shade >= 0.0 else CANOPY.lightened(-shade)
+		var green := MeshBuilder.surface(leaf, MeshBuilder.KIND_LEAF)
+		# ثمانية أضلاع وأربع حلقات: بأقل من ذلك بدا التاج مكعباً على الهاتف.
+		builder.add_ellipsoid(Transform3D(around, base + around * (blob[0] as Vector3)), blob[1], green, 8, 4)
 
 
 ## طبق استقبال على السطح.

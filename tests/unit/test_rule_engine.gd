@@ -101,6 +101,39 @@ func test_green_yellow_and_stopping_at_the_line_are_not_violations() -> void:
 	assert_eq(_count("red_light"), 0, "waiting behind the line on red is correct")
 
 
+## الأوتوماتيك يزحف في D: لاعب رفع إصبعه عن الفرامل ليلمس زراً لم يقرر تجاوز الإشارة.
+func test_creeping_over_the_line_on_red_is_a_remark_until_the_driver_goes_on() -> void:
+	var lane := _lane(2, 3, "n", "in")
+	assert_eq(_lights().state_for("n"), SignalController.State.RED)
+	_travel([lane], 1.4, func(o: DrivingObservation) -> void: o.throttle = 0.0, lane.stop_s - 6.0)
+	assert_eq(_count("red_light"), 0, "the car crept, nobody drove it")
+	assert_has(_engine.notes, "crept_over_line", "the instructor says so")
+	var driven := _on(lane, lane.length - 0.3, 1.4)
+	driven.throttle = 0.4
+	_hold(driven, 0.2)
+	assert_eq(_count("red_light"), 1, "pressing the accelerator past a red line is running the light")
+
+
+func test_creeping_on_into_the_junction_on_red_is_running_the_light() -> void:
+	var lane := _lane(2, 3, "n", "in")
+	_travel([lane, _connector(2, 3, "n", "s")], 1.4, func(o: DrivingObservation) -> void: o.throttle = 0.0, lane.stop_s - 6.0)
+	assert_eq(_count("red_light"), 1, "letting the car creep into the junction is no excuse")
+
+
+func test_a_car_that_crept_and_then_waited_for_green_is_not_fined() -> void:
+	var lane := _lane(2, 3, "n", "in")
+	_travel([lane], 1.4, func(o: DrivingObservation) -> void: o.throttle = 0.0, lane.stop_s - 6.0)
+	assert_has(_engine.notes, "crept_over_line")
+	var waiting := _on(lane, lane.length - 0.5, 0.0)
+	while _lights().state_for("n") != SignalController.State.GREEN:
+		_lights().advance(0.1)
+		_feed(waiting)
+	var going := _on(lane, lane.length - 0.3, 3.0)
+	going.throttle = 0.6
+	_hold(going, 0.5)
+	assert_eq(_count("red_light"), 0)
+
+
 # --- السرعة ------------------------------------------------------------------
 
 func test_speeding_is_warned_first_and_detected_after_four_seconds_over_the_limit() -> void:
@@ -353,6 +386,8 @@ func test_pulling_the_handbrake_while_waiting_at_a_red_light_is_not_parking() ->
 	while _lights().state_for("n") != SignalController.State.GREEN:
 		_lights().advance(0.1)
 	_park(_on(lane, lane.stop_s - 2.5))
+	assert_eq(_engine.detected, [] as Array[String], "five seconds into the green: still time to release the handbrake and go")
+	_park(_on(lane, lane.stop_s - 2.5), 12.0)
 	assert_gt(_engine.detected.size(), 0, "staying parked on green is judged")
 
 

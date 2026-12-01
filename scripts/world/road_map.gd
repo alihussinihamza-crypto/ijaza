@@ -31,6 +31,9 @@ const AWNING_COLORS := ["1f5fa8", "f2b705", "c8372d", "2e7d4f"]
 const LAMP_GLOW := Color("ffd9a0", 0.55)
 const ROOF_ROOM := Vector3(2.5, 2.4, 2.7)
 const PARKED_COLORS := ["8a8f98", "c9ccd1", "f5f5f2", "23262b", "7b2d26", "2e4a6b", "a8a39a"]
+## أقل مسافة بين شاخصتين على الرصيف: لوحتان أقرب من ذلك تغطي إحداهما الأخرى من زاوية السائق.
+const SIGN_GAP := 3.2
+const TREE_CLEAR_OF_SIGN := 5.0
 const PARKED_MODELS := ["sedan", "saloon", "hatchback", "compact", "wagon", "suv", "offroad", "pickup", "minivan"]
 const SIGNAL_COLORS := {
 	SignalController.State.GREEN: Color("3fd46b"),
@@ -69,6 +72,7 @@ var _detail := MeshBuilder.new()
 var _fx := GroundFx.new()
 var _signs := SignAtlas.new()
 var _sign_index := 0
+var _posts := SignPosts.new()
 var _shown_limit := 0.0
 var _rng := RandomNumberGenerator.new()
 var _traffic_view: TrafficView
@@ -104,6 +108,8 @@ func setup(map_layout: Dictionary) -> void:
 	add_child(paint)
 	for effect in _fx.build():
 		add_child(effect)
+	for post in _posts.build():
+		add_child(post)
 	add_child(_signs)
 	var signs := _signs.build_instance()
 	if signs != null:
@@ -310,6 +316,8 @@ func _build_arm(tile: Dictionary, arm: String, outward: Vector2, right: Vector2)
 		_add_solid_box(_pose(kerb, outward, KERB_HEIGHT * 0.5), Vector3(sidewalk, KERB_HEIGHT, reach), SIDEWALK)
 
 	_build_boundary(tile, arm, outward, right)
+	# الشواخص أولاً: الشجرة تُزرع بعدها حيث لا تحجب شاخصة.
+	_build_traffic_signs(tile, arm, outward, right)
 	_build_street_lamp(tile, arm, outward, right)
 
 	var median_half: float = profile.median_half
@@ -348,7 +356,9 @@ func _build_arm(tile: Dictionary, arm: String, outward: Vector2, right: Vector2)
 
 	# خط التوقف أمام المسارات الداخلة (على يمين القادم، أي جهة -right).
 	var control: String = (tile.junction as RoadJunction).control
-	if control != "none" or has_crossing:
+	# خط التوقف حيث يجب الوقوف فعلاً: إشارة ضوئية، خروج من فرعي إلى رئيسي، أو خط عبور.
+	# الشارع الرئيسي عند تقاطع بلا إشارة له الأسبقية: خط عليه يوقف المتعلّم حيث لا يجب، فيعطّل السير.
+	if (control == "signals") or first_in.is_minor or has_crossing:
 		var back := first_in.length - first_in.stop_s
 		var inner := median_half + 0.2
 		var outer := road_half - float(profile.parking_strip) - 0.2
@@ -374,6 +384,55 @@ func _build_arm(tile: Dictionary, arm: String, outward: Vector2, right: Vector2)
 			var post := center + outward * (half + reach - 1.0) + right * side * (road_half + sidewalk * 0.5)
 			_solid.add_box(_pose(post, outward, 0.6), Vector3(sidewalk * 0.8, 1.0, 0.5), BARRIER)
 			_solid.add_box(_pose(post, outward, 0.6), Vector3(sidewalk * 0.82, 0.3, 0.52), WHITE)
+
+
+## شواخص هذا الذراع، بالرسوم نفسها التي في «دليل السائق»:
+## «قف» للخارج من فرعي، حد السرعة لمن يدخل الشارع، وعبور المشاة عند خطوطه.
+## القادم إلى التقاطع يسير على جهة -right، والخارج منه على جهة +right. الشاخصة على يمين من تخاطبه.
+func _build_traffic_signs(tile: Dictionary, arm: String, outward: Vector2, right: Vector2) -> void:
+	var center: Vector2 = tile.center
+	var half: float = tile.half
+	var profile: Dictionary = network.profiles[tile.arms[arm].profile]
+	var kerb := float(profile.half_width) + 0.55
+	var reach := network.tile_size * 0.5 - half
+	var first_in: LaneSegment = tile.arms[arm]["in"][0]
+	var lights := (tile.junction as RoadJunction).lights != null
+	if lights:
+		# عمود الإشارة يحجز موضعه: شاخصة ملاصقة له تبدو معلّقة عليه.
+		_posts.reserve(_flat(_signal_pole_base(tile, arm), KERB_HEIGHT))
+	# شواخص القادم إلى التقاطع على يمينه، الأقرب إلى التقاطع أولاً. كل شاخصة تأخذ موضعها المرغوب،
+	# وإن كان مشغولاً ابتعدت عن التقاطع حتى تجد مكاناً (كانت «ممنوع الاستدارة» و«عبور المشاة» و«قف» تتراكب).
+	var incoming: Array = []
+	if first_in.is_minor and not lights:
+		incoming.append(["stop", first_in.length - first_in.stop_s + 0.4])
+	if tile.piece.get("uturn_forbidden", false) and tile.arms[arm].profile == "main":
+		# حيث تعدّ اللعبة الاستدارة ممنوعة تقول ذلك شاخصة.
+		incoming.append(["no_u_turn", 4.0])
+	if tile.piece.get("crossings", []).has(arm):
+		incoming.append(["pedestrian_crossing", RoadNetwork.CROSSING_OFFSET + 3.4])
+	if lights and reach > 16.0:
+		incoming.append(["warn_traffic_signals", reach - 2.5])
+	if tile.piece.get("school", false):
+		# على رصيف القادم إلى المدرسة، حيث يراها قبل أن يبلغها.
+		incoming.append(["warn_children", reach - 3.0])
+	for entry: Array in incoming:
+		_plant_sign(str(entry[0]), center + outward * half - right * kerb, outward, float(entry[1]), reach, outward)
+	# حد السرعة لمن خرج من التقاطع إلى هذا الشارع. الرقم من بيانات القطعة (مؤقت حتى يصل الحد الرسمي).
+	var first_out: LaneSegment = tile.arms[arm]["out"][0]
+	var limit := "speed_limit_%d" % roundi(first_out.posted_limit * 3.6)
+	if reach > 10.0 and (tile.arms as Dictionary).size() >= 3:
+		_plant_sign(limit, center + outward * half + right * kerb, outward, 7.0, reach, -outward)
+
+
+## يزرع شاخصة على حافة الرصيف، على بعد along من صندوق التقاطع أو أبعد إن كان الموضع مشغولاً.
+## إن لم يبقَ مكان في الذراع تُزرع في موضعها المرغوب: شاخصة متراكبة خير من شاخصة غائبة (ويفضحها الاختبار).
+func _plant_sign(sign_id: String, kerb_at_box: Vector2, outward: Vector2, along: float, reach: float, facing: Vector2) -> void:
+	var wanted := along
+	while along <= reach - 0.5 and not _posts.is_free(_flat(kerb_at_box + outward * along, KERB_HEIGHT), SIGN_GAP):
+		along += 0.5
+	if along > reach - 0.5:
+		along = wanted
+	_posts.add(sign_id, _flat(kerb_at_box + outward * along, KERB_HEIGHT), facing, _solid)
 
 
 ## قوس فوق الشارع عند حد منطقة القيادة، عليه لافتة تقول ذلك. المرور يمرّ من تحته، وسيارة اللاعب تعود.
@@ -441,8 +500,13 @@ func _build_street_lamp(tile: Dictionary, arm: String, outward: Vector2, right: 
 	# على الرصيف المقابل: شجرة، وأحياناً حاوية نفايات.
 	var across := center + outward * (float(tile.half) + reach * _rng.randf_range(0.3, 0.75)) - right * side * (lateral - 0.25)
 	if tile.arms[arm].profile != "main" and _rng.randf() < 0.7:
-		WorldProps.add_tree(_solid, _flat(across, KERB_HEIGHT), _rng.randf_range(4.2, 5.6), _rng.randf() * TAU)
-	if _rng.randf() < 0.3:
+		var tree_height := _rng.randf_range(4.2, 5.6)
+		var tree_turn := _rng.randf() * TAU
+		# تاج الشجرة يحجب شاخصة قريبة منه: لا تُزرع عندها.
+		if _posts.is_free(_flat(across, KERB_HEIGHT), TREE_CLEAR_OF_SIGN):
+			WorldProps.add_tree(_solid, _flat(across, KERB_HEIGHT), tree_height, tree_turn)
+	# عند حد الخريطة حاجز على الرصيف في هذا الموضع: لا حاوية فيه.
+	if _rng.randf() < 0.3 and not (tile.arms[arm]["in"][0] as LaneSegment).is_entry:
 		var bin_at := center + outward * (float(tile.half) + reach * 0.9) + right * side * (lateral - 0.35)
 		WorldProps.add_bin(_detail, _pose(bin_at, right, KERB_HEIGHT))
 
@@ -494,14 +558,22 @@ func _dashes(from: Vector2, to: Vector2) -> void:
 
 
 func _build_parked_cars(tile: Dictionary, arm: String, outward: Vector2, right: Vector2, lateral: float, reach: float, has_crossing: bool) -> void:
-	if tile.piece.get("bumps", []).has(arm) or reach < 12.0:
+	# لا واقفة في ذراع فيه خط عبور: المشاة يقطعون الشارع هناك أيضاً بعيداً عن الخط، والواقفة تقف في طريقهم.
+	if tile.piece.get("bumps", []).has(arm) or reach < 12.0 or has_crossing:
 		return
 	var center: Vector2 = tile.center
 	var half: float = tile.half
+	# الواقفة أبعد ما يسمح به الشارع عن التقاطع: اللعبة تعلّم ألّا يُوقف قربه، فلا تخالف سياراتها ما تعلّمه
+	# ولا تحجب الرؤية عند خط التوقف (كانت على 6 أمتار منه في تسجيل 0.4.0).
+	# في قطعة مستقيمة: قرب وسطها. وفي قطعة تقاطع أو منعطف: عند طرف ذراعها، حيث تلتقي بالقطعة المجاورة.
+	var arms: Array = tile.piece.get("arms", {}).keys()
+	var through := arms.size() == 2 and ((arms.has("n") and arms.has("s")) or (arms.has("e") and arms.has("w")))
+	var nearest := 3.0 if through else maxf(reach - 3.4, 6.0)
+	var farthest := 9.0 if through else reach - 2.5
 	for side: float in [-1.0, 1.0]:
 		if _rng.randf() > 0.62:
 			continue
-		var along := _rng.randf_range(9.0 if has_crossing else 6.0, reach - 4.0)
+		var along := _rng.randf_range(nearest, farthest)
 		var point := center + outward * (half + along) + right * side * lateral
 		# السيارة الواقفة تتجه مع سير جهتها: جهة +right خارجة، وجهة -right داخلة.
 		var facing := outward * side
@@ -525,17 +597,20 @@ func _build_bump(bump: Dictionary) -> void:
 		Vector3(float(bump.half) * 2.0, BUMP_HEIGHT, 0.7), BUMP)
 
 
+## قاعدة عمود الإشارة الضوئية لذراع: على رصيف يمين القادم، بعد خط التوقف بقليل.
+func _signal_pole_base(tile: Dictionary, arm: String) -> Vector2:
+	var outward: Vector2 = RoadNetwork.DIRS[arm]
+	var profile: Dictionary = network.profiles[tile.arms[arm].profile]
+	var lane: LaneSegment = tile.arms[arm]["in"][0]
+	var back := lane.length - lane.stop_s + 0.6
+	return (tile.center as Vector2) + outward * (float(tile.half) + back) \
+		- RoadNetwork.right_of(outward) * (float(profile.half_width) + 0.7)
+
+
 func _build_signal_poles(tile: Dictionary) -> void:
-	var center: Vector2 = tile.center
-	var half: float = tile.half
 	for arm: String in tile.arms:
 		var outward: Vector2 = RoadNetwork.DIRS[arm]
-		var right := RoadNetwork.right_of(outward)
-		var profile: Dictionary = network.profiles[tile.arms[arm].profile]
-		var lane: LaneSegment = tile.arms[arm]["in"][0]
-		var back := lane.length - lane.stop_s + 0.6
-		# العمود على رصيف يمين القادم، بعد خط التوقف بقليل.
-		var base := center + outward * (half + back) - right * (float(profile.half_width) + 0.7)
+		var base := _signal_pole_base(tile, arm)
 		_solid.add_box(_pose(base, outward, 1.9), Vector3(0.16, 3.8, 0.16), POLE)
 		var housing := _pose(base, outward, 3.2)
 		_solid.add_box(housing, Vector3(0.42, 1.3, 0.3), POLE)
@@ -768,3 +843,4 @@ func _build_school(center: Vector2) -> void:
 		_add_solid_box(Transform3D(Basis(), _flat(center + Vector2(0, side * wall), 1.0)), Vector3(wall * 2.0, 2.0, 0.3), SCHOOL.darkened(0.08))
 	WorldProps.add_palm(_solid, _flat(center + Vector2(-8, -8)), 6.0)
 	WorldProps.add_palm(_solid, _flat(center + Vector2(8, -8)), 5.5)
+	# شاخصة الأطفال تُزرع على رصيف شارع المدرسة (_build_traffic_signs)، لا هنا: أركان المدرسة خلف البيوت.

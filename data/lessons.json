@@ -1,4 +1,718 @@
 {
-  "schema_version": 1,
-  "records": []
+ "schema_version": 1,
+ "note": "Units 1 to 7 of the Academy. Safety advice here is general driving knowledge written for the game and is to be reviewed with a driving instructor. Where a card states that something is a violation, the violation is listed in data/violations.json; no fines, article numbers or legal figures are written in lessons.",
+ "records": [
+  {
+   "id": "unit_1",
+   "number": 1,
+   "title": {
+    "ar": "اعرف سيارتك",
+    "en": "Know your car"
+   },
+   "summary": {
+    "ar": "قبل أن تتحرك مترًا واحدًا: اجلس صحيحًا، واعرف كل زر ودواسة، وافهم ما تقوله لك لوحة العدادات.",
+    "en": "Before you move a metre: sit properly, know every switch and pedal, and understand what the dashboard tells you."
+   },
+   "mission": "m_unit_1",
+   "lessons": [
+    {
+     "id": "u1_before",
+     "title": {
+      "ar": "قبل أن تتحرك",
+      "en": "Before you move"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "اضبط المقعد حتى تبلغ قدماك الدواسات وركبتاك منثنيتان قليلًا، ويداك على المقود ومرفقاك مرتخيان.",
+        "en": "Set the seat so your feet reach the pedals with knees slightly bent, hands on the wheel and elbows relaxed."
+       }
+      },
+      {
+       "text": {
+        "ar": "اضبط المرايا الثلاث: الوسطى ترى الزجاج الخلفي كله، والجانبيتان تريان جانب سيارتك بالكاد والطريق خلفك.",
+        "en": "Set all three mirrors: the centre one frames the whole rear window, the side ones just show the flank of your car and the road behind."
+       }
+      },
+      {
+       "text": {
+        "ar": "اربط حزام الأمان قبل تشغيل المحرك، في كل مشوار مهما قصر. الحزام يثبّتك في المقعد إذا توقفت السيارة فجأة.",
+        "en": "Fasten the seat belt before starting the engine, on every trip however short. It holds you in the seat if the car stops suddenly."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u1_controls",
+     "title": {
+      "ar": "أدوات التحكم",
+      "en": "The controls"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "دواسة الوقود على اليمين والفرامل على يسارها، وكلتاهما للقدم اليمنى فقط. في السيارة اليدوية دواسة ثالثة للقابض، للقدم اليسرى.",
+        "en": "The accelerator is on the right and the brake to its left, both for the right foot only. A manual car has a third pedal, the clutch, for the left foot."
+       }
+      },
+      {
+       "text": {
+        "ar": "ناقل الحركة الأوتوماتيك: P للوقوف، R للرجوع، N للحياد، D للسير. لا تنقل بين D و R إلا والسيارة واقفة تمامًا.",
+        "en": "Automatic gearbox: P to park, R to reverse, N for neutral, D to drive. Change between D and R only when the car is completely stopped."
+       }
+      },
+      {
+       "text": {
+        "ar": "فرامل اليد تثبّت السيارة الواقفة. اسحبها كلما وقفت وتركت الدواسة، وحرّرها قبل أن تتحرك.",
+        "en": "The parking brake holds a standing car. Apply it whenever you stop and leave the pedal, and release it before you move off."
+       }
+      },
+      {
+       "text": {
+        "ar": "الإشارات تخبر الآخرين بما ستفعله قبل أن تفعله: يمين، يسار، والأضواء الأربعة للطوارئ. والمنبّه للتنبيه من خطر، لا للتحية ولا للغضب.",
+        "en": "Indicators tell others what you will do before you do it: right, left, and the hazard lights for emergencies. The horn warns of danger; it is not for greeting or anger."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u1_dashboard",
+     "title": {
+      "ar": "لوحة العدادات ومعدات الأمان",
+      "en": "The dashboard and safety kit"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "ضوء أحمر في لوحة العدادات يعني: توقف في مكان آمن وافحص. ضوء أصفر يعني: انتبه وافحص قريبًا. اضغط أي ضوء في اللعبة لتقرأ معناه وما تفعله.",
+        "en": "A red light on the dashboard means: stop somewhere safe and check. A yellow light means: take note and check soon. Tap any light in the game to read what it means and what to do."
+       }
+      },
+      {
+       "text": {
+        "ar": "عند تشغيل المحرك تضيء الأضواء كلها لحظة ثم تنطفئ. ما بقي مضيئًا منها يحتاج انتباهك قبل أن تسير.",
+        "en": "When the engine starts, all the lights come on briefly and go out. Any that stays lit needs your attention before you drive."
+       }
+      },
+      {
+       "text": {
+        "ar": "احمل في سيارتك دائمًا: مثلث التحذير، إطارًا احتياطيًا سليمًا ورافعة، طفاية حريق، وحقيبة إسعاف أولي. وتأكد أنك تعرف مكانها.",
+        "en": "Always carry: a warning triangle, a sound spare wheel and jack, a fire extinguisher and a first-aid kit. And make sure you know where they are."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "unit_2",
+   "number": 2,
+   "title": {
+    "ar": "الانطلاق والتوقف والتوجيه",
+    "en": "Moving off, stopping and steering"
+   },
+   "summary": {
+    "ar": "أربع مهارات تتكرر في كل دقيقة قيادة: تنطلق بهدوء، تقف بسلاسة، توجّه بدقة، وتختار الغيار الصحيح.",
+    "en": "Four skills you repeat every minute you drive: move off gently, stop smoothly, steer precisely and choose the right gear."
+   },
+   "mission": "m_unit_2",
+   "lessons": [
+    {
+     "id": "u2_moving_off",
+     "title": {
+      "ar": "الانطلاق",
+      "en": "Moving off"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "قبل أن تتحرك من الوقوف: انظر في المرايا، أعطِ الإشارة، والتفت فوق كتفك إلى النقطة التي لا تراها المرآة. ثم تحرك إن خلا الطريق.",
+        "en": "Before moving off: check the mirrors, signal, and look over your shoulder at the spot the mirror cannot show. Then go if the road is clear."
+       }
+      },
+      {
+       "text": {
+        "ar": "حرّر فرامل اليد، وارفع قدمك عن الفرامل بهدوء، ثم اضغط الوقود قليلًا قليلًا. الانطلاق العنيف يُفقد الإطارات تماسكها.",
+        "en": "Release the parking brake, ease off the brake, then press the accelerator little by little. A harsh start makes the tyres lose grip."
+       }
+      },
+      {
+       "text": {
+        "ar": "السيارة الأوتوماتيك تزحف وحدها في وضع D إذا رفعت قدمك عن الفرامل. أبقِ قدمك على الفرامل ما دمت واقفًا.",
+        "en": "An automatic car creeps by itself in D when you lift off the brake. Keep your foot on the brake while you are standing."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u2_stopping",
+     "title": {
+      "ar": "الفرملة والتوقف",
+      "en": "Braking and stopping"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "انظر بعيدًا أمامك وخفّف مبكرًا: ارفع قدمك عن الوقود أولًا، ثم اضغط الفرامل بالتدريج، وخفّف الضغط قليلًا قبيل الوقوف التام.",
+        "en": "Look far ahead and slow early: lift off the accelerator first, then brake progressively, easing the pressure just before the car stops."
+       }
+      },
+      {
+       "text": {
+        "ar": "الفرملة العنيفة المفاجئة تفاجئ من خلفك. إن اضطررت إليها فاضغط الفرامل بقوة وثبات، ونظام ABS يمنع انغلاق العجلات فتبقى قادرًا على التوجيه.",
+        "en": "Sudden harsh braking surprises the driver behind. If you must, brake hard and steadily; ABS stops the wheels locking so you can still steer."
+       }
+      },
+      {
+       "text": {
+        "ar": "بعد الوقوف: أبقِ قدمك على الفرامل، اسحب فرامل اليد، وضع الناقل على P إن كنت ستنتظر.",
+        "en": "Once stopped: keep your foot on the brake, apply the parking brake, and select P if you are going to wait."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u2_steering",
+     "title": {
+      "ar": "التوجيه والرجوع",
+      "en": "Steering and reversing"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "أمسك المقود بيديك الاثنتين. انظر إلى حيث تريد أن تذهب السيارة، لا إلى مقدمتها: يداك تتبعان عينيك.",
+        "en": "Hold the wheel with both hands. Look where you want the car to go, not at its bonnet: your hands follow your eyes."
+       }
+      },
+      {
+       "text": {
+        "ar": "كلما زادت السرعة قلّ ما تحتاجه من دوران المقود. الانعطاف الحاد بسرعة يُفقدك السيطرة: خفّف قبل المنعطف لا داخله.",
+        "en": "The faster you go, the less steering you need. A sharp turn at speed costs you control: slow down before the bend, not in it."
+       }
+      },
+      {
+       "text": {
+        "ar": "في الرجوع: قف تمامًا، اختر R، وانظر خلفك وفي المرايا. ارجع ببطء شديد، وتذكّر أن مقدمة السيارة تتأرجح إلى الجهة المعاكسة.",
+        "en": "To reverse: stop completely, select R, and look behind and in the mirrors. Reverse very slowly, and remember the front swings the opposite way."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "unit_3",
+   "number": 3,
+   "title": {
+    "ar": "الشواخص والعلامات والإشارات",
+    "en": "Signs, markings and signals"
+   },
+   "summary": {
+    "ar": "الطريق يكلّمك بثلاث لغات: شواخص على جانبه، خطوط على أرضه، وأضواء فوق تقاطعاته. تعلّم أن تقرأها من نظرة.",
+    "en": "The road speaks three languages: signs at its side, lines on its surface and lights over its junctions. Learn to read them at a glance."
+   },
+   "mission": "m_unit_3",
+   "lessons": [
+    {
+     "id": "u3_shapes",
+     "title": {
+      "ar": "شكل الشاخصة يقول نوعها",
+      "en": "The shape tells the kind"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "المثلث ذو الإطار الأحمر يحذّرك من خطر أمامك: خفّف وانتبه.",
+        "en": "A red-bordered triangle warns of a danger ahead: slow down and take care."
+       },
+       "image": "signs/warn_other_danger.svg"
+      },
+      {
+       "text": {
+        "ar": "الدائرة ذات الإطار الأحمر تمنع شيئًا: دخولًا، أو سرعةً فوق حد، أو انعطافًا.",
+        "en": "A red-bordered circle forbids something: entry, a speed above a limit, or a turn."
+       },
+       "image": "signs/no_left_turn.svg"
+      },
+      {
+       "text": {
+        "ar": "الدائرة الزرقاء تُلزمك باتجاه أو تصرّف.",
+        "en": "A blue circle obliges you to take a direction or action."
+       },
+       "image": "signs/turn_right_only.svg"
+      },
+      {
+       "text": {
+        "ar": "المستطيل الأزرق يرشدك: موقف، مستشفى، اتجاه واحد.",
+        "en": "A blue rectangle informs you: parking, hospital, one-way."
+       },
+       "image": "signs/parking.svg"
+      },
+      {
+       "text": {
+        "ar": "شاخصتان لهما شكل لا يشاركهما فيه غيرهما، فتُعرفان حتى من ظهرهما: المثمّن «قف»، والمثلث المقلوب «أعطِ الأسبقية».",
+        "en": "Two signs have shapes no other sign shares, so you know them even from behind: the octagon 'Stop' and the inverted triangle 'Give way'."
+       },
+       "image": "signs/stop.svg"
+      }
+     ]
+    },
+    {
+     "id": "u3_markings",
+     "title": {
+      "ar": "العلامات الأرضية",
+      "en": "Road markings"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "الخط المتقطع بين المسارين يجوز عبوره لتغيير المسار أو الاجتياز إن كان الطريق آمنًا. الخط المتصل لا يُعبر.",
+        "en": "A broken line between lanes may be crossed to change lane or overtake when safe. A solid line may not be crossed."
+       }
+      },
+      {
+       "text": {
+        "ar": "خط التوقف العريض قبل التقاطع هو حيث تقف مقدمة سيارتك عند الإشارة الحمراء أو شاخصة «قف»: قبله، لا عليه ولا بعده.",
+        "en": "The broad stop line before a junction is where the front of your car stops at a red light or Stop sign: before it, not on it or past it."
+       }
+      },
+      {
+       "text": {
+        "ar": "الخطوط البيضاء العريضة المتوازية عبور مشاة: للمشاة الأسبقية عليها، ولا يجوز الوقوف فوقها.",
+        "en": "Broad parallel white stripes are a pedestrian crossing: pedestrians have priority on it, and you may not stop on it."
+       },
+       "image": "signs/pedestrian_crossing.svg"
+      }
+     ]
+    },
+    {
+     "id": "u3_signals",
+     "title": {
+      "ar": "الإشارة الضوئية ورجل المرور",
+      "en": "Traffic lights and the officer"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "الأحمر: قف قبل خط التوقف. الأخضر: سِر إن كان التقاطع خاليًا. الأصفر: قف إن استطعت الوقوف بأمان، فهو ليس دعوة إلى الإسراع.",
+        "en": "Red: stop before the line. Green: go if the junction is clear. Yellow: stop if you can do so safely; it is not an invitation to speed up."
+       },
+       "image": "signs/warn_traffic_signals.svg"
+      },
+      {
+       "text": {
+        "ar": "الضوء الأخضر لا يعني أن الطريق خالٍ. انظر قبل أن تدخل التقاطع: قد يكون فيه ماشٍ أو مركبة لم تخرج بعد.",
+        "en": "A green light does not mean the road is clear. Look before entering the junction: a pedestrian or a vehicle may still be in it."
+       }
+      },
+      {
+       "text": {
+        "ar": "إذا وقف رجل المرور ينظّم السير فتعليماته تُتَّبع ولو خالفت الإشارة الضوئية أو الشاخصة.",
+        "en": "When a traffic officer is directing traffic, follow his directions even where they differ from the lights or signs."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "unit_4",
+   "number": 4,
+   "title": {
+    "ar": "الأسبقية",
+    "en": "Priority"
+   },
+   "summary": {
+    "ar": "أغلب الحوادث في التقاطعات سببها واحد: سائق ظنّ أن الدور له. تعلّم متى تنتظر.",
+    "en": "Most junction crashes have one cause: a driver who thought it was his turn. Learn when to wait."
+   },
+   "mission": "m_unit_4",
+   "lessons": [
+    {
+     "id": "u4_minor_major",
+     "title": {
+      "ar": "من الفرعي إلى الرئيسي",
+      "en": "From the side road to the main road"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "حين تخرج من شارع فرعي إلى شارع رئيسي: قف تمامًا عند الخط، وانظر يسارًا ثم يمينًا ثم يسارًا مرة أخرى.",
+        "en": "When you leave a side road for a main road: stop completely at the line, and look left, then right, then left again."
+       },
+       "image": "signs/stop.svg"
+      },
+      {
+       "text": {
+        "ar": "الأسبقية لمن في الشارع الرئيسي. لا تدخل حتى تجد فجوة تكفيك دون أن تُجبر أحدًا على الفرملة.",
+        "en": "Traffic on the main road has priority. Do not enter until there is a gap big enough that nobody has to brake for you."
+       },
+       "image": "signs/give_way.svg"
+      },
+      {
+       "text": {
+        "ar": "التوقف الناقص (سيارة تزحف ولا تقف) لا يُحسب توقفًا، وهو مخالفة.",
+        "en": "A rolling stop (a car that creeps and never halts) does not count as stopping, and it is a violation."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u4_pedestrians",
+     "title": {
+      "ar": "المشاة ومركبات الطوارئ",
+      "en": "Pedestrians and emergency vehicles"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "للمشاة الأسبقية على خطوط العبور. إن كان ماشٍ يعبر أو يهمّ بالعبور فقف قبل الخطوط وانتظر حتى يجتاز.",
+        "en": "Pedestrians have priority on a crossing. If someone is crossing or about to, stop before the stripes and wait until they are across."
+       },
+       "image": "signs/warn_pedestrian_crossing.svg"
+      },
+      {
+       "text": {
+        "ar": "قرب المدارس والأسواق توقّع أن يظهر طفل من بين السيارات الواقفة. خفّف قبل أن تراه لا بعد.",
+        "en": "Near schools and markets, expect a child to appear from between parked cars. Slow down before you see one, not after."
+       },
+       "image": "signs/warn_children.svg"
+      },
+      {
+       "text": {
+        "ar": "إذا سمعت صفارة إسعاف أو إطفاء أو شرطة: تنحَّ إلى اليمين وخفّف أو قف، وافسح لها الطريق.",
+        "en": "When you hear an ambulance, fire or police siren: move to the right, slow down or stop, and let it through."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u4_junctions",
+     "title": {
+      "ar": "التقاطعات والدوّارات",
+      "en": "Junctions and roundabouts"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "ترتيب من تتبع عند التقاطع: رجل المرور أولًا، ثم الإشارة الضوئية، ثم الشواخص، ثم العلامات الأرضية.",
+        "en": "The order of what you obey at a junction: the traffic officer first, then the lights, then the signs, then the markings."
+       }
+      },
+      {
+       "text": {
+        "ar": "في الدوّار: الأسبقية لمن هو داخله. خفّف، وادخل حين تجد فجوة، وأعطِ إشارة اليمين قبل مخرجك.",
+        "en": "At a roundabout: traffic already on it has priority. Slow down, enter when there is a gap, and signal right before your exit."
+       },
+       "image": "signs/warn_roundabout.svg"
+      },
+      {
+       "text": {
+        "ar": "تقاطع بلا إشارة ولا شاخصة: خفّف كأنك ستقف، وتأكد أن الآخرين رأوك، ولا تفترض أن الدور لك. (قاعدة الأسبقية القانونية هنا ستُضاف حين يصلنا نصها الرسمي.)",
+        "en": "A junction with no lights or signs: slow as if you will stop, make sure others have seen you, and never assume it is your turn. (The legal priority rule for this case will be added once we have its official text.)"
+       },
+       "image": "signs/warn_crossroads.svg"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "unit_5",
+   "number": 5,
+   "title": {
+    "ar": "المسارات والاجتياز والاستدارة",
+    "en": "Lanes, overtaking and turning round"
+   },
+   "summary": {
+    "ar": "مكانك في الطريق رسالة للآخرين. التزم مسارك، وغيّره بإشارة ونظرة، واجتز من اليسار فقط.",
+    "en": "Your position on the road is a message to others. Keep your lane, change it with a signal and a look, and overtake only on the left."
+   },
+   "mission": "m_unit_5",
+   "lessons": [
+    {
+     "id": "u5_lanes",
+     "title": {
+      "ar": "التزام المسار وتغييره",
+      "en": "Keeping and changing lane"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "سِر في وسط مسارك. المسار الأيمن للسير العادي، والأيسر للاجتياز.",
+        "en": "Drive in the middle of your lane. The right lane is for normal driving, the left for overtaking."
+       }
+      },
+      {
+       "text": {
+        "ar": "تغيير المسار: مرآة، ثم إشارة، ثم نظرة فوق الكتف، ثم انتقال هادئ. بهذا الترتيب دائمًا.",
+        "en": "Changing lane: mirror, then signal, then a look over the shoulder, then a gentle move. Always in that order."
+       }
+      },
+      {
+       "text": {
+        "ar": "أعطِ الإشارة قبل الانعطاف بوقت كافٍ ليفهمها من خلفك، وتأكد أنها انطفأت بعده.",
+        "en": "Signal early enough before a turn for the driver behind to understand, and make sure it has cancelled afterwards."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u5_overtaking",
+     "title": {
+      "ar": "الاجتياز",
+      "en": "Overtaking"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "الاجتياز من اليسار فقط. الاجتياز من اليمين مخالفة: السائق أمامك لا يتوقعك هناك.",
+        "en": "Overtake on the left only. Overtaking on the right is a violation: the driver ahead does not expect you there."
+       }
+      },
+      {
+       "text": {
+        "ar": "لا تجتز قرب تقاطع، أو عبور مشاة، أو منعطف لا ترى آخره، أو حيث تمنعه شاخصة أو خط متصل.",
+        "en": "Do not overtake near a junction, a pedestrian crossing, a bend you cannot see round, or where a sign or solid line forbids it."
+       },
+       "image": "signs/no_overtaking.svg"
+      },
+      {
+       "text": {
+        "ar": "إن اجتازك أحد: حافظ على سرعتك أو خفّفها، والتزم يمينك. لا تسابقه.",
+        "en": "When someone overtakes you: hold or reduce your speed and keep right. Do not race them."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u5_u_turn",
+     "title": {
+      "ar": "الاستدارة",
+      "en": "Turning round"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "الاستدارة للخلف تجوز فقط حيث لا تمنعها شاخصة ولا تعطّل السير: من فتحة في الجزرة الوسطية أو في شارع هادئ واسع.",
+        "en": "A U-turn is allowed only where no sign forbids it and it will not obstruct traffic: at a gap in the median or in a wide, quiet street."
+       },
+       "image": "signs/no_u_turn.svg"
+      },
+      {
+       "text": {
+        "ar": "قبل الاستدارة: مرآة وإشارة يسار، وانتظر حتى يخلو الطريق من الجهتين، ثم استدر ببطء.",
+        "en": "Before a U-turn: mirror and left signal, wait until both directions are clear, then turn slowly."
+       }
+      },
+      {
+       "text": {
+        "ar": "السير عكس اتجاه الطريق من أخطر ما يُرتكب. إن فاتك مخرجك فتابع حتى موضع استدارة آمن.",
+        "en": "Driving against the flow is among the most dangerous things you can do. If you miss your turning, carry on to a safe place to turn round."
+       },
+       "image": "signs/no_entry.svg"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "unit_6",
+   "number": 6,
+   "title": {
+    "ar": "السرعة ومسافة الأمان",
+    "en": "Speed and safe distance"
+   },
+   "summary": {
+    "ar": "السرعة لا تقتل وحدها: يقتل الفرق بين المسافة التي تحتاجها لتقف والمسافة التي تركتها أمامك.",
+    "en": "Speed alone does not kill: what kills is the gap between the distance you need to stop and the distance you left ahead."
+   },
+   "mission": "m_unit_6",
+   "lessons": [
+    {
+     "id": "u6_speed",
+     "title": {
+      "ar": "السرعة المناسبة",
+      "en": "The right speed"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "الرقم على الشاخصة هو أقصى ما يُسمح به في أحسن الظروف، لا السرعة المطلوبة. في الزحام والمطر وقرب المدارس: أقل.",
+        "en": "The number on the sign is the most allowed in the best conditions, not a target. In heavy traffic, rain and near schools: less."
+       },
+       "image": "signs/speed_limit_60.svg"
+      },
+      {
+       "text": {
+        "ar": "انظر إلى عدّاد السرعة كل بضع ثوانٍ. إحساسك بالسرعة يخدعك بعد دقائق من القيادة السريعة.",
+        "en": "Glance at the speedometer every few seconds. Your sense of speed fools you after a few minutes of fast driving."
+       }
+      },
+      {
+       "text": {
+        "ar": "في الحي السكني قد يخرج طفل أو تُفتح باب سيارة واقفة في أي لحظة. سرعة تسمح لك بالوقوف خلال ما تراه أمامك.",
+        "en": "In a residential street a child may step out or a parked car's door may open at any moment. Drive at a speed that lets you stop within what you can see."
+       },
+       "image": "signs/speed_limit_30.svg"
+      }
+     ]
+    },
+    {
+     "id": "u6_gap",
+     "title": {
+      "ar": "مسافة الأمان",
+      "en": "The safe gap"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "قاعدة الثانيتين: حين تمرّ المركبة التي أمامك بعلامة ثابتة، عُدّ «ألف وواحد، ألف واثنان». إن بلغتَ العلامة قبل أن تنتهي فأنت قريب أكثر مما يجب.",
+        "en": "The two-second rule: when the vehicle ahead passes a fixed mark, count 'one thousand and one, one thousand and two'. If you reach the mark before you finish, you are too close."
+       }
+      },
+      {
+       "text": {
+        "ar": "ضاعف المسافة على طريق مبلل أو مغبر، وفي الليل، وخلف شاحنة تحجب عنك الطريق.",
+        "en": "Double the gap on a wet or dusty road, at night, and behind a lorry that hides the road from you."
+       }
+      },
+      {
+       "text": {
+        "ar": "إن التصق بك سائق من الخلف فلا تفرمل لتعاقبه. زد المسافة التي أمامك لتكفيكما معًا، ودعه يجتاز.",
+        "en": "If a driver tailgates you, do not brake to punish him. Increase the gap in front to cover you both, and let him pass."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u6_stopping",
+     "title": {
+      "ar": "مسافة التوقف",
+      "en": "Stopping distance"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "مسافة التوقف = مسافة رد الفعل + مسافة الفرملة. في الثانية التي تحتاجها قدمك لتبلغ الفرامل تقطع السيارة أمتارًا كثيرة دون أن تخفّف شيئًا.",
+        "en": "Stopping distance = reaction distance + braking distance. In the second your foot needs to reach the brake, the car covers many metres without slowing at all."
+       }
+      },
+      {
+       "text": {
+        "ar": "مسافة الفرملة تزيد مع مربع السرعة: إذا ضاعفت سرعتك احتجت إلى أربعة أضعاف المسافة لتقف.",
+        "en": "Braking distance grows with the square of speed: double your speed and you need four times the distance to stop."
+       }
+      },
+      {
+       "text": {
+        "ar": "الطريق المبلل يطيل مسافة الفرملة كثيرًا، والإطارات الممسوحة تطيلها أكثر. جرّب في ساحة التدريب الفرق بين الإسفلت الجاف والمبلل.",
+        "en": "A wet road lengthens braking distance a great deal, and worn tyres lengthen it further. Try the difference between dry and wet asphalt in the training yard."
+       },
+       "image": "signs/warn_slippery.svg"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "unit_7",
+   "number": 7,
+   "title": {
+    "ar": "الوقوف والركن",
+    "en": "Stopping and parking"
+   },
+   "summary": {
+    "ar": "الركن الجيد يبدأ بالسؤال: هل يجوز الوقوف هنا أصلًا؟ ثم تأتي المهارة.",
+    "en": "Good parking starts with a question: may I stop here at all? The skill comes after."
+   },
+   "mission": "m_unit_7",
+   "lessons": [
+    {
+     "id": "u7_where",
+     "title": {
+      "ar": "أين لا تقف",
+      "en": "Where not to stop"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "لا تقف داخل التقاطع، ولا على خطوط عبور المشاة، ولا في مسار السير، ولا قرب التقاطع حيث تحجب الرؤية وتعطّل الانعطاف.",
+        "en": "Do not stop inside a junction, on a pedestrian crossing, in a traffic lane, or close to a junction where you block the view and the turn."
+       },
+       "image": "signs/no_stopping.svg"
+      },
+      {
+       "text": {
+        "ar": "«ممنوع الوقوف» يسمح بتوقف قصير لإنزال راكب. «ممنوع التوقف والوقوف» لا يسمح حتى بذلك.",
+        "en": "'No parking' allows a brief stop to set down a passenger. 'No stopping' does not allow even that."
+       },
+       "image": "signs/no_parking.svg"
+      },
+      {
+       "text": {
+        "ar": "قبل أن تقف على جانب الطريق: مرآة، إشارة يمين، ثم تنحَّ تمامًا عن مسار السير.",
+        "en": "Before pulling up at the side of the road: mirror, right signal, then move completely out of the traffic lane."
+       },
+       "image": "signs/parking.svg"
+      }
+     ]
+    },
+    {
+     "id": "u7_manoeuvres",
+     "title": {
+      "ar": "أنواع الركن",
+      "en": "Kinds of parking"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "الركن العمودي: اقترب ببطء، وابدأ الدوران حين تحاذي مرآتُك خطَّ الموقف، وعدّل المقود حتى تستقيم السيارة بين الخطين.",
+        "en": "Perpendicular parking: approach slowly, start turning when your mirror is level with the bay line, and straighten up between the two lines."
+       }
+      },
+      {
+       "text": {
+        "ar": "الركن بالرجوع أسهل للخروج لاحقًا وأدق في التوجيه: تجاوز الموقف قليلًا، ثم ارجع إليه ببطء وأنت تنظر في المرايا.",
+        "en": "Reverse parking is easier to leave later and steers more precisely: pass the bay slightly, then back into it slowly using the mirrors."
+       }
+      },
+      {
+       "text": {
+        "ar": "الركن الطولي بين سيارتين: حاذِ السيارة الأمامية، ارجع ببطء وأدر المقود إلى اليمين كله، وحين ترى السيارة الخلفية كلها في المرآة أدره إلى اليسار حتى تستقيم.",
+        "en": "Parallel parking between two cars: draw level with the front car, reverse slowly on full right lock, and when you see the whole rear car in the mirror, steer left until you are straight."
+       }
+      }
+     ]
+    },
+    {
+     "id": "u7_leaving",
+     "title": {
+      "ar": "ترك السيارة",
+      "en": "Leaving the car"
+     },
+     "cards": [
+      {
+       "text": {
+        "ar": "بعد الوقوف: فرامل اليد، الناقل على P (أو الغيار الأول في السيارة اليدوية)، ثم أطفئ المحرك.",
+        "en": "After parking: parking brake, gearbox in P (or first gear in a manual), then switch off the engine."
+       }
+      },
+      {
+       "text": {
+        "ar": "على منحدر نازل: أدر العجلتين الأماميتين نحو الرصيف. وعلى منحدر صاعد: أدرهما بعيدًا عن الرصيف. في الحالين إن تحركت السيارة أسندها الرصيف فأوقفها.",
+        "en": "Facing downhill: turn the front wheels towards the kerb. Facing uphill: turn them away from the kerb. Either way, if the car moves the kerb catches the wheel and stops it."
+       }
+      },
+      {
+       "text": {
+        "ar": "قبل فتح الباب انظر في المرآة وفوق كتفك: دراجة أو سيارة قد تمرّ بمحاذاتك.",
+        "en": "Before opening the door, check the mirror and over your shoulder: a motorcycle or car may be passing close by."
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
 }

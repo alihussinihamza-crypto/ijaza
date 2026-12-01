@@ -547,11 +547,11 @@ func _update_lamps() -> void:
 	_headlight.light_energy = 26.0 if controls.high_beam else 17.0
 	if _body_visual != null:
 		# مصابيح النموذج: تتوهج ليلاً حين تُشغَّل الأضواء، والخلفية بالفرامل، والجانبان بالإشارة.
-		_body_visual.set_instance_shader_parameter("lamps", 1.0 if lights_on else 0.0)
-		_body_visual.set_instance_shader_parameter("brake", 1.0 if braking else 0.0)
+		VehicleModels.set_param(_body_visual, &"lamps", 1.0 if lights_on else 0.0)
+		VehicleModels.set_param(_body_visual, &"brake", 1.0 if braking else 0.0)
 		var left := controls.left_lamp_on()
 		var right := controls.right_lamp_on()
-		_body_visual.set_instance_shader_parameter("turn", 2.0 if left and right else (1.0 if left else (-1.0 if right else 0.0)))
+		VehicleModels.set_param(_body_visual, &"turn", 2.0 if left and right else (1.0 if left else (-1.0 if right else 0.0)))
 		return
 	_lamps["brake"].emission_enabled = braking or lights_on
 	_lamps["brake"].emission_energy_multiplier = 2.2 if braking else 0.6

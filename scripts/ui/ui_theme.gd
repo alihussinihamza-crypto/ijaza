@@ -7,6 +7,8 @@ const SIGN_BLUE := Color("1f5fa8")
 const SIGN_BLUE_LIGHT := Color("2f78cc")
 const SIGN_BLUE_DARK := Color("174a85")
 const ASPHALT_DARK := Color("1e2125")
+## كحلي الأيقونة التي زوّدها صاحب المشروع: خلفية شاشة الإقلاع وشاشة التحميل (project.godot يحمل اللون نفسه).
+const BRAND_NAVY := Color("002259")
 const ASPHALT := Color("2d3138")
 const ASPHALT_LIGHT := Color("454b55")
 const PALM_GREEN := Color("2e7d4f")

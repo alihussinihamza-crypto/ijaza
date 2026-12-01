@@ -14,7 +14,7 @@ NOTICES_HEADING,تنبيهات,Notices
 NOTICE_TRAINING,اللعبة وسيلة تدريب وتوعية، ولا تغني عن التدريب العملي ولا عن الاختبار الرسمي.,"This game is a training and awareness aid. It does not replace practical training or the official test."
 NOTICE_UNOFFICIAL,اللعبة غير تابعة لمديرية المرور العامة ولا لوزارة الداخلية.,"This game is not affiliated with the General Traffic Directorate or the Ministry of Interior."
 NOTICE_LAW_CHANGES,القوانين والغرامات قد تتغير، والمرجع هو النص الرسمي النافذ.,"Laws and fines may change. The official text in force is the reference."
-BUILD_PHASE,نسخة تجريبية — المرحلة 3: القانون,Test build — Phase 3: The law
+BUILD_PHASE,نسخة تجريبية — المرحلة 4: الأكاديمية,Test build — Phase 4: The academy
 BUILD_VERSION,الإصدار %s,Version %s
 PERF_FPS,الإطارات/ث,FPS
 PERF_DRAW_CALLS,نداءات الرسم,Draw calls
@@ -213,3 +213,59 @@ TIME_NOON,الظهر,Noon
 TIME_SUNSET,العصر,Late afternoon
 TIME_NIGHT,الليل,Night
 MAP_EDGE_SIGN,نهاية منطقة القيادة,End of driving area
+INSTRUCTOR,المدرّب,Instructor
+MISSION_STEP_RESTART,نبدأ هذه الخطوة من جديد.,Let's start this step again.
+MISSION_DONE,أحسنت! أُنجزت المهمة,Well done! Mission complete
+MISSION_BACK_TO_ACADEMY,العودة إلى الأكاديمية,Back to the Academy
+MISSION_KEEP_DRIVING,تابع القيادة,Keep driving
+MENU_ACADEMY,الأكاديمية,Academy
+ACADEMY_TITLE,أكاديمية إجازة,Ijaza Academy
+ACADEMY_BACK,رجوع,Back
+ACADEMY_CLOSE,إغلاق,Close
+ACADEMY_GUIDE,دليل السائق,Driver's guide
+ACADEMY_EXAM,اختبار نظري تجريبي,Mock theory exam
+ACADEMY_UNIT,الوحدة %d,Unit %d
+ACADEMY_LOCKED,أكمل الوحدة السابقة أولاً,Finish the previous unit first
+ACADEMY_UNIT_DONE,تمّت,Done
+ACADEMY_LESSONS,الدروس,Lessons
+ACADEMY_LESSON_READ,قُرئ,Read
+ACADEMY_QUIZ,أسئلة الوحدة,Unit questions
+ACADEMY_QUIZ_BEST,أحسن نتيجة: %d من %d,Best: %d of %d
+ACADEMY_QUIZ_NONE,لم تُجب بعد,Not attempted yet
+ACADEMY_MISSION,المهمة العملية,Practical mission
+ACADEMY_MISSION_DONE,أُنجزت,Completed
+ACADEMY_MISSION_START,ابدأ المهمة,Start the mission
+ACADEMY_NEXT,التالي,Next
+ACADEMY_PREVIOUS,السابق,Previous
+ACADEMY_FINISH_LESSON,أنهيت الدرس,Lesson finished
+ACADEMY_CARD_OF,%d / %d,%d / %d
+QUIZ_WHAT_SIGN,ما معنى هذه الشاخصة؟,What does this sign mean?
+QUIZ_TRUE,صح,True
+QUIZ_FALSE,خطأ,False
+QUIZ_RIGHT,إجابة صحيحة,Correct
+QUIZ_WRONG,إجابة خاطئة,Not correct
+QUIZ_QUESTION_OF,السؤال %d من %d,Question %d of %d
+QUIZ_RESULT,نتيجتك: %d من %d,Your result: %d of %d
+QUIZ_PASSED,نجحت,Passed
+QUIZ_FAILED,لم تنجح بعد. راجع الدروس وحاول مرة أخرى.,Not passed yet. Review the lessons and try again.
+QUIZ_AGAIN,حاول مرة أخرى,Try again
+EXAM_NOTE,اختبار تجريبي من تصميم اللعبة: %d سؤالاً، والنجاح من %d%%، في %d دقيقة. عدد أسئلة الاختبار الرسمي ودرجة نجاحه ووقته لم تصلنا.,"A mock exam designed for the game: %d questions, pass mark %d%%, in %d minutes. The official exam's question count, pass mark and time are not known to us."
+EXAM_START,ابدأ الاختبار,Start the exam
+EXAM_TIME_LEFT,الوقت المتبقي,Time left
+EXAM_TIME_UP,انتهى الوقت,Time is up
+EXAM_REVIEW,مراجعة الأخطاء,Review mistakes
+EXAM_YOUR_ANSWER,إجابتك,Your answer
+EXAM_RIGHT_ANSWER,الصحيح,Correct answer
+GUIDE_SIGNS,معرض الشواخص,Sign gallery
+GUIDE_FINES,جدول المخالفات والغرامات,Violations and fines
+GUIDE_SIGN_UNVERIFIED,الشكل والمعنى وفق الاتفاقية الدولية للشواخص، ولم يُطابَقا بعد على الدليل الرسمي العراقي.,Shape and meaning follow the international convention and have not yet been checked against the official Iraqi manual.
+GUIDE_FINES_UNVERIFIED,من نسخة غير رسمية لجدول العقوبات، ولم تُراجَع بعد على النص الرسمي. المرجع هو النص الرسمي النافذ.,"From an unofficial copy of the penalties table, not yet checked against the official text. The official text in force is the reference."
+GUIDE_ARTICLE,المادة,Article
+GUIDE_FINE_AMOUNT,الغرامة,Fine
+EXIT_QUESTION,هل تريد الخروج من اللعبة؟,Exit the game?
+EXIT_YES,خروج,Exit
+EXIT_NO,البقاء,Stay
+SETTING_AUTO_QUALITY,ضبط الرسوم تلقائياً,Auto graphics
+QUALITY_LOWERED,خُفّفت الرسوم لتبقى الحركة سلسة. يمكنك تغييرها من قائمة الإيقاف.,Graphics were lowered to keep the game smooth. You can change them in the pause menu.
+LOADING,جارٍ التحميل…,Loading…
+MISSION_CAR_FIXED,المهمة تُقاد بسيارة الأكاديمية. بدّل السيارة بعد أن تنهيها.,The mission is driven in the Academy car. Change car after you finish it.

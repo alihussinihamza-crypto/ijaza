@@ -86,6 +86,11 @@ func step(delta: float) -> void:
 	elif lane.kind == LaneSegment.Kind.ARM_OUT and not pulling_over:
 		car.controls.indicator = CarControls.Indicator.OFF
 		_waited = 0.0
+		# السائق يرى إشارة التقاطع التالي من بعيد، لا حين يبلغ ذراعه القصير: يبدأ التخفيف من هنا.
+		# (بغير ذلك كان يدخل ذراعاً طوله 14 متراً بسرعة 60 والإشارة حمراء، فلا يسعه الوقوف.)
+		if following != null and following.kind == LaneSegment.Kind.ARM_IN and _must_stop(following):
+			var to_next_line := to_end + following.stop_s - car.body_size.z * 0.5
+			target_speed = minf(target_speed, _approach_speed(to_next_line - LINE_GAP, 0.0))
 	if finished or pulling_over:
 		target_speed = 0.0 if finished else minf(target_speed, maxf(speed - BRAKE_PLAN * 0.5, 0.0))
 	if pulling_over:

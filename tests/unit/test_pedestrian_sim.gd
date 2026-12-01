@@ -72,6 +72,10 @@ func test_walker_waits_for_a_fast_car_then_crosses() -> void:
 	var walker := _zebra_walker(false)
 	_at_the_kerb(walker)
 	var crossing := walker.crossing
+	# عند الإشارة الضوئية لا ينزل الماشي إلا وإشارة السيارات حمراء: نبدأ من هناك.
+	var lights: SignalController = (_network.tiles[crossing.cell].junction as RoadJunction).lights
+	while lights != null and lights.state_for(str(crossing.arm)) != SignalController.State.RED:
+		lights.advance(0.1)
 	# سيارة اللاعب قادمة بسرعة نحو خط العبور.
 	var toward: Vector2 = -(crossing.outward as Vector2)
 	var car := {"position": (crossing.center as Vector2) + (crossing.outward as Vector2) * 18.0, "velocity": toward * 14.0, "radius": 2.2}
@@ -177,3 +181,27 @@ func test_a_walker_waits_rather_than_walk_into_a_standing_car() -> void:
 	for i in 60:
 		sim.step(1.0 / 30.0)
 	assert_gt(walker.position.distance_to(start), 1.5, "and walks on when it has gone")
+
+
+## عند الإشارة الضوئية ينتظر الماشي حتى تحمرّ إشارة الشارع الذي يقطعه: لا يخرج أمام سائق إشارته خضراء.
+func test_walker_at_a_signal_waits_for_the_cars_to_have_red() -> void:
+	var walker: PedestrianSim.Walker
+	for candidate in _walkers.walkers:
+		var tile: Dictionary = _network.tiles[candidate.crossing.cell]
+		if (tile.junction as RoadJunction).lights != null and candidate.crossing.arm == "w" and candidate.ping_pong:
+			walker = candidate
+	assert_not_null(walker, "someone uses the crossing over the main street at the lights")
+	var lights: SignalController = (_network.tiles[walker.crossing.cell].junction as RoadJunction).lights
+	assert_eq(lights.state_for("w"), SignalController.State.GREEN, "the main street starts on green")
+	_at_the_kerb(walker)
+	var seen := {"stepped_out_on_green": false, "crossed": false}
+	var check := func() -> void:
+		if walker.on_road and lights.state_for("w") == SignalController.State.GREEN and not seen.crossed:
+			seen.stepped_out_on_green = true
+		if walker.on_road:
+			seen.crossed = true
+	_run(8.0, check)
+	assert_false(seen.crossed, "cars have green: the walker stays on the kerb")
+	_run(60.0, check)
+	assert_true(seen.crossed, "he crosses once the cars have red")
+	assert_false(seen.stepped_out_on_green)

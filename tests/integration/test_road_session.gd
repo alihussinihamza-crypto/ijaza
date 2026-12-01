@@ -127,6 +127,19 @@ func test_hitting_a_traffic_vehicle_stops_it_with_its_hazards_on() -> void:
 	assert_lt(car.speed_kmh(), 8.0, "the player's car was stopped by it")
 
 
+## صاحب المشروع رأى شاخصتين في الموضع نفسه، واحدة فوق الأخرى.
+func test_no_two_road_signs_share_a_spot() -> void:
+	var feet: PackedVector3Array = _session.yard._posts.feet
+	assert_gt(feet.size(), 10, "the quarter has its signs")
+	var crowded := 0
+	for i in feet.size():
+		for j in range(i + 1, feet.size()):
+			if feet[i].distance_to(feet[j]) < 2.5:
+				crowded += 1
+				gut.p("signs %.1f m apart at %s" % [feet[i].distance_to(feet[j]), feet[i]])
+	assert_eq(crowded, 0)
+
+
 func test_streets_are_closed_on_the_sides_without_a_road() -> void:
 	var car := _session.car
 	# عند تقاطع T على الشارع الرئيسي لا ذراع جنوبية: السيارة المتجهة جنوباً تُوقَف قبل أن تغادر الشارع.

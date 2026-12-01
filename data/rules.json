@@ -80,7 +80,7 @@
     },
     {
       "id": "illegal_parking", "violation_id": "illegal_parking", "unit": 7,
-      "params": {"after_s": 4.0, "lane_lateral_m": 1.5},
+      "params": {"after_s": 4.0, "lane_lateral_m": 1.5, "after_waiting_s": 10.0},
       "definition": {"ar": "إيقاف السيارة عمداً (فرامل يد أو P أو إطفاء المحرك) داخل تقاطع أو على خط عبور أو في مسار سير.", "en": "Deliberately parking (handbrake, P or engine off) inside a junction, on a pedestrian crossing or in a traffic lane."},
       "why": {"ar": "السيارة الواقفة في المسار تجبر غيرها على الالتفاف إلى مسار القادم.", "en": "A car parked in the lane forces others out into oncoming traffic."},
       "correct": {"ar": "قف في شريط الوقوف على يمين الشارع، بعيداً عن التقاطعات وخطوط العبور.", "en": "Park in the parking strip on the right, away from junctions and crossings."}
@@ -165,6 +165,8 @@
       "text": {"ar": "فرملة عنيفة. انظر أبعد أمامك وخفّف مبكراً.", "en": "Harsh braking. Look further ahead and slow down earlier."}},
     {"id": "no_mirror_check", "unit": 5, "params": {"within_s": 8.0, "cooldown_s": 20.0},
       "text": {"ar": "لم تنظر في المرآة قبل الانعطاف.", "en": "You did not check your mirror before turning."}},
+    {"id": "crept_over_line", "unit": 3, "params": {"max_speed_ms": 2.4, "cooldown_s": 6.0},
+      "text": {"ar": "السيارة زحفت فوق خط التوقف والإشارة حمراء. أبقِ الفرامل مضغوطة أو اسحب فرامل اليد، ولا تكمل حتى تخضرّ.", "en": "The car crept over the stop line on red. Keep the brake pressed or apply the handbrake, and do not go on until it turns green."}},
     {"id": "pull_over_no_signal", "unit": 10, "params": {},
       "text": {"ar": "عند أمر التوقف: أعطِ إشارة يمين قبل أن تقف.", "en": "When ordered to stop: signal right before you pull over."}},
     {"id": "pull_over_in_lane", "unit": 10, "params": {},

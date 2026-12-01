@@ -23,6 +23,9 @@ const CAR_LOOKAHEAD := 1.0
 const CAR_KEEP_OUT := 2.0
 
 
+var network: RoadNetwork
+
+
 class Walker:
 	extends RefCounted
 	var points: Array[Vector2] = []
@@ -59,7 +62,8 @@ var traffic: TrafficSim
 var _rng := RandomNumberGenerator.new()
 
 
-func setup(network: RoadNetwork, traffic_sim: TrafficSim, count: int, random_seed: int = 1) -> void:
+func setup(road_network: RoadNetwork, traffic_sim: TrafficSim, count: int, random_seed: int = 1) -> void:
+	network = road_network
 	traffic = traffic_sim
 	_rng.seed = random_seed
 	if network.crossings.is_empty():
@@ -174,6 +178,8 @@ func _may_cross(walker: Walker, leg: String) -> bool:
 	var half: float = crossing.half
 	var middle := (walker.points[walker.index] + walker.points[walker.target_index()]) * 0.5
 	var zebra := leg == ZEBRA
+	if zebra and not _signal_lets_walk(crossing):
+		return false
 	if traffic != null:
 		if not traffic.can_cross(middle, half, ZEBRA_MARGIN if zebra else JAYWALK_MARGIN):
 			return false
@@ -190,6 +196,18 @@ func _may_cross(walker: Walker, leg: String) -> bool:
 			if approaching and distance < speed * speed / (2.0 * PLAYER_BRAKE) + PLAYER_MARGIN + half:
 				return false
 	return true
+
+
+## عند خط عبور بإشارة ضوئية ينتظر الماشي حتى تحمرّ إشارة الشارع الذي يقطعه.
+## بغير ذلك كان يخرج أمام سائق إشارته خضراء، فيُحاسَب السائق على أسبقية مشاة لم يخطئ فيها.
+func _signal_lets_walk(crossing: Dictionary) -> bool:
+	if network == null or not crossing.has("cell"):
+		return true
+	var tile: Dictionary = network.tiles.get(crossing.cell, {})
+	var junction: RoadJunction = tile.get("junction")
+	if junction == null or junction.lights == null:
+		return true
+	return junction.lights.state_for(str(crossing.arm)) == SignalController.State.RED
 
 
 ## سيارة اللاعب تمر قريباً جداً من ماشٍ على الطريق.

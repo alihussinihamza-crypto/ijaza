@@ -7,6 +7,22 @@
     "graphics_api": "OpenGL ES 3.0",
     "android_api_min": 24
   },
+  "governor": {
+    "note": "QualityGovernor: when the average frame rate over window_s stays below min_fps, the next step that still lowers something is applied, then measurement resumes after settle_s. It never raises a setting. Order: the cheapest loss of looks first. The numbers are ours (decision 105), first set after the owner's phone showed 25 to 29 fps on 0.4.0.",
+    "min_fps": 29,
+    "warmup_s": 4.0,
+    "window_s": 3.0,
+    "settle_s": 2.0,
+    "ignore_frame_over_s": 0.25,
+    "default_3d_height_px": 900,
+    "steps": [
+      {"key": "graphics/glow", "value": false},
+      {"key": "graphics/resolution_scale", "value": 0.75},
+      {"key": "graphics/shadows", "value": false},
+      {"key": "graphics/resolution_scale", "value": 0.6},
+      {"key": "graphics/mirrors", "value": 1}
+    ]
+  },
   "scenes": {
     "boot": {
       "note": "From 0.3.5 the menu shows the residential quarter live behind it (traffic, pedestrians, a slowly orbiting camera), so its cost is that of the map without the driving HUD and mirrors. Build-machine figures at 1600x720: about 110 draw calls and 80,000 to 100,000 primitives with shadows on. Not measured on a phone.",

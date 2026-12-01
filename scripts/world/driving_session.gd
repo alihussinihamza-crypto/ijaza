@@ -8,6 +8,7 @@ signal checklist_changed
 signal yard_changed
 signal restarted
 signal stuck_changed(stuck: bool)
+signal mission_completed
 
 const MENU_SCENE := "res://scenes/ui/boot_screen.tscn"
 const SKY := Color("a8cbe6")
@@ -17,6 +18,14 @@ const MIN_CRASH_VIBRATION_MS := 60
 const STUCK_AFTER_S := 2.5
 const RESCUE_CLEARANCE := 5.5
 const MESH_LOD_PIXELS := 3.0
+const MISSION_SETTING := "academy/mission"
+const OPEN_ACADEMY_SETTING := "academy/open_on_menu"
+## الحقائق التي تبلّغها الجلسة لمهمات الأكاديمية (انظر mission_facts و MissionRunner).
+const MISSION_FACTS: PackedStringArray = [
+	"check_adjust", "check_warning_lights", "check_mirror", "light_card", "seatbelt", "engine", "handbrake", "selector", "lights",
+	"indicator", "hazards", "speed_kmh", "stopped", "distance_m", "reversed_m", "parked_bay",
+	"violations", "notes", "legal_crossings", "stops_at_minor", "signalled_turns",
+]
 const STUCK_SPEED := 0.3
 const STUCK_THROTTLE := 0.3
 ## آخر مواضع آمنة تُسجَّل كل نصف ثانية، وعند الإنقاذ تعود السيارة إلى أقدمها.
@@ -46,6 +55,11 @@ var stuck := false
 
 var _judge_timer := 0.0
 var atmosphere: Atmosphere
+## مهمة الأكاديمية الجارية، إن دخل اللاعب من درس. فارغة في القيادة الحرة.
+var mission: MissionRunner
+## اللاعب فتح بطاقة ضوء تحذير وقرأها (تسأل عنه مهمة الوحدة الأولى).
+var light_card_seen := false
+var _reversed_m := 0.0
 var _hinted_handbrake := false
 var _stuck_time := 0.0
 var _safe_timer := 0.0
@@ -66,7 +80,16 @@ func _ready() -> void:
 		(yard as RoadMap).pedestrian_endangered.connect(func() -> void: _warn("TOAST_PEDESTRIAN"))
 		(yard as RoadMap).traffic_hit.connect(func() -> void: GameSettings.vibrate(150))
 
-	car = PlayerCar.create(ContentDB.find_record("vehicles", GameSettings.vehicle_id()))
+	# مهمة من الأكاديمية تُطلب مرة واحدة: تُقرأ ثم تُمحى، فالدخول التالي قيادة حرة.
+	var mission_record := ContentDB.find_record("missions", str(SaveSystem.get_setting(MISSION_SETTING, "")))
+	SaveSystem.set_setting(MISSION_SETTING, "")
+	if not mission_record.is_empty():
+		mission = MissionRunner.new(mission_record)
+		mission.completed.connect(_on_mission_completed)
+
+	# المهمة تُشرح على السيارة الأوتوماتيك (D و P في كلام المدرّب): تُقاد بها مهما كانت السيارة المختارة.
+	var vehicle_id := GameSettings.vehicle_id() if mission == null else str(ContentDB.get_doc("vehicles").get("default_vehicle", ""))
+	car = PlayerCar.create(ContentDB.find_record("vehicles", vehicle_id))
 	add_child(car)
 	car.global_transform = yard.spawn_pose
 	car.crashed.connect(_on_crashed)
@@ -99,6 +122,10 @@ func _ready() -> void:
 
 	apply_settings()
 	GameSettings.changed.connect(_on_setting_changed)
+	# حارس الأداء: إن نزلت الإطارات تحت الحد خفّف خياراً من الرسوم وأخبر اللاعب.
+	var governor := QualityGovernor.new()
+	add_child(governor)
+	governor.lowered.connect(func(_key: String) -> void: toast.emit(tr("QUALITY_LOWERED")))
 	PerfHud.set_scene_budget(map_id)
 	PerfHud.set_compact(true)
 
@@ -139,9 +166,60 @@ func restart() -> void:
 	apply_settings()
 	if law != null:
 		law.reset()
+	_reversed_m = 0.0
+	if mission != null and not mission.done:
+		# «إعادة من البداية» تعيد المهمة إلى خطوتها الأولى: العدّادات التي تقيس عليها صُفّرت.
+		mission.restart()
 	restarted.emit()
 	checklist_changed.emit()
 	yard_changed.emit()
+
+
+## ما تعرفه المهمة عن السيارة والقيادة الآن. المفاتيح في MISSION_FACTS.
+func mission_facts() -> Dictionary:
+	var controls := car.controls
+	var train := car.drivetrain
+	var selector := "N"
+	if train.is_parked():
+		selector = "P"
+	elif train.direction() > 0:
+		selector = "D"
+	elif train.direction() < 0:
+		selector = "R"
+	var facts := {
+		"check_adjust": checklist.is_done(PreDriveChecklist.Step.ADJUST),
+		"check_warning_lights": checklist.is_done(PreDriveChecklist.Step.WARNING_LIGHTS),
+		"check_mirror": checklist.is_done(PreDriveChecklist.Step.MIRROR), "light_card": light_card_seen,
+		"seatbelt": controls.seatbelt, "engine": train.engine_running, "handbrake": controls.handbrake,
+		"selector": selector, "lights": int(controls.lights),
+		# 1 يسار، -1 يمين، 0 مطفأة: كما يراها محرك القواعد، لا رقم التعداد في CarControls.
+		"indicator": 1 if controls.indicator == CarControls.Indicator.LEFT else (-1 if controls.indicator == CarControls.Indicator.RIGHT else 0),
+		"hazards": controls.hazards,
+		"speed_kmh": car.speed_kmh(), "stopped": absf(car.forward_speed) < 0.15,
+		"distance_m": car.odometer_m - _reversed_m, "reversed_m": _reversed_m, "parked_bay": parked_bay,
+		"violations": 0, "notes": 0, "legal_crossings": 0, "stops_at_minor": 0, "signalled_turns": 0,
+	}
+	if law != null:
+		facts.violations = law.engine.detected.size()
+		# ما قيل للاعب فعلاً، لا ما كتمته المحاسبة (المرآة في المنظور العلوي).
+		facts.notes = law.notes_shown
+		facts.legal_crossings = law.engine.legal_crossings
+		facts.stops_at_minor = law.engine.stops_at_minor
+		facts.signalled_turns = law.engine.signalled_turns
+	return facts
+
+
+func _on_mission_completed() -> void:
+	var progress := AcademyProgress.load_saved()
+	progress.mark_mission(str(mission.mission.id))
+	GameSettings.vibrate(60)
+	mission_completed.emit()
+
+
+## العودة إلى القائمة وفتح الأكاديمية فيها.
+func exit_to_academy() -> void:
+	SaveSystem.set_setting(OPEN_ACADEMY_SETTING, true)
+	exit_to_menu()
 
 
 func exit_to_menu() -> void:
@@ -210,6 +288,10 @@ func note_adjusted() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if car.forward_speed < -0.05:
+		_reversed_m += -car.forward_speed * delta
+	if mission != null and not mission.done:
+		mission.step(delta, mission_facts())
 	_update_checklist()
 	_track_safe_pose(delta)
 	_watch_for_stuck(delta)

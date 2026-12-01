@@ -20,7 +20,8 @@ uniform sampler2D paver_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D shutter_tex : filter_linear_mipmap, repeat_enable;
 
 // دوران عجلات المركبة المتحركة: رؤوس العجلة تحمل UV.x = 9 ومركز محورها في UV2 (ارتفاع، موضع على الطول).
-instance uniform float wheel_turn = 0.0;
+// متغير عادي: المركبة المبنية بالكود تأخذ نسخة من المادة (TrafficView). لا «instance uniform» (القرار 104).
+uniform float wheel_turn = 0.0;
 
 varying vec3 world_pos;
 varying vec3 world_normal;

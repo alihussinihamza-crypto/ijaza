@@ -12,9 +12,9 @@
    "wheelbase": 2.083,
    "track": 1.093,
    "wheel_height": 0.243,
-   "axle_front": 1.111,
-   "axle_rear": -0.972,
-   "wheel_side": -1.0,
+   "axle_front": 0.972,
+   "axle_rear": -1.111,
+   "wheel_side": 1.0,
    "tintable": true,
    "triangles": 7257
   },

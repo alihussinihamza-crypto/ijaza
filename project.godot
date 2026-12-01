@@ -12,11 +12,13 @@ config/name_localized={
 "ar": "إجازة"
 }
 config/description="Ijaza - Iraqi Driving School. A training aid, not a replacement for practical training or the official test."
-config/version="0.3.6"
+config/version="0.4.3"
 run/main_scene="res://scenes/ui/boot_screen.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-boot_splash/bg_color=Color(0.117647, 0.129412, 0.145098, 1)
-boot_splash/show_image=false
+boot_splash/bg_color=Color(0, 0.133333, 0.34902, 1)
+boot_splash/show_image=true
+boot_splash/image="res://assets/ui/icon.png"
+boot_splash/stretch_mode=0
 config/icon="res://assets/ui/icon.png"
 
 [autoload]

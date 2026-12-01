@@ -1,4 +1,646 @@
 {
-  "schema_version": 1,
-  "records": []
+ "schema_version": 1,
+ "note": "Practical missions for units 1 to 7. Each step is done when all its conditions hold on the facts the driving session reports (see MissionRunner). gain = increase since the step began; reset_on = facts whose increase starts the step again.",
+ "records": [
+  {
+   "id": "m_unit_1",
+   "unit": "unit_1",
+   "map": "training_yard",
+   "title": {
+    "ar": "جولة في مقعد السائق",
+    "en": "A tour of the driver's seat"
+   },
+   "brief": {
+    "ar": "المدرّب بجانبك. اتبع ما يقوله خطوة خطوة: كل زر تلمسه الآن ستحتاجه في كل مشوار.",
+    "en": "The instructor is beside you. Follow him step by step: every switch you touch now you will need on every trip."
+   },
+   "steps": [
+    {
+     "id": "adjust",
+     "text": {
+      "ar": "اضبط المقعد والمرايا: افتح «مفاتيح»، اضغط «ضبط المقعد والمرايا»، ثم «تم».",
+      "en": "Set the seat and mirrors: open 'Switches', press 'Seat and mirrors', then 'Done'."
+     },
+     "all": [
+      {
+       "key": "check_adjust",
+       "is": true
+      }
+     ]
+    },
+    {
+     "id": "belt",
+     "text": {
+      "ar": "اربط حزام الأمان: زر «حزام».",
+      "en": "Fasten the seat belt: the 'Belt' button."
+     },
+     "all": [
+      {
+       "key": "seatbelt",
+       "is": true
+      }
+     ]
+    },
+    {
+     "id": "engine",
+     "text": {
+      "ar": "شغّل المحرك: زر «محرك». راقب الأضواء في لوحة العدادات: تضيء كلها ثم تنطفئ.",
+      "en": "Start the engine: the 'Engine' button. Watch the dashboard lights: they all come on, then go out."
+     },
+     "all": [
+      {
+       "key": "engine",
+       "is": true
+      }
+     ]
+    },
+    {
+     "id": "light_card",
+     "text": {
+      "ar": "اضغط أي ضوء في شريط الأضواء فوق العدادات لتقرأ معناه وما تفعله إن أضاء.",
+      "en": "Tap any light in the strip above the gauges to read what it means and what to do if it comes on."
+     },
+     "all": [
+      {
+       "key": "light_card",
+       "is": true
+      }
+     ]
+    },
+    {
+     "id": "left",
+     "text": {
+      "ar": "أعطِ إشارة اليسار: السهم الأيسر.",
+      "en": "Signal left: the left arrow."
+     },
+     "all": [
+      {
+       "key": "indicator",
+       "is": 1
+      }
+     ]
+    },
+    {
+     "id": "right",
+     "text": {
+      "ar": "الآن إشارة اليمين: السهم الأيمن.",
+      "en": "Now signal right: the right arrow."
+     },
+     "all": [
+      {
+       "key": "indicator",
+       "is": -1
+      }
+     ]
+    },
+    {
+     "id": "hazards",
+     "text": {
+      "ar": "شغّل أضواء الطوارئ: المثلث بين السهمين.",
+      "en": "Switch on the hazard lights: the triangle between the arrows."
+     },
+     "all": [
+      {
+       "key": "hazards",
+       "is": true
+      }
+     ]
+    },
+    {
+     "id": "hazards_off",
+     "text": {
+      "ar": "أطفئ أضواء الطوارئ.",
+      "en": "Switch the hazard lights off."
+     },
+     "all": [
+      {
+       "key": "hazards",
+       "is": false
+      },
+      {
+       "key": "indicator",
+       "is": 0
+      }
+     ]
+    },
+    {
+     "id": "lights",
+     "text": {
+      "ar": "شغّل الأضواء: افتح «مفاتيح» واضغط «المصابيح» حتى تصير «واطئة».",
+      "en": "Switch on the lights: open 'Switches' and press 'Lights' until they read 'Low beam'."
+     },
+     "all": [
+      {
+       "key": "lights",
+       "min": 2
+      }
+     ]
+    },
+    {
+     "id": "handbrake",
+     "text": {
+      "ar": "قدمك على الفرامل، ثم حرّر فرامل اليد.",
+      "en": "Foot on the brake, then release the parking brake."
+     },
+     "all": [
+      {
+       "key": "handbrake",
+       "is": false
+      }
+     ]
+    },
+    {
+     "id": "drive",
+     "text": {
+      "ar": "اختر D، وارفع قدمك عن الفرامل بهدوء، وتقدّم خمسة عشر مترًا.",
+      "en": "Select D, ease off the brake and move forward fifteen metres."
+     },
+     "all": [
+      {
+       "key": "distance_m",
+       "gain": 15.0
+      },
+      {
+       "key": "selector",
+       "is": "D"
+      }
+     ]
+    },
+    {
+     "id": "stop",
+     "text": {
+      "ar": "قف تمامًا: فرامل بالتدريج.",
+      "en": "Stop completely: brake progressively."
+     },
+     "all": [
+      {
+       "key": "stopped",
+       "is": true
+      }
+     ],
+     "hold_s": 0.8
+    },
+    {
+     "id": "secure",
+     "text": {
+      "ar": "ثبّت السيارة: فرامل اليد ثم P.",
+      "en": "Secure the car: parking brake, then P."
+     },
+     "all": [
+      {
+       "key": "handbrake",
+       "is": true
+      },
+      {
+       "key": "selector",
+       "is": "P"
+      }
+     ]
+    },
+    {
+     "id": "engine_off",
+     "text": {
+      "ar": "أطفئ المحرك. أحسنت: هذه هي البداية الصحيحة لكل مشوار ونهايته.",
+      "en": "Switch the engine off. Well done: that is the right start and end to every trip."
+     },
+     "all": [
+      {
+       "key": "engine",
+       "is": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_unit_2",
+   "unit": "unit_2",
+   "map": "training_yard",
+   "title": {
+    "ar": "انطلاق وتوقف ورجوع",
+    "en": "Move off, stop and reverse"
+   },
+   "brief": {
+    "ar": "في الساحة الواسعة لا أحد غيرك. تدرّب على الانطلاق الهادئ والتوقف السلس والرجوع.",
+    "en": "The yard is yours alone. Practise a gentle start, a smooth stop and reversing."
+   },
+   "steps": [
+    {
+     "id": "ready",
+     "text": {
+      "ar": "استعد: حزام، محرك، حرّر فرامل اليد، واختر D.",
+      "en": "Get ready: belt, engine, release the parking brake and select D."
+     },
+     "all": [
+      {
+       "key": "seatbelt",
+       "is": true
+      },
+      {
+       "key": "engine",
+       "is": true
+      },
+      {
+       "key": "handbrake",
+       "is": false
+      },
+      {
+       "key": "selector",
+       "is": "D"
+      }
+     ]
+    },
+    {
+     "id": "speed",
+     "text": {
+      "ar": "انطلق بهدوء وابلغ 30 كم/ساعة.",
+      "en": "Move off gently and reach 30 km/h."
+     },
+     "all": [
+      {
+       "key": "speed_kmh",
+       "min": 30.0
+      }
+     ]
+    },
+    {
+     "id": "smooth_stop",
+     "text": {
+      "ar": "الآن قف بسلاسة: ارفع عن الوقود أولًا، ثم فرامل بالتدريج.",
+      "en": "Now stop smoothly: lift off first, then brake progressively."
+     },
+     "all": [
+      {
+       "key": "stopped",
+       "is": true
+      }
+     ],
+     "hold_s": 0.8
+    },
+    {
+     "id": "reverse",
+     "text": {
+      "ar": "اختر R وارجع ثمانية أمتار ببطء، وانظر في المرايا.",
+      "en": "Select R and reverse eight metres slowly, using the mirrors."
+     },
+     "all": [
+      {
+       "key": "reversed_m",
+       "gain": 8.0
+      }
+     ]
+    },
+    {
+     "id": "stop_again",
+     "text": {
+      "ar": "قف تمامًا قبل أن تغيّر الناقل.",
+      "en": "Stop completely before changing gear."
+     },
+     "all": [
+      {
+       "key": "stopped",
+       "is": true
+      }
+     ],
+     "hold_s": 0.6
+    },
+    {
+     "id": "forward",
+     "text": {
+      "ar": "اختر D وتقدّم ثلاثين مترًا.",
+      "en": "Select D and drive forward thirty metres."
+     },
+     "all": [
+      {
+       "key": "distance_m",
+       "gain": 30.0
+      },
+      {
+       "key": "selector",
+       "is": "D"
+      }
+     ]
+    },
+    {
+     "id": "park",
+     "text": {
+      "ar": "قف وثبّت السيارة: فرامل اليد ثم P.",
+      "en": "Stop and secure the car: parking brake, then P."
+     },
+     "all": [
+      {
+       "key": "stopped",
+       "is": true
+      },
+      {
+       "key": "handbrake",
+       "is": true
+      },
+      {
+       "key": "selector",
+       "is": "P"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_unit_3",
+   "unit": "unit_3",
+   "map": "residential",
+   "title": {
+    "ar": "اقرأ الطريق",
+    "en": "Read the road"
+   },
+   "brief": {
+    "ar": "اخرج إلى الحي. المطلوب: تعبر خطَّي توقف عبورًا صحيحًا دون أي مخالفة.",
+    "en": "Out into the quarter. The task: cross two stop lines correctly with no violation."
+   },
+   "steps": [
+    {
+     "id": "ready",
+     "text": {
+      "ar": "استعد وانطلق: حزام، محرك، مرآة، إشارة.",
+      "en": "Get ready and move off: belt, engine, mirror, signal."
+     },
+     "all": [
+      {
+       "key": "distance_m",
+       "gain": 10.0
+      }
+     ]
+    },
+    {
+     "id": "lines",
+     "text": {
+      "ar": "اعبر خطَّي توقف عبورًا صحيحًا: قف عند «قف» وعند الأحمر، وسر على الأخضر.",
+      "en": "Cross two stop lines correctly: stop at Stop and at red, and go on green."
+     },
+     "all": [
+      {
+       "key": "legal_crossings",
+       "gain": 2
+      }
+     ],
+     "reset_on": [
+      "violations"
+     ]
+    },
+    {
+     "id": "finish",
+     "text": {
+      "ar": "ادخل شارعًا فرعيًا، وقف في شريط الوقوف على يمينه بإشارة يمين، بعيدًا عن التقاطع، واسحب فرامل اليد.",
+      "en": "Turn into a side street, pull up in the parking strip on its right with a right signal, away from the junction, and apply the parking brake."
+     },
+     "all": [
+      {
+       "key": "stopped",
+       "is": true
+      },
+      {
+       "key": "handbrake",
+       "is": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_unit_4",
+   "unit": "unit_4",
+   "map": "residential",
+   "title": {
+    "ar": "انتظر دورك",
+    "en": "Wait your turn"
+   },
+   "brief": {
+    "ar": "من الشارع الفرعي إلى الرئيسي: وقوف تام عند الخط، ثم دخول حين تخلو الطريق.",
+    "en": "From the side road to the main road: a full stop at the line, then enter when the road is clear."
+   },
+   "steps": [
+    {
+     "id": "ready",
+     "text": {
+      "ar": "انطلق نحو الشارع الرئيسي.",
+      "en": "Set off towards the main road."
+     },
+     "all": [
+      {
+       "key": "distance_m",
+       "gain": 10.0
+      }
+     ]
+    },
+    {
+     "id": "stop_line",
+     "text": {
+      "ar": "قف تمامًا عند خط التوقف قبل الشارع الرئيسي، ثم ادخل حين يخلو.",
+      "en": "Stop completely at the line before the main road, then enter when it is clear."
+     },
+     "all": [
+      {
+       "key": "stops_at_minor",
+       "gain": 1
+      }
+     ],
+     "reset_on": [
+      "violations"
+     ]
+    },
+    {
+     "id": "clean",
+     "text": {
+      "ar": "تابع مئتي متر دون أي مخالفة، وأعطِ الأسبقية للمشاة عند خطوط العبور.",
+      "en": "Carry on for two hundred metres with no violation, giving way to pedestrians at crossings."
+     },
+     "all": [
+      {
+       "key": "distance_m",
+       "gain": 200.0
+      }
+     ],
+     "reset_on": [
+      "violations"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_unit_5",
+   "unit": "unit_5",
+   "map": "residential",
+   "title": {
+    "ar": "إشارة قبل كل انعطاف",
+    "en": "A signal before every turn"
+   },
+   "brief": {
+    "ar": "انعطف مرتين في تقاطعين بإشارة في وقتها ونظرة في المرآة.",
+    "en": "Make two turns at junctions, each with a timely signal and a mirror check."
+   },
+   "steps": [
+    {
+     "id": "ready",
+     "text": {
+      "ar": "انطلق.",
+      "en": "Set off."
+     },
+     "all": [
+      {
+       "key": "distance_m",
+       "gain": 10.0
+      }
+     ]
+    },
+    {
+     "id": "turns",
+     "text": {
+      "ar": "انعطف في تقاطعين: مرآة، ثم إشارة قبل التقاطع بمسافة كافية.",
+      "en": "Turn at two junctions: mirror, then signal well before the junction."
+     },
+     "all": [
+      {
+       "key": "signalled_turns",
+       "gain": 2
+      }
+     ],
+     "reset_on": [
+      "violations"
+     ]
+    },
+    {
+     "id": "finish",
+     "text": {
+      "ar": "ادخل شارعًا فرعيًا، وقف في شريط الوقوف على يمينه بإشارة يمين، بعيدًا عن التقاطع، واسحب فرامل اليد.",
+      "en": "Turn into a side street, pull up in the parking strip on its right with a right signal, away from the junction, and apply the parking brake."
+     },
+     "all": [
+      {
+       "key": "stopped",
+       "is": true
+      },
+      {
+       "key": "handbrake",
+       "is": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_unit_6",
+   "unit": "unit_6",
+   "map": "residential",
+   "title": {
+    "ar": "ضمن الحد وبمسافة أمان",
+    "en": "Within the limit, with a safe gap"
+   },
+   "brief": {
+    "ar": "قُد أربعمئة متر متصلة دون أن يعلّق المدرّب على سرعتك أو مسافتك.",
+    "en": "Drive four hundred metres in one go without the instructor remarking on your speed or your gap."
+   },
+   "steps": [
+    {
+     "id": "ready",
+     "text": {
+      "ar": "انطلق.",
+      "en": "Set off."
+     },
+     "all": [
+      {
+       "key": "distance_m",
+       "gain": 10.0
+      }
+     ]
+    },
+    {
+     "id": "steady",
+     "text": {
+      "ar": "أربعمئة متر: لا تتجاوز الحد المكتوب، واترك ثانيتين بينك وبين من أمامك.",
+      "en": "Four hundred metres: stay within the posted limit and keep two seconds behind the vehicle ahead."
+     },
+     "all": [
+      {
+       "key": "distance_m",
+       "gain": 400.0
+      }
+     ],
+     "reset_on": [
+      "violations",
+      "notes"
+     ]
+    },
+    {
+     "id": "finish",
+     "text": {
+      "ar": "ادخل شارعًا فرعيًا، وقف في شريط الوقوف على يمينه بإشارة يمين، بعيدًا عن التقاطع، واسحب فرامل اليد.",
+      "en": "Turn into a side street, pull up in the parking strip on its right with a right signal, away from the junction, and apply the parking brake."
+     },
+     "all": [
+      {
+       "key": "stopped",
+       "is": true
+      },
+      {
+       "key": "handbrake",
+       "is": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_unit_7",
+   "unit": "unit_7",
+   "map": "training_yard",
+   "title": {
+    "ar": "ثلاثة مواقف",
+    "en": "Three bays"
+   },
+   "brief": {
+    "ar": "اركن في المواقف الثلاثة في الساحة: العمودي، ثم بالرجوع، ثم الطولي. دون إسقاط قمع.",
+    "en": "Park in the three bays in the yard: perpendicular, then reverse, then parallel. Without knocking a cone."
+   },
+   "steps": [
+    {
+     "id": "perpendicular",
+     "text": {
+      "ar": "اركن في الموقف العمودي، واسحب فرامل اليد.",
+      "en": "Park in the perpendicular bay and apply the parking brake."
+     },
+     "all": [
+      {
+       "key": "parked_bay",
+       "is": "perpendicular"
+      }
+     ]
+    },
+    {
+     "id": "reverse",
+     "text": {
+      "ar": "الآن اركن بالرجوع في موقف الرجوع.",
+      "en": "Now reverse into the reverse bay."
+     },
+     "all": [
+      {
+       "key": "parked_bay",
+       "is": "reverse"
+      }
+     ]
+    },
+    {
+     "id": "parallel",
+     "text": {
+      "ar": "وأخيرًا الركن الطولي بين السيارتين.",
+      "en": "And finally, parallel park between the two cars."
+     },
+     "all": [
+      {
+       "key": "parked_bay",
+       "is": "parallel"
+      }
+     ]
+    }
+   ]
+  }
+ ]
 }

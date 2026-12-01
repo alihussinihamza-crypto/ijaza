@@ -15,7 +15,14 @@ var _margin: MarginContainer
 var _version_label: Label
 var _record_screen: DriverRecordScreen
 var _suspended_dialog: ColorRect
-var _about_card: Control
+var _about_dialog: ColorRect
+var _exit_dialog: ColorRect
+var _academy: AcademyScreen
+var _backdrop: MenuBackdrop
+var _loading: Control
+var _backdrop_requested := false
+## بلا شاشة (الاختبارات) لا مشهد خلف القائمة ولا انتظار.
+var _live := DisplayServer.get_name() != "headless"
 
 
 func _ready() -> void:
@@ -24,26 +31,107 @@ func _ready() -> void:
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_refresh_dynamic_text()
+	# العائد من مهمة يجد الأكاديمية فوق القائمة: لا يُبنى المشهد خلفها حتى تُغلق.
+	if _live and not _academy.visible:
+		_load_backdrop()
+
+
+## هل شاشة التحميل ظاهرة الآن؟
+func loading() -> bool:
+	return _loading.visible
+
+
+## بناء الحي خلف القائمة يأخذ ثواني على الهاتف، وكان اللاعب يرى فيها شاشة سوداء.
+## شاشة التحميل تُرسم أولاً، ثم يُبنى المشهد، ثم تنكشف القائمة حين يكون المشهد مرسوماً.
+func _load_backdrop() -> void:
+	if _backdrop != null or _backdrop_requested:
+		return
+	_backdrop_requested = true
+	_show_loading()
+	await _cover_drawn()
+	_backdrop = MenuBackdrop.new()
+	add_child(_backdrop)
+	move_child(_backdrop, 0)
+	# الإطارات الأولى تترجم المظلّلات: تبقى تحت الغطاء.
+	for i in 2:
+		await RenderingServer.frame_post_draw
+	_backdrop.set_live(not _academy.visible)
+	var fade := create_tween()
+	fade.tween_property(_loading, "modulate:a", 0.0, 0.25)
+	fade.tween_callback(func() -> void: _loading.visible = false)
+
+
+## ينتظر حتى يكون الغطاء مرسوماً على الشاشة فعلاً (إطاران)، قبل عمل يجمّدها.
+func _cover_drawn() -> void:
+	for i in 2:
+		await RenderingServer.frame_post_draw
+
+
+func _show_loading() -> void:
+	_loading.modulate.a = 1.0
+	_loading.visible = true
+	move_child(_loading, -1)
+
+
+## غطاء بلون شاشة الإقلاع وشعارها، فلا يرى اللاعب انتقالاً بينهما. يحجب اللمس حتى يُرفع.
+func _build_loading() -> void:
+	var cover := ColorRect.new()
+	cover.color = UiTheme.BRAND_NAVY
+	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cover.visible = false
+	_loading = cover
+	add_child(cover)
+	var column := VBoxContainer.new()
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 6)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cover.add_child(column)
+	var logo := TextureRect.new()
+	logo.texture = load("res://assets/ui/icon.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.custom_minimum_size = Vector2(340, 340)
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(logo)
+	var text := _label("LOADING", UiTheme.SIZE_BODY, UiTheme.LANE_WHITE)
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(text)
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_refresh_dynamic_text()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
-		# زر الرجوع يغلق ما فُتح فوق القائمة، ومن القائمة نفسها يخرج من التطبيق.
-		if _record_screen.visible:
-			_record_screen.visible = false
-		elif _suspended_dialog.visible:
-			_suspended_dialog.visible = false
-		else:
-			get_tree().quit()
+		go_back()
+
+
+## زر الرجوع يغلق ما فُتح فوق القائمة. ومن القائمة نفسها يسأل قبل الخروج: ضغطة بالخطأ لا تغلق اللعبة.
+func go_back() -> void:
+	if _loading.visible:
+		return
+	if _exit_dialog.visible:
+		_exit_dialog.visible = false
+	elif _about_dialog.visible:
+		_about_dialog.visible = false
+	elif _suspended_dialog.visible:
+		_suspended_dialog.visible = false
+	elif _academy.visible:
+		_academy.go_back()
+	elif _record_screen.visible:
+		_record_screen.visible = false
+	else:
+		_exit_dialog.visible = true
+
+
+func exit_dialog_open() -> bool:
+	return _exit_dialog.visible
 
 
 func _build() -> void:
-	var live := DisplayServer.get_name() != "headless"
-	if live:
-		# خلف القائمة: الحي نفسه حيّاً، وكاميرا تدور فوقه. بلا شاشة (الاختبارات) تبقى الخلفية لوناً.
-		add_child(MenuBackdrop.new())
+	if _live:
+		# خلف القائمة: الحي نفسه حيّاً، وكاميرا تدور فوقه (يُبنى بعد أن تظهر شاشة التحميل، انظر _load_backdrop).
+		# بلا شاشة (الاختبارات) تبقى الخلفية لوناً.
 		add_child(_build_veil())
 	else:
 		var background := ColorRect.new()
@@ -62,7 +150,7 @@ func _build() -> void:
 
 	column.add_child(_build_header())
 
-	# المشهد يملأ وسط الشاشة. البطاقتان في الأسفل: التنبيهات دائماً، و«حول اللعبة» تُفتح بزرّها.
+	# المشهد يملأ وسط الشاشة، وبطاقة التنبيهات في الأسفل. «حول اللعبة» نافذة تُفتح بزرّها فوق القائمة.
 	var gap := Control.new()
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -70,9 +158,6 @@ func _build() -> void:
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override("separation", 24)
 	column.add_child(body)
-	_about_card = _build_about_card()
-	_about_card.visible = false
-	body.add_child(_about_card)
 	var room := Control.new()
 	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -83,7 +168,23 @@ func _build() -> void:
 
 	_record_screen = DriverRecordScreen.new()
 	add_child(_record_screen)
+	_academy = AcademyScreen.new()
+	add_child(_academy)
+	_academy.mission_requested.connect(_on_mission_requested)
+	# الأكاديمية تغطي الشاشة كلها: المشهد خلفها يتوقف حتى تُغلق، ويُبنى عند إغلاقها إن لم يكن بُني.
+	_academy.visibility_changed.connect(func() -> void:
+		if _backdrop != null:
+			_backdrop.set_live(not _academy.visible)
+		elif _live and not _academy.visible and is_inside_tree() and _loading != null:
+			_load_backdrop())
+	# العائد من مهمة أكاديمية يجدها مفتوحة.
+	if bool(SaveSystem.get_setting(DrivingSession.OPEN_ACADEMY_SETTING, false)):
+		SaveSystem.set_setting(DrivingSession.OPEN_ACADEMY_SETTING, false)
+		_academy.open()
 	_build_suspended_dialog()
+	_build_about_dialog()
+	_build_exit_dialog()
+	_build_loading()
 
 
 func _build_header() -> Control:
@@ -110,6 +211,15 @@ func _build_header() -> Control:
 	maps.add_theme_constant_override("separation", 8)
 	maps.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(maps)
+	var academy := Button.new()
+	academy.text = "MENU_ACADEMY"
+	academy.custom_minimum_size = Vector2(440, 70)
+	academy.add_theme_font_size_override("font_size", UiTheme.SIZE_VALUE)
+	academy.add_theme_stylebox_override("normal", _start_style(UiTheme.TAXI_YELLOW.darkened(0.25)))
+	academy.add_theme_stylebox_override("hover", _start_style(UiTheme.TAXI_YELLOW.darkened(0.15)))
+	academy.add_theme_stylebox_override("pressed", _start_style(UiTheme.TAXI_YELLOW.darkened(0.4)))
+	academy.pressed.connect(func() -> void: _academy.open())
+	maps.add_child(academy)
 	for entry: Array in MAPS:
 		var start := Button.new()
 		start.text = entry[1]
@@ -133,7 +243,7 @@ func _build_header() -> Control:
 	var about := Button.new()
 	about.text = "ABOUT_HEADING"
 	about.custom_minimum_size = Vector2(190, 70)
-	about.pressed.connect(func() -> void: _about_card.visible = not _about_card.visible)
+	about.pressed.connect(func() -> void: _about_dialog.visible = true)
 	side.add_child(about)
 	var language := Button.new()
 	language.text = "LANG_SWITCH"
@@ -195,21 +305,51 @@ func _build_lane_line() -> Control:
 	return line
 
 
-func _build_about_card() -> Control:
-	var card := PanelContainer.new()
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override("panel", _glass(UiTheme.card_style(UiTheme.SIGN_BLUE)))
-
+## نافذة فوق القائمة: ستار داكن وبطاقة في الوسط. اللمس على الستار خارج البطاقة يغلقها.
+## تعيد [الستار، صندوق المحتوى].
+func _build_dialog(accent: Color, width: float) -> Array:
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.72)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.visible = false
+	shade.gui_input.connect(func(event: InputEvent) -> void:
+		# اللمس يصل كنقرة فأرة محاكاة: نوع واحد من الأحداث يكفي.
+		var click := event as InputEventMouseButton
+		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+			shade.visible = false)
+	add_child(shade)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UiTheme.card_style(accent))
+	panel.custom_minimum_size = Vector2(width, 0)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	shade.add_child(panel)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
-	card.add_child(box)
+	box.add_theme_constant_override("separation", 14)
+	panel.add_child(box)
+	return [shade, box]
+
+
+func _dialog_buttons(box: VBoxContainer) -> HBoxContainer:
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 16)
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(buttons)
+	return buttons
+
+
+func _build_about_dialog() -> void:
+	var parts := _build_dialog(UiTheme.SIGN_BLUE, 860)
+	_about_dialog = parts[0]
+	var box: VBoxContainer = parts[1]
 	box.add_child(_label("ABOUT_HEADING", UiTheme.SIZE_HEADING, UiTheme.TAXI_YELLOW, true))
 
 	var developer: Dictionary = ContentDB.get_doc("app_info").get("developer", {})
 	var grid := GridContainer.new()
 	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 20)
-	grid.add_theme_constant_override("v_separation", -4)
+	grid.add_theme_constant_override("h_separation", 28)
+	grid.add_theme_constant_override("v_separation", 0)
 	box.add_child(grid)
 
 	_add_row(grid, "DEV_LABEL_PRODUCED_BY", "DEV_NAME", false)
@@ -217,7 +357,39 @@ func _build_about_card() -> Control:
 	_add_row(grid, "DEV_LABEL_EMAIL", str(developer.get("email", "")), true)
 	_add_row(grid, "DEV_LABEL_PHONE", str(developer.get("phone", "")), true)
 	_add_row(grid, "DEV_LABEL_WEBSITE", str(developer.get("website", "")), true)
-	return card
+
+	var close := Button.new()
+	close.text = "CARD_CLOSE"
+	close.custom_minimum_size = Vector2(240, 68)
+	close.pressed.connect(func() -> void: _about_dialog.visible = false)
+	_dialog_buttons(box).add_child(close)
+
+
+## «هل تريد الخروج من اللعبة؟»: البقاء هو الزر البارز، فالخروج لا يكون بلمسة عابرة.
+func _build_exit_dialog() -> void:
+	var parts := _build_dialog(UiTheme.TAXI_YELLOW, 700)
+	_exit_dialog = parts[0]
+	var box: VBoxContainer = parts[1]
+	var question := _label("EXIT_QUESTION", UiTheme.SIZE_HEADING, UiTheme.LANE_WHITE, true)
+	question.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	question.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(question)
+	var buttons := _dialog_buttons(box)
+	var stay := Button.new()
+	stay.name = "Stay"
+	stay.text = "EXIT_NO"
+	stay.custom_minimum_size = Vector2(300, 72)
+	stay.add_theme_stylebox_override("normal", _start_style(UiTheme.PALM_GREEN))
+	stay.add_theme_stylebox_override("hover", _start_style(UiTheme.PALM_GREEN.lightened(0.12)))
+	stay.add_theme_stylebox_override("pressed", _start_style(UiTheme.PALM_GREEN.darkened(0.2)))
+	stay.pressed.connect(func() -> void: _exit_dialog.visible = false)
+	buttons.add_child(stay)
+	var leave := Button.new()
+	leave.name = "Leave"
+	leave.text = "EXIT_YES"
+	leave.custom_minimum_size = Vector2(220, 72)
+	leave.pressed.connect(func() -> void: get_tree().quit())
+	buttons.add_child(leave)
 
 
 func _build_notices_card() -> Control:
@@ -281,9 +453,9 @@ func _add_row(grid: GridContainer, label_key: String, value: String, latin_value
 	grid.add_child(_label(label_key, UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED))
 	var value_label := _label(value, UiTheme.SIZE_VALUE, UiTheme.LANE_WHITE)
 	value_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	# الالتفاف يمنع القيمة الطويلة من توسيع البطاقة على حساب جارتها.
+	# القيمة في سطر واحد إن وسعتها النافذة، وتلتف إن طالت.
 	value_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	value_label.custom_minimum_size.x = 160
+	value_label.custom_minimum_size.x = 560
 	value_label.add_theme_constant_override("line_spacing", -10)
 	if latin_value:
 		value_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -323,6 +495,16 @@ func _apply_safe_area() -> void:
 			"margin_" + side, int(margins[side]) + UiTheme.SCREEN_PADDING)
 
 
+## مهمة عملية من الأكاديمية: تُسجَّل ليقرأها مشهد القيادة، ثم يبدأ على خريطتها.
+func _on_mission_requested(mission: Dictionary) -> void:
+	SaveSystem.set_setting(DrivingSession.MISSION_SETTING, str(mission.id))
+	_on_start_pressed(str(mission.map))
+	if _suspended_dialog.visible:
+		# الإجازة مسحوبة: لا مهمة في الشارع الآن.
+		SaveSystem.set_setting(DrivingSession.MISSION_SETTING, "")
+		_academy.visible = false
+
+
 func _on_start_pressed(map_id: String) -> void:
 	# الإجازة المسحوبة تمنع القيادة في الشارع حتى تُستعاد في ساحة التدريب.
 	if ContentDB.get_doc(map_id).has("grid") \
@@ -330,35 +512,24 @@ func _on_start_pressed(map_id: String) -> void:
 		_suspended_dialog.visible = true
 		return
 	GameSettings.set_value("game/map", map_id)
+	# بناء الخريطة يجمّد الشاشة ثواني: شاشة التحميل تُرسم قبله، فلا يظن اللاعب أن الزر لم يستجب.
+	_show_loading()
+	if _live:
+		await _cover_drawn()
 	get_tree().change_scene_to_file(DRIVING_SCENE)
 
 
 ## رسالة قصيرة تقول ما حدث وما المطلوب، وزر يأخذ اللاعب إلى حيث يستعيد إجازته.
 func _build_suspended_dialog() -> void:
-	_suspended_dialog = ColorRect.new()
-	_suspended_dialog.color = Color(0, 0, 0, 0.72)
-	_suspended_dialog.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_suspended_dialog.visible = false
-	add_child(_suspended_dialog)
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiTheme.card_style(UiTheme.WARNING_RED))
-	panel.custom_minimum_size = Vector2(820, 0)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_suspended_dialog.add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
-	panel.add_child(box)
+	var parts := _build_dialog(UiTheme.WARNING_RED, 820)
+	_suspended_dialog = parts[0]
+	var box: VBoxContainer = parts[1]
 	box.add_child(_label("SUSPENDED_TITLE", UiTheme.SIZE_HEADING, UiTheme.WARNING_RED, true))
 	var text := _label("SUMMARY_SUSPENDED", UiTheme.SIZE_BODY, UiTheme.LANE_WHITE)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.add_theme_constant_override("line_spacing", -8)
 	box.add_child(text)
-	var buttons := HBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 16)
-	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_child(buttons)
+	var buttons := _dialog_buttons(box)
 	var yard := Button.new()
 	yard.text = "SUSPENDED_GO_YARD"
 	yard.custom_minimum_size = Vector2(340, 72)
