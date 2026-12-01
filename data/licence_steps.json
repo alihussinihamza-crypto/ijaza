@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "note": "Steps, documents, fees, ages, validity and renewal for an Iraqi driving licence, and the practical-test instructions, as supplied by the owner on 2026-12-01 (General Traffic Directorate). Shown in the academy as information; figures are the owner's, not checked against another source.",
+ "note": "Steps, documents, fees, ages, validity and renewal for an Iraqi driving licence, and the practical-test instructions, as supplied by the owner on 2026-12-01 (General Traffic Directorate). Shown in the academy as information; figures are the owner's, not checked against another source. The categories table (T to D1E) is from the owner's photo of the official table, with his correction: CE is 24.",
  "source": {
   "ar": "المعلومات كما زوّدتنا بها مديرية المرور العامة عبر صاحب المشروع، كانون الأول 2026. الرسوم والإجراءات قد تتغير: المرجع هو مديرية المرور.",
   "en": "Information as supplied from the General Traffic Directorate by the project owner, December 2026. Fees and procedures may change: the directorate is the reference."
@@ -10,34 +10,6 @@
   "en": "Before you sit behind the wheel for the test, let me walk you through the whole road: from the directorate's door to collecting your licence. Remember the steps and the papers, and don't forget the fees."
  },
  "sections": [
-  {
-   "title": {
-    "ar": "العمر المطلوب لكل إجازة",
-    "en": "Age for each licence"
-   },
-   "items": [
-    {
-     "ar": "16 سنة: إجازة الدراجات الصغيرة والمتوسطة الحجم.",
-     "en": "16: small and medium motorcycles."
-    },
-    {
-     "ar": "18 سنة: إجازة السيارات الخاصة (الخصوصي).",
-     "en": "18: private cars."
-    },
-    {
-     "ar": "20 سنة: إجازة الدراجات الكبيرة، لمن يحمل إجازة الدراجات الصغيرة والمتوسطة منذ سنتين.",
-     "en": "20: large motorcycles, for holders of the small/medium motorcycle licence for two years."
-    },
-    {
-     "ar": "21 سنة: إجازة المركبات العامة الكبيرة.",
-     "en": "21: large public vehicles."
-    },
-    {
-     "ar": "24 سنة: إجازة الحافلات الكبيرة التي تتسع لتسعة ركاب أو أكثر.",
-     "en": "24: large buses for nine or more passengers."
-    }
-   ]
-  },
   {
    "title": {
     "ar": "خطوات الحصول على إجازة السوق",
@@ -181,6 +153,198 @@
      "en": "Use the indicator when turning or changing lane, and obey signs and priorities."
     }
    ]
+  }
+ ],
+ "categories_title": {
+  "ar": "أنواع إجازات السوق",
+  "en": "Licence categories"
+ },
+ "categories_note": {
+  "ar": "من جدول الفئات الذي زوّده صاحب المشروع، وعمر الفئة CE (الشاحنة مع المقطورة) 24 سنة كاملة بتصحيحه لأنها تعادل الفئة ج سابقاً.",
+  "en": "From the categories table supplied by the project owner; the CE age (lorry with trailer) is 24 full years per his correction, as it matches the former category C (ج)."
+ },
+ "categories": [
+  {
+   "code": "T",
+   "age": 16,
+   "requires": "",
+   "age_text": {
+    "ar": "تُمنح لمن أكمل السادسة عشرة من عمره.",
+    "en": "From age 16."
+   },
+   "vehicles": {
+    "ar": "المركبة الزراعية التي لا تزيد سرعتها عن 60 كم/ساعة، والمركبة الإنشائية التي لا تزيد سرعتها عن 40 كم/ساعة.",
+    "en": "Farm vehicles up to 60 km/h and construction vehicles up to 40 km/h."
+   }
+  },
+  {
+   "code": "A1",
+   "age": 16,
+   "requires": "",
+   "age_text": {
+    "ar": "تُمنح لمن أكمل السادسة عشرة من عمره.",
+    "en": "From age 16."
+   },
+   "vehicles": {
+    "ar": "الدراجات صغيرة الحجم، بحسب حجم المحرك.",
+    "en": "Small motorcycles, by engine size."
+   }
+  },
+  {
+   "code": "A2",
+   "age": 16,
+   "requires": "",
+   "age_text": {
+    "ar": "تُمنح لمن أكمل السادسة عشرة من عمره.",
+    "en": "From age 16."
+   },
+   "vehicles": {
+    "ar": "الدراجات متوسطة الحجم، بحسب حجم المحرك.",
+    "en": "Medium motorcycles, by engine size."
+   }
+  },
+  {
+   "code": "A",
+   "age": 20,
+   "requires": "",
+   "age_text": {
+    "ar": "(أ) لمن أكمل العشرين من عمره إن كان حاصلاً مسبقاً على إجازة الدراجات النارية المتوسطة ومضت على إصدارها سنتان، بشرط اجتيازه اختباراً عملياً في ساحة الاختبار وفي الشارع. (ب) لمن أكمل الحادية والعشرين لقيادة الدراجة النارية ذات الثلاث عجلات المركّب عليها عربة لنقل الأشخاص أو الأمتعة، المعروفة محلياً بالستوتة أو التكتك، والدراجات رباعية العجلات.",
+    "en": "الدراجات كبيرة الحجم، بحسب حجم المحرك."
+   },
+   "vehicles": {
+    "ar": "(a) From age 20 for holders of the medium motorcycle licence for two years, after a practical test in the yard and on the street. (b) From age 21 for three-wheel motorcycles with a passenger or goods body (known locally as stuta or tuk-tuk) and four-wheel motorcycles.",
+    "en": "Large motorcycles, by engine size."
+   }
+  },
+  {
+   "code": "B",
+   "age": 18,
+   "requires": "",
+   "age_text": {
+    "ar": "تُمنح لمن بلغ الثامنة عشرة من عمره.",
+    "en": "From age 18."
+   },
+   "vehicles": {
+    "ar": "مركبات الصالون والاستيشن التي لا تزيد على 9 ركاب، ومركبات الفان والبيك أب بقمارة مفردة أو مزدوجة، ويُسمح لها بسحب عربة أمتعة صغيرة لا يتجاوز وزنها 750 كغم.",
+    "en": "Saloons and estates up to 9 seats, vans and single- or double-cab pick-ups, which may tow a small trailer up to 750 kg."
+   }
+  },
+  {
+   "code": "BE",
+   "age": 18,
+   "requires": "B",
+   "age_text": {
+    "ar": "تُمنح لمن أكمل الثامنة عشرة من عمره.",
+    "en": "From age 18."
+   },
+   "vehicles": {
+    "ar": "مركبات الفئة B مع مقطورة أو شبه مقطورة لا يزيد وزنها على 2500 كغم.",
+    "en": "Category B vehicles with a trailer or semi-trailer up to 2,500 kg."
+   }
+  },
+  {
+   "code": "C1",
+   "age": 18,
+   "requires": "B",
+   "age_text": {
+    "ar": "تُمنح لمن أكمل الثامنة عشرة من عمره.",
+    "en": "From age 18."
+   },
+   "vehicles": {
+    "ar": "المركبات التي لا يزيد عدد ركابها على 9، أو التي لا يتجاوز وزنها مع حمولتها 7500 كغم، مع عربة أمتعة صغيرة لا يزيد وزنها عن 750 كغم.",
+    "en": "Vehicles with up to 9 passengers or up to 7,500 kg laden, with a small trailer up to 750 kg."
+   }
+  },
+  {
+   "code": "C",
+   "age": 21,
+   "requires": "B",
+   "age_text": {
+    "ar": "تُمنح لمن أكمل الحادية والعشرين من عمره.",
+    "en": "From age 21."
+   },
+   "vehicles": {
+    "ar": "مركبات نقل الأشياء (الحمل والتخصصية) والنقل المشترك (أشياء وركاب) بشرط ألّا يزيد عدد الركاب مع السائق على 9، والمركبات التي يتراوح وزنها مع حمولتها من 3500 إلى 7500 كغم وتسحب عربة أمتعة صغيرة لا يتجاوز وزنها مع الحمولة 750 كغم.",
+    "en": "Goods vehicles (haulage and special) and mixed transport (goods and people) with up to 9 people including the driver, and vehicles of 3,500–7,500 kg laden towing a small trailer up to 750 kg laden."
+   }
+  },
+  {
+   "code": "CE",
+   "age": 24,
+   "requires": "C",
+   "age_text": {
+    "ar": "تُمنح لمن أكمل الرابعة والعشرين من عمره (تعادل الفئة ج سابقاً).",
+    "en": "From age 24 (equivalent to the former category C)."
+   },
+   "vehicles": {
+    "ar": "المركبات التي تسحب مقطورة أو شبه مقطورة (الشاحنة مع المقطورة، التريلة) من هذه الفئات: T، C1E، BE، C.",
+    "en": "Categories T, C1E, BE and C towing a trailer or semi-trailer (lorry with trailer)."
+   }
+  },
+  {
+   "code": "C1E",
+   "age": 18,
+   "requires": "C1",
+   "age_text": {
+    "ar": "تُمنح لمن أكمل الثامنة عشرة من عمره.",
+    "en": "From age 18."
+   },
+   "vehicles": {
+    "ar": "مركبات الفئتين BE و C1 التي لا يزيد وزنها عن 12000 كغم، ومركبات الفئة B التي لا يزيد وزنها على 12000 كغم.",
+    "en": "Category BE vehicles, category C1 vehicles up to 12,000 kg, and category B vehicles up to 12,000 kg."
+   }
+  },
+  {
+   "code": "D1",
+   "age": 21,
+   "requires": "B",
+   "age_text": {
+    "ar": "تُمنح لمن أكمل الحادية والعشرين من عمره.",
+    "en": "From age 21."
+   },
+   "vehicles": {
+    "ar": "الحافلات التي لا يزيد طولها عن 8 أمتار ولا يزيد عدد ركابها عن 16 مقعداً، مع عربة أمتعة لا يتجاوز وزنها 750 كغم.",
+    "en": "Buses up to 8 m long and up to 16 seats, with a trailer up to 750 kg."
+   }
+  },
+  {
+   "code": "D",
+   "age": 24,
+   "requires": "B",
+   "age_text": {
+    "ar": "تُمنح لمن أكمل الرابعة والعشرين من عمره.",
+    "en": "From age 24."
+   },
+   "vehicles": {
+    "ar": "الحافلات بجميع أنواعها التي عدد ركابها 9 فأكثر، ويمكن أن تسحب عربة أمتعة لا يتجاوز وزنها 750 كغم.",
+    "en": "Buses of all kinds with 9 or more passengers, which may tow a trailer up to 750 kg."
+   }
+  },
+  {
+   "code": "DE",
+   "age": 24,
+   "requires": "B",
+   "age_text": {
+    "ar": "تُمنح لمن أكمل الرابعة والعشرين من عمره.",
+    "en": "From age 24."
+   },
+   "vehicles": {
+    "ar": "المركبات المسموح قيادتها بالصنف D التي تسحب مقطورة أو شبه مقطورة لا يزيد وزنها على 750 كغم.",
+    "en": "Category D vehicles towing a trailer or semi-trailer up to 750 kg."
+   }
+  },
+  {
+   "code": "D1E",
+   "age": 21,
+   "requires": "D1",
+   "age_text": {
+    "ar": "تُمنح لمن أكمل الحادية والعشرين من عمره.",
+    "en": "From age 21."
+   },
+   "vehicles": {
+    "ar": "مركبات الفئة D1 التي تسحب مقطورة أو شبه مقطورة يزيد وزنها على 750 كغم.",
+    "en": "Category D1 vehicles towing a trailer or semi-trailer over 750 kg."
+   }
   }
  ]
 }

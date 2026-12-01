@@ -69,6 +69,24 @@ func page_licence_steps() -> void:
 	var doc := ContentDB.get_doc("licence_steps")
 	screen.set_title(screen.tr("LICENCE_STEPS_TITLE"))
 	_officer_says(ContentDB.localized(doc.get("intro", "")), "point", PORTRAIT)
+	if not (doc.get("categories", []) as Array).is_empty():
+		screen.add(screen.plain(ContentDB.localized(doc.get("categories_title", "")), UiTheme.SIZE_HEADING, UiTheme.TAXI_YELLOW, true))
+		for category: Dictionary in doc.get("categories", []):
+			var box := screen.card(UiTheme.SIGN_BLUE.darkened(0.45), 4)
+			screen.add(box.get_parent())
+			var head := screen.row(16)
+			box.add_child(head)
+			var code := screen.number(str(category.code), 40, UiTheme.TAXI_YELLOW)
+			code.custom_minimum_size = Vector2(110, 0)
+			head.add_child(code)
+			var lines := VBoxContainer.new()
+			head.add_child(screen.wide(lines))
+			lines.add_child(screen.text(ContentDB.localized(category.vehicles), UiTheme.SIZE_BODY, UiTheme.LANE_WHITE))
+			var age := ContentDB.localized(category.age_text)
+			if str(category.get("requires", "")) != "":
+				age += "  " + screen.tr("LICENCE_REQUIRES") % str(category.requires)
+			lines.add_child(screen.text(age, UiTheme.SIZE_SMALL, Color("9fd3ff")))
+		screen.add(screen.text(ContentDB.localized(doc.get("categories_note", "")), UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED))
 	for section: Dictionary in doc.get("sections", []):
 		var box := screen.card(UiTheme.ASPHALT, 6)
 		screen.add(box.get_parent())

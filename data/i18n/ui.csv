@@ -433,3 +433,4 @@ MENU_SOUND,الصوت,Sound
 SETTING_MUSIC,الموسيقى,Music
 SETTING_EFFECTS,أصوات اللعبة,Sound effects
 LICENCE_STEPS_TITLE,طريقك إلى إجازة السوق: الخطوات والأوراق والرسوم,"Your road to a licence: steps, papers and fees"
+LICENCE_REQUIRES,ويُشترط الحصول على الفئة %s أولاً.,Category %s must be held first.
