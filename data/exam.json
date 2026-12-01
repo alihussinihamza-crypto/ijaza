@@ -7,8 +7,9 @@
   {
    "id": "yard",
    "map": "training_yard",
-   "title": {"ar": "الساحة: التهيّؤ والمناورات", "en": "The yard: getting ready and manoeuvres"},
-   "brief": {"ar": "الفاحص بجانبك. يقول لك المطلوب فقط، ويكتب على ورقته بصمت. جهّز نفسك والسيارة كما تعلّمت، ثم نفّذ المناورات واحدة بعد أخرى دون إسقاط قمع.", "en": "The examiner is beside you. He only tells you what to do, and marks his sheet in silence. Get yourself and the car ready as you were taught, then do the manoeuvres one after another without knocking a cone."},
+   "note": "Follows what the candidate does in the drone video of a real Iraqi test yard (decision 162): the ring with its ramp and stop lines, then the box and the T. The order, time limits, weights and counts are our design, not the official test.",
+   "title": {"ar": "الساحة: التهيّؤ والمسار والمناورات", "en": "The yard: getting ready, the ring and the manoeuvres"},
+   "brief": {"ar": "الفاحص بجانبك. يقول لك المطلوب فقط، ويكتب على ورقته بصمت. جهّز نفسك والسيارة كما تعلّمت، ثم سِر على المسار المحيطي باتجاه الأسهم: المنحدر وخطّا التوقف، ثم الركن في الصندوق وفي ساق T، دون إسقاط قمع.", "en": "The examiner is beside you. He only tells you what to do, and marks his sheet in silence. Get yourself and the car ready as you were taught, then drive the ring the way of the arrows: the ramp and the two stop lines, then parking in the box and in the T, without knocking a cone."},
    "tasks": [
     {
      "id": "prepare",
@@ -17,22 +18,28 @@
      "time_limit_s": 180
     },
     {
-     "id": "perpendicular",
-     "text": {"ar": "اركن في الموقف العمودي، واسحب فرامل اليد.", "en": "Park in the perpendicular bay and apply the parking brake."},
-     "all": [{"key": "parked_bay", "is": "perpendicular"}],
-     "time_limit_s": 210
+     "id": "hill",
+     "text": {"ar": "اصعد المنحدر أمامك، وقف عليه وقوفاً تاماً، ثم انطلق صاعداً دون أن ترجع السيارة إلى الخلف.", "en": "Drive up the ramp ahead, stop on it completely, then move off uphill without letting the car roll back."},
+     "all": [{"key": "hill_starts", "gain": 1}],
+     "time_limit_s": 180
     },
     {
-     "id": "reverse",
-     "text": {"ar": "اركن بالرجوع في موقف الرجوع، واسحب فرامل اليد.", "en": "Reverse into the reverse bay and apply the parking brake."},
-     "all": [{"key": "parked_bay", "is": "reverse"}],
+     "id": "lap",
+     "text": {"ar": "أكمل اللفّة على المسار باتجاه الأسهم حتى تعود إلى حيث بدأت، وقف وقوفاً تاماً قبل كل خط توقف أبيض.", "en": "Finish the lap of the ring the way of the arrows, back to where you started, and stop completely before each white stop line."},
+     "all": [{"key": "laps", "gain": 1}],
      "time_limit_s": 240
     },
     {
      "id": "parallel",
-     "text": {"ar": "اركن ركناً طولياً بين السيارتين، واسحب فرامل اليد.", "en": "Parallel park between the two cars and apply the parking brake."},
+     "text": {"ar": "سِر حتى الضلع الأيسر، وادخل الساحة من الفتحة على يسارك قبل خط التوقف، واركن ركناً طولياً داخل الصندوق بين الخطين الأبيضين، واسحب فرامل اليد.", "en": "Drive round to the left-hand side, turn into the yard through the opening on your left before the stop line, and parallel park inside the box between the two white lines. Apply the parking brake."},
      "all": [{"key": "parked_bay", "is": "parallel"}],
      "time_limit_s": 300
+    },
+    {
+     "id": "reverse",
+     "text": {"ar": "اخرج من الصندوق، وادخل ساق T بالرجوع حتى تقف بين الخطين الأبيضين، واسحب فرامل اليد.", "en": "Leave the box and reverse into the stem of the T until you stand between the two white lines. Apply the parking brake."},
+     "all": [{"key": "parked_bay", "is": "reverse"}],
+     "time_limit_s": 240
     },
     {
      "id": "secure",
@@ -48,9 +55,12 @@
     {"id": "signal", "kind": "check", "after": "prepare", "key": "check_signal", "is": true, "weight": 5, "title": {"ar": "الإشارة قبل الانطلاق", "en": "Signalling before moving off"}},
     {"id": "mirror", "kind": "check", "after": "prepare", "key": "check_mirror", "is": true, "weight": 5, "title": {"ar": "النظر في المرآة قبل الانطلاق", "en": "Checking the mirror before moving off"}},
     {"id": "handbrake", "kind": "check", "after": "prepare", "key": "check_handbrake", "is": true, "weight": 2, "title": {"ar": "تحرير فرامل اليد قبل الانطلاق", "en": "Parking brake released before moving off"}},
-    {"id": "perpendicular", "kind": "task", "task": "perpendicular", "weight": 12, "title": {"ar": "الركن العمودي", "en": "Perpendicular parking"}},
-    {"id": "reverse", "kind": "task", "task": "reverse", "weight": 14, "title": {"ar": "الركن بالرجوع", "en": "Reverse parking"}},
-    {"id": "parallel", "kind": "task", "task": "parallel", "weight": 14, "title": {"ar": "الركن الطولي", "en": "Parallel parking"}},
+    {"id": "hill", "kind": "task", "task": "hill", "weight": 12, "title": {"ar": "البدء على المنحدر", "en": "Moving off on the ramp"}},
+    {"id": "rollback", "kind": "count", "key": "rolled_back", "weight": 6, "penalty": 3, "title": {"ar": "عدم رجوع السيارة على المنحدر", "en": "Not rolling back on the ramp"}},
+    {"id": "lap", "kind": "task", "task": "lap", "weight": 8, "title": {"ar": "لفّة المسار باتجاه الأسهم", "en": "A lap of the ring the way of the arrows"}},
+    {"id": "stop_lines", "kind": "count", "key": "stop_lines_run", "weight": 10, "penalty": 5, "title": {"ar": "الوقوف التام قبل خطوط التوقف", "en": "A full stop before the stop lines"}},
+    {"id": "parallel", "kind": "task", "task": "parallel", "weight": 14, "title": {"ar": "الركن الطولي في الصندوق", "en": "Parallel parking in the box"}},
+    {"id": "reverse", "kind": "task", "task": "reverse", "weight": 14, "title": {"ar": "الرجوع إلى ساق T", "en": "Reversing into the T"}},
     {"id": "cones", "kind": "count", "key": "cones_knocked", "weight": 15, "penalty": 5, "title": {"ar": "عدم إسقاط الأقماع", "en": "No cones knocked over"}},
     {"id": "secure", "kind": "task", "task": "secure", "weight": 5, "title": {"ar": "تأمين السيارة عند الوقوف", "en": "Securing the car when parked"}}
    ]

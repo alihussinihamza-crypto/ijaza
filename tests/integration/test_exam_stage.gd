@@ -6,6 +6,7 @@ const SESSION_SCENE := "res://scenes/world/driving_session.tscn"
 const MENU_SCENE := "res://scenes/ui/boot_screen.tscn"
 const RECORD := "user://test_exam_stage_record.json"
 const PROGRESS := "user://test_exam_stage_academy.json"
+const YardDriver := preload("res://tests/support/yard_driver.gd")
 
 var _session: DrivingSession
 var _saved: Dictionary = {}
@@ -124,10 +125,23 @@ func test_the_yard_stage_can_be_driven_to_its_end_and_the_examiner_stays_silent(
 		await get_tree().physics_frame
 		if _task() != "prepare":
 			break
-	assert_eq(_task(), "perpendicular", "three metres driven: the next instruction")
+	assert_eq(_task(), "hill", "three metres driven: the next instruction")
 	assert_eq(said, [], "nothing was said about the checks")
 	controls.toggle_indicator(CarControls.Indicator.LEFT)
-	for bay_id: String in ["perpendicular", "reverse", "parallel"]:
+	# المسار المحيطي بالمقود والدواسات: وقوف على المنحدر ثم انطلاق، ووقوف تام قبل خطّي التوقف، حتى تتم اللفّة.
+	var yard := _session.yard as TrainingYard
+	var driver: YardDriver = YardDriver.new(car, yard.layout.course)
+	driver.stop_at(yard.course.hill_from + 3.5, 1.5)
+	driver.stop_before_line("north_west")
+	driver.stop_before_line("west")
+	var frames := 0
+	while _task() in ["hill", "lap"] and frames < 60 * 150:
+		driver.step(1.0 / 60.0)
+		await get_tree().physics_frame
+		frames += 1
+	assert_eq(_task(), "parallel", "the hill start and the lap are done")
+	car.input.throttle = 0.0
+	for bay_id: String in ["parallel", "reverse"]:
 		assert_eq(_task(), bay_id)
 		await _park_in(bay_id)
 	assert_eq(_task(), "secure")
@@ -172,7 +186,7 @@ func test_moving_off_unprepared_loses_those_marks_and_a_cone_costs_too() -> void
 		await get_tree().physics_frame
 		if _task() != "prepare":
 			break
-	assert_eq(_task(), "perpendicular")
+	assert_eq(_task(), "hill")
 	var rows := {}
 	for line: Dictionary in _session.proctor.exam.rows():
 		rows[line.id] = line

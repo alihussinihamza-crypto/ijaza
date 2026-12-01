@@ -24,6 +24,11 @@ func attach_player(_car: PlayerCar) -> void:
 	pass
 
 
+## ما تعدّه الخريطة من مناورات (ساحة التدريب: اللفّات وخطوط التوقف والمنحدر)، بمفاتيح من MISSION_FACTS.
+func course_facts() -> Dictionary:
+	return {}
+
+
 ## حد السرعة عند موضع بالكيلومتر/ساعة، أو صفر إن لم يكن هناك حد.
 func speed_limit_at(_position: Vector3) -> float:
 	return 0.0

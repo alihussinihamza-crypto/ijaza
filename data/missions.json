@@ -152,13 +152,13 @@
     {
      "id": "drive",
      "text": {
-      "ar": "اختر D، وارفع قدمك عن الفرامل بهدوء، وتقدّم خمسة عشر مترًا.",
-      "en": "Select D, ease off the brake and move forward fifteen metres."
+      "ar": "اختر D، وارفع قدمك عن الفرامل بهدوء، وتقدّم عشرة أمتار.",
+      "en": "Select D, ease off the brake and move forward ten metres."
      },
      "all": [
       {
        "key": "distance_m",
-       "gain": 15.0
+       "gain": 10.0
       },
       {
        "key": "selector",
@@ -221,8 +221,8 @@
     "en": "Move off, stop and reverse"
    },
    "brief": {
-    "ar": "في الساحة الواسعة لا أحد غيرك. تدرّب على الانطلاق الهادئ والتوقف السلس والرجوع.",
-    "en": "The yard is yours alone. Practise a gentle start, a smooth stop and reversing."
+    "ar": "في الساحة لا أحد غيرك. تدرّب على الانطلاق الهادئ والتوقف السلس والرجوع، ثم على البدء فوق المنحدر.",
+    "en": "The yard is yours alone. Practise a gentle start, a smooth stop and reversing, then moving off on the ramp."
    },
    "steps": [
     {
@@ -253,13 +253,13 @@
     {
      "id": "speed",
      "text": {
-      "ar": "انطلق بهدوء وابلغ 30 كم/ساعة.",
-      "en": "Move off gently and reach 30 km/h."
+      "ar": "انطلق بهدوء وابلغ 20 كم/ساعة.",
+      "en": "Move off gently and reach 20 km/h."
      },
      "all": [
       {
        "key": "speed_kmh",
-       "min": 30.0
+       "min": 20.0
       }
      ]
     },
@@ -307,8 +307,8 @@
     {
      "id": "forward",
      "text": {
-      "ar": "اختر D وتقدّم ثلاثين مترًا.",
-      "en": "Select D and drive forward thirty metres."
+      "ar": "اختر D وتقدّم ثلاثين مترًا على المسار، وانعطف معه باتجاه الأسهم.",
+      "en": "Select D and drive thirty metres along the ring, turning with it the way of the arrows."
      },
      "all": [
       {
@@ -318,6 +318,19 @@
       {
        "key": "selector",
        "is": "D"
+      }
+     ]
+    },
+    {
+     "id": "hill",
+     "text": {
+      "ar": "تابع على المسار واصعد المنحدر: قف عليه وقوفًا تامًا بالفرامل، ثم ارفع قدمك عنها واضغط الوقود فورًا وانطلق صاعدًا دون أن ترجع السيارة.",
+      "en": "Carry on along the ring and up the ramp: stop on it completely with the brake, then lift off the brake, press the accelerator at once and move off uphill without rolling back."
+     },
+     "all": [
+      {
+       "key": "hill_starts",
+       "gain": 1
       }
      ]
     },
@@ -597,28 +610,28 @@
     "en": "Three bays"
    },
    "brief": {
-    "ar": "اركن في المواقف الثلاثة في الساحة: العمودي، ثم بالرجوع، ثم الطولي. دون إسقاط قمع.",
-    "en": "Park in the three bays in the yard: perpendicular, then reverse, then parallel. Without knocking a cone."
+    "ar": "ثلاثة مواقف في الساحة الداخلية، يُدخل إليها من الفتحة في الضلع الأيسر للمسار: الصندوق ركنًا طوليًا، ثم ساق T بالرجوع، ثم الموقف العمودي. دون إسقاط قمع.",
+    "en": "Three bays inside the yard, entered through the opening on the left-hand side of the ring: the box by parallel parking, then the T in reverse, then the perpendicular bay. Without knocking a cone."
    },
    "steps": [
     {
-     "id": "perpendicular",
+     "id": "parallel",
      "text": {
-      "ar": "اركن في الموقف العمودي، واسحب فرامل اليد.",
-      "en": "Park in the perpendicular bay and apply the parking brake."
+      "ar": "ادخل الساحة من الفتحة على يسار المسار، واركن ركنًا طوليًا داخل الصندوق بين الخطين الأبيضين، واسحب فرامل اليد.",
+      "en": "Turn in through the opening on the left of the ring and parallel park inside the box between the two white lines. Apply the parking brake."
      },
      "all": [
       {
        "key": "parked_bay",
-       "is": "perpendicular"
+       "is": "parallel"
       }
      ]
     },
     {
      "id": "reverse",
      "text": {
-      "ar": "الآن اركن بالرجوع في موقف الرجوع.",
-      "en": "Now reverse into the reverse bay."
+      "ar": "الآن ادخل ساق T بالرجوع حتى تقف بين الخطين الأبيضين.",
+      "en": "Now reverse into the stem of the T until you stand between the two white lines."
      },
      "all": [
       {
@@ -628,15 +641,15 @@
      ]
     },
     {
-     "id": "parallel",
+     "id": "perpendicular",
      "text": {
-      "ar": "وأخيرًا الركن الطولي بين السيارتين.",
-      "en": "And finally, parallel park between the two cars."
+      "ar": "وأخيرًا اركن في الموقف العمودي شرق الصندوق، أول موقف بعده.",
+      "en": "And finally, park in the perpendicular bay east of the box, the first one after it."
      },
      "all": [
       {
        "key": "parked_bay",
-       "is": "parallel"
+       "is": "perpendicular"
       }
      ]
     }

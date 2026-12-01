@@ -107,7 +107,7 @@ func test_unit_one_can_be_finished_by_doing_what_the_instructor_says() -> void:
 		await get_tree().physics_frame
 		if _step_id() != "drive":
 			break
-	assert_eq(_step_id(), "stop", "fifteen metres driven")
+	assert_eq(_step_id(), "stop", "ten metres driven")
 	car.input.throttle = 0.0
 	car.input.brake = 0.7
 	for i in 60 * 8:
