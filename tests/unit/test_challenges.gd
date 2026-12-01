@@ -86,6 +86,31 @@ func test_rush_hour_gets_a_busier_copy_of_the_map_and_leaves_the_map_alone() -> 
 	assert_same(DailyChallenges.scaled_layout(ContentDB.get_doc("training_yard"), "c_rush_hour"), ContentDB.get_doc("training_yard"), "a map with no traffic stays as it is")
 
 
+func test_ten_minutes_of_rush_hour_traffic_still_flow() -> void:
+	# الحي بمرور ساعة الذروة: المحاكاة نفسها التي تُفحص بها الخرائط، بعدد المركبات المكثَّف.
+	var layout := DailyChallenges.scaled_layout(ContentDB.get_doc("residential"), "c_rush_hour")
+	var network := RoadNetwork.new()
+	network.build(layout, ContentDB.get_doc("road_pieces"))
+	var sim := TrafficSim.new()
+	sim.setup(network, ContentDB.get_records("traffic_vehicles"), int(layout.traffic.vehicles), float(layout.traffic.chaos), 11)
+	sim.populate()
+	var step := 1.0 / 20.0
+	var longest := 0.0
+	var moving := 0
+	var samples := 0
+	for i in int(600.0 / step):
+		sim.step(step)
+		for agent in sim.agents:
+			longest = maxf(longest, agent.stationary_time)
+			samples += 1
+			moving += 1 if agent.speed > 1.0 else 0
+	gut.p("rush hour, 10 min: %d vehicles, spawned %d, exited %d, longest stop %.0f s, moving %.0f%%" % [
+		sim.agents.size(), sim.spawned, sim.exited, longest, 100.0 * moving / maxf(samples, 1)])
+	assert_eq(sim.gridlock_removals, 0, "no vehicle had to be removed for being stuck")
+	assert_lt(longest, 120.0)
+	assert_gt(sim.exited, 10, "traffic flows through")
+
+
 # --- زمن الخطوة وشروط الفشل ----------------------------------------------------
 
 const TIMED := {"id": "t", "steps": [
