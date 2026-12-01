@@ -17,6 +17,8 @@ var mission_stars: Dictionary = {}
 var practical: Dictionary = {}
 ## شهادة إتمام التدريب: الاسم الذي كتبه اللاعب وتاريخ إصدارها. تبقى على الجهاز.
 var certificate: Dictionary = {}
+## الدورة النظرية الرسمية: mastered (معرّفات أسئلة الدليل التي أُجيبت صحيحة)، chapters (أحسن نتيجة تدريب لكل فصل)، exams.
+var theory: Dictionary = {}
 
 
 static func load_saved() -> AcademyProgress:
@@ -31,6 +33,7 @@ static func load_saved() -> AcademyProgress:
 		progress.mission_stars = parsed.get("mission_stars", {})
 		progress.practical = parsed.get("practical", {})
 		progress.certificate = parsed.get("certificate", {})
+		progress.theory = parsed.get("theory", {})
 	return progress
 
 
@@ -38,7 +41,7 @@ func save() -> void:
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file != null:
 		file.store_string(JSON.stringify({"version": VERSION, "lessons": lessons, "quizzes": quizzes, "missions": missions, "exams": exams,
-			"mission_stars": mission_stars, "practical": practical, "certificate": certificate}))
+			"mission_stars": mission_stars, "practical": practical, "certificate": certificate, "theory": theory}))
 
 
 func mark_lesson(lesson_id: String) -> void:

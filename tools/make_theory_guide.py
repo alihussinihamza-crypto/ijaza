@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""يجمع الدورة النظرية الرسمية في data/theory_guide.json ورسوم أسئلتها في assets/theory/.
+
+    python3 tools/make_theory_guide.py <مجلد العمل>
+    godot --headless --import
+
+مجلد العمل (خارج المستودع) يحوي:
+  all.json        أسئلة دليل مديرية مرور أربيل كما نُسخت من الدليل (431: mechanics 1-281، signs 1-150)
+  explain/*.json  شرح كل سؤال وفصله (items: section, n, chapter, explain, key, review, art)
+  chapters.json   الفصول: id, title, intro, sections [{title, text}] بصوت رجل المرور
+  svg/            رسوم الإشارات والمواقف التي أعدنا رسمها (sign_<n>.svg)
+النصوص والأجوبة من الدليل كما هي. ما في review ملاحظات للمراجع، لا تُعرض.
+"""
+import json, os, shutil, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+work = sys.argv[1]
+questions = json.load(open(os.path.join(work, 'all.json'), encoding='utf-8'))
+explained = {}
+for name in sorted(os.listdir(os.path.join(work, 'explain'))):
+    if name.endswith('.json'):
+        for item in json.load(open(os.path.join(work, 'explain', name), encoding='utf-8'))['items']:
+            explained[(item['section'], int(item['n']))] = item
+chapters = json.load(open(os.path.join(work, 'chapters.json'), encoding='utf-8'))
+chapter_ids = [c['id'] for c in chapters]
+art_dir = os.path.join(ROOT, 'assets', 'theory')
+os.makedirs(art_dir, exist_ok=True)
+
+out, missing, review = [], [], []
+for q in questions:
+    key = (q['section'], int(q['n']))
+    item = explained.get(key)
+    if item is None or item.get('chapter') not in chapter_ids:
+        missing.append(key)
+        continue
+    record = {
+        'id': ('g%d' if q['section'] == 'mechanics' else 's%d') % q['n'],
+        'section': q['section'], 'n': q['n'], 'page': q['page'], 'chapter': item['chapter'],
+        'q': q['q'], 'options': q['options'], 'answer': q['answer'],
+        'explain': item['explain'], 'key': item.get('key', ''), 'art': None,
+    }
+    if item.get('art'):
+        src = os.path.join(work, 'svg', item['art'])
+        if os.path.exists(src):
+            shutil.copyfile(src, os.path.join(art_dir, item['art']))
+            record['art'] = item['art']
+    if item.get('review'):
+        review.append('%s %s: %s' % (record['id'], q['q'][:60], item['review']))
+    out.append(record)
+
+doc = {
+    'schema_version': 1,
+    'note': 'Official theory-exam question guide of the Erbil Traffic Directorate (Kurdistan Region), supplied by the owner on 2026-12-01. Questions, options and marked answers are as printed in the guide; explanations, chapters and drawings are ours (tools/make_theory_guide.py). Not checked against federal Iraqi law.',
+    'source': {
+        'title': {'ar': 'دليل الأسئلة والأجوبة للاختبار النظري لرخصة القيادة باللغة العربية، مديرية مرور أربيل', 'en': 'Question and answer guide for the driving-licence theory exam (Arabic), Erbil Traffic Directorate'},
+        'note': {'ar': 'الأسئلة وأجوبتها كما في دليل مديرية مرور أربيل (إقليم كوردستان). الشرح والرسوم من اللعبة. القوانين والأرقام قد تختلف في محافظات أخرى أو تتغير: المرجع هو المديرية.', 'en': 'Questions and answers as in the Erbil Traffic Directorate guide (Kurdistan Region). Explanations and drawings are the game\'s. Rules and figures may differ elsewhere or change: the directorate is the reference.'},
+        'welcome': {'ar': 'هذه أسئلة الاختبار النظري كلها، من دليل المديرية نفسه، ولا ينقص منها سؤال. سأشرحها لك فصلاً فصلاً بكلام بسيط: اقرأ شرحي، ثم بطاقات الأسئلة، ثم تدرّب. وحين تتقن الفصول ادخل الاختبار التجريبي.', 'en': 'These are all the theory exam questions, from the directorate\'s own guide, none left out. I will explain them chapter by chapter in plain words: read my explanation, then the question cards, then practise. When you know the chapters, take the practice exam.'},
+        'verified_date': '2026-12-01',
+    },
+    'exam': {'questions': 30, 'minutes': 30, 'pass_percent': 80,
+             'pass_source': 'guide question 24 (mechanics): marked answer 80%',
+             'note': {'ar': 'درجة النجاح 80% من الدليل (السؤال 24). عدد أسئلة الاختبار ووقته من اللعبة، لا من مصدر رسمي.', 'en': 'The 80% pass mark is from the guide (question 24). The number of questions and the time are the game\'s, not official.'}},
+    'practice': {'questions': 12, 'pass_percent': 80},
+    'chapters': chapters,
+    'questions': out,
+}
+json.dump(doc, open(os.path.join(ROOT, 'data', 'theory_guide.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+open(os.path.join(ROOT, 'docs', 'THEORY_REVIEW.md'), 'w', encoding='utf-8').write(
+    '# مراجعة الدورة النظرية\n\nأسئلة من الدليل علّم عليها كاتب الشرح للمراجعة (جواب الدليل يبدو مشكوكاً، أو يحتاج رأي مختص). الأجوبة في اللعبة كما في الدليل.\n\n'
+    + '\n'.join('- ' + line for line in review) + '\n')
+print('questions', len(out), 'missing', len(missing), missing[:10], 'review', len(review), 'art', sum(1 for r in out if r['art']))
+for c in chapters:
+    print(c['id'], sum(1 for r in out if r['chapter'] == c['id']))

@@ -16,6 +16,7 @@ var path: PathPages
 var certificate: CertificatePages
 var whatif: WhatIfPages
 var challenges: ChallengePages
+var theory: TheoryPages
 
 var _wallet: Label
 
@@ -28,6 +29,7 @@ func _init() -> void:
 	certificate = CertificatePages.new(self)
 	whatif = WhatIfPages.new(self)
 	challenges = ChallengePages.new(self)
+	theory = TheoryPages.new(self)
 
 
 func _ready() -> void:
@@ -68,9 +70,13 @@ func unit_page(unit: Dictionary) -> Callable:
 	return _page_unit.bind(unit)
 
 
-## صفحة الاختبار النظري التجريبي.
+## صفحة الاختبار النظري التجريبي: من دليل الاختبار الرسمي إن وُجد، وإلا من بنك اللعبة.
 func theory_page() -> Callable:
-	return _page_exam_intro
+	return theory.page_exam_intro if TheoryCourse.available() else _page_exam_intro
+
+
+func open_theory() -> void:
+	open_page(theory.page_home)
 
 
 ## يفتح الصفحة المسماة (من OPEN_PAGE_SETTING). اسم مجهول يفتح الأكاديمية.
@@ -89,11 +95,31 @@ func open_named(page: String) -> void:
 			open_page(whatif.page_intro)
 		"challenges":
 			open_challenges()
+		"theory":
+			open_theory()
 		_:
 			open()
 
 
 func _extend_home() -> void:
+	if TheoryCourse.available():
+		# الدورة النظرية الرسمية أول ما في الأكاديمية: رجل المرور يرحّب ويدلّ عليها.
+		var course := _entry(tr("THEORY_TITLE"), "", UiTheme.PALM_GREEN.darkened(0.15))
+		course.name = "TheoryCourse"
+		course.pressed.connect(_push.bind(theory.page_home))
+		_content.add_child(course)
+		_content.move_child(course, 0)
+		var host := OfficerPortrait.new("bust", "wave")
+		host.custom_minimum_size = Vector2(180, 230)
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 16)
+		line.add_child(host)
+		var words := _text(tr("THEORY_HOME_HELLO"), UiTheme.SIZE_BODY, UiTheme.LANE_WHITE)
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(words)
+		_content.add_child(line)
+		_content.move_child(line, 0)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	_content.add_child(row)
@@ -119,12 +145,14 @@ func open_page(page: Callable) -> void:
 func _render() -> void:
 	# صفحة «ماذا تفعل لو؟» تشعل عدّها حين تُرسم: أي صفحة غيرها تطفئه.
 	whatif.live = false
+	theory.live = false
 	super()
 	refresh_wallet()
 
 
 func go_back() -> void:
 	whatif.live = false
+	theory.live = false
 	super()
 
 
@@ -132,6 +160,7 @@ func _process(delta: float) -> void:
 	super(delta)
 	if visible:
 		whatif.process(delta)
+		theory.process(delta)
 
 
 func refresh_wallet() -> void:
@@ -157,6 +186,11 @@ func reveal(control: Control) -> void:
 
 func set_title(text: String) -> void:
 	_title.text = text
+
+
+## ساعة الاختبار في رأس الشاشة ("" تخفيها).
+func set_clock(text: String) -> void:
+	_exam_clock.text = text
 
 
 func add(control: Control) -> Control:
