@@ -19,6 +19,7 @@ const DEFAULTS := {
 	"graphics/glow": true,
 	"graphics/auto_quality": true,
 	"graphics/time_of_day": "",
+	"graphics/weather": "",
 	"game/map": "training_yard",
 	"game/vehicle": "",
 	"game/surface": "",

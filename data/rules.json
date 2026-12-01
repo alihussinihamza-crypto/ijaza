@@ -152,6 +152,7 @@
   "hints": [
     {"id": "stop_line_ahead", "text": {"ar": "أمامك شارع رئيسي: خفّف وقف عند الخط، وانظر يساراً ويميناً قبل أن تدخل.", "en": "Main road ahead: slow down, stop at the line and look both ways before you enter."}},
     {"id": "red_light_ahead", "text": {"ar": "الإشارة حمراء: خفّف وقف قبل خط التوقف.", "en": "The light is red: slow down and stop before the line."}},
+    {"id": "checkpoint_ahead", "text": {"ar": "أمامك سيطرة: خفّف من الآن، وادخلها بسرعة المشي دون تغيير مسارك.", "en": "Checkpoint ahead: start slowing now, and enter it at walking pace without changing lane."}},
     {"id": "map_edge_ahead", "text": {"ar": "أمامك نهاية منطقة القيادة: خفّف واستدر من الفتحة وعُد.", "en": "The driving area ends ahead: slow down, turn round at the gap and come back."}}
   ],
   "notes": [
@@ -167,6 +168,14 @@
       "text": {"ar": "لم تنظر في المرآة قبل الانعطاف.", "en": "You did not check your mirror before turning."}},
     {"id": "crept_over_line", "unit": 3, "params": {"max_speed_ms": 2.4, "cooldown_s": 6.0},
       "text": {"ar": "السيارة زحفت فوق خط التوقف والإشارة حمراء. أبقِ الفرامل مضغوطة أو اسحب فرامل اليد، ولا تكمل حتى تخضرّ.", "en": "The car crept over the stop line on red. Keep the brake pressed or apply the handbrake, and do not go on until it turns green."}},
+    {"id": "no_lights_poor_visibility", "unit": 8, "params": {"sustain_s": 5.0, "cooldown_s": 25.0},
+      "text": {"ar": "الرؤية ضعيفة: شغّل الضوء الواطئ ليراك الآخرون. «مفاتيح» ثم «المصابيح».", "en": "Visibility is poor: switch on dipped headlights so others can see you. 'Switches', then 'Lights'."}},
+    {"id": "wipers_off_in_rain", "unit": 8, "params": {"sustain_s": 5.0, "cooldown_s": 25.0},
+      "text": {"ar": "تمطر: شغّل الماسحات. «مفاتيح» ثم «الماسحات».", "en": "It is raining: switch on the wipers. 'Switches', then 'Wipers'."}},
+    {"id": "checkpoint_too_fast", "unit": 10, "params": {"max_speed_kmh": 25.0, "zone_half_m": 10.0, "hint_m": 150.0, "cooldown_s": 5.0},
+      "text": {"ar": "دخلت السيطرة مسرعًا. خفّف قبلها وادخلها بسرعة المشي.", "en": "You entered the checkpoint too fast. Slow down before it and enter at walking pace."}},
+    {"id": "checkpoint_high_beam", "unit": 10, "params": {"cooldown_s": 5.0},
+      "text": {"ar": "اخفض الضوء العالي قبل السيطرة: يعمي من يقف فيها.", "en": "Dip your main beam before the checkpoint: it blinds whoever is standing there."}},
     {"id": "pull_over_no_signal", "unit": 10, "params": {},
       "text": {"ar": "عند أمر التوقف: أعطِ إشارة يمين قبل أن تقف.", "en": "When ordered to stop: signal right before you pull over."}},
     {"id": "pull_over_in_lane", "unit": 10, "params": {},

@@ -33,6 +33,8 @@ var _approach_mirror := false
 var legal_crossings := 0
 var stops_at_minor := 0
 var signalled_turns := 0
+## سيطرات مرّ منها كما يجب: بسرعة المشي، وبلا ضوء عالٍ في الليل.
+var checkpoints_passed := 0
 var _speeding_time := 0.0
 var _arm_limit := 0.0
 var _rest_since := -INF
@@ -52,6 +54,11 @@ var _parked_time := 0.0
 var _waited_until := -INF
 ## مسار زحفت السيارة فوق خط توقفه والإشارة حمراء، ولم يُحسم أمره بعد.
 var _crept_lane: LaneSegment
+var _checkpoint_inside := Vector2i(-1, -1)
+var _checkpoint_hinted := Vector2i(-1, -1)
+var _checkpoint_faulted := false
+var _dark_time := 0.0
+var _smeared_time := 0.0
 var _parking_judged := false
 ## حيث أُمر اللاعب بالوقوف (رجل مرور أو حادث): الوقوف هناك معذور حتى يبتعد.
 var _hinted := ""
@@ -124,6 +131,7 @@ func observe(o: DrivingObservation) -> void:
 	_check_high_beam(o)
 	_check_overtaking(o)
 	_check_congestion(o)
+	_check_checkpoint(o)
 	_check_notes(o)
 
 
@@ -140,6 +148,47 @@ func _check_crept(o: DrivingObservation) -> void:
 		var arm := _crept_lane.arm
 		_crept_lane = null
 		_emit("red_light", o, {"arm": arm})
+
+
+## السيطرة: المدرّب ينبّه قبلها، ويعلّق إن دخلها السائق مسرعاً أو بضوء عالٍ في الليل.
+## ملاحظات لا مخالفات: لا نص قانوني عندنا في آداب السيطرات، والحدود من تصميمنا.
+func _check_checkpoint(o: DrivingObservation) -> void:
+	if o.network == null or o.network.checkpoints.is_empty():
+		return
+	var limit := _np("checkpoint_too_fast", "max_speed_kmh", 25.0) / KMH
+	var zone := _np("checkpoint_too_fast", "zone_half_m", 10.0)
+	for checkpoint: Dictionary in o.network.checkpoints:
+		var axis: Vector2 = checkpoint.axis
+		var offset: Vector2 = (checkpoint.center as Vector2) - o.position
+		var along := offset.dot(axis)
+		var across := absf(offset.dot(Vector2(-axis.y, axis.x)))
+		if across > float(checkpoint.half) + 2.0 or absf(o.heading.dot(axis)) < 0.7:
+			continue
+		var ahead := offset.dot(o.heading)
+		var inside := absf(along) < zone
+		var key: Vector2i = checkpoint.cell
+		if not inside:
+			if _checkpoint_inside == key:
+				# خرج منها: مرور صحيح إن لم يُعلَّق عليه.
+				_checkpoint_inside = Vector2i(-1, -1)
+				if not _checkpoint_faulted:
+					checkpoints_passed += 1
+			if ahead > zone and ahead < _np("checkpoint_too_fast", "hint_m", 150.0) and o.speed() > limit and _checkpoint_hinted != key:
+				_checkpoint_hinted = key
+				hints.append("checkpoint_ahead")
+				hint.emit("checkpoint_ahead")
+			elif ahead < -zone * 3.0 and _checkpoint_hinted == key:
+				_checkpoint_hinted = Vector2i(-1, -1)
+			continue
+		if _checkpoint_inside != key:
+			_checkpoint_inside = key
+			_checkpoint_faulted = false
+		if o.speed() > limit and not _checkpoint_faulted:
+			_checkpoint_faulted = true
+			_note("checkpoint_too_fast", o)
+		elif o.night and o.high_beam and not _checkpoint_faulted:
+			_checkpoint_faulted = true
+			_note("checkpoint_high_beam", o)
 
 
 ## يُبلَّغ المحرك باصطدام: السرعة العالية عنده رعونة.
@@ -647,6 +696,16 @@ func _check_notes(o: DrivingObservation) -> void:
 			var gap := ahead - o.car_length * 0.5 - float(other.get("length", 4.4)) * 0.5
 			if gap / speed < _np("tailgating", "time_gap_s", 0.8):
 				close = true
+	# الرؤية الضعيفة تحتاج الضوء الواطئ، والمطر يحتاج الماسحات. ملاحظات: المدرّب يذكّر ولا يغرّم.
+	var driving := speed > 3.0 and o.engine_running
+	_dark_time = _dark_time + o.delta if driving and o.low_visibility and not o.lights_on else 0.0
+	if _dark_time > _np("no_lights_poor_visibility", "sustain_s", 5.0):
+		_dark_time = 0.0
+		_note("no_lights_poor_visibility", o)
+	_smeared_time = _smeared_time + o.delta if driving and o.raining and not o.wipers_on else 0.0
+	if _smeared_time > _np("wipers_off_in_rain", "sustain_s", 5.0):
+		_smeared_time = 0.0
+		_note("wipers_off_in_rain", o)
 	_tailgate_time = _tailgate_time + o.delta if close else 0.0
 	if _tailgate_time >= _np("tailgating", "sustain_s", 2.0):
 		_tailgate_time = 0.0

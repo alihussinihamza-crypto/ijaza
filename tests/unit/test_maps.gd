@@ -94,3 +94,106 @@ func test_traffic_slows_to_a_crawl_through_the_checkpoint() -> void:
 				passes += 1
 	assert_gt(passes, 50, "vehicles do pass through it")
 	assert_lt(fastest_inside * 3.6, RoadNetwork.CHECKPOINT_SPEED_KMH + 6.0, "and none rushes through")
+
+
+# --- السيطرة والطقس في محرك القواعد ---------------------------------------------
+
+const KMH := 1.0 / 3.6
+
+
+## لقطة لسيارة على الطريق السريع متجهة شرقاً، على بعد ahead متراً قبل مركز السيطرة (سالب: بعدها).
+func _near_checkpoint(network: RoadNetwork, ahead: float, speed_kmh: float) -> DrivingObservation:
+	var checkpoint: Dictionary = network.checkpoints[0]
+	var heading := Vector2(-1, 0)
+	var o := DrivingObservation.new()
+	o.network = network
+	o.heading = heading
+	o.position = (checkpoint.center as Vector2) - heading * ahead + Vector2(0, -6.75)
+	o.velocity = heading * speed_kmh * KMH
+	var found := network.locate(o.position)
+	if not found.is_empty():
+		o.lane = found.segment
+		o.lane_s = found.s
+		o.lane_lateral = found.lateral
+	return o
+
+
+func _drive_through(engine: RuleEngine, network: RoadNetwork, speed_kmh: float, tweak: Callable = Callable()) -> void:
+	var ahead := 170.0
+	var time := 0.0
+	while ahead > -40.0:
+		var o := _near_checkpoint(network, ahead, speed_kmh)
+		o.time = time
+		o.delta = 1.0 / 30.0
+		if tweak.is_valid():
+			tweak.call(o)
+		engine.observe(o)
+		ahead -= speed_kmh * KMH / 30.0
+		time += 1.0 / 30.0
+
+
+func test_instructor_warns_before_the_checkpoint_and_remarks_on_rushing_it() -> void:
+	var network := _network("highway")
+	var engine := RuleEngine.new(ContentDB.get_doc("rules"))
+	_drive_through(engine, network, 90.0)
+	assert_has(engine.hints, "checkpoint_ahead", "told in time to slow down")
+	assert_has(engine.notes, "checkpoint_too_fast")
+	assert_eq(engine.checkpoints_passed, 0)
+	assert_eq(engine.detected, [] as Array[String], "a remark, not a fine: we hold no legal text on checkpoints")
+
+
+func test_walking_pace_through_the_checkpoint_counts_as_a_good_pass() -> void:
+	var network := _network("highway")
+	var engine := RuleEngine.new(ContentDB.get_doc("rules"))
+	_drive_through(engine, network, 18.0)
+	assert_eq(engine.notes, [] as Array[String])
+	assert_does_not_have(engine.hints, "checkpoint_ahead", "already slow: nothing to say")
+	assert_eq(engine.checkpoints_passed, 1)
+	_drive_through(engine, network, 18.0, func(o: DrivingObservation) -> void:
+		o.night = true
+		o.high_beam = true)
+	assert_has(engine.notes, "checkpoint_high_beam")
+	assert_eq(engine.checkpoints_passed, 1, "main beam into the checkpoint at night is not a good pass")
+
+
+func test_poor_visibility_asks_for_lights_and_rain_for_wipers() -> void:
+	var network := _network("highway")
+	var engine := RuleEngine.new(ContentDB.get_doc("rules"))
+	var time := 0.0
+	for phase: Array in [[false, false, true, true, []], [true, false, false, true, ["no_lights_poor_visibility"]],
+			[true, true, true, false, ["no_lights_poor_visibility", "wipers_off_in_rain"]]]:
+		for i in 30 * 7:
+			var o := _near_checkpoint(network, 400.0, 60.0)
+			o.time = time
+			o.delta = 1.0 / 30.0
+			o.low_visibility = phase[0]
+			o.raining = phase[1]
+			o.lights_on = phase[2]
+			o.wipers_on = phase[3]
+			engine.observe(o)
+			time += 1.0 / 30.0
+		assert_eq(Array(engine.notes), phase[4])
+
+
+func test_weather_changes_the_look_and_rain_wets_the_road() -> void:
+	var doc := ContentDB.get_doc("atmosphere")
+	for id: String in doc.weather_order:
+		assert_true(doc.weather.has(id), id)
+		assert_ne(tr(str(doc.weather[id].label_key)), str(doc.weather[id].label_key), id + " has a name on the pause menu")
+	var air := Atmosphere.new()
+	add_child_autofree(air)
+	air.apply("noon", "clear")
+	var clear_fog := air.environment.fog_density
+	assert_false(air.is_raining())
+	assert_false(air.low_visibility())
+	air.apply("noon", "rain")
+	assert_true(air.is_raining())
+	assert_true(air.low_visibility())
+	assert_eq(air.weather_surface(), "wet_asphalt")
+	assert_true(ContentDB.get_doc("physics").surfaces.has(air.weather_surface()))
+	air.apply("noon", "fog")
+	assert_gt(air.environment.fog_density, clear_fog * 4.0)
+	air.apply("night", "clear")
+	assert_true(air.low_visibility(), "night is poor visibility too")
+	air.apply("noon", "no such weather")
+	assert_eq(air.weather_id, "clear")

@@ -11,6 +11,8 @@ shader_type spatial;
 #include "res://assets/shaders/sky_reflection.gdshaderinc"
 
 global uniform float night_amount;
+// بلل الطريق 0..1 (المطر): يقرؤه الإسفلت. يضبطه Atmosphere.
+global uniform float wetness;
 
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D asphalt_tex : filter_linear_mipmap, repeat_enable;
@@ -80,6 +82,17 @@ void fragment() {
 		bent = bumped(n, vec3(1.0, 0.0, 0.0), vec3(0.0, 0.0, 1.0), t.gb, 0.5);
 		rough = 0.9;
 		spec = 0.14;
+		if (wetness > 0.01) {
+			// إسفلت مبتل: أغمق وألمع، وبرك في المنخفضات تعكس السماء.
+			float puddle = smoothstep(0.52, 0.7, blotch) * wetness;
+			float film = wetness * (0.45 + 0.55 * puddle);
+			base *= mix(1.0, 0.5, wetness);
+			bent = normalize(mix(bent, n, puddle));
+			rough = mix(rough, 0.07, film);
+			spec = mix(spec, 0.85, film);
+			float graze = pow(1.0 - clamp(dot(view, n), 0.0, 1.0), 4.0);
+			glow += sky_reflection(n, view, night_amount) * film * (0.05 + 0.5 * graze);
+		}
 	} else if (kind == 14 || kind == 13) {
 		if (flat_face) {
 			// رصيف مقرنص.

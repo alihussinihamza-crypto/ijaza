@@ -24,7 +24,8 @@ const OPEN_ACADEMY_SETTING := "academy/open_on_menu"
 const MISSION_FACTS: PackedStringArray = [
 	"check_adjust", "check_warning_lights", "check_mirror", "light_card", "seatbelt", "engine", "handbrake", "selector", "lights",
 	"indicator", "hazards", "speed_kmh", "stopped", "distance_m", "reversed_m", "parked_bay",
-	"violations", "notes", "legal_crossings", "stops_at_minor", "signalled_turns",
+	"violations", "notes", "legal_crossings", "stops_at_minor", "signalled_turns", "checkpoints_passed",
+	"wipers", "high_beam", "weather", "night",
 ]
 const STUCK_SPEED := 0.3
 const STUCK_THROTTLE := 0.3
@@ -140,8 +141,8 @@ func apply_settings() -> void:
 	# نماذج السيارات تحمل مستويات تفصيل: ما صغر على الشاشة يُرسم بمضلعات أقل.
 	get_viewport().mesh_lod_threshold = MESH_LOD_PIXELS
 	get_viewport().scaling_3d_scale = float(GameSettings.value("graphics/resolution_scale"))
-	if atmosphere.time_id != time_of_day():
-		atmosphere.apply(time_of_day())
+	if atmosphere.time_id != time_of_day() or atmosphere.weather_id != weather():
+		atmosphere.apply(time_of_day(), weather())
 	atmosphere.set_quality(bool(GameSettings.value("graphics/shadows")), bool(GameSettings.value("graphics/glow")))
 	if yard.has_method("set_night"):
 		yard.set_night(atmosphere.night)
@@ -150,7 +151,9 @@ func apply_settings() -> void:
 		blob.visible = not atmosphere.shadows_active()
 	var surfaces: Dictionary = ContentDB.get_doc("physics").get("surfaces", {})
 	var surface: Dictionary = surfaces.get(GameSettings.surface_id(yard.layout.get("surface", "")), {})
-	car.set_surface_friction(surface.get("friction", 0.7))
+	# المطر يبلّل الطريق مهما كان السطح المختار: القبضة تنزل إلى قبضة الإسفلت المبتل.
+	var rained: Dictionary = surfaces.get(atmosphere.weather_surface(), {})
+	car.set_surface_friction(minf(float(surface.get("friction", 0.7)), float(rained.get("friction", 1.0))))
 
 
 func restart() -> void:
@@ -197,7 +200,9 @@ func mission_facts() -> Dictionary:
 		"hazards": controls.hazards,
 		"speed_kmh": car.speed_kmh(), "stopped": absf(car.forward_speed) < 0.15,
 		"distance_m": car.odometer_m - _reversed_m, "reversed_m": _reversed_m, "parked_bay": parked_bay,
-		"violations": 0, "notes": 0, "legal_crossings": 0, "stops_at_minor": 0, "signalled_turns": 0,
+		"violations": 0, "notes": 0, "legal_crossings": 0, "stops_at_minor": 0, "signalled_turns": 0, "checkpoints_passed": 0,
+		"wipers": int(controls.wipers), "high_beam": controls.high_beam,
+		"weather": atmosphere.weather_id, "night": atmosphere.is_night(),
 	}
 	if law != null:
 		facts.violations = law.engine.detected.size()
@@ -206,6 +211,7 @@ func mission_facts() -> Dictionary:
 		facts.legal_crossings = law.engine.legal_crossings
 		facts.stops_at_minor = law.engine.stops_at_minor
 		facts.signalled_turns = law.engine.signalled_turns
+		facts.checkpoints_passed = law.engine.checkpoints_passed
 	return facts
 
 
@@ -444,7 +450,13 @@ func _on_setting_changed(key: String) -> void:
 func _build_environment() -> void:
 	atmosphere = Atmosphere.new()
 	add_child(atmosphere)
-	atmosphere.apply(time_of_day())
+	atmosphere.apply(time_of_day(), weather())
+
+
+## الطقس المختار، أو الصحو.
+func weather() -> String:
+	var chosen := str(GameSettings.value("graphics/weather"))
+	return chosen if Atmosphere.weather_ids().has(chosen) else "clear"
 
 
 ## وقت اليوم المختار، أو الافتراضي من ملف الجو.

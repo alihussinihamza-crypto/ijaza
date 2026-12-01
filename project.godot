@@ -55,6 +55,10 @@ night_amount={
 "type": "float",
 "value": 0.0
 }
+wetness={
+"type": "float",
+"value": 0.0
+}
 
 [rendering]
 

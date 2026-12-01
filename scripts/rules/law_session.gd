@@ -256,6 +256,10 @@ func _observe(delta: float) -> DrivingObservation:
 	var slowing := (_last_forward_speed - car.forward_speed) / delta
 	o.braking = slowing if car.input.brake > 0.5 and car.forward_speed > 0.0 else 0.0
 	o.throttle = car.input.throttle
+	o.raining = session.atmosphere.is_raining()
+	o.low_visibility = session.atmosphere.low_visibility()
+	o.lights_on = controls.lights == CarControls.Lights.LOW
+	o.wipers_on = controls.wipers != CarControls.Wipers.OFF
 	_last_forward_speed = car.forward_speed
 	for agent: TrafficAgent in map.traffic.agents:
 		o.vehicles.append({"id": agent.id, "position": agent.position(),
