@@ -10,6 +10,19 @@
 # (مع فصل الذراعين الملتحمتين بالجسم) -> بناء الشبكة والجلد -> الخامة 1024.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# الأفضل (من 0.6.2): GLB مجلود بهيكل Mixamo من Tripo (Rig: Humanoid + Mixamo). يُستعمل هيكله كما هو،
+# وتُنقل إليه حركات الشخصية الحالية مسبقاً، وتُصغَّر خاماته.
+#   tools/make_officer_model.sh <officer.glb>
+if [[ "${1:-}" == *.glb ]]; then
+	OUT="assets/characters/officer_model"
+	mkdir -p "$OUT"
+	godot --headless --import >/dev/null 2>&1 || true
+	godot --headless -s tools/officer_model/bake_rigged.gd -- "$(realpath "$1")" "res://$OUT/officer" 2>&1 | grep "^info" || true
+	python3 tools/officer_model/textures_from_glb.py "$1" "$OUT"
+	godot --headless --import >/dev/null 2>&1 || true
+	ls -la "$OUT"
+	exit 0
+fi
 FBX="$1"
 TEXTURE="$2"
 WORK="$(pwd)/build/officer_model"

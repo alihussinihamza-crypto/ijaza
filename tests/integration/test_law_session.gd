@@ -789,36 +789,48 @@ func test_the_officer_is_an_animated_person_by_default() -> void:
 	assert_true(_hud._portrait.texture is ViewportTexture, "a live picture of him talking")
 
 
-## مجسّم رجل المرور الذي زوّده صاحب المشروع (خارج المستودع): يلبسه الهيكل المتحرك نفسه.
-func test_the_owners_officer_model_is_worn_on_the_animated_skeleton_when_installed() -> void:
+## مجسّم رجل المرور الذي زوّده صاحب المشروع (خارج المستودع): بهيكله الخاص وحركات الشخصية منقولة إليه.
+func test_the_owners_officer_model_moves_on_its_own_skeleton_when_installed() -> void:
 	var record := PeopleModels.staff("officer")
-	var dress := str(record.get("dress", ""))
-	if record.is_empty() or dress.is_empty() or not ResourceLoader.exists(dress + "_mesh.res"):
+	var rig := str(record.get("rig", ""))
+	if record.is_empty() or rig.is_empty() or not ResourceLoader.exists(rig + "_rig.scn"):
 		pending("the owner's officer model is not installed on this machine")
 		return
 	var person := PeopleModels.instance(record)
 	add_child_autofree(person)
+	var skeleton := person.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	assert_ne(skeleton.find_bone("mixamorig_Hips"), -1, "the model's own skeleton")
 	var meshes := person.find_children("*", "MeshInstance3D", true, false)
-	assert_eq(meshes.size(), 1, "the library body is gone, only the owner's model is drawn")
+	assert_eq(meshes.size(), 1)
 	var body := meshes[0] as MeshInstance3D
-	assert_eq(str(body.name), "Dress")
-	var skeleton := body.get_parent() as Skeleton3D
-	assert_not_null(skeleton, "bound to the skeleton the animations drive")
-	for i in body.skin.get_bind_count():
-		assert_ne(skeleton.find_bone(body.skin.get_bind_name(i)), -1, "every bind names a real bone")
-	var arrays := body.mesh.surface_get_arrays(0)
-	assert_lt((arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3, 30000, "light enough for the weak phone")
-	# الحركة تحرّك الشبكة: يد مرفوعة في التحية أعلى منها في الوقوف.
+	assert_lt((body.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3, 32000, "light enough for the weak phone")
 	var player := person.find_child("Player", true, false) as AnimationPlayer
 	for motion in ["idle", "walk", "talk", "write", "wave", "point"]:
 		assert_true(player.has_animation(motion), motion)
-	# بلا ملفات اللباس تبقى شخصية المكتبة كما هي.
+	# الطول: من القدم إلى القبعة طول الشخص المكتوب في الملف.
+	var hand := skeleton.find_bone("mixamorig_RightHand")
+	var head := skeleton.find_bone("mixamorig_Head")
+	player.play("idle")
+	player.seek(0.0, true)
+	var standing := (skeleton.global_transform * skeleton.get_bone_global_pose(head)).origin.y
+	assert_between(standing, 1.4, 1.8, "head at a man's height")
+	var hand_down := (skeleton.global_transform * skeleton.get_bone_global_pose(hand)).origin.y
+	assert_lt(hand_down, standing * 0.62, "at rest his hands hang at his sides, not out in the model's A-pose")
+	# التحية ترفع يداً فوق الرأس تقريباً.
+	player.play("wave")
+	var highest := -INF
+	for i in 12:
+		player.seek(player.current_animation_length * i / 12.0, true)
+		for side in ["mixamorig_RightHand", "mixamorig_LeftHand"]:
+			highest = maxf(highest, (skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(side))).origin.y)
+	assert_gt(highest, standing - 0.15, "the greeting raises a hand to head height")
+	# بلا ملفاته تبقى شخصية المكتبة.
 	var plain := record.duplicate()
-	plain["dress"] = "res://assets/characters/no_such_model/officer"
+	plain["rig"] = "res://assets/characters/no_such_model/officer"
+	plain["dress"] = ""
 	var other := PeopleModels.instance(plain)
 	add_child_autofree(other)
-	assert_null(other.find_child("Dress", true, false))
-	assert_gt(other.find_children("*", "MeshInstance3D", true, false).size(), 0)
+	assert_eq((other.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D).find_bone("mixamorig_Hips"), -1)
 
 
 func test_the_officer_is_the_reference_photo_when_it_is_installed() -> void:

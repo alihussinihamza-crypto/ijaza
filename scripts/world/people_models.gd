@@ -38,6 +38,9 @@ static func staff(role: String) -> Dictionary:
 ## شخص جاهز: قدماه عند y = 0، وجهه نحو +Z، وله AnimationPlayer باسم Player فيه حركات جنسه (walk, idle, ...).
 static func instance(record: Dictionary) -> Node3D:
 	var id := str(record.id)
+	var rigged := _rigged(record)
+	if rigged != null:
+		return rigged
 	var scene := load(DIR + "%s/%s.fbx" % [id, id]) as PackedScene
 	if scene == null:
 		return null
@@ -74,6 +77,54 @@ static func instance(record: Dictionary) -> Node3D:
 	var size: Vector3 = _heights.get(id, Vector3.ONE)
 	var tall := maxf(size.x, maxf(size.y, size.z))
 	model.scale = Vector3.ONE * (float(record.get("height", 1.75)) / maxf(tall, 0.001))
+	return holder
+
+
+## شخص مجلود بهيكله الخاص (مجسّم رجل المرور من صاحب المشروع، هيكل Mixamo)، بحركات منقولة إليه مسبقاً
+## (tools/officer_model/bake_rigged.gd). rig: مسار بلا لاحقة تتبعه _rig.scn و _anims.res وخامات officer_*.
+## إن غاب شيء منها يعود null فتُستعمل الشخصية من المكتبة.
+static func _rigged(record: Dictionary) -> Node3D:
+	var rig := str(record.get("rig", ""))
+	if rig.is_empty() or not ResourceLoader.exists(rig + "_rig.scn") or not ResourceLoader.exists(rig + "_anims.res"):
+		return null
+	var scene := load(rig + "_rig.scn") as PackedScene
+	var library := load(rig + "_anims.res") as AnimationLibrary
+	if scene == null or library == null:
+		return null
+	var model := scene.instantiate() as Node3D
+	var folder := rig.get_base_dir() + "/"
+	if not _dress_materials.has(rig):
+		var material := StandardMaterial3D.new()
+		if ResourceLoader.exists(folder + "officer_albedo.jpg"):
+			material.albedo_texture = load(folder + "officer_albedo.jpg")
+		if ResourceLoader.exists(folder + "officer_normal.png"):
+			material.normal_enabled = true
+			material.normal_texture = load(folder + "officer_normal.png")
+			material.normal_scale = 0.8
+		if ResourceLoader.exists(folder + "officer_rm.jpg"):
+			# خامة glTF: الخشونة في القناة الخضراء، والمعدن في الزرقاء (أزرار وشارات).
+			material.roughness_texture = load(folder + "officer_rm.jpg")
+			material.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+			material.metallic_texture = load(folder + "officer_rm.jpg")
+			material.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
+			material.metallic = 1.0
+		material.roughness = 1.0
+		material.metallic_specular = 0.3
+		_dress_materials[rig] = material
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		mesh.material_override = _dress_materials[rig]
+		mesh.lod_bias = 0.45
+		mesh.visibility_range_end = 85.0
+		mesh.visibility_range_end_margin = 8.0
+	var player := AnimationPlayer.new()
+	player.name = "Player"
+	model.add_child(player)
+	player.add_animation_library("", library)
+	var holder := Node3D.new()
+	holder.name = str(record.id)
+	holder.add_child(model)
+	model.scale = Vector3.ONE * (float(record.get("height", 1.75)) / float(record.get("rig_height", 0.98)))
 	return holder
 
 
