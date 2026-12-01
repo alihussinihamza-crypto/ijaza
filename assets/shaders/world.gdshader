@@ -144,7 +144,10 @@ void fragment() {
 			vec4 t = kind == 16 ? texture(brick_tex, uv / 1.7) : texture(plaster_tex, uv * 0.31);
 			vec2 slope = t.gb;
 			float bump = kind == 16 ? 1.0 : 0.5;
-			vec3 wall_color = base * (0.56 + t.r * 0.88);
+			// اللبخ: تفصيل الخامة، وبقع عريضة باهتة وأخرى داكنة كما يشيخ الجدار تحت الشمس والمطر.
+			float patches = texture(noise_tex, uv * 0.045 + COLOR.rg * 3.0).r;
+			float grime = texture(noise_tex, vec2(uv.x * 0.21, uv.y * 0.035) + COLOR.gb * 5.0).r;
+			vec3 wall_color = base * (0.42 + t.r * 1.16) * (0.82 + patches * 0.36) * (1.0 - 0.22 * smoothstep(0.5, 0.78, grime));
 			if (kind == 16) {
 				wall_color = pow(COLOR.rgb * min(texture(brick_color_tex, uv / 1.7).rgb * 2.0, vec3(1.7)), vec3(2.2));
 			}
