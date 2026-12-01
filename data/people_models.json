@@ -72,7 +72,8 @@
     "officer": {
       "id": "Police_Male_05",
       "gender": "m",
-      "height": 1.8
+      "height": 1.8,
+      "dress": "res://assets/characters/officer_model/officer"
     },
     "medic": {
       "id": "Medical_Male_01",

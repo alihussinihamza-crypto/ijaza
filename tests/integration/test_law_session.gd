@@ -789,6 +789,38 @@ func test_the_officer_is_an_animated_person_by_default() -> void:
 	assert_true(_hud._portrait.texture is ViewportTexture, "a live picture of him talking")
 
 
+## مجسّم رجل المرور الذي زوّده صاحب المشروع (خارج المستودع): يلبسه الهيكل المتحرك نفسه.
+func test_the_owners_officer_model_is_worn_on_the_animated_skeleton_when_installed() -> void:
+	var record := PeopleModels.staff("officer")
+	var dress := str(record.get("dress", ""))
+	if record.is_empty() or dress.is_empty() or not ResourceLoader.exists(dress + "_mesh.res"):
+		pending("the owner's officer model is not installed on this machine")
+		return
+	var person := PeopleModels.instance(record)
+	add_child_autofree(person)
+	var meshes := person.find_children("*", "MeshInstance3D", true, false)
+	assert_eq(meshes.size(), 1, "the library body is gone, only the owner's model is drawn")
+	var body := meshes[0] as MeshInstance3D
+	assert_eq(str(body.name), "Dress")
+	var skeleton := body.get_parent() as Skeleton3D
+	assert_not_null(skeleton, "bound to the skeleton the animations drive")
+	for i in body.skin.get_bind_count():
+		assert_ne(skeleton.find_bone(body.skin.get_bind_name(i)), -1, "every bind names a real bone")
+	var arrays := body.mesh.surface_get_arrays(0)
+	assert_lt((arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3, 30000, "light enough for the weak phone")
+	# الحركة تحرّك الشبكة: يد مرفوعة في التحية أعلى منها في الوقوف.
+	var player := person.find_child("Player", true, false) as AnimationPlayer
+	for motion in ["idle", "walk", "talk", "write", "wave", "point"]:
+		assert_true(player.has_animation(motion), motion)
+	# بلا ملفات اللباس تبقى شخصية المكتبة كما هي.
+	var plain := record.duplicate()
+	plain["dress"] = "res://assets/characters/no_such_model/officer"
+	var other := PeopleModels.instance(plain)
+	add_child_autofree(other)
+	assert_null(other.find_child("Dress", true, false))
+	assert_gt(other.find_children("*", "MeshInstance3D", true, false).size(), 0)
+
+
 func test_the_officer_is_the_reference_photo_when_it_is_installed() -> void:
 	PatrolView.officer_look = "photo"
 	_session.free()

@@ -27,3 +27,5 @@ docs/reference/*
 # قصاصات صورة رجل المرور: صورة شخص حقيقي، لا تُرفع إلى المستودع العام (انظر README في المجلد).
 assets/characters/officer_photo/*.png
 assets/characters/officer_photo/*.import
+# مجسّم رجل المرور الذي زوّده صاحب المشروع: يحمل ملامح شخص، فيبقى خارج المستودع العام مثل الصورة.
+assets/characters/officer_model/

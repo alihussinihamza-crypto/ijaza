@@ -10,6 +10,7 @@ const RECORDED_RIG := "Bip01"
 static var _materials: Dictionary = {}
 static var _libraries: Dictionary = {}
 static var _heights: Dictionary = {}
+static var _dress_materials: Dictionary = {}
 
 
 static func records() -> Array:
@@ -60,6 +61,7 @@ static func instance(record: Dictionary) -> Node3D:
 		mesh.visibility_range_end_margin = 8.0
 		if not _heights.has(id):
 			_heights[id] = mesh.get_aabb().size
+	_wear(model, str(record.get("dress", "")))
 	var player := AnimationPlayer.new()
 	player.name = "Player"
 	model.add_child(player)
@@ -73,6 +75,40 @@ static func instance(record: Dictionary) -> Node3D:
 	var tall := maxf(size.x, maxf(size.y, size.z))
 	model.scale = Vector3.ONE * (float(record.get("height", 1.75)) / maxf(tall, 0.001))
 	return holder
+
+
+## «لباس» بديل للشخصية: شبكة أخرى مجلودة على الهيكل نفسه (مجسّم رجل المرور الذي زوّده صاحب المشروع،
+## يُبنى بـ tools/make_officer_model.sh). الهيكل والحركات كما هي، وشبكة المكتبة تُزال.
+## dress: مسار بلا لاحقة، تتبعه _mesh.res و _skin.res و .jpg. إن غابت الملفات بقيت الشخصية كما هي.
+static func _wear(model: Node3D, dress: String) -> void:
+	if dress.is_empty() or not ResourceLoader.exists(dress + "_mesh.res") \
+			or not ResourceLoader.exists(dress + "_skin.res") or not ResourceLoader.exists(dress + ".jpg"):
+		return
+	var skeletons := model.find_children("*", "Skeleton3D", true, false)
+	if skeletons.is_empty():
+		return
+	var skeleton := skeletons[0] as Skeleton3D
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		node.get_parent().remove_child(node)
+		node.free()
+	var body := MeshInstance3D.new()
+	body.name = "Dress"
+	body.mesh = load(dress + "_mesh.res")
+	body.skin = load(dress + "_skin.res")
+	if not _dress_materials.has(dress):
+		var material := StandardMaterial3D.new()
+		material.albedo_texture = load(dress + ".jpg")
+		material.roughness = 0.85
+		material.metallic_specular = 0.25
+		# الذراع مفصولة عن الجنب عند الإبط (كانتا ملتحمتين في المجسّم): الوجه الخلفي يسدّ ما ينكشف.
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_dress_materials[dress] = material
+	body.material_override = _dress_materials[dress]
+	body.lod_bias = 0.45
+	body.visibility_range_end = 85.0
+	body.visibility_range_end_margin = 8.0
+	skeleton.add_child(body)
+	body.skeleton = NodePath("..")
 
 
 ## ارتفاع حوض النموذج في وضعه الأصلي (عظم Bip01)، مقرَّباً: به تُنسب الحركات المسجّلة لهيكل أصغر (طفل).
