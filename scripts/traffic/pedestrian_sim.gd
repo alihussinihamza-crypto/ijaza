@@ -28,6 +28,8 @@ const BODY_MARGIN := 0.45
 ## سيارة اللاعب تصدم الماشي إن بلغه جسمها وهي أسرع من هذا (متر/ثانية). دون ذلك يتنحّى عنها.
 const STRIKE_SPEED := 1.4
 const STRIKE_MARGIN := 0.3
+## موضع من سقط أمام مقدمة السيارة وهي ما زالت تتحرك (بالمتر من المقدمة؛ سالب لأن العرض يزيحه إلى الأمام).
+const CARRY_AHEAD := -0.25
 
 
 var network: RoadNetwork
@@ -133,6 +135,7 @@ func _build_path(walker: Walker, crossing: Dictionary, loops: bool) -> void:
 
 func _update(walker: Walker, delta: float) -> void:
 	if walker.down:
+		_carried_by_player(walker)
 		return
 	if _struck_by_player(walker):
 		return
@@ -234,6 +237,26 @@ func _struck_by_player(walker: Walker) -> bool:
 			struck.emit(walker, float(body.speed), walker.fell_toward)
 			return true
 	return false
+
+
+## من سقط لا تمرّ السيارة من فوقه: مقدمتها تدفعه أمامها حتى تقف، فيبقى ظاهراً أمام السيارة لا تحتها.
+## (العرض يرسمه مستلقياً من قدميه إلى الأمام، وقدماه بعد موضعه بقليل.)
+func _carried_by_player(walker: Walker) -> void:
+	for body: Dictionary in bodies:
+		if not bool(body.get("player", false)):
+			continue
+		var heading: Vector2 = body.heading
+		var velocity: Vector2 = body.get("velocity", Vector2.ZERO)
+		if velocity.dot(heading) <= 0.05:
+			continue
+		var half: Vector2 = body.half
+		var offset: Vector2 = walker.position - (body.position as Vector2)
+		var along := offset.dot(heading)
+		var across := offset.dot(Vector2(-heading.y, heading.x))
+		var front := half.y + CARRY_AHEAD
+		if absf(across) < half.x + STRIKE_MARGIN and along > -half.y and along < front:
+			walker.position += heading * (front - along)
+			walker.fell_toward = heading
 
 
 func _blocked_by_car(walker: Walker) -> bool:

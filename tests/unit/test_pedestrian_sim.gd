@@ -256,6 +256,27 @@ func test_a_walker_struck_by_the_moving_player_falls_and_stays_down() -> void:
 	assert_does_not_have(_traffic.pedestrians_on_road, where, "once the ambulance has taken him the road is clear")
 
 
+func test_the_car_never_ends_up_on_top_of_the_one_it_struck() -> void:
+	var walker := _zebra_walker(true)
+	_at_the_kerb(walker)
+	var heading := Vector2(1, 0)
+	var car := walker.position - heading * 1.0
+	_walkers.bodies = [_body(car, heading, 8.0, true)]
+	_walkers.step(STEP)
+	assert_true(walker.down)
+	# السيارة تكمل كبحها ستة أمتار بعد الصدمة.
+	for i in 60:
+		car += heading * 0.1
+		_walkers.bodies = [_body(car, heading, 6.0, true)]
+		_walkers.step(STEP)
+	var ahead := (walker.position - car).dot(heading)
+	assert_gt(ahead, (_walkers.bodies[0].half as Vector2).y - 0.5, "he is pushed along in front of the bumper, not driven over")
+	var where := walker.position
+	_walkers.bodies = [_body(car, heading, 0.0, true)]
+	_run(1.0)
+	assert_eq(walker.position, where, "and rests there once the car has stopped")
+
+
 func test_a_car_inching_forward_does_not_knock_a_walker_down() -> void:
 	var walker := _zebra_walker(true)
 	_at_the_kerb(walker)

@@ -621,7 +621,14 @@ func accident_action(step_id: String) -> bool:
 	if step_id == "help" and not _struck.is_empty() and not _struck.called:
 		_struck.called = true
 		var walker: PedestrianSim.Walker = _struck.walker
-		ambulance.call_to(walker.position, map.network)
+		# المسعف يقف بجانب صدر المصاب (الممدَّد أمام السيارة)، ويدور حول سيارة اللاعب.
+		var lying: Vector2 = walker.fell_toward
+		var beside := walker.position + lying * 1.5 + Vector2(-lying.y, lying.x) * 0.75
+		var car := session.car
+		var forward := Vector2(car.global_basis.z.x, car.global_basis.z.z).normalized()
+		var around: Array[Dictionary] = [{"position": Vector2(car.global_position.x, car.global_position.z),
+			"heading": forward, "half": Vector2(car.body_size.x * 0.5, car.body_size.z * 0.5)}]
+		ambulance.call_to(walker.position, map.network, beside, around)
 		toast.emit(tr("TOAST_AMBULANCE_COMING"))
 	accident_changed.emit()
 	return true

@@ -13,6 +13,9 @@ const STRIPE := Color("c8372d")
 const BLINK_HZ := 3.0
 const MEDIC_SPEED := 1.7
 const TEND_S := 3.5
+## المسافة التي يتركها المسعف بينه وبين جنب السيارة، وأقصى ما يمشيه قبل أن يبدأ عمله حيث وصل.
+const MEDIC_CLEARANCE := 0.55
+const MEDIC_PATIENCE_S := 25.0
 const MODEL := "van"
 const LENGTH := 5.2
 
@@ -26,6 +29,9 @@ var _path := PackedVector2Array()
 var _travelled := 0.0
 var _length := 0.0
 var _target := Vector2.ZERO
+var _beside := Vector2.ZERO
+var _avoid: Array[Dictionary] = []
+var _walked := 0.0
 var _state := 0
 var _timer := 0.0
 var _siren := AudioStreamPlayer.new()
@@ -44,11 +50,16 @@ func _ready() -> void:
 
 
 ## يستدعي الإسعاف إلى نقطة على الطريق. network: شبكة المسارات التي يسير عليها.
-func call_to(target: Vector2, network: RoadNetwork) -> void:
+## beside: أين يقف المسعف (بجانب المصاب). avoid: أجسام يدور حولها ولا يمرّ من خلالها (سيارة اللاعب)،
+## بصيغة أجسام المشاة: position, heading, half.
+func call_to(target: Vector2, network: RoadNetwork, beside: Vector2 = Vector2.INF, avoid: Array[Dictionary] = []) -> void:
 	if active:
 		return
 	active = true
 	_target = target
+	_beside = target if beside == Vector2.INF else beside
+	_avoid = avoid
+	_walked = 0.0
 	_path = _route_to(target, network)
 	_length = 0.0
 	for i in _path.size() - 1:
@@ -89,22 +100,46 @@ func _physics_process(delta: float) -> void:
 				_spawn_medic()
 		1:
 			# المسعف يمشي إلى المصاب.
-			var goal := Vector3(_target.x, 0.02, _target.y)
+			var goal := Vector3(_beside.x, 0.02, _beside.y)
 			var to_goal := goal - _medic.global_position
 			to_goal.y = 0.0
-			if to_goal.length() < 1.0:
+			_walked += delta
+			# إن طال الطريق (محاصر بين سيارات) يبدأ عمله من حيث وصل: اللعبة لا تعلق.
+			if to_goal.length() < 0.35 or _walked > MEDIC_PATIENCE_S:
 				_state = 2
 				_timer = TEND_S
 				if _medic_player != null:
 					_medic_player.play("idle", 0.3)
 			else:
-				var step := to_goal.normalized()
+				var step := _around_cars(to_goal)
 				_medic.global_transform = Transform3D(Basis(Vector3.UP, atan2(step.x, step.z)), _medic.global_position + step * MEDIC_SPEED * delta)
 		2:
 			_timer -= delta
 			if _timer <= 0.0:
 				_state = 3
 				finished.emit()
+
+
+## اتجاه خطوة المسعف: نحو هدفه، وإن اعترضته سيارة سار بمحاذاة جنبها حتى يتجاوزها (لا يمرّ من خلالها).
+func _around_cars(to_goal: Vector3) -> Vector3:
+	var step := to_goal.normalized()
+	var here := Vector2(_medic.global_position.x, _medic.global_position.z)
+	var probe := here + Vector2(step.x, step.z) * 0.9
+	for body: Dictionary in _avoid:
+		var heading: Vector2 = body.heading
+		var side := Vector2(-heading.y, heading.x)
+		var half: Vector2 = (body.half as Vector2) + Vector2(MEDIC_CLEARANCE, MEDIC_CLEARANCE)
+		var offset: Vector2 = probe - (body.position as Vector2)
+		if absf(offset.dot(side)) >= half.x or absf(offset.dot(heading)) >= half.y:
+			continue
+		var mine: Vector2 = here - (body.position as Vector2)
+		var flank := 1.0 if mine.dot(side) >= 0.0 else -1.0
+		var along := 1.0 if Vector2(to_goal.x, to_goal.z).dot(heading) >= 0.0 else -1.0
+		# ما دام خلف السيارة أو أمامها يخرج إلى جنبها أولاً، ثم يسير بمحاذاتها.
+		var outward := 1.0 if absf(mine.dot(side)) < half.x else 0.0
+		var direction := (heading * along * (1.0 - 0.6 * outward) + side * flank * outward).normalized()
+		return Vector3(direction.x, 0.0, direction.y)
+	return step
 
 
 func _place() -> void:
