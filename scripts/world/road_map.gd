@@ -356,7 +356,9 @@ func _build_arm(tile: Dictionary, arm: String, outward: Vector2, right: Vector2)
 
 	# خط التوقف أمام المسارات الداخلة (على يمين القادم، أي جهة -right).
 	var control: String = (tile.junction as RoadJunction).control
-	if control != "none" or has_crossing:
+	# خط التوقف حيث يجب الوقوف فعلاً: إشارة ضوئية، خروج من فرعي إلى رئيسي، أو خط عبور.
+	# الشارع الرئيسي عند تقاطع بلا إشارة له الأسبقية: خط عليه يوقف المتعلّم حيث لا يجب، فيعطّل السير.
+	if (control == "signals") or first_in.is_minor or has_crossing:
 		var back := first_in.length - first_in.stop_s
 		var inner := median_half + 0.2
 		var outer := road_half - float(profile.parking_strip) - 0.2
@@ -410,6 +412,9 @@ func _build_traffic_signs(tile: Dictionary, arm: String, outward: Vector2, right
 		incoming.append(["pedestrian_crossing", RoadNetwork.CROSSING_OFFSET + 3.4])
 	if lights and reach > 16.0:
 		incoming.append(["warn_traffic_signals", reach - 2.5])
+	if tile.piece.get("school", false):
+		# على رصيف القادم إلى المدرسة، حيث يراها قبل أن يبلغها.
+		incoming.append(["warn_children", reach - 3.0])
 	for entry: Array in incoming:
 		_plant_sign(str(entry[0]), center + outward * half - right * kerb, outward, float(entry[1]), reach, outward)
 	# حد السرعة لمن خرج من التقاطع إلى هذا الشارع. الرقم من بيانات القطعة (مؤقت حتى يصل الحد الرسمي).
@@ -500,7 +505,8 @@ func _build_street_lamp(tile: Dictionary, arm: String, outward: Vector2, right: 
 		# تاج الشجرة يحجب شاخصة قريبة منه: لا تُزرع عندها.
 		if _posts.is_free(_flat(across, KERB_HEIGHT), TREE_CLEAR_OF_SIGN):
 			WorldProps.add_tree(_solid, _flat(across, KERB_HEIGHT), tree_height, tree_turn)
-	if _rng.randf() < 0.3:
+	# عند حد الخريطة حاجز على الرصيف في هذا الموضع: لا حاوية فيه.
+	if _rng.randf() < 0.3 and not (tile.arms[arm]["in"][0] as LaneSegment).is_entry:
 		var bin_at := center + outward * (float(tile.half) + reach * 0.9) + right * side * (lateral - 0.35)
 		WorldProps.add_bin(_detail, _pose(bin_at, right, KERB_HEIGHT))
 
@@ -551,8 +557,9 @@ func _dashes(from: Vector2, to: Vector2) -> void:
 		at += DASH * 2.0
 
 
-func _build_parked_cars(tile: Dictionary, arm: String, outward: Vector2, right: Vector2, lateral: float, reach: float, _has_crossing: bool) -> void:
-	if tile.piece.get("bumps", []).has(arm) or reach < 12.0:
+func _build_parked_cars(tile: Dictionary, arm: String, outward: Vector2, right: Vector2, lateral: float, reach: float, has_crossing: bool) -> void:
+	# لا واقفة في ذراع فيه خط عبور: المشاة يقطعون الشارع هناك أيضاً بعيداً عن الخط، والواقفة تقف في طريقهم.
+	if tile.piece.get("bumps", []).has(arm) or reach < 12.0 or has_crossing:
 		return
 	var center: Vector2 = tile.center
 	var half: float = tile.half
@@ -836,8 +843,4 @@ func _build_school(center: Vector2) -> void:
 		_add_solid_box(Transform3D(Basis(), _flat(center + Vector2(0, side * wall), 1.0)), Vector3(wall * 2.0, 2.0, 0.3), SCHOOL.darkened(0.08))
 	WorldProps.add_palm(_solid, _flat(center + Vector2(-8, -8)), 6.0)
 	WorldProps.add_palm(_solid, _flat(center + Vector2(8, -8)), 5.5)
-	# شاخصة الأطفال عند أركان المدرسة، تواجه الشوارع حولها.
-	var corner := size * 0.5 - 0.6
-	for facing: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
-		var along := Vector2(facing.y, -facing.x)
-		_posts.add("warn_children", _flat(center + facing * corner + along * (corner - 3.0), 0.0), facing, _solid, 2.6)
+	# شاخصة الأطفال تُزرع على رصيف شارع المدرسة (_build_traffic_signs)، لا هنا: أركان المدرسة خلف البيوت.
