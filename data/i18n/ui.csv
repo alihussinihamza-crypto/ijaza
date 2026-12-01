@@ -267,3 +267,4 @@ EXIT_YES,خروج,Exit
 EXIT_NO,البقاء,Stay
 SETTING_AUTO_QUALITY,ضبط الرسوم تلقائياً,Auto graphics
 QUALITY_LOWERED,خُفّفت الرسوم لتبقى الحركة سلسة. يمكنك تغييرها من قائمة الإيقاف.,Graphics were lowered to keep the game smooth. You can change them in the pause menu.
+LOADING,جارٍ التحميل…,Loading…

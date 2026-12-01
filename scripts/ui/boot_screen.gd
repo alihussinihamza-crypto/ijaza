@@ -19,6 +19,10 @@ var _about_dialog: ColorRect
 var _exit_dialog: ColorRect
 var _academy: AcademyScreen
 var _backdrop: MenuBackdrop
+var _loading: Control
+var _backdrop_requested := false
+## بلا شاشة (الاختبارات) لا مشهد خلف القائمة ولا انتظار.
+var _live := DisplayServer.get_name() != "headless"
 
 
 func _ready() -> void:
@@ -27,6 +31,72 @@ func _ready() -> void:
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_refresh_dynamic_text()
+	# العائد من مهمة يجد الأكاديمية فوق القائمة: لا يُبنى المشهد خلفها حتى تُغلق.
+	if _live and not _academy.visible:
+		_load_backdrop()
+
+
+## هل شاشة التحميل ظاهرة الآن؟
+func loading() -> bool:
+	return _loading.visible
+
+
+## بناء الحي خلف القائمة يأخذ ثواني على الهاتف، وكان اللاعب يرى فيها شاشة سوداء.
+## شاشة التحميل تُرسم أولاً، ثم يُبنى المشهد، ثم تنكشف القائمة حين يكون المشهد مرسوماً.
+func _load_backdrop() -> void:
+	if _backdrop != null or _backdrop_requested:
+		return
+	_backdrop_requested = true
+	_show_loading()
+	await _cover_drawn()
+	_backdrop = MenuBackdrop.new()
+	add_child(_backdrop)
+	move_child(_backdrop, 0)
+	# الإطارات الأولى تترجم المظلّلات: تبقى تحت الغطاء.
+	for i in 2:
+		await RenderingServer.frame_post_draw
+	_backdrop.set_live(not _academy.visible)
+	var fade := create_tween()
+	fade.tween_property(_loading, "modulate:a", 0.0, 0.25)
+	fade.tween_callback(func() -> void: _loading.visible = false)
+
+
+## ينتظر حتى يكون الغطاء مرسوماً على الشاشة فعلاً (إطاران)، قبل عمل يجمّدها.
+func _cover_drawn() -> void:
+	for i in 2:
+		await RenderingServer.frame_post_draw
+
+
+func _show_loading() -> void:
+	_loading.modulate.a = 1.0
+	_loading.visible = true
+	move_child(_loading, -1)
+
+
+## غطاء بلون شاشة الإقلاع وشعارها، فلا يرى اللاعب انتقالاً بينهما. يحجب اللمس حتى يُرفع.
+func _build_loading() -> void:
+	var cover := ColorRect.new()
+	cover.color = UiTheme.BRAND_NAVY
+	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cover.visible = false
+	_loading = cover
+	add_child(cover)
+	var column := VBoxContainer.new()
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 6)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cover.add_child(column)
+	var logo := TextureRect.new()
+	logo.texture = load("res://assets/ui/icon.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.custom_minimum_size = Vector2(340, 340)
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(logo)
+	var text := _label("LOADING", UiTheme.SIZE_BODY, UiTheme.LANE_WHITE)
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(text)
 
 
 func _notification(what: int) -> void:
@@ -38,6 +108,8 @@ func _notification(what: int) -> void:
 
 ## زر الرجوع يغلق ما فُتح فوق القائمة. ومن القائمة نفسها يسأل قبل الخروج: ضغطة بالخطأ لا تغلق اللعبة.
 func go_back() -> void:
+	if _loading.visible:
+		return
 	if _exit_dialog.visible:
 		_exit_dialog.visible = false
 	elif _about_dialog.visible:
@@ -57,11 +129,9 @@ func exit_dialog_open() -> bool:
 
 
 func _build() -> void:
-	var live := DisplayServer.get_name() != "headless"
-	if live:
-		# خلف القائمة: الحي نفسه حيّاً، وكاميرا تدور فوقه. بلا شاشة (الاختبارات) تبقى الخلفية لوناً.
-		_backdrop = MenuBackdrop.new()
-		add_child(_backdrop)
+	if _live:
+		# خلف القائمة: الحي نفسه حيّاً، وكاميرا تدور فوقه (يُبنى بعد أن تظهر شاشة التحميل، انظر _load_backdrop).
+		# بلا شاشة (الاختبارات) تبقى الخلفية لوناً.
 		add_child(_build_veil())
 	else:
 		var background := ColorRect.new()
@@ -101,10 +171,12 @@ func _build() -> void:
 	_academy = AcademyScreen.new()
 	add_child(_academy)
 	_academy.mission_requested.connect(_on_mission_requested)
-	# الأكاديمية تغطي الشاشة كلها: المشهد خلفها يتوقف حتى تُغلق.
+	# الأكاديمية تغطي الشاشة كلها: المشهد خلفها يتوقف حتى تُغلق، ويُبنى عند إغلاقها إن لم يكن بُني.
 	_academy.visibility_changed.connect(func() -> void:
 		if _backdrop != null:
-			_backdrop.set_live(not _academy.visible))
+			_backdrop.set_live(not _academy.visible)
+		elif _live and not _academy.visible and is_inside_tree() and _loading != null:
+			_load_backdrop())
 	# العائد من مهمة أكاديمية يجدها مفتوحة.
 	if bool(SaveSystem.get_setting(DrivingSession.OPEN_ACADEMY_SETTING, false)):
 		SaveSystem.set_setting(DrivingSession.OPEN_ACADEMY_SETTING, false)
@@ -112,6 +184,7 @@ func _build() -> void:
 	_build_suspended_dialog()
 	_build_about_dialog()
 	_build_exit_dialog()
+	_build_loading()
 
 
 func _build_header() -> Control:
@@ -439,6 +512,10 @@ func _on_start_pressed(map_id: String) -> void:
 		_suspended_dialog.visible = true
 		return
 	GameSettings.set_value("game/map", map_id)
+	# بناء الخريطة يجمّد الشاشة ثواني: شاشة التحميل تُرسم قبله، فلا يظن اللاعب أن الزر لم يستجب.
+	_show_loading()
+	if _live:
+		await _cover_drawn()
 	get_tree().change_scene_to_file(DRIVING_SCENE)
 
 

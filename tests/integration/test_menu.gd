@@ -41,8 +41,26 @@ func test_back_closes_what_is_open_before_asking_to_leave() -> void:
 	assert_false(_menu.exit_dialog_open())
 
 
+func test_loading_cover_never_stays_over_the_menu() -> void:
+	# بلا شاشة لا مشهد يُبنى: الغطاء لا يظهر، والقائمة تعمل.
+	assert_false(_menu.loading())
+	_menu._show_loading()
+	assert_true(_menu.loading())
+	_back()
+	assert_false(_menu.exit_dialog_open(), "back does nothing while the game is loading")
+
+
+func test_splash_carries_the_brand_not_a_black_screen() -> void:
+	assert_true(bool(ProjectSettings.get_setting("application/boot_splash/show_image")))
+	assert_true(ResourceLoader.exists(str(ProjectSettings.get_setting("application/boot_splash/image"))))
+	var background: Color = ProjectSettings.get_setting("application/boot_splash/bg_color")
+	assert_almost_eq(background.r, UiTheme.BRAND_NAVY.r, 0.01)
+	assert_almost_eq(background.g, UiTheme.BRAND_NAVY.g, 0.01)
+	assert_almost_eq(background.b, UiTheme.BRAND_NAVY.b, 0.01)
+
+
 func test_exit_question_is_translated() -> void:
-	for key: String in ["EXIT_QUESTION", "EXIT_YES", "EXIT_NO", "QUALITY_LOWERED", "SETTING_AUTO_QUALITY"]:
+	for key: String in ["EXIT_QUESTION", "EXIT_YES", "EXIT_NO", "QUALITY_LOWERED", "SETTING_AUTO_QUALITY", "LOADING"]:
 		assert_ne(tr(key), key)
 
 
