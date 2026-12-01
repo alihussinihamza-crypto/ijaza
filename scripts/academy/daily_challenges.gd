@@ -25,8 +25,10 @@ static func find(challenge_id: String) -> Dictionary:
 
 ## تخطيط الخريطة كما يريده التحدي: نسخة بمرور أكثر إن حمل traffic_scale (ساعة الذروة)، وإلا التخطيط نفسه.
 static func scaled_layout(layout: Dictionary, challenge_id: String) -> Dictionary:
-	var scale := float(find(challenge_id).get("traffic_scale", 1.0))
-	if is_equal_approx(scale, 1.0) or not layout.has("traffic"):
+	var challenge := find(challenge_id)
+	var scale := float(challenge.get("traffic_scale", 1.0))
+	# طلب تحدٍّ بقي لخريطة أخرى لا يزحم هذه الخريطة.
+	if is_equal_approx(scale, 1.0) or not layout.has("traffic") or str(challenge.get("map", "")) != str(layout.get("id", "")):
 		return layout
 	var busy := layout.duplicate(true)
 	for key: String in ["vehicles", "pedestrians"]:

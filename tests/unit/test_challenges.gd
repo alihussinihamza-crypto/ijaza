@@ -83,6 +83,7 @@ func test_rush_hour_gets_a_busier_copy_of_the_map_and_leaves_the_map_alone() -> 
 	assert_eq(int(ContentDB.get_doc("residential").traffic.vehicles), before, "the map file's own numbers are untouched")
 	assert_same(DailyChallenges.scaled_layout(layout, "c_vip"), layout, "other challenges use the map as it is")
 	assert_same(DailyChallenges.scaled_layout(layout, ""), layout)
+	assert_same(DailyChallenges.scaled_layout(ContentDB.get_doc("downtown"), "c_rush_hour"), ContentDB.get_doc("downtown"), "a request left over for another map does not crowd this one")
 	assert_same(DailyChallenges.scaled_layout(ContentDB.get_doc("training_yard"), "c_rush_hour"), ContentDB.get_doc("training_yard"), "a map with no traffic stays as it is")
 
 

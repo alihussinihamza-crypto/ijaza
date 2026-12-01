@@ -21,11 +21,13 @@ func page_home() -> void:
 		number += 1
 		var open_now := LicencePath.stage_unlocked(stage, progress)
 		var done := LicencePath.stage_complete(stage, progress)
-		var tint := UiTheme.PALM_GREEN if done else (UiTheme.SIGN_BLUE if open_now else UiTheme.ASPHALT)
+		# المرحلة الأخيرة تُفتح دائماً: اختباراها مفتوحان لمن أراد أن يجرّب نفسه، ووحدتها تنتظر دورها.
+		var enterable := open_now or bool(stage.get("exams", false))
+		var tint := UiTheme.PALM_GREEN if done else (UiTheme.SIGN_BLUE if open_now else (UiTheme.ASPHALT_LIGHT if enterable else UiTheme.ASPHALT))
 		var card := screen.button("", Vector2(0, 92), tint)
 		card.name = "Stage_" + str(stage.id)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.disabled = not open_now
+		card.disabled = not enterable
 		card.pressed.connect(screen.push.bind(page_stage.bind(stage)))
 		screen.add(card)
 		var line := screen.row(16)
@@ -54,7 +56,7 @@ func _stage_status(stage: Dictionary, progress: AcademyProgress, open_now: bool,
 	if done:
 		return "PATH_STAGE_DONE"
 	if not open_now:
-		return "PATH_STAGE_LOCKED"
+		return "PATH_STAGE_EXAMS_OPEN" if bool(stage.get("exams", false)) else "PATH_STAGE_LOCKED"
 	return screen.tr("PATH_STAGE_UNITS") % [LicencePath.units_done(stage, progress), LicencePath.stage_units(stage).size()]
 
 

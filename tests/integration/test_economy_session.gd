@@ -217,7 +217,7 @@ func test_the_path_is_the_first_button_and_takes_the_player_to_the_next_step() -
 	assert_true(screen.visible)
 	assert_false((screen.find_child("Stage_yard", true, false) as Button).disabled)
 	assert_true((screen.find_child("Stage_residential", true, false) as Button).disabled, "later stages wait")
-	assert_true((screen.find_child("Stage_final", true, false) as Button).disabled)
+	assert_false((screen.find_child("Stage_final", true, false) as Button).disabled, "the final stage can be entered: its two exams are always open")
 	var first_lesson: Dictionary = ContentDB.find_record("lessons", "unit_1").lessons[0]
 	assert_eq(screen.path.next_text(LicencePath.next_step(screen.progress)), tr("PATH_NEXT_LESSON") % str(first_lesson.title.ar))
 	_press(menu, "PathGo")
