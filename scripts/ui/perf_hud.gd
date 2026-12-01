@@ -6,6 +6,9 @@ extends CanvasLayer
 const UPDATE_INTERVAL := 0.5
 const BYTES_PER_MB := 1048576.0
 const SETTING_KEY := "debug/perf_hud"
+## موضعه فوق القائمة: منتصف الحافة اليسرى. المنتصف فارغ في الاتجاهين العربي والإنجليزي،
+## وأعلى الوسط كان يغطي زر الأكاديمية على هاتف صاحب المشروع.
+const MENU_CORNER := Control.PRESET_CENTER_LEFT
 
 ## مفتاح القياس -> [مفتاح الترجمة، مفتاح الحد في الميزانية، هل الأعلى أفضل].
 const METRICS := {
@@ -80,7 +83,7 @@ func set_compact(compact: bool) -> void:
 		_panel.position.y += 70.0
 	else:
 		_panel.layout_direction = Control.LAYOUT_DIRECTION_INHERITED
-		_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 8)
+		_panel.set_anchors_and_offsets_preset(MENU_CORNER, Control.PRESET_MODE_MINSIZE, 8)
 	_refresh()
 	_panel.reset_size()
 
@@ -97,9 +100,8 @@ func _build() -> void:
 	_panel = panel
 	# السمة لا تنتقل عبر CanvasLayer، فتُسنَد هنا صراحةً ليُستخدم خط اللعبة.
 	panel.theme = get_tree().root.theme
-	# أعلى الوسط: منطقة فارغة في الاتجاهين العربي والإنجليزي.
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 8)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.set_anchors_and_offsets_preset(MENU_CORNER, Control.PRESET_MODE_MINSIZE, 8)
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0, 0, 0, 0.72)
 	style.set_corner_radius_all(8)
