@@ -89,10 +89,12 @@ func _on_added(agent: TrafficAgent) -> void:
 	night.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	night.visible = _night
 	body.add_child(night)
-	add_child(body)
+	# الموضع قبل دخول الشجرة: جسم متحرك (sync_to_physics) يدخلها في الأصل (0، 0) ثم يُكنَس إلى موضعه،
+	# فيصدم ما في وسط الخريطة (قذف سيارة اللاعب من التقاطع المركزي حين ظهرت مركبة جديدة على الحد).
 	var point := agent.position()
 	var heading := agent.direction()
-	body.global_transform = Transform3D(Basis(Vector3.UP, atan2(heading.x, heading.y)), Vector3(point.x, 0.0, point.y))
+	body.transform = global_transform.affine_inverse() * Transform3D(Basis(Vector3.UP, atan2(heading.x, heading.y)), Vector3(point.x, 0.0, point.y))
+	add_child(body)
 	_nodes[agent] = body
 
 
