@@ -13,6 +13,8 @@ var progress: AcademyProgress
 var _title: Label
 var _content: VBoxContainer
 var _scroll: ScrollContainer
+## شريط ثابت تحت الصفحة (أزرار السابق والتالي في الدروس): لا يبتعد مع التمرير. يُفرَّغ مع كل صفحة.
+var _footer: HBoxContainer
 var _stack: Array[Callable] = []
 ## موضع التمرير في كل صفحة من المكدّس: الرجوع يعيد اللاعب إلى حيث كان في الصفحة الطويلة.
 var _scrolls: Array[int] = []
@@ -61,6 +63,11 @@ func _ready() -> void:
 	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_content.add_theme_constant_override("separation", 12)
 	_scroll.add_child(_content)
+	_footer = HBoxContainer.new()
+	_footer.name = "Footer"
+	_footer.add_theme_constant_override("separation", 14)
+	_footer.visible = false
+	column.add_child(_footer)
 
 
 func open() -> void:
@@ -100,8 +107,12 @@ func _render() -> void:
 	for child in _content.get_children():
 		_content.remove_child(child)
 		child.queue_free()
+	for child in _footer.get_children():
+		_footer.remove_child(child)
+		child.queue_free()
 	_scroll.scroll_vertical = 0
 	_stack.back().call()
+	_footer.visible = _footer.get_child_count() > 0
 
 
 func _process(delta: float) -> void:
