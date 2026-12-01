@@ -111,6 +111,7 @@ func _ready() -> void:
 	rig = CameraRig.new()
 	add_child(rig)
 	rig.setup(car)
+	rig.overlook = yard is TrainingYard
 	mirrors = MirrorSystem.new()
 	add_child(mirrors)
 	mirrors.setup(car)

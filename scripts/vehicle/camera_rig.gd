@@ -14,10 +14,15 @@ const LOOK_SPEED := 9.0
 const LOOK_RETURN := 4.0
 const CHASE_DISTANCE := 7.4
 const CHASE_HEIGHT := 2.5
+## في الساحة: كاميرا أعلى تنظر إلى الأسفل، فتُرى الأقماع والخطوط حول السيارة.
+const YARD_DISTANCE := 6.8
+const YARD_HEIGHT := 3.3
 const CHASE_FOLLOW := 5.0
 const TOP_HEIGHT := 19.0
 const SEAT_RANGE := 0.08
 
+## كاميرا المطاردة تطل من فوق (ساحة التدريب) بدل أن تنظر إلى الأمام (الشوارع).
+var overlook := false
 var car: PlayerCar
 var mode: Mode = Mode.CHASE
 var camera := Camera3D.new()
@@ -105,6 +110,11 @@ func _place(delta: float) -> void:
 			camera.fov = 62.0
 			_chase_yaw = lerp_angle(_chase_yaw, car.global_rotation.y, clampf(CHASE_FOLLOW * delta, 0.0, 1.0))
 			var orbit := Basis(Vector3.UP, _chase_yaw + _yaw)
+			if overlook:
+				var above := body.origin - orbit.z * YARD_DISTANCE + Vector3(0, YARD_HEIGHT, 0)
+				camera.global_transform = Transform3D(Basis(), above).looking_at(
+					body.origin + Vector3(0, -0.5, 0) + orbit.z * 2.4, Vector3.UP)
+				return
 			var position := body.origin - orbit.z * CHASE_DISTANCE + Vector3(0, CHASE_HEIGHT, 0)
 			# كاميرا واطئة تنظر إلى الأمام: يظهر الشارع والأفق والسماء، والسيارة في وسط الشاشة فوق لوحة العدادات.
 			# (كانت أعلى وتنظر إلى الأسفل، فلا يُرى غير الإسفلت.)
