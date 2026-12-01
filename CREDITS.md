@@ -14,7 +14,7 @@
 | خامات مصوَّرة وصور السماء ولحاء الشجر من Poly Haven: الإسفلت `asphalt_02`، الطابوق `yellow_brick`، المقرنص `interlocking_concrete_pavers`، اللبخ `plastered_wall_04`، التراب `sand_01`، اللحاء `palm_tree_bark` و `eucalyptus_bark`، والسماء `kloofendal_48d_partly_cloudy_puresky` و `qwantani_morning_puresky` و `qwantani_sunset_puresky` و `qwantani_night_puresky` و `kloofendal_overcast_puresky` | https://polyhaven.com/a/<اسم الأصل> (مثلاً https://polyhaven.com/a/asphalt_02) | CC0 1.0 (ملك عام: لا يُشترط ذكر المصدر، ونذكره شكراً). **ما عدّلناه:** صُغّرت وحُزمت في قنوات (تفصيل الإضاءة وميل السطح)، وقُصّ النصف العلوي من صور السماء (`tools/make_photo_assets.py`). الأصول بمقاسها الكامل خارج المستودع | `assets/textures/world/` (asphalt, brick, brick_color, paver, plaster, ground)، `assets/textures/sky/`، ولحاء الجذوع في `assets/textures/foliage/foliage.png` |
 | خط Cairo (متغيّر الوزن) | https://github.com/google/fonts/tree/main/ofl/cairo | SIL Open Font License 1.1. حقوق النشر: The Cairo Project Authors | `assets/fonts/Cairo-Variable.ttf`، ونص الرخصة في `assets/fonts/Cairo-OFL.txt` |
 
-كل ما عدا ذلك داخل التطبيق من صنع المشروع: المجسّمات (المباني، الأعمدة، تجهيزات الدورية) تُبنى بالكود، والأصوات (المحرك، المنبّه، طقطقة الإشارة، ضجيج الطريق، صرير الإطارات، المطر، ضجيج الشارع، صفارة الدورية، رنين الهاتف) تُولَّد بالكود. لا ملف مأخوذ من مصدر خارجي.
+كل ما عدا ذلك داخل التطبيق من صنع المشروع: المجسّمات (المباني، الأعمدة، تجهيزات الدورية) تُبنى بالكود، والأصوات كلها من صنع المشروع (انظر «مولَّد داخل المشروع»). لا ملف صوت مأخوذ من مصدر خارجي إلا موسيقى صاحب المشروع (انظر «من صاحب المشروع»).
 
 ## مولَّد داخل المشروع
 
@@ -25,6 +25,8 @@
 | سعف النخيل وعناقيد أوراق الشجر | مرسومة بسكربت `tools/make_photo_assets.py` (أشكال هندسية: عِرق وخوص، أوراق بيضوية). بلا صورة خارجية | `assets/textures/foliage/foliage.png` (الثلثان العلويان) |
 | لافتات المحلات | تُرسم داخل اللعبة بخط Cairo من أسماء مؤلَّفة في `data/street_signs.json` | تُولَّد عند بدء الخريطة |
 | المجسّمات والمظلّلات كلها | مكتوبة بالكود في `scripts/world/` و `assets/shaders/` | — |
+| أصوات القيادة: المحرك (ست سرعات × طبقتان)، المشغّل والإطفاء، المنبّه، طقطقة الإشارة، الإطارات، الهواء، الصرير، المطر، أجواء الشارع | مولَّدة بسكربت `tools/make_audio.py` (numpy وحده: نبضات احتراق وأنماط رنين وضجيج مرشَّح). بلا تسجيل ولا مصدر خارجي (القرار 170) | `assets/audio/*.wav` و `data/audio.json` |
+| صفارة الدورية والإسعاف، رنين الهاتف، طقّة الكاميرا | تُولَّد بالكود عند البدء في `scripts/rules/law_audio.gd` | — |
 
 ## أدوات تطوير (لا تدخل التطبيق)
 
@@ -38,6 +40,7 @@
 | الأصل | الملفات |
 |---|---|
 | مجسّم رجل المرور بزيّه: زوّده صاحب المشروع ملف FBX من مولّد Tripo (tripo3d.ai). **رخصة الناتج تتبع اشتراكه هناك وتنتظر تأكيده** (الخطة المجانية تشترط ذكر المصدر). خُفّف إلى 24 ألف مثلث وجُلّد على هيكل Rocketbox (`tools/make_officer_model.sh`) | `assets/characters/officer_model/` (خارج المستودع العام) |
+| الموسيقى الرسمية للعبة (القائمة والأكاديمية): زوّدها صاحب المشروع ملف MP3 وقال إنها بلا حقوق. اسم الملف (`nastelbom-suspense-suspense-music-623762.mp3`) يدل على مقطوعة «Suspense» من nastelbom على Pixabay (رقم 623762)، **برخصة Pixabay Content License: تسمح بالاستعمال داخل منتج تجاري بلا ذكر المصدر، ولا تسمح بتوزيع الملف وحده؛ تنتظر تأكيد صاحب المشروع أنها مصدرها**. حُوّلت إلى OGG وخُفض صوتها (القرار 171). **خارج المستودع العام**، وتدخل ملف APK فقط | `assets/audio/music/theme.ogg` (خارج المستودع العام) |
 | أيقونة وشعار «إجازة» | الأصل `docs/brand/icon_source.webp`، والمقاسات المولَّدة في `assets/ui/icon.png` و `assets/ui/android/` |
 
 ## مواد مرجعية (لا تدخل التطبيق ولا المستودع)

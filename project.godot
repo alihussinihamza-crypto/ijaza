@@ -29,6 +29,7 @@ Localization="*res://scripts/core/localization.gd"
 GameSettings="*res://scripts/core/game_settings.gd"
 UiTheme="*res://scripts/ui/ui_theme.gd"
 PerfHud="*res://scripts/ui/perf_hud.gd"
+MusicPlayer="*res://scripts/audio/music_player.gd"
 
 [display]
 

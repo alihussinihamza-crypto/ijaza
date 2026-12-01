@@ -51,6 +51,7 @@ func _ready() -> void:
 	_siren.stream = LawAudio.make_siren_loop()
 	_siren.pitch_scale = 1.25
 	_siren.volume_db = -15.0
+	_siren.bus = AudioMix.EFFECTS_BUS
 	add_child(_siren)
 
 

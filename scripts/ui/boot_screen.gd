@@ -18,6 +18,9 @@ var _record_screen: DriverRecordScreen
 var _suspended_dialog: ColorRect
 var _about_dialog: ColorRect
 var _exit_dialog: ColorRect
+var _sound_dialog: ColorRect
+## أزرار مستوى الصوت في نافذة «الصوت»: مفتاح الإعداد -> الزر.
+var _sound_buttons: Dictionary = {}
 var _academy: LicenceScreen
 var _balance: Label
 var _garage_button: Button
@@ -121,6 +124,8 @@ func go_back() -> void:
 		_exit_dialog.visible = false
 	elif _about_dialog.visible:
 		_about_dialog.visible = false
+	elif _sound_dialog.visible:
+		_sound_dialog.visible = false
 	elif _suspended_dialog.visible:
 		_suspended_dialog.visible = false
 	elif _academy.visible:
@@ -204,6 +209,7 @@ func _build() -> void:
 		_academy.open_named(page)
 	_build_suspended_dialog()
 	_build_about_dialog()
+	_build_sound_dialog()
 	_build_exit_dialog()
 	_build_loading()
 
@@ -311,13 +317,25 @@ func _build_header() -> Control:
 	about.custom_minimum_size = Vector2(190, 66)
 	about.pressed.connect(func() -> void: _about_dialog.visible = true)
 	side.add_child(about)
+	# اللغة والصوت زرّان في صف واحد: عمود الأزرار الجانبية لا يطول عن عمود الخرائط.
+	var small := HBoxContainer.new()
+	small.add_theme_constant_override("separation", 8)
+	side.add_child(small)
 	var language := Button.new()
 	language.text = "LANG_SWITCH"
-	language.custom_minimum_size = Vector2(190, 66)
+	language.custom_minimum_size = Vector2(91, 66)
+	language.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	language.pressed.connect(_on_language_pressed)
-	side.add_child(language)
+	small.add_child(language)
+	var sound := Button.new()
+	sound.name = "Sound"
+	sound.text = "MENU_SOUND"
+	sound.custom_minimum_size = Vector2(91, 66)
+	sound.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sound.pressed.connect(func() -> void: _sound_dialog.visible = true)
+	small.add_child(sound)
 	# الرأس صار ثلاثة صفوف وأربعة أزرار جانبية: الأزرار تُضغط عمودياً حتى تبقى بطاقة التنبيهات والتذييل على الشاشة.
-	for column: Node in [maps, map_grid, study, side]:
+	for column: Node in [maps, map_grid, study, side, small]:
 		for child: Node in column.get_children():
 			if child is Button:
 				_compact(child as Button)
@@ -481,6 +499,49 @@ func _build_about_dialog() -> void:
 	_dialog_buttons(box).add_child(close)
 
 
+## «الصوت»: مستوى الموسيقى والمؤثرات، كل زر ينقل إلى المستوى التالي (100% ثم 50% ثم 25% ثم مطفأ).
+func _build_sound_dialog() -> void:
+	var parts := _build_dialog(UiTheme.SIGN_BLUE, 640)
+	_sound_dialog = parts[0]
+	_sound_dialog.name = "SoundDialog"
+	var box: VBoxContainer = parts[1]
+	box.add_child(_label("MENU_SOUND", UiTheme.SIZE_HEADING, UiTheme.TAXI_YELLOW, true))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 28)
+	grid.add_theme_constant_override("v_separation", 12)
+	box.add_child(grid)
+	for entry: Array in [[AudioMix.MUSIC_SETTING, "SETTING_MUSIC"], [AudioMix.EFFECTS_SETTING, "SETTING_EFFECTS"]]:
+		var label := _label(entry[1], UiTheme.SIZE_BODY, UiTheme.LANE_WHITE)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		grid.add_child(label)
+		var level := Button.new()
+		level.name = str(entry[0]).get_file().capitalize()
+		level.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		level.custom_minimum_size = Vector2(200, 66)
+		level.pressed.connect(func() -> void:
+			GameSettings.cycle(entry[0], AudioMix.VOLUME_LEVELS)
+			_refresh_sound_buttons())
+		grid.add_child(level)
+		_sound_buttons[entry[0]] = level
+	var close := Button.new()
+	close.text = "CARD_CLOSE"
+	close.custom_minimum_size = Vector2(240, 68)
+	close.pressed.connect(func() -> void: _sound_dialog.visible = false)
+	_dialog_buttons(box).add_child(close)
+	_refresh_sound_buttons()
+
+
+func _refresh_sound_buttons() -> void:
+	for key: String in _sound_buttons:
+		(_sound_buttons[key] as Button).text = DrivingHud.volume_text(GameSettings.value(key))
+
+
+func sound_dialog_open() -> bool:
+	return _sound_dialog.visible
+
+
 ## «هل تريد الخروج من اللعبة؟»: البقاء هو الزر البارز، فالخروج لا يكون بلمسة عابرة.
 func _build_exit_dialog() -> void:
 	var parts := _build_dialog(UiTheme.TAXI_YELLOW, 700)
@@ -592,6 +653,8 @@ func _label(text: String, font_size: int, color: Color, bold: bool = false) -> L
 func _refresh_dynamic_text() -> void:
 	var version := str(ProjectSettings.get_setting("application/config/version", ""))
 	_version_label.text = tr("BUILD_VERSION") % version
+	if _sound_dialog != null:
+		_refresh_sound_buttons()
 
 
 ## يبعد المحتوى عن الحواف المنحنية وثقب الكاميرا في الهواتف.

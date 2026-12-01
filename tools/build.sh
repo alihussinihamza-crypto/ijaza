@@ -36,6 +36,8 @@ if [[ "$MODE" == "release" ]]; then
   fail "release export (signed AAB) is Phase 7 work and is not set up yet"
 fi
 python3 tools/validate_data.py
+# الأصوات المولَّدة: قص، التحام، طيف، ومستويات (القرار 170). لا أحد يسمعها هنا، فهذه أذنها.
+python3 tools/check_audio.py --quiet || fail "generated audio is out of budget (python3 tools/check_audio.py)"
 
 step "2/5 Import assets"
 "$GODOT" --headless --import >build/import.log 2>&1 || { tail -20 build/import.log; fail "import failed"; }

@@ -1,0 +1,204 @@
+{
+  "_note": "Written by tools/make_audio.py. Edit LEVELS there and re-run, then godot --headless --import.",
+  "levels": {
+    "engine_idle_db": -20.0,
+    "engine_rpm_gain_db": 8.0,
+    "engine_load_db": -21.0,
+    "engine_overrun_db": -3.0,
+    "road_db": -30.0,
+    "wind_db": -31.0,
+    "window_open_db": 6.0,
+    "squeal_db": -27.0,
+    "rain_db": -34.0,
+    "street_db": -44.0,
+    "street_night_db": -6.0,
+    "horn_db": -15.0,
+    "tick_peak_db": -15.0,
+    "starter_db": -20.0,
+    "stop_db": -22.0,
+    "music_db": -2.0
+  },
+  "engine": {
+    "max_shift": 1.3,
+    "layers": [
+      {
+        "rpm": 800.0,
+        "cycle_samples": 2400,
+        "cycles": 8,
+        "rate": 16000,
+        "base": {
+          "file": "engine_0800_base.wav",
+          "rms_db": -18.03,
+          "peak_db": -1.5
+        },
+        "load": {
+          "file": "engine_0800_load.wav",
+          "rms_db": -21.87,
+          "peak_db": -1.5
+        }
+      },
+      {
+        "rpm": 1160.121,
+        "cycle_samples": 1655,
+        "cycles": 9,
+        "rate": 16000,
+        "base": {
+          "file": "engine_1160_base.wav",
+          "rms_db": -18.0,
+          "peak_db": -2.07
+        },
+        "load": {
+          "file": "engine_1160_load.wav",
+          "rms_db": -19.2,
+          "peak_db": -1.5
+        }
+      },
+      {
+        "rpm": 1679.79,
+        "cycle_samples": 1143,
+        "cycles": 10,
+        "rate": 16000,
+        "base": {
+          "file": "engine_1680_base.wav",
+          "rms_db": -18.0,
+          "peak_db": -4.8
+        },
+        "load": {
+          "file": "engine_1680_load.wav",
+          "rms_db": -18.0,
+          "peak_db": -3.0
+        }
+      },
+      {
+        "rpm": 2439.644,
+        "cycle_samples": 787,
+        "cycles": 12,
+        "rate": 16000,
+        "base": {
+          "file": "engine_2440_base.wav",
+          "rms_db": -18.0,
+          "peak_db": -6.52
+        },
+        "load": {
+          "file": "engine_2440_load.wav",
+          "rms_db": -18.0,
+          "peak_db": -2.8
+        }
+      },
+      {
+        "rpm": 3542.435,
+        "cycle_samples": 542,
+        "cycles": 15,
+        "rate": 16000,
+        "base": {
+          "file": "engine_3540_base.wav",
+          "rms_db": -18.0,
+          "peak_db": -7.23
+        },
+        "load": {
+          "file": "engine_3540_load.wav",
+          "rms_db": -18.0,
+          "peak_db": -4.15
+        }
+      },
+      {
+        "rpm": 5133.69,
+        "cycle_samples": 374,
+        "cycles": 19,
+        "rate": 16000,
+        "base": {
+          "file": "engine_5130_base.wav",
+          "rms_db": -18.0,
+          "peak_db": -7.09
+        },
+        "load": {
+          "file": "engine_5130_load.wav",
+          "rms_db": -18.0,
+          "peak_db": -5.49
+        }
+      }
+    ]
+  },
+  "sounds": {
+    "road": {
+      "file": "road.wav",
+      "rate": 11025,
+      "loop": true,
+      "seconds": 4.0,
+      "rms_db": -18.0,
+      "peak_db": -5.47
+    },
+    "wind": {
+      "file": "wind.wav",
+      "rate": 11025,
+      "loop": true,
+      "seconds": 5.0,
+      "rms_db": -18.0,
+      "peak_db": -3.61
+    },
+    "squeal": {
+      "file": "squeal.wav",
+      "rate": 16000,
+      "loop": true,
+      "seconds": 2.0,
+      "rms_db": -18.0,
+      "peak_db": -8.82
+    },
+    "rain": {
+      "file": "rain.wav",
+      "rate": 16000,
+      "loop": true,
+      "seconds": 5.0,
+      "rms_db": -18.8,
+      "peak_db": -1.5
+    },
+    "street": {
+      "file": "street.wav",
+      "rate": 11025,
+      "loop": true,
+      "seconds": 14.0,
+      "rms_db": -20.0,
+      "peak_db": -7.45
+    },
+    "horn": {
+      "file": "horn.wav",
+      "rate": 22050,
+      "loop": true,
+      "seconds": 0.2,
+      "rms_db": -16.0,
+      "peak_db": -12.52
+    },
+    "tick_on": {
+      "file": "tick_on.wav",
+      "rate": 22050,
+      "loop": false,
+      "seconds": 0.045,
+      "rms_db": -18.72,
+      "peak_db": -1.5
+    },
+    "tick_off": {
+      "file": "tick_off.wav",
+      "rate": 22050,
+      "loop": false,
+      "seconds": 0.045,
+      "rms_db": -17.79,
+      "peak_db": -1.5
+    },
+    "starter": {
+      "file": "starter.wav",
+      "rate": 16000,
+      "loop": false,
+      "seconds": 0.8,
+      "rms_db": -18.0,
+      "peak_db": -5.67
+    },
+    "stop": {
+      "file": "stop.wav",
+      "rate": 16000,
+      "loop": false,
+      "seconds": 0.5,
+      "rms_db": -20.0,
+      "peak_db": -2.63
+    }
+  }
+}

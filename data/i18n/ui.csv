@@ -429,3 +429,6 @@ THEORY_EXAM_START,ابدأ الاختبار,Start the exam
 THEORY_PASSED,أحسنت! نجحت. راجع الأسئلة التي أخطأت فيها تحت حتى لا تنساها.,"Well done, you passed. Look over the ones you missed below so you remember them."
 THEORY_FAILED,لم تنجح هذه المرة، ولا بأس. اقرأ شرح ما أخطأت فيه تحت، ثم أعد المحاولة.,"Not this time, and that is fine. Read the explanations of your mistakes below, then try again."
 THEORY_HOME_HELLO,أهلاً بك. أنا رجل المرور، وسأشرح لك أسئلة الاختبار النظري سؤالاً سؤالاً حتى تفهمها كلها. ابدأ من «الدورة النظرية الرسمية».,"Welcome. I am the traffic officer, and I will explain the theory exam questions one by one until you understand them all. Start with the official theory course."
+MENU_SOUND,الصوت,Sound
+SETTING_MUSIC,الموسيقى,Music
+SETTING_EFFECTS,أصوات اللعبة,Sound effects
