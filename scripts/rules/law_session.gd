@@ -745,6 +745,8 @@ func end_drive(reason: String) -> Dictionary:
 		camera_cards.append(_issue(rule_id, DriverRecord.SOURCE_CAMERA))
 	record.drive_seconds += drive_seconds
 	record.distance_m += distance_m()
+	# الاقتصاد: مكافأة المقاطع النظيفة وكلفة الوقود تدخلان الرصيد قبل الحفظ.
+	var money: Dictionary = session.ledger.settle(record) if session.ledger != null else {}
 	record.save()
 	var summary := {
 		"reason": reason,
@@ -757,6 +759,7 @@ func end_drive(reason: String) -> Dictionary:
 		"clean_points": clean_points_earned,
 		"balance_iqd": record.balance_iqd,
 		"suspended": record.suspended,
+		"money": money,
 	}
 	drive_ended.emit(summary)
 	return summary

@@ -1,0 +1,104 @@
+{
+ "schema_version": 1,
+ "note": "The game's own practical training exam: a simulation designed by us. The official practical test's manoeuvres, marks and pass mark are not known to us (see exam_config.json and docs/LEGAL_REVIEW.md), so nothing here is official and the game says so on screen. Tasks use the facts of DrivingSession.MISSION_FACTS. Item kinds: check (a fact read when a task ends), task (the task was done in its time), count (a penalty for each time a fact rose; fail_at ends the exam at once), violations (a penalty for each violation; a grave one ends the exam at once). Passing needs pass_percent of the marks, no instant failure, and no more than max_missed_tasks tasks left undone (so that standing still cannot pass).",
+ "pass_percent": 70,
+ "max_missed_tasks": 1,
+ "stages": [
+  {
+   "id": "yard",
+   "map": "training_yard",
+   "title": {"ar": "الساحة: التهيّؤ والمناورات", "en": "The yard: getting ready and manoeuvres"},
+   "brief": {"ar": "الفاحص بجانبك. يقول لك المطلوب فقط، ويكتب على ورقته بصمت. جهّز نفسك والسيارة كما تعلّمت، ثم نفّذ المناورات واحدة بعد أخرى دون إسقاط قمع.", "en": "The examiner is beside you. He only tells you what to do, and marks his sheet in silence. Get yourself and the car ready as you were taught, then do the manoeuvres one after another without knocking a cone."},
+   "tasks": [
+    {
+     "id": "prepare",
+     "text": {"ar": "جهّز نفسك والسيارة للانطلاق، ثم تحرّك إلى الأمام.", "en": "Get yourself and the car ready to move off, then drive forward."},
+     "all": [{"key": "distance_m", "gain": 3}],
+     "time_limit_s": 180
+    },
+    {
+     "id": "perpendicular",
+     "text": {"ar": "اركن في الموقف العمودي، واسحب فرامل اليد.", "en": "Park in the perpendicular bay and apply the parking brake."},
+     "all": [{"key": "parked_bay", "is": "perpendicular"}],
+     "time_limit_s": 210
+    },
+    {
+     "id": "reverse",
+     "text": {"ar": "اركن بالرجوع في موقف الرجوع، واسحب فرامل اليد.", "en": "Reverse into the reverse bay and apply the parking brake."},
+     "all": [{"key": "parked_bay", "is": "reverse"}],
+     "time_limit_s": 240
+    },
+    {
+     "id": "parallel",
+     "text": {"ar": "اركن ركناً طولياً بين السيارتين، واسحب فرامل اليد.", "en": "Parallel park between the two cars and apply the parking brake."},
+     "all": [{"key": "parked_bay", "is": "parallel"}],
+     "time_limit_s": 300
+    },
+    {
+     "id": "secure",
+     "text": {"ar": "أمّن السيارة: الناقل على P، فرامل اليد مسحوبة، ثم أطفئ المحرك.", "en": "Secure the car: selector in P, parking brake on, then switch the engine off."},
+     "all": [{"key": "stopped", "is": true}, {"key": "handbrake", "is": true}, {"key": "selector", "is": "P"}, {"key": "engine", "is": false}],
+     "time_limit_s": 90
+    }
+   ],
+   "items": [
+    {"id": "seat_mirrors", "kind": "check", "after": "prepare", "key": "check_adjust", "is": true, "weight": 5, "title": {"ar": "ضبط المقعد والمرايا قبل الانطلاق", "en": "Seat and mirrors set before moving off"}},
+    {"id": "belt", "kind": "check", "after": "prepare", "key": "check_belt", "is": true, "weight": 5, "title": {"ar": "ربط حزام الأمان قبل الانطلاق", "en": "Seat belt fastened before moving off"}},
+    {"id": "warning_lights", "kind": "check", "after": "prepare", "key": "check_warning_lights", "is": true, "weight": 3, "title": {"ar": "انتظار انطفاء أضواء التحذير بعد التشغيل", "en": "Waiting for the warning lights to go out after starting"}},
+    {"id": "signal", "kind": "check", "after": "prepare", "key": "check_signal", "is": true, "weight": 5, "title": {"ar": "الإشارة قبل الانطلاق", "en": "Signalling before moving off"}},
+    {"id": "mirror", "kind": "check", "after": "prepare", "key": "check_mirror", "is": true, "weight": 5, "title": {"ar": "النظر في المرآة قبل الانطلاق", "en": "Checking the mirror before moving off"}},
+    {"id": "handbrake", "kind": "check", "after": "prepare", "key": "check_handbrake", "is": true, "weight": 2, "title": {"ar": "تحرير فرامل اليد قبل الانطلاق", "en": "Parking brake released before moving off"}},
+    {"id": "perpendicular", "kind": "task", "task": "perpendicular", "weight": 12, "title": {"ar": "الركن العمودي", "en": "Perpendicular parking"}},
+    {"id": "reverse", "kind": "task", "task": "reverse", "weight": 14, "title": {"ar": "الركن بالرجوع", "en": "Reverse parking"}},
+    {"id": "parallel", "kind": "task", "task": "parallel", "weight": 14, "title": {"ar": "الركن الطولي", "en": "Parallel parking"}},
+    {"id": "cones", "kind": "count", "key": "cones_knocked", "weight": 15, "penalty": 5, "title": {"ar": "عدم إسقاط الأقماع", "en": "No cones knocked over"}},
+    {"id": "secure", "kind": "task", "task": "secure", "weight": 5, "title": {"ar": "تأمين السيارة عند الوقوف", "en": "Securing the car when parked"}}
+   ]
+  },
+  {
+   "id": "street",
+   "map": "residential",
+   "title": {"ar": "الشارع: قيادة في الحي", "en": "The street: driving in the quarter"},
+   "brief": {"ar": "قيادة في الحي السكني وسط المرور والمشاة، والمحاسبة تعمل كما في كل قيادة. كل مخالفة أو اصطدام يُكتب على الورقة، والمخالفة الجسيمة أو الحادث ينهيان الاختبار فوراً.", "en": "A drive in the residential quarter among traffic and pedestrians, with enforcement working as on any drive. Every violation or bump goes on the sheet, and a grave violation or a crash ends the exam at once."},
+   "tasks": [
+    {
+     "id": "move_off",
+     "text": {"ar": "جهّز نفسك وانطلق بأمان.", "en": "Get ready and move off safely."},
+     "all": [{"key": "distance_m", "gain": 20}],
+     "time_limit_s": 150
+    },
+    {
+     "id": "junctions",
+     "text": {"ar": "تابع السير واعبر تقاطعين عبوراً صحيحاً: قف عند خط التوقف وعند الإشارة الحمراء.", "en": "Carry on and cross two junctions correctly: stop at the stop line and at a red light."},
+     "all": [{"key": "legal_crossings", "gain": 2}],
+     "time_limit_s": 300
+    },
+    {
+     "id": "turns",
+     "text": {"ar": "انعطف مرتين في أي تقاطع، بالإشارة والنظر في المرآة قبل كل انعطاف.", "en": "Turn twice at any junction, signalling and checking the mirror before each turn."},
+     "all": [{"key": "signalled_turns", "gain": 2}],
+     "time_limit_s": 300
+    },
+    {
+     "id": "pull_over",
+     "text": {"ar": "قف على يمين الطريق في مكان آمن، واسحب فرامل اليد.", "en": "Stop on the right in a safe place and apply the parking brake."},
+     "all": [{"key": "stopped", "is": true}, {"key": "handbrake", "is": true}],
+     "hold_s": 2,
+     "time_limit_s": 150
+    }
+   ],
+   "items": [
+    {"id": "move_off", "kind": "task", "task": "move_off", "weight": 5, "title": {"ar": "الانطلاق", "en": "Moving off"}},
+    {"id": "belt", "kind": "check", "after": "move_off", "key": "seatbelt", "is": true, "weight": 5, "title": {"ar": "حزام الأمان مربوط", "en": "Seat belt fastened"}},
+    {"id": "junctions", "kind": "task", "task": "junctions", "weight": 10, "title": {"ar": "عبور التقاطعات", "en": "Crossing junctions"}},
+    {"id": "turns", "kind": "task", "task": "turns", "weight": 10, "title": {"ar": "الانعطاف بالإشارة والمرآة", "en": "Turning with signal and mirror"}},
+    {"id": "pull_over", "kind": "task", "task": "pull_over", "weight": 5, "title": {"ar": "الوقوف على يمين الطريق", "en": "Stopping on the right"}},
+    {"id": "violations", "kind": "violations", "weight": 30, "penalty": 10, "title": {"ar": "الالتزام بقواعد المرور", "en": "Keeping the traffic rules"}},
+    {"id": "notes", "kind": "count", "key": "notes", "weight": 15, "penalty": 3, "title": {"ar": "عادات القيادة (المرآة، مسافة الأمان، السرعة)", "en": "Driving habits (mirror, safe gap, speed)"}},
+    {"id": "smooth", "kind": "count", "key": "harsh_brakes", "weight": 5, "penalty": 2.5, "title": {"ar": "فرملة هادئة", "en": "Gentle braking"}},
+    {"id": "collisions", "kind": "count", "key": "collisions", "weight": 10, "penalty": 10, "title": {"ar": "عدم الاصطدام بشيء", "en": "Hitting nothing"}},
+    {"id": "accident", "kind": "count", "key": "accidents", "weight": 0, "penalty": 0, "fail_at": 1, "title": {"ar": "حادث", "en": "A crash"}}
+   ]
+  }
+ ]
+}

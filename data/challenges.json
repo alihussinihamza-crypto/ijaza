@@ -1,0 +1,170 @@
+{
+ "schema_version": 1,
+ "note": "Daily challenges: short missions in the MissionRunner format (steps on DrivingSession.MISSION_FACTS, with time_limit_s and fail conditions). per_day of them are dealt each day from the date alone, with no network. Limits, times and rewards are game design, measured on the school's automatic car in which every challenge is driven. traffic_scale multiplies the map's vehicles and pedestrians for that drive.",
+ "per_day": 4,
+ "records": [
+  {
+   "id": "c_fuel_economy",
+   "map": "highway",
+   "reward_iqd": 12000,
+   "title": {"ar": "اقتصاد الوقود", "en": "Fuel economy"},
+   "brief": {"ar": "اقطع المسافة على الطريق السريع بأقل وقود: قدم خفيفة على الدواسة وسرعة ثابتة معتدلة. السرعة العالية والتسارع ثم الفرملة يحرقان الوقود.", "en": "Cover the distance on the highway on the least fuel: a light foot and a steady, moderate speed. High speed, and speeding up only to brake, burn fuel."},
+   "steps": [
+    {
+     "id": "ready",
+     "text": {"ar": "اربط الحزام وشغّل المحرك.", "en": "Fasten the belt and start the engine."},
+     "all": [{"key": "seatbelt", "is": true}, {"key": "engine", "is": true}]
+    },
+    {
+     "id": "drive",
+     "text": {"ar": "اقطع 600 متر بوقود لا يزيد على 65 مليلتراً. إن بلغت آخر الطريق فاستدر من فتحة الجزرة.", "en": "Cover 600 metres on no more than 65 millilitres of fuel. If you reach the end of the road, turn round at the gap in the median."},
+     "all": [{"key": "distance_m", "gain": 600}],
+     "fail": [{"key": "fuel_ml", "gain": 65}, {"key": "violations", "gain": 1}]
+    }
+   ]
+  },
+  {
+   "id": "c_timed_parking",
+   "map": "training_yard",
+   "reward_iqd": 10000,
+   "title": {"ar": "ركن بزمن محدد", "en": "Parking against the clock"},
+   "brief": {"ar": "موقفان في الساحة والوقت يجري: العمودي ثم الطولي، دون إسقاط قمع. الهدوء أسرع من العجلة.", "en": "Two bays in the yard against the clock: perpendicular, then parallel, without knocking a cone. Calm is quicker than haste."},
+   "steps": [
+    {
+     "id": "perpendicular",
+     "text": {"ar": "اركن في الموقف العمودي واسحب فرامل اليد قبل أن ينتهي الوقت.", "en": "Park in the perpendicular bay and apply the parking brake before time runs out."},
+     "all": [{"key": "parked_bay", "is": "perpendicular"}],
+     "time_limit_s": 100,
+     "fail": [{"key": "cones_knocked", "gain": 1}]
+    },
+    {
+     "id": "parallel",
+     "text": {"ar": "والآن الركن الطولي بين السيارتين.", "en": "Now parallel park between the two cars."},
+     "all": [{"key": "parked_bay", "is": "parallel"}],
+     "time_limit_s": 150,
+     "fail": [{"key": "cones_knocked", "gain": 1}]
+    }
+   ]
+  },
+  {
+   "id": "c_vip",
+   "map": "residential",
+   "reward_iqd": 15000,
+   "title": {"ar": "راكب مهم", "en": "An important passenger"},
+   "brief": {"ar": "معك راكب يريد مشواراً ناعماً: لا انطلاق عنيف ولا فرملة قوية ولا مخالفة. انظر بعيداً وخفّف مبكراً.", "en": "Your passenger wants a smooth ride: no hard take-off, no hard braking and no violation. Look far ahead and slow down early."},
+   "steps": [
+    {
+     "id": "ready",
+     "text": {"ar": "اربط الحزام وشغّل المحرك، ثم انطلق بهدوء.", "en": "Fasten the belt and start the engine, then move off gently."},
+     "all": [{"key": "seatbelt", "is": true}, {"key": "engine", "is": true}, {"key": "distance_m", "gain": 5}],
+     "fail": [{"key": "harsh_accels", "gain": 1}]
+    },
+    {
+     "id": "ride",
+     "text": {"ar": "أوصل الراكب: 500 متر بلا فرملة قوية ولا انطلاق عنيف ولا مخالفة.", "en": "Take the passenger there: 500 metres with no hard braking, no hard take-off and no violation."},
+     "all": [{"key": "distance_m", "gain": 500}],
+     "fail": [{"key": "harsh_brakes", "gain": 1}, {"key": "harsh_accels", "gain": 1}, {"key": "violations", "gain": 1}, {"key": "collisions", "gain": 1}]
+    },
+    {
+     "id": "arrive",
+     "text": {"ar": "قف بهدوء على يمين الطريق واسحب فرامل اليد.", "en": "Stop gently on the right and apply the parking brake."},
+     "all": [{"key": "stopped", "is": true}, {"key": "handbrake", "is": true}],
+     "fail": [{"key": "harsh_brakes", "gain": 1}]
+    }
+   ]
+  },
+  {
+   "id": "c_rush_hour",
+   "map": "residential",
+   "traffic_scale": 1.4,
+   "reward_iqd": 15000,
+   "title": {"ar": "ساعة الذروة", "en": "Rush hour"},
+   "brief": {"ar": "الحي مزدحم أكثر من كل يوم. اقطع المسافة بلا مخالفة ولا اصطدام: الصبر ومسافة الأمان هما الطريق.", "en": "The quarter is busier than usual. Cover the distance with no violation and no bump: patience and a safe gap are the way."},
+   "steps": [
+    {
+     "id": "ready",
+     "text": {"ar": "اربط الحزام وشغّل المحرك.", "en": "Fasten the belt and start the engine."},
+     "all": [{"key": "seatbelt", "is": true}, {"key": "engine", "is": true}]
+    },
+    {
+     "id": "through",
+     "text": {"ar": "اقطع 600 متر وسط الزحام بلا مخالفة ولا اصطدام.", "en": "Cover 600 metres through the traffic with no violation and no bump."},
+     "all": [{"key": "distance_m", "gain": 600}],
+     "fail": [{"key": "violations", "gain": 1}, {"key": "collisions", "gain": 1}, {"key": "accidents", "gain": 1}]
+    }
+   ]
+  },
+  {
+   "id": "c_night_rain",
+   "map": "residential",
+   "time": "night",
+   "weather": "rain",
+   "reward_iqd": 12000,
+   "title": {"ar": "ليلة ماطرة", "en": "A rainy night"},
+   "brief": {"ar": "ليل ومطر وطريق زلق. شغّل الضوء الواطئ والماسحات، وقُد أبطأ مما تقود في النهار.", "en": "Night, rain and a slippery road. Switch on dipped headlights and the wipers, and drive slower than you would by day."},
+   "steps": [
+    {
+     "id": "see",
+     "text": {"ar": "شغّل الضوء الواطئ والماسحات من «مفاتيح».", "en": "Switch on dipped headlights and the wipers from 'Switches'."},
+     "all": [{"key": "lights", "is": 2}, {"key": "wipers", "min": 1}]
+    },
+    {
+     "id": "drive",
+     "text": {"ar": "اقطع 400 متر بلا مخالفة ولا اصطدام ولا فرملة قوية.", "en": "Cover 400 metres with no violation, no bump and no hard braking."},
+     "all": [{"key": "distance_m", "gain": 400}],
+     "fail": [{"key": "violations", "gain": 1}, {"key": "collisions", "gain": 1}, {"key": "harsh_brakes", "gain": 1}]
+    }
+   ]
+  },
+  {
+   "id": "c_signals",
+   "map": "residential",
+   "reward_iqd": 10000,
+   "title": {"ar": "إشارة قبل كل انعطاف", "en": "A signal before every turn"},
+   "brief": {"ar": "أربعة انعطافات، وكل واحد منها بإشارته وبنظرة في المرآة قبله. انعطاف واحد بلا إشارة مخالفة تنهي التحدي.", "en": "Four turns, each with its signal and a look in the mirror first. One turn without a signal is a violation that ends the challenge."},
+   "steps": [
+    {
+     "id": "turns",
+     "text": {"ar": "انعطف أربع مرات في أي تقاطع، بالإشارة قبل كل انعطاف.", "en": "Turn four times at any junction, signalling before each turn."},
+     "all": [{"key": "signalled_turns", "gain": 4}],
+     "fail": [{"key": "violations", "gain": 1}]
+    }
+   ]
+  },
+  {
+   "id": "c_full_stops",
+   "map": "residential",
+   "reward_iqd": 10000,
+   "title": {"ar": "وقوف تام عند خط التوقف", "en": "A full stop at the stop line"},
+   "brief": {"ar": "من الفرعي إلى الرئيسي لا يكفي أن تخفّف: قف تماماً، انظر، ثم ادخل. ثلاث مرات بلا مخالفة.", "en": "From a side road onto the main road, slowing is not enough: stop fully, look, then go. Three times with no violation."},
+   "steps": [
+    {
+     "id": "stops",
+     "text": {"ar": "اخرج من شارع فرعي إلى الرئيسي ثلاث مرات، بوقوف تام عند خط التوقف في كل مرة.", "en": "Come out of a side street onto the main road three times, with a full stop at the stop line each time."},
+     "all": [{"key": "stops_at_minor", "gain": 3}],
+     "fail": [{"key": "violations", "gain": 1}]
+    }
+   ]
+  },
+  {
+   "id": "c_checkpoint",
+   "map": "highway",
+   "reward_iqd": 12000,
+   "title": {"ar": "السيطرة كما يجب", "en": "The checkpoint, done right"},
+   "brief": {"ar": "أمامك سيطرة على الطريق السريع. خفّف قبلها بوقت، اخفض الضوء العالي، وادخلها بسرعة المشي.", "en": "There is a checkpoint ahead on the highway. Slow down in good time, dip main beam, and enter it at walking pace."},
+   "steps": [
+    {
+     "id": "ready",
+     "text": {"ar": "اربط الحزام وشغّل المحرك وانطلق.", "en": "Fasten the belt, start the engine and move off."},
+     "all": [{"key": "seatbelt", "is": true}, {"key": "engine", "is": true}, {"key": "distance_m", "gain": 30}]
+    },
+    {
+     "id": "pass",
+     "text": {"ar": "مرّ بالسيطرة كما يجب: بسرعة المشي وبلا ملاحظة ولا مخالفة.", "en": "Pass the checkpoint as you should: at walking pace, with no note and no violation."},
+     "all": [{"key": "checkpoints_passed", "gain": 1}],
+     "fail": [{"key": "notes", "gain": 1}, {"key": "violations", "gain": 1}]
+    }
+   ]
+  }
+ ]
+}

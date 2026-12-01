@@ -9,6 +9,8 @@ signal yard_changed
 signal restarted
 signal stuck_changed(stuck: bool)
 signal mission_completed
+## فشلت محاولة التحدي: reason هو "time" أو مفتاح الحقيقة التي خالفها اللاعب.
+signal mission_failed(reason: String)
 
 const MENU_SCENE := "res://scenes/ui/boot_screen.tscn"
 const SKY := Color("a8cbe6")
@@ -26,6 +28,9 @@ const MISSION_FACTS: PackedStringArray = [
 	"indicator", "hazards", "speed_kmh", "stopped", "distance_m", "reversed_m", "parked_bay",
 	"violations", "notes", "legal_crossings", "stops_at_minor", "signalled_turns", "checkpoints_passed",
 	"wipers", "high_beam", "weather", "night",
+	# المرحلة 6 (الاختبار العملي والتحديات): ما سُجّل في فحص ما قبل الانطلاق، وعدّادات القيادة.
+	"check_belt", "check_signal", "check_handbrake", "check_in_order", "cones_knocked", "collisions", "accidents",
+	"harsh_brakes", "harsh_accels", "fuel_ml", "elapsed_s",
 ]
 const STUCK_SPEED := 0.3
 const STUCK_THROTTLE := 0.3
@@ -58,11 +63,20 @@ var _judge_timer := 0.0
 var atmosphere: Atmosphere
 ## مهمة الأكاديمية الجارية، إن دخل اللاعب من درس. فارغة في القيادة الحرة.
 var mission: MissionRunner
+## دفتر هذه القيادة: المسافة والوقود والمقاطع النظيفة، ومنه حساب الاقتصاد عند نهايتها.
+var ledger: DriveLedger
+## الفاحص في الاختبار العملي، إن دخل اللاعب من شاشة الاختبار. فارغ في غيره.
+var proctor: ExamProctor
 ## اللاعب فتح بطاقة ضوء تحذير وقرأها (تسأل عنه مهمة الوحدة الأولى).
 var light_card_seen := false
 var _adjusted_seen := false
 var _mirror_seen := false
 var _reversed_m := 0.0
+var _collisions := 0
+var _mission_restarts := 0
+## نجوم المهمة التي أُنجزت الآن وما دُفع عنها: تعرضهما لوحة الختام.
+var mission_stars := 0
+var mission_reward := 0
 var _hinted_handbrake := false
 var _stuck_time := 0.0
 var _safe_timer := 0.0
@@ -72,7 +86,8 @@ var _safe_poses: Array[Transform3D] = []
 func _ready() -> void:
 	_build_environment()
 	map_id = GameSettings.map_id()
-	var map_layout := ContentDB.get_doc(map_id)
+	# تحدٍّ يزيد زحام خريطته (ساعة الذروة) يبنيها بنسخة من تخطيطها بأعداد أكبر.
+	var map_layout := DailyChallenges.scaled_layout(ContentDB.get_doc(map_id), str(SaveSystem.get_setting(MISSION_SETTING, "")))
 	# الخريطة التي فيها شبكة قطع تُبنى طرقاً، وما عداها ساحة تدريب.
 	yard = RoadMap.new() if map_layout.has("grid") else TrainingYard.new()
 	yard.setup(map_layout)
@@ -85,15 +100,35 @@ func _ready() -> void:
 
 	# مهمة من الأكاديمية تُطلب مرة واحدة: تُقرأ ثم تُمحى، فالدخول التالي قيادة حرة.
 	var mission_record := ContentDB.find_record("missions", str(SaveSystem.get_setting(MISSION_SETTING, "")))
+	if mission_record.is_empty():
+		# التحديات اليومية مهمات بالصيغة نفسها، وتُطلب بالإعداد نفسه.
+		mission_record = DailyChallenges.find(str(SaveSystem.get_setting(MISSION_SETTING, "")))
 	SaveSystem.set_setting(MISSION_SETTING, "")
+	if str(mission_record.get("map", map_id)) != map_id:
+		# طلب بقي من جلسة انقطعت قبل أن يُقرأ، واللاعب الآن على خريطة أخرى: لا يُنفَّذ.
+		mission_record = {}
 	if not mission_record.is_empty():
 		mission = MissionRunner.new(mission_record)
 		mission.completed.connect(_on_mission_completed)
+		mission.step_restarted.connect(func(_index: int) -> void: _mission_restarts += 1)
+		mission.failed.connect(func(reason: String) -> void:
+			GameSettings.vibrate(120)
+			mission_failed.emit(reason))
+
+	# مرحلة من الاختبار العملي تُطلب بالطريقة نفسها.
+	var exam_stage := ExamProctor.requested(map_id)
+	if mission != null:
+		exam_stage = ""
 
 	# المهمة تُشرح على السيارة الأوتوماتيك (D و P في كلام المدرّب): تُقاد بها مهما كانت السيارة المختارة.
-	var vehicle_id := GameSettings.vehicle_id() if mission == null else str(ContentDB.get_doc("vehicles").get("default_vehicle", ""))
+	# في القيادة الحرة يقود اللاعب سيارة يملكها (الكراج)، والمهمة تُقاد بسيارة المدرسة.
+	var school_car := mission != null or not exam_stage.is_empty()
+	var vehicle_id := Economy.open().usable(GameSettings.vehicle_id()) if not school_car else str(ContentDB.get_doc("vehicles").get("default_vehicle", ""))
 	car = PlayerCar.create(ContentDB.find_record("vehicles", vehicle_id))
 	add_child(car)
+	ledger = DriveLedger.new()
+	add_child(ledger)
+	ledger.setup(self, vehicle_id, not school_car)
 	car.global_transform = yard.spawn_pose
 	car.crashed.connect(_on_crashed)
 	car.bumped.connect(_on_bumped)
@@ -103,10 +138,18 @@ func _ready() -> void:
 		law = LawSession.new()
 		add_child(law)
 		law.setup(self)
-		law.toast.connect(func(text: String) -> void: toast.emit(text))
+		law.toast.connect(func(text: String) -> void:
+			# في الاختبار العملي الفاحص صامت: لا تنبيه ولا ملاحظة، إلا في حادث أو أمر توقف.
+			if not silent() or law.stop.is_active() or not law.accident.is_empty():
+				toast.emit(text))
 
 	if law == null and yard.cones != null:
 		licence_goal = DriverRecord.load_saved(ContentDB.get_doc("rules").get("enforcement", {})).suspended
+
+	if not exam_stage.is_empty():
+		proctor = ExamProctor.new()
+		add_child(proctor)
+		proctor.setup(self, exam_stage)
 
 	rig = CameraRig.new()
 	add_child(rig)
@@ -132,6 +175,9 @@ func _ready() -> void:
 	governor.lowered.connect(func(_key: String) -> void: toast.emit(tr("QUALITY_LOWERED")))
 	PerfHud.set_scene_budget(map_id)
 	PerfHud.set_compact(true)
+	if not ledger.due_services().is_empty():
+		# صيانة فات موعدها: يُذكَّر اللاعب عند الانطلاق، والدفع في الكراج.
+		toast.emit.call_deferred(tr("TOAST_SERVICE_DUE"))
 
 
 func _exit_tree() -> void:
@@ -180,9 +226,16 @@ func restart() -> void:
 	_adjusted_seen = false
 	_mirror_seen = false
 	light_card_seen = false
+	_collisions = 0
+	_mission_restarts = 0
+	if law == null:
+		# عدّاد القيادة يبدأ من جديد مع الإعادة: ما قيد قبلها يُحاسَب الآن.
+		ledger.settle_saved()
 	if mission != null and not mission.done:
 		# «إعادة من البداية» تعيد المهمة إلى خطوتها الأولى: العدّادات التي تقيس عليها صُفّرت.
 		mission.restart()
+	if proctor != null:
+		proctor.restart()
 	restarted.emit()
 	checklist_changed.emit()
 	yard_changed.emit()
@@ -215,6 +268,13 @@ func mission_facts() -> Dictionary:
 		"violations": 0, "notes": 0, "legal_crossings": 0, "stops_at_minor": 0, "signalled_turns": 0, "checkpoints_passed": 0,
 		"wipers": int(controls.wipers), "high_beam": controls.high_beam,
 		"weather": atmosphere.weather_id, "night": atmosphere.is_night(),
+		# ما سُجّل قبل أول حركة (القائمة تُقفل عندها): للاختبار العملي الذي يقيّم الترتيب نفسه.
+		"check_belt": checklist.is_done(PreDriveChecklist.Step.SEATBELT), "check_signal": checklist.is_done(PreDriveChecklist.Step.SIGNAL),
+		"check_handbrake": checklist.is_done(PreDriveChecklist.Step.HANDBRAKE),
+		"check_in_order": (checklist.result.get("out_of_order", []) as Array).is_empty(),
+		"cones_knocked": yard.cones.knocked_count() if yard.cones != null else 0, "collisions": _collisions, "accidents": 0,
+		"harsh_brakes": ledger.meter.harsh_brakes, "harsh_accels": ledger.meter.harsh_accels,
+		"fuel_ml": ledger.meter.fuel_l * 1000.0, "elapsed_s": ledger.meter.seconds,
 	}
 	if law != null:
 		facts.violations = law.engine.detected.size()
@@ -224,24 +284,51 @@ func mission_facts() -> Dictionary:
 		facts.stops_at_minor = law.engine.stops_at_minor
 		facts.signalled_turns = law.engine.signalled_turns
 		facts.checkpoints_passed = law.engine.checkpoints_passed
+		facts.accidents = law.accidents_in_drive
 	return facts
 
 
 func _on_mission_completed() -> void:
 	var progress := AcademyProgress.load_saved()
-	progress.mark_mission(str(mission.mission.id))
+	var facts := mission_facts()
+	var mission_id := str(mission.mission.id)
+	if is_challenge():
+		# تحدٍّ يومي: لا نجوم ولا تقدّم في الأكاديمية، ومكافأته مرة واحدة في اليوم.
+		var today := DailyChallenges.today()
+		var prize := int(mission.mission.get("reward_iqd", 0))
+		mission_reward = int(ledger.with_economy(func(economy: Economy) -> int: return economy.reward_daily(mission_id, today, prize)))
+		GameSettings.vibrate(60)
+		mission_completed.emit()
+		return
+	# النجوم من نظافة المحاولة (قاعدتها في licence_path.json)، والمكافأة بدنانير اللعبة عن أول إنجاز وكل نجمة جديدة.
+	mission_stars = LicencePath.stars_for({"violations": facts.violations, "notes": facts.notes,
+		"cones": facts.cones_knocked, "restarts": _mission_restarts})
+	progress.mark_mission(mission_id, mission_stars)
+	mission_reward = int(ledger.with_economy(func(economy: Economy) -> int: return economy.reward_mission(mission_id, mission_stars)))
 	GameSettings.vibrate(60)
 	mission_completed.emit()
 
 
-## العودة إلى القائمة وفتح الأكاديمية فيها.
+## المهمة الجارية تحدٍّ يومي لا مهمة أكاديمية؟
+func is_challenge() -> bool:
+	return mission != null and DailyChallenges.is_challenge(mission.mission)
+
+
+## العودة إلى القائمة وفتح الأكاديمية فيها (أو صفحة التحديات لمن عاد من تحدٍّ).
 func exit_to_academy() -> void:
-	SaveSystem.set_setting(OPEN_ACADEMY_SETTING, true)
-	exit_to_menu()
+	if is_challenge():
+		SaveSystem.set_setting(LicenceScreen.OPEN_PAGE_SETTING, "challenges")
+	else:
+		SaveSystem.set_setting(OPEN_ACADEMY_SETTING, true)
+	# على الطريق تُنهى القيادة بملخصها أولاً: ما رآه رجل المرور لا يسقط، والمقاطع النظيفة تُحاسَب.
+	request_exit()
 
 
 func exit_to_menu() -> void:
 	get_tree().paused = false
+	if law == null:
+		# الساحة بلا محاسبة تنهي القيادة: وقودها ومسافتها يُحسبان عند الخروج.
+		ledger.settle_saved()
 	get_tree().change_scene_to_file(MENU_SCENE)
 
 
@@ -263,6 +350,8 @@ func request_restart() -> void:
 ## تغيير السيارة يحتاج بناء الجلسة من جديد.
 func reload() -> void:
 	get_tree().paused = false
+	if law == null:
+		ledger.settle_saved()
 	get_tree().reload_current_scene()
 
 
@@ -291,8 +380,14 @@ func speed_limit_kmh() -> float:
 
 
 func _warn(key: String) -> void:
-	toast.emit(tr(key))
+	if not silent():
+		toast.emit(tr(key))
 	GameSettings.vibrate(120)
+
+
+## الاختبار العملي جارٍ: الفاحص يقيّم بصمت، فلا تنبيه ولا نتيجة تُقال قبل ورقة التقييم.
+func silent() -> bool:
+	return proctor != null and not proctor.exam.done
 
 
 func note_mirror_checked() -> void:
@@ -319,7 +414,7 @@ func _physics_process(delta: float) -> void:
 	if _judge_timer >= JUDGE_INTERVAL:
 		_judge_timer = 0.0
 		_judge_parking()
-	if car.controls.handbrake and car.speed_kmh() > 8.0 and not _hinted_handbrake:
+	if car.controls.handbrake and car.speed_kmh() > 8.0 and not _hinted_handbrake and not silent():
 		_hinted_handbrake = true
 		toast.emit(tr("HINT_HANDBRAKE_ON"))
 
@@ -397,6 +492,8 @@ func _update_checklist() -> void:
 	if car.is_moving():
 		var result := checklist.on_moved()
 		checklist_changed.emit()
+		if silent():
+			return
 		if result.perfect:
 			toast.emit(tr("TOAST_CHECK_PERFECT"))
 		else:
@@ -414,7 +511,8 @@ func _judge_parking() -> void:
 		if verdict.status == ParkingJudge.Status.PARKED:
 			now_parked = bay.id
 			if parked_bay != bay.id:
-				toast.emit(tr("TOAST_PARKED") % ContentDB.localized(bay.name))
+				if not silent():
+					toast.emit(tr("TOAST_PARKED") % ContentDB.localized(bay.name))
 				GameSettings.vibrate(80)
 				_restore_licence()
 	if now_parked != parked_bay:
@@ -437,12 +535,14 @@ func _restore_licence() -> void:
 
 
 func _on_cone_knocked(total: int) -> void:
-	toast.emit(tr("TOAST_CONE") % total)
+	if not silent():
+		toast.emit(tr("TOAST_CONE") % total)
 	GameSettings.vibrate(40)
 	yard_changed.emit()
 
 
 func _on_crashed(speed_kmh: float) -> void:
+	_collisions += 1
 	toast.emit(tr("TOAST_CRASH") % roundi(speed_kmh))
 	GameSettings.vibrate(MIN_CRASH_VIBRATION_MS + int(speed_kmh * 4.0))
 

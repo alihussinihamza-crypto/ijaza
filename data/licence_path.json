@@ -1,0 +1,47 @@
+{
+ "schema_version": 1,
+ "note": "The licence path of the brief: five stages, each a group of Academy units, in the order the player meets them. Which unit sits in which stage, and the star rule, are game design. Units unlock in this order (see AcademyProgress.unit_unlocked).",
+ "stars": {
+  "note": "Stars of a finished mission. Three: nothing in the 'three' limits was exceeded. Two: nothing in the 'two' limits. Otherwise one.",
+  "three": {"violations": 0, "notes": 0, "cones": 0, "restarts": 0},
+  "two": {"violations": 0, "notes": 2, "cones": 1, "restarts": 2}
+ },
+ "stages": [
+  {
+   "id": "yard",
+   "map": "training_yard",
+   "title": {"ar": "ساحة التدريب", "en": "The training yard"},
+   "summary": {"ar": "أول جلوس خلف المقود: تعرّف سيارتك، انطلق وقف، اركن، وتعلّم ما تحتاجه سيارتك لتبقى سليمة. لا مرور هنا ولا مخالفات.", "en": "Your first time behind the wheel: know your car, move off and stop, park, and learn what the car needs to stay sound. No traffic here and no violations."},
+   "units": ["unit_1", "unit_2", "unit_7", "unit_13"]
+  },
+  {
+   "id": "residential",
+   "map": "residential",
+   "title": {"ar": "الحي السكني", "en": "The residential quarter"},
+   "summary": {"ar": "شوارع هادئة وشارع رئيسي: الشواخص والإشارات، الأسبقية، المسارات، السرعة ومسافة الأمان، ثم الليل والمطر.", "en": "Quiet streets and a main road: signs and signals, priority, lanes, speed and safe distance, then night and rain."},
+   "units": ["unit_3", "unit_4", "unit_5", "unit_6", "unit_8"]
+  },
+  {
+   "id": "downtown",
+   "map": "downtown",
+   "title": {"ar": "مركز المدينة", "en": "The city centre"},
+   "summary": {"ar": "زحام وتقاطعات كثيرة: ما تكلّفه المخالفة، وما تفعله إن وقع حادث أو تعطّلت السيارة.", "en": "Crowds and many junctions: what a violation costs, and what to do after a crash or a breakdown."},
+   "units": ["unit_11", "unit_12"]
+  },
+  {
+   "id": "highway",
+   "map": "highway",
+   "title": {"ar": "الطريق السريع", "en": "The highway"},
+   "summary": {"ar": "سرعة أعلى ومسافات أطول: الدخول والخروج، المسارات، والسيطرات والتعامل مع رجل المرور.", "en": "Higher speed and longer distances: joining and leaving, lanes, and checkpoints and dealing with the traffic officer."},
+   "units": ["unit_9", "unit_10"]
+  },
+  {
+   "id": "final",
+   "map": "",
+   "title": {"ar": "الاختبار النهائي", "en": "The final exam"},
+   "summary": {"ar": "طريقك إلى الإجازة، ثم اختباران تدريبيان من تصميم اللعبة: نظري وعملي. من اجتازهما نال شهادة إتمام التدريب.", "en": "Your road to the licence, then two training exams designed by the game: theory and practical. Pass both and you earn the training certificate."},
+   "units": ["unit_14"],
+   "exams": true
+  }
+ ]
+}

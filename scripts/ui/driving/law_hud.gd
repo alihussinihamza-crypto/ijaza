@@ -717,7 +717,7 @@ func _build_summary() -> void:
 	box.add_child(_summary_fields["title"])
 	_summary_fields["reason"] = _value_label(19, UiTheme.LANE_WHITE)
 	box.add_child(_summary_fields["reason"])
-	for id: String in ["time", "distance", "officer", "camera", "accidents", "points", "balance"]:
+	for id: String in ["time", "distance", "officer", "camera", "accidents", "points", "money", "balance"]:
 		_summary_fields[id] = _field_row(box, "SUMMARY_" + id.to_upper(), true)
 	_summary_fields["notes"] = _field_row(box, "SUMMARY_NOTES", false)
 	_summary_fields["suspended"] = hud.text_label("SUMMARY_SUSPENDED", 19, UiTheme.WARNING_RED, true)
@@ -771,6 +771,8 @@ func _show_summary() -> void:
 	_summary_fields["camera"].text = _fines_text(summary.camera)
 	_summary_fields["accidents"].text = str(int(summary.accidents))
 	_summary_fields["points"].text = str(int(summary.clean_points))
+	var money: Dictionary = summary.get("money", {})
+	_summary_fields["money"].text = "+%s  |  -%s" % [format_iqd(int(money.get("clean_iqd", 0))), format_iqd(int(money.get("fuel_iqd", 0)))]
 	_summary_fields["balance"].text = format_iqd(int(summary.balance_iqd))
 	var lines: PackedStringArray = []
 	for note_id: String in summary.notes:

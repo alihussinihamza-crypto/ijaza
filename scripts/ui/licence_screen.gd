@@ -1,0 +1,234 @@
+class_name LicenceScreen
+extends AcademyScreen
+## شاشة التقدّم فوق القائمة: الأكاديمية نفسها (الصنف الأب)، ومعها صفحات المرحلة 6:
+## مسار الإجازة والكراج والاختبار العملي والشهادة و«ماذا تفعل لو؟» والتحديات اليومية. كل مجموعة صفحات في ملفها (GaragePages, ExamPages...) وتبني بعناصر هذه الشاشة.
+## الرصيد ظاهر في رأس الشاشة دائماً: اللاعب يرى أثر كل درس وكل دفعة.
+
+## قيادة تُطلب من صفحة (مرحلة اختبار، تحدٍّ): الخريطة، وإعدادات يقرؤها مشهد القيادة مرة ثم يمحوها.
+signal drive_requested(map_id: String, settings: Dictionary)
+
+## صفحة تُفتح عليها القائمة عند العودة من القيادة (exam, exam_sheet...). تُقرأ مرة وتُمحى.
+const OPEN_PAGE_SETTING := "menu/open_page"
+
+var garage: GaragePages
+var exam: ExamPages
+var path: PathPages
+var certificate: CertificatePages
+var whatif: WhatIfPages
+var challenges: ChallengePages
+
+var _wallet: Label
+
+
+func _init() -> void:
+	super()
+	garage = GaragePages.new(self)
+	exam = ExamPages.new(self)
+	path = PathPages.new(self)
+	certificate = CertificatePages.new(self)
+	whatif = WhatIfPages.new(self)
+	challenges = ChallengePages.new(self)
+
+
+func _ready() -> void:
+	super()
+	var header := _title.get_parent()
+	var purse := HBoxContainer.new()
+	purse.add_theme_constant_override("separation", 10)
+	header.add_child(purse)
+	header.move_child(purse, 1)
+	purse.add_child(_label("WALLET_BALANCE", UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED))
+	_wallet = number("", UiTheme.SIZE_VALUE, UiTheme.TAXI_YELLOW)
+	purse.add_child(_wallet)
+
+
+func open_garage() -> void:
+	open_page(garage.page_home)
+
+
+func open_exam() -> void:
+	open_page(exam.page_home)
+
+
+func open_path() -> void:
+	open_page(path.page_home)
+
+
+func open_challenges() -> void:
+	open_page(challenges.page_home)
+
+
+## يفتح الشاشة على صفحة وحدة (من اقتراحات سجل السائق).
+func open_unit(unit: Dictionary) -> void:
+	open_page(unit_page(unit))
+
+
+## صفحة الوحدة في الأكاديمية (دروسها وأسئلتها ومهمتها).
+func unit_page(unit: Dictionary) -> Callable:
+	return _page_unit.bind(unit)
+
+
+## صفحة الاختبار النظري التجريبي.
+func theory_page() -> Callable:
+	return _page_exam_intro
+
+
+## يفتح الصفحة المسماة (من OPEN_PAGE_SETTING). اسم مجهول يفتح الأكاديمية.
+func open_named(page: String) -> void:
+	match page:
+		"exam":
+			open_exam()
+		"exam_sheet":
+			open_exam()
+			_push(exam.page_sheet)
+		"garage":
+			open_garage()
+		"path":
+			open_path()
+		"what_if":
+			open_page(whatif.page_intro)
+		"challenges":
+			open_challenges()
+		_:
+			open()
+
+
+func _extend_home() -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	_content.add_child(row)
+	var practical := _entry(tr("EXAM_PRACTICAL"), tr("EXAM_PASSED") if progress.practical_passed() else "",
+		UiTheme.PALM_GREEN if progress.practical_passed() else UiTheme.ASPHALT_LIGHT)
+	practical.name = "PracticalExam"
+	practical.pressed.connect(_push.bind(exam.page_home))
+	row.add_child(practical)
+	var danger := _entry(tr("WHATIF_TITLE"), "", UiTheme.ASPHALT_LIGHT)
+	danger.name = "WhatIf"
+	danger.pressed.connect(_push.bind(whatif.page_intro))
+	row.add_child(danger)
+
+
+## يفتح الشاشة على صفحة بعينها. الرجوع منها يغلق الشاشة.
+func open_page(page: Callable) -> void:
+	progress = AcademyProgress.load_saved()
+	_stack.clear()
+	visible = true
+	_push(page)
+
+
+func _render() -> void:
+	# صفحة «ماذا تفعل لو؟» تشعل عدّها حين تُرسم: أي صفحة غيرها تطفئه.
+	whatif.live = false
+	super()
+	refresh_wallet()
+
+
+func go_back() -> void:
+	whatif.live = false
+	super()
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if visible:
+		whatif.process(delta)
+
+
+func refresh_wallet() -> void:
+	if _wallet != null:
+		_wallet.text = LawHud.format_iqd(Economy.open().balance())
+
+
+# --- ما تبني به صفحات الملفات الأخرى ------------------------------------------
+
+## مكافأة تُدفع مرة واحدة لكل مفتاح. تعيد ما دُفع.
+func reward(kind: String, key: String) -> int:
+	return _reward(kind, key)
+
+
+func reward_line(amount: int) -> Control:
+	return _reward_line(amount)
+
+
+## يُنزل الصفحة حتى يظهر هذا العنصر (زر «التالي» تحت الشرح).
+func reveal(control: Control) -> void:
+	_reveal.call_deferred(control)
+
+
+func set_title(text: String) -> void:
+	_title.text = text
+
+
+func add(control: Control) -> Control:
+	_content.add_child(control)
+	return control
+
+
+func push(page: Callable) -> void:
+	_push(page)
+
+
+func replace(page: Callable) -> void:
+	_replace(page)
+
+
+func refresh() -> void:
+	_render()
+
+
+func label(key: String, font_size: int, font_color: Color, bold: bool = false) -> Label:
+	return _label(key, font_size, font_color, bold)
+
+
+func text(content: String, font_size: int, font_color: Color) -> Label:
+	return _text(content, font_size, font_color)
+
+
+## نص قصير من المحتوى في سطر واحد (لا يلتفّ): لعناوين الصفوف بجانب أرقامها.
+func plain(content: String, font_size: int, font_color: Color, bold: bool = false) -> Label:
+	var result := _label(content, font_size, font_color, bold)
+	result.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	return result
+
+
+## زر في صف: لا يتمدد على ارتفاع الصف.
+func button(key: String, minimum: Vector2, tint: Color = UiTheme.SIGN_BLUE) -> Button:
+	var result := _button(key, minimum, tint)
+	result.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return result
+
+
+func entry(caption: String, status: String, tint: Color) -> Button:
+	return _entry(caption, status, tint)
+
+
+## رقم أو قيمة لاتينية في عنصر يسار-يمين: لا يختلّ ترتيبه داخل العربية.
+func number(value: String, font_size: int, font_color: Color = UiTheme.LANE_WHITE) -> Label:
+	var result := _label(value, font_size, font_color, true)
+	result.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	result.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	result.text_direction = Control.TEXT_DIRECTION_LTR
+	return result
+
+
+## بطاقة بعمود داخلها. تعيد العمود، والبطاقة أبوه.
+func card(tint: Color = UiTheme.ASPHALT, separation: int = 6) -> VBoxContainer:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _entry_style(tint))
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", separation)
+	panel.add_child(box)
+	return box
+
+
+func row(separation: int = 14) -> HBoxContainer:
+	var result := HBoxContainer.new()
+	result.add_theme_constant_override("separation", separation)
+	return result
+
+
+## نص يملأ ما بقي من الصف.
+func wide(control: Control) -> Control:
+	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return control

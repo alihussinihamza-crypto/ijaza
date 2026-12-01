@@ -4,6 +4,9 @@ extends ColorRect
 ## تقرأ السجل المحفوظ على الهاتف. لا شيء منه يغادر الجهاز.
 ## العنوان وزر الإغلاق ثابتان في الأعلى، وما تحتهما يُمرَّر: الصفحة تصلح لأي ارتفاع شاشة.
 
+## اللاعب طلب فتح وحدة مقترحة: القائمة تغلق السجل وتفتح صفحة الوحدة في الأكاديمية.
+signal unit_requested(unit: Dictionary)
+
 const LAST_SHOWN := 6
 const WEAK_SHOWN := 3
 ## هامش علوي يترك مكاناً لعدّاد الأداء في نسخ التجربة.
@@ -98,6 +101,8 @@ func open() -> void:
 		var text := ContentDB.localized(source.get("correct", source.get("text", "")))
 		_box.add_child(_row(text, tr("RECORD_WEAK_HINT") % [int(item.count), int(source.get("unit", 0))], false))
 
+	_add_suggestions(record, rules)
+
 	_box.add_child(_label("RECORD_LAST", UiTheme.SIZE_SMALL, UiTheme.TAXI_YELLOW, true))
 	if record.entries.is_empty():
 		_box.add_child(_label("RECORD_NONE", UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED))
@@ -109,6 +114,38 @@ func open() -> void:
 		var amount := LawHud.format_iqd(int(entry.fine_iqd)) if int(entry.fine_iqd) > 0 else "-"
 		_box.add_child(_row(ContentDB.localized(violation.get("title", "")), "%s   %s" % [entry.date, amount]))
 	visible = true
+
+
+## دروس مقترحة: الوحدات التي تكررت أخطاؤها، وزر يفتح كل وحدة. لا شيء يُعرض إن لم يتكرر خطأ.
+func _add_suggestions(record: DriverRecord, rules: Dictionary) -> void:
+	var config: Dictionary = ContentDB.get_doc("academy").get("suggestions", {})
+	var suggested := record.suggested_units(rules, int(config.get("min_repeats", 2)), int(config.get("max_units", 3)))
+	if suggested.is_empty():
+		return
+	_box.add_child(_label("RECORD_SUGGESTED", UiTheme.SIZE_SMALL, UiTheme.TAXI_YELLOW, true))
+	for item: Dictionary in suggested:
+		var unit := ContentDB.find_record("lessons", "unit_%d" % int(item.unit))
+		if unit.is_empty():
+			continue
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 16)
+		row.custom_minimum_size = Vector2(0, 70)
+		_box.add_child(row)
+		var name := _label(tr("ACADEMY_UNIT") % int(unit.number) + "  " + ContentDB.localized(unit.title), UiTheme.SIZE_BODY, UiTheme.LANE_WHITE, true)
+		name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name.clip_text = true
+		row.add_child(name)
+		row.add_child(_label("RECORD_SUGGESTED_COUNT", UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED))
+		row.add_child(_number(str(int(item.count)), UiTheme.SIZE_BODY))
+		var open_unit := Button.new()
+		open_unit.name = "Suggest_%s" % str(unit.id)
+		open_unit.text = "RECORD_OPEN_UNIT"
+		open_unit.custom_minimum_size = Vector2(240, 62)
+		open_unit.add_theme_font_size_override("font_size", UiTheme.SIZE_BODY)
+		open_unit.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		open_unit.pressed.connect(func() -> void: unit_requested.emit(unit))
+		row.add_child(open_unit)
 
 
 func _find(records: Array, id: String) -> Dictionary:

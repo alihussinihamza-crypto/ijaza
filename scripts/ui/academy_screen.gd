@@ -117,8 +117,10 @@ func _page_home() -> void:
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 12)
 	_content.add_child(grid)
+	# الوحدات تُعرض بأرقامها وتُفتح بترتيب مسار الإجازة.
+	var order := LicencePath.ordered_units()
 	for unit: Dictionary in units:
-		var open_now := progress.unit_unlocked(unit, units)
+		var open_now := progress.unit_unlocked(unit, order)
 		var status := ""
 		if progress.unit_complete(unit):
 			status = tr("ACADEMY_UNIT_DONE")
@@ -140,6 +142,12 @@ func _page_home() -> void:
 	var exam := _entry(tr("ACADEMY_EXAM"), "", UiTheme.ASPHALT_LIGHT)
 	exam.pressed.connect(_push.bind(_page_exam_intro))
 	row.add_child(exam)
+	_extend_home()
+
+
+## ما تضيفه الشاشة الوارثة إلى صفحة الأكاديمية الأولى (الاختبار العملي، «ماذا تفعل لو؟»...).
+func _extend_home() -> void:
+	pass
 
 
 func _page_unit(unit: Dictionary) -> void:
@@ -196,6 +204,7 @@ func _page_lesson(lesson: Dictionary, index: int) -> void:
 	if last:
 		forward.pressed.connect(func() -> void:
 			progress.mark_lesson(str(lesson.id))
+			_reward("lesson", str(lesson.id))
 			go_back())
 	else:
 		forward.pressed.connect(_replace.bind(_page_lesson.bind(lesson, index + 1)))
@@ -291,12 +300,16 @@ func _page_result(quiz: QuizSession, unit: Dictionary, exam: bool) -> void:
 			progress.record_exam(quiz.score(), quiz.total(), passed)
 		else:
 			progress.record_quiz(str(unit.id), quiz.score(), quiz.total())
+		if passed:
+			quiz.set_meta("paid", _reward("theory_pass", "mock") if exam else _reward("quiz_pass", str(unit.id)))
 	var score := _label(tr("QUIZ_RESULT") % [quiz.score(), quiz.total()], 44, UiTheme.LANE_WHITE, true)
 	score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_content.add_child(score)
 	var verdict := _text(tr("QUIZ_PASSED") if passed else tr("QUIZ_FAILED"), 30, Color("5fc27e") if passed else UiTheme.WARNING_RED)
 	verdict.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_content.add_child(verdict)
+	if int(quiz.get_meta("paid", 0)) > 0:
+		_content.add_child(_reward_line(int(quiz.get_meta("paid", 0))))
 	var again := _button("QUIZ_AGAIN", Vector2(300, TOUCH))
 	again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	again.pressed.connect(func() -> void:
@@ -458,6 +471,28 @@ func _page_fines() -> void:
 		article.custom_minimum_size = Vector2(130, 0)
 		row.add_child(article)
 		_content.add_child(card)
+
+
+## مكافأة بدنانير اللعبة تُدفع مرة واحدة لكل مفتاح (درس، أسئلة وحدة ناجحة، اختبار ناجح). تعيد ما دُفع.
+func _reward(kind: String, key: String) -> int:
+	var economy := Economy.open()
+	var paid := economy.reward_once(kind, key)
+	if paid > 0:
+		economy.save()
+	return paid
+
+
+## سطر «مكافأة» ومبلغها في عنصر يسار-يمين.
+func _reward_line(amount: int) -> Control:
+	var line := HBoxContainer.new()
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	line.add_theme_constant_override("separation", 12)
+	line.add_child(_label("REWARD_EARNED", UiTheme.SIZE_BODY, UiTheme.TAXI_YELLOW, true))
+	var sum := _label("+" + LawHud.format_iqd(amount), UiTheme.SIZE_VALUE, UiTheme.TAXI_YELLOW, true)
+	sum.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	sum.text_direction = Control.TEXT_DIRECTION_LTR
+	line.add_child(sum)
+	return line
 
 
 # --- عناصر ------------------------------------------------------------------

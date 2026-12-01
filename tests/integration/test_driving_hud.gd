@@ -6,9 +6,13 @@ const Step := PreDriveChecklist.Step
 
 var _session: DrivingSession
 var _saved: Dictionary = {}
+var _saved_record_path := ""
 
 
 func before_all() -> void:
+	# الخروج من الساحة وإعادتها يحاسبان القيادة في سجل السائق: سجل اختبار، لا سجل اللاعب.
+	_saved_record_path = DriverRecord.save_path
+	DriverRecord.save_path = "user://test_hud_yard_record.json"
 	for key: String in GameSettings.DEFAULTS:
 		_saved[key] = GameSettings.value(key)
 	# واجهة إطار الاختبارات نفسها تغطي جزءاً من الشاشة وتلتقط اللمس المحاكى، فتُخفى هنا.
@@ -30,6 +34,9 @@ func after_each() -> void:
 
 
 func after_all() -> void:
+	if FileAccess.file_exists(DriverRecord.save_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(DriverRecord.save_path))
+	DriverRecord.save_path = _saved_record_path
 	for key: String in _saved:
 		SaveSystem.set_setting(key, _saved[key])
 	_set_gut_layer_visible(true)
@@ -394,10 +401,18 @@ func test_warning_light_card_shows_meaning_and_action() -> void:
 
 
 func test_manual_car_shows_a_clutch_and_numbered_gears() -> void:
+	# السيارة اليدوية تُشترى من الكراج أولاً (في سجل اختبار، لا سجل اللاعب).
+	var record_path := DriverRecord.save_path
+	DriverRecord.save_path = "user://test_hud_record.json"
+	var economy := Economy.open()
+	assert_true(economy.buy("sedan_manual"))
+	economy.save()
 	SaveSystem.set_setting("game/vehicle", "sedan_manual")
 	var manual: DrivingSession = load(SESSION_SCENE).instantiate()
 	add_child_autofree(manual)
 	await _frames(10)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(DriverRecord.save_path))
+	DriverRecord.save_path = record_path
 	assert_true(manual.hud._clutch.visible)
 	assert_true(manual.hud._gear_buttons.has("5"))
 	assert_false(manual.hud._gear_buttons.has("P"))

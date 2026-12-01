@@ -205,7 +205,8 @@ func test_running_the_red_light_is_caught_by_the_camera_and_billed_after_the_dri
 	var fine := int(ContentDB.find_record("violations", "signal_or_officer_disobeyed").fine_iqd)
 	assert_eq(_endings.size(), 1)
 	assert_eq(_endings[0].camera.size(), 1, "the notice arrives when the drive ends")
-	assert_eq(_law.record.balance_iqd, _balance_at_start() - fine)
+	# نهاية القيادة تحاسب أيضاً على وقودها ومقاطعها النظيفة (الاقتصاد): الغرامة والحساب معاً هما الفرق.
+	assert_eq(_law.record.balance_iqd, _balance_at_start() - fine + int(_endings[0].money.net_iqd))
 	assert_true(_hud._card.visible, "the camera notice is shown as a fine card")
 	assert_eq(_hud._card_fields["source"].text, tr("FINE_SOURCE_CAMERA"))
 	assert_eq(_hud._card_fields["amount"].text, "200,000")

@@ -1,0 +1,49 @@
+{
+ "schema_version": 1,
+ "note": "Game economy. Every number here is a game design value in game dinars: none is a legal amount or a market price. Trips in the game are short, so prices are scaled up to be felt. Fines are not here: they come from the legal records.",
+ "rewards": {
+  "clean_stretch_m": 500,
+  "clean_stretch_iqd": 2500,
+  "lesson_iqd": 1000,
+  "quiz_pass_iqd": 3000,
+  "mission_iqd": 10000,
+  "mission_star_iqd": 2500,
+  "what_if_iqd": 2000,
+  "theory_pass_iqd": 25000,
+  "practical_pass_iqd": 50000
+ },
+ "fuel": {
+  "price_per_litre_iqd": 5000
+ },
+ "meter": {
+  "sample_s": 0.25,
+  "harsh_brake_ms2": 5.0,
+  "harsh_accel_ms2": 3.2,
+  "pedal_min": 0.5,
+  "event_gap_s": 1.0
+ },
+ "services": [
+  {
+   "id": "oil",
+   "title": {"ar": "تبديل الزيت والفلتر", "en": "Oil and filter change"},
+   "why": {"ar": "الزيت القديم يفقد لزوجته فيتآكل المحرك ويزيد استهلاك الوقود.", "en": "Old oil thins out: the engine wears and burns more fuel."},
+   "every_km": 12,
+   "price_iqd": 25000,
+   "overdue_fuel_percent": 15
+  },
+  {
+   "id": "tyres",
+   "title": {"ar": "تبديل الإطارات", "en": "New tyres"},
+   "why": {"ar": "الإطار المتآكل يطيل مسافة التوقف وينزلق على الطريق المبتل. لا تنتظر حتى يُمسح نقشه.", "en": "A worn tyre lengthens the stopping distance and slides in the wet. Do not wait until the tread is gone."},
+   "every_km": 30,
+   "price_iqd": 120000,
+   "overdue_fuel_percent": 10
+  }
+ ],
+ "vehicles": {
+  "hatchback_auto": {"price_iqd": 0},
+  "sedan_manual": {"price_iqd": 750000},
+  "pickup_auto": {"price_iqd": 2000000},
+  "suv_4x4": {"price_iqd": 3500000}
+ }
+}
