@@ -319,7 +319,8 @@ func _add_building(transform: Transform3D, size: Vector3, color: Color, shop: bo
 
 func _build_ground() -> void:
 	var area := network.bounds()
-	var margin := 30.0
+	# أرض خارج الحد تتسع لما وراءه (_build_beyond): صفّا مبانٍ على 3 و 31 متراً منه.
+	var margin := 50.0 if _style != "open" else 30.0
 	_add_solid_box(Transform3D(Basis(), Vector3(0, -0.5, 0)),
 		Vector3(area.size.x + margin * 2.0, 1.0, area.size.y + margin * 2.0), GROUND, false)
 	_solid.add_flat_quad(Transform3D(Basis(), Vector3(0, -0.03, 0)),
@@ -715,27 +716,32 @@ func _build_beyond() -> void:
 			for edge: float in [-1.0, 1.0]:
 				_solid.add_box(_pose(stub + along * edge * (wide - float(profile.sidewalk) * 0.5), outward, KERB_HEIGHT * 0.5),
 					Vector3(float(profile.sidewalk), KERB_HEIGHT, 30.0), SIDEWALK)
-		var at := -span - 26.0
-		while at < span + 26.0:
-			var lot := builder.randf_range(9.0, 16.0)
-			var blocked := false
-			for road in roads:
-				if at + lot > road.x - road.y - 0.5 and at < road.x + road.y + 0.5:
-					at = road.x + road.y + 0.6
-					blocked = true
-			if blocked:
-				continue
-			var depth := builder.randf_range(11.0, 16.0)
-			var height := builder.randf_range(5.0, 11.0) if _style != "downtown" else 4.4 + 3.3 * builder.randi_range(2, 5)
-			var color := Color(BRICK_COLORS[builder.randi() % BRICK_COLORS.size()]) if builder.randf() < 0.5 \
-				else Color(HOUSE_COLORS[builder.randi() % HOUSE_COLORS.size()])
-			var middle := outward * (reach + 3.0 + depth * 0.5) + along * (at + lot * 0.5)
-			var size := Vector3(lot - 0.3, height, depth) if absf(outward.y) > 0.5 else Vector3(depth, height, lot - 0.3)
-			_solid.add_building(Transform3D(Basis(), _flat(middle, height * 0.5)), size, color,
-				MeshBuilder.KIND_BRICK if color.g < 0.7 else MeshBuilder.KIND_FACADE)
-			_solid.add_box(Transform3D(Basis(), _flat(middle, height + 0.07)), size + Vector3(0.3, -height + 0.14, 0.3),
-				MeshBuilder.surface(color.darkened(0.12), MeshBuilder.KIND_CONCRETE))
-			at += lot
+		# صفّان: الأول على الحد تقطعه الشوارع الخارجة، والثاني بعد ثلاثين متراً بلا فتحات، فينتهي كل شارع
+		# خارج بمبانٍ تسدّ آخره كتقاطع على شكل T، لا بالأفق.
+		for row in 2:
+			var start := reach + (3.0 if row == 0 else 31.0)
+			var at := -span - 26.0
+			while at < span + 26.0:
+				var lot := builder.randf_range(9.0, 16.0)
+				var blocked := false
+				for road in roads:
+					if row == 0 and at + lot > road.x - road.y - 0.5 and at < road.x + road.y + 0.5:
+						at = road.x + road.y + 0.6
+						blocked = true
+				if blocked:
+					continue
+				var depth := builder.randf_range(11.0, 16.0)
+				var height := builder.randf_range(5.0, 11.0) if _style != "downtown" else 4.4 + 3.3 * builder.randi_range(2, 5)
+				height += 3.0 * row
+				var color := Color(BRICK_COLORS[builder.randi() % BRICK_COLORS.size()]) if builder.randf() < 0.5 \
+					else Color(HOUSE_COLORS[builder.randi() % HOUSE_COLORS.size()])
+				var middle := outward * (start + depth * 0.5) + along * (at + lot * 0.5)
+				var size := Vector3(lot - 0.3, height, depth) if absf(outward.y) > 0.5 else Vector3(depth, height, lot - 0.3)
+				_solid.add_building(Transform3D(Basis(), _flat(middle, height * 0.5)), size, color,
+					MeshBuilder.KIND_BRICK if color.g < 0.7 else MeshBuilder.KIND_FACADE)
+				_solid.add_box(Transform3D(Basis(), _flat(middle, height + 0.07)), size + Vector3(0.3, -height + 0.14, 0.3),
+					MeshBuilder.surface(color.darkened(0.12), MeshBuilder.KIND_CONCRETE))
+				at += lot
 		_flush_chunk("Beyond_" + side, BEYOND_RANGE)
 
 
