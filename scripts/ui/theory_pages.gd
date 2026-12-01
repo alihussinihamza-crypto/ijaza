@@ -38,6 +38,11 @@ func page_home() -> void:
 	screen.add(summary)
 	summary.add_child(screen.label("THEORY_MASTERED", UiTheme.SIZE_BODY, UiTheme.TEXT_MUTED))
 	summary.add_child(screen.number("%d / %d" % [_count_in(mastered, all), all.size()], UiTheme.SIZE_VALUE, UiTheme.TAXI_YELLOW))
+	if not ContentDB.get_doc("licence_steps").is_empty():
+		var steps := screen.entry(screen.tr("LICENCE_STEPS_TITLE"), "", UiTheme.PALM_GREEN.darkened(0.2))
+		steps.name = "LicenceSteps"
+		steps.pressed.connect(screen.push.bind(page_licence_steps))
+		screen.add(steps)
 	var exam := screen.entry(screen.tr("THEORY_EXAM"), _best_text(), UiTheme.BRAND_NAVY.lightened(0.15))
 	exam.name = "TheoryExam"
 	exam.pressed.connect(screen.push.bind(page_exam_intro))
@@ -56,6 +61,23 @@ func page_home() -> void:
 		button.name = "Chapter_" + str(entry.id)
 		button.pressed.connect(screen.push.bind(page_chapter.bind(str(entry.id))))
 		grid.add_child(button)
+
+
+# --- طريق الإجازة: من باب المديرية إلى استلامها -------------------------------------
+
+func page_licence_steps() -> void:
+	var doc := ContentDB.get_doc("licence_steps")
+	screen.set_title(screen.tr("LICENCE_STEPS_TITLE"))
+	_officer_says(ContentDB.localized(doc.get("intro", "")), "point", PORTRAIT)
+	for section: Dictionary in doc.get("sections", []):
+		var box := screen.card(UiTheme.ASPHALT, 6)
+		screen.add(box.get_parent())
+		box.add_child(screen.plain(ContentDB.localized(section.get("title", "")), UiTheme.SIZE_VALUE, UiTheme.TAXI_YELLOW, true))
+		var number := 0
+		for item: Dictionary in section.get("items", []):
+			number += 1
+			box.add_child(screen.text("%d. %s" % [number, ContentDB.localized(item)], UiTheme.SIZE_BODY, UiTheme.LANE_WHITE))
+	screen.add(screen.text(ContentDB.localized(doc.get("source", "")), UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED))
 
 
 # --- الفصل: شرح رجل المرور، ثم بطاقة لكل سؤال ---------------------------------

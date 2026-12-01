@@ -5,7 +5,7 @@
     godot --headless --import
 
 مجلد العمل (خارج المستودع) يحوي:
-  all.json        أسئلة دليل مديرية مرور أربيل كما نُسخت من الدليل (431: mechanics 1-281، signs 1-150)
+  all.json        أسئلة دليل مديرية المرور العامة كما نُسخت من الدليل (431: mechanics 1-281، signs 1-150)
   explain/*.json  شرح كل سؤال وفصله (items: section, n, chapter, explain, key, review, art)
   chapters.json   الفصول: id, title, intro, sections [{title, text}] بصوت رجل المرور
   svg/            رسوم الإشارات والمواقف التي أعدنا رسمها (sign_<n>.svg)، تُحوَّل إلى PNG بارتفاع 360
@@ -54,10 +54,10 @@ for q in questions:
 
 doc = {
     'schema_version': 1,
-    'note': 'Official theory-exam question guide of the Erbil Traffic Directorate (Kurdistan Region), supplied by the owner on 2026-12-01. Questions, options and marked answers are as printed in the guide; explanations, chapters and drawings are ours (tools/make_theory_guide.py). Not checked against federal Iraqi law.',
+    'note': 'Official theory-exam question guide of the General Traffic Directorate, supplied by the owner on 2026-12-01. Questions, options and marked answers are as printed in the guide; explanations, chapters and drawings are ours (tools/make_theory_guide.py). Not checked against federal Iraqi law.',
     'source': {
-        'title': {'ar': 'دليل الأسئلة والأجوبة للاختبار النظري لرخصة القيادة باللغة العربية، مديرية مرور أربيل', 'en': 'Question and answer guide for the driving-licence theory exam (Arabic), Erbil Traffic Directorate'},
-        'note': {'ar': 'الأسئلة وأجوبتها كما في دليل مديرية مرور أربيل (إقليم كوردستان). الشرح والرسوم من اللعبة. القوانين والأرقام قد تختلف في محافظات أخرى أو تتغير: المرجع هو المديرية.', 'en': 'Questions and answers as in the Erbil Traffic Directorate guide (Kurdistan Region). Explanations and drawings are the game\'s. Rules and figures may differ elsewhere or change: the directorate is the reference.'},
+        'title': {'ar': 'دليل الأسئلة والأجوبة للاختبار النظري لإجازة السوق، مديرية المرور العامة', 'en': 'Question and answer guide for the driving-licence theory exam, General Traffic Directorate'},
+        'note': {'ar': 'الأسئلة وأجوبتها كما في دليل مديرية المرور العامة، والشرح والرسوم من اللعبة. حين يختلف رقم في الدليل عن قانون المرور رقم 8 لسنة 2019 الذي في اللعبة يذكر الشرح ما في القانون.', 'en': 'Questions and answers as in the General Traffic Directorate guide; explanations and drawings are the game\'s. Where a figure in the guide differs from Traffic Law No. 8 of 2019 in the game, the explanation gives the law\'s figure.'},
         'welcome': {'ar': 'هذه أسئلة الاختبار النظري كلها، من دليل المديرية نفسه، ولا ينقص منها سؤال. سأشرحها لك فصلاً فصلاً بكلام بسيط: اقرأ شرحي، ثم بطاقات الأسئلة، ثم تدرّب. وحين تتقن الفصول ادخل الاختبار التجريبي.', 'en': 'These are all the theory exam questions, from the directorate\'s own guide, none left out. I will explain them chapter by chapter in plain words: read my explanation, then the question cards, then practise. When you know the chapters, take the practice exam.'},
         'verified_date': '2026-12-01',
     },

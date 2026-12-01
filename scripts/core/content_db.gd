@@ -36,6 +36,7 @@ const FILES := {
 	"what_if": "what_if.json",
 	"challenges": "challenges.json",
 	"theory_guide": "theory_guide.json",
+	"licence_steps": "licence_steps.json",
 	"audio": "audio.json",
 }
 

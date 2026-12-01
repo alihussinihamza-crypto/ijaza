@@ -13,7 +13,7 @@
 - g59 ما هي الاجراءات التي تقوم بها حال إنفجار الاطار الامامي لمرك: Briefly accelerating at a front blowout is counter-intuitive; some safety bodies teach it, others say just hold the wheel and ease off. Worth an instructor check.
 - g67 لا يجوز كتابة أي كلمات أو جمل على المركبات غير تلك الواجبة ب: Question/answer pairing reads oddly in the guide (marked: trucks per the instructions). Taught as the exam answer; wording may confuse learners.
 - g94 يجب ان يعالج المحترق بـ؟: Guide's marked answer (remove clothes quickly) is questionable first aid (stuck clothing must not be pulled off; cooling with water is standard). Taught as exam answer with a caution; needs medical/expert review.
-- g96 رقم هاتف الدفاع المدني (طوارئ)؟: Number comes from the Erbil (Kurdistan Region) guide only; do not wire it to the in-game help button or present it as valid for all Iraq without confirmation.
+- g96 رقم هاتف الدفاع المدني (طوارئ)؟: Number comes from the guide only; do not wire it to the in-game help button or present it as valid for all Iraq without confirmation.
 - g167 هل يؤثر إضاءة زر المحرك في الـ داشبورد على فشل المركبة في ال: Guide-specific inspection rule (check-engine light lowers score, does not fail); keep as exam answer, owner may confirm.
 - g168 إذا كانت الإضاءات العالية والناصية للمركبة من الزينون الأصلي: Marked option wording is self-contradictory ('نعم لايؤثر'); meaning taken as: original xenon passes. Owner may want the option text cleaned in-game.
 - g172 في حالة نصب مضخم صوت لـ إكزوز المركبة، هل سيؤثر ذلك على الفح: Marked option wording is self-contradictory ('كلا يؤدي إلى فشل'); meaning taken as: the car fails. Option text may need cleaning in-game.
@@ -22,7 +22,7 @@
 - g194 على السائق ان؟: Question stem is incomplete in the guide (no situation given); explanation teaches the marked answer generically.
 - g250 قيادة المركبة لمسافات طويلة قد تسبب الشعور بالنعاس أو التعب : Guide marks 5 min rest per hour; transcriber flagged as doubtful. Taught as exam answer with a note to rest longer when tired; owner/driving instructor should review.
 - g275 في حالة غليان ماء المحرك (الراديتر) على السائق؟: Guide marks keeping the engine running and pouring water on the radiator from outside for 20 min, then opening the cap; transcriber flagged; possibly unsafe (thermal shock, scalding) and partly at odds with q266. Taught as exam answer with a caution; owner/mechanic should review.
-- g280 رقم هاتف الطوارئ لشرطة المرور: Emergency number 188 comes from the Erbil guide (Kurdistan Region); not verified for all of Iraq. Do not reuse it for the in-game emergency button without an official source.
+- g280 رقم هاتف الطوارئ لشرطة المرور: Emergency number 188 comes from the guide; not verified for all of Iraq. Do not reuse it for the in-game emergency button without an official source.
 - s11 لمن الاسبقية فى هذه الصوره ؟: Diagram geometry is ambiguous (transcriber note); explanation assumes A is already merging into the lane and B is driving on the hatched taper. Owner should confirm the intended rule.
 - s37 ماذا تعني هذه العلامة؟: Guide labels this drawing 'beginning of merge' and the mirrored one (Q39) 'end'; the geometry suggests the opposite (transcriber flagged). Teach as the exam answer; owner should check.
 - s39 ماذا تعني هذه العلامة؟: Guide labels this drawing 'end of merge' while Q37's mirror image is 'beginning'; looks reversed (transcriber flagged). Taught as the exam answer; owner should check.

@@ -1,0 +1,186 @@
+{
+ "schema_version": 1,
+ "note": "Steps, documents, fees, ages, validity and renewal for an Iraqi driving licence, and the practical-test instructions, as supplied by the owner on 2026-12-01 (General Traffic Directorate). Shown in the academy as information; figures are the owner's, not checked against another source.",
+ "source": {
+  "ar": "المعلومات كما زوّدتنا بها مديرية المرور العامة عبر صاحب المشروع، كانون الأول 2026. الرسوم والإجراءات قد تتغير: المرجع هو مديرية المرور.",
+  "en": "Information as supplied from the General Traffic Directorate by the project owner, December 2026. Fees and procedures may change: the directorate is the reference."
+ },
+ "intro": {
+  "ar": "قبل أن تجلس خلف المقود في الاختبار، تعال أشرح لك الطريق كله: من باب المديرية إلى استلام إجازتك. احفظ الخطوات والأوراق، ولا تنسَ الرسوم.",
+  "en": "Before you sit behind the wheel for the test, let me walk you through the whole road: from the directorate's door to collecting your licence. Remember the steps and the papers, and don't forget the fees."
+ },
+ "sections": [
+  {
+   "title": {
+    "ar": "العمر المطلوب لكل إجازة",
+    "en": "Age for each licence"
+   },
+   "items": [
+    {
+     "ar": "16 سنة: إجازة الدراجات الصغيرة والمتوسطة الحجم.",
+     "en": "16: small and medium motorcycles."
+    },
+    {
+     "ar": "18 سنة: إجازة السيارات الخاصة (الخصوصي).",
+     "en": "18: private cars."
+    },
+    {
+     "ar": "20 سنة: إجازة الدراجات الكبيرة، لمن يحمل إجازة الدراجات الصغيرة والمتوسطة منذ سنتين.",
+     "en": "20: large motorcycles, for holders of the small/medium motorcycle licence for two years."
+    },
+    {
+     "ar": "21 سنة: إجازة المركبات العامة الكبيرة.",
+     "en": "21: large public vehicles."
+    },
+    {
+     "ar": "24 سنة: إجازة الحافلات الكبيرة التي تتسع لتسعة ركاب أو أكثر.",
+     "en": "24: large buses for nine or more passengers."
+    }
+   ]
+  },
+  {
+   "title": {
+    "ar": "خطوات الحصول على إجازة السوق",
+    "en": "Steps to get the licence"
+   },
+   "items": [
+    {
+     "ar": "زُر مديرية المرور وخذ تذكرة من موظف الاستعلامات لاستلام استمارة الطلب.",
+     "en": "Visit the traffic directorate and take a ticket from the information desk for the application form."
+    },
+    {
+     "ar": "أعطِ التذكرة للموظف المختص فيساعدك على ملء الاستمارة، وادفع رسمها: 20,000 دينار.",
+     "en": "Give the ticket to the officer, who helps you fill in the form, and pay its fee: 20,000 IQD."
+    },
+    {
+     "ar": "اجمع في ملف واحد: تذكرة الاستمارة، الاستمارة، وصل رسمها، البطاقة الوطنية الموحدة أو هوية الأحوال المدنية، شهادة الجنسية، بطاقة السكن (الأصل والنسخة لكل منها)، وصورتين شخصيتين.",
+     "en": "Put in one file: the form ticket, the form, its receipt, the unified national card or civil ID, nationality certificate, residence card (original and copy of each), and two photos."
+    },
+    {
+     "ar": "خذ الملف إلى الضابط ليوافق عليه ويختمه.",
+     "en": "Take the file to the officer for approval and stamp."
+    },
+    {
+     "ar": "تستلم إحالة لفحص العين: ادفع 25,000 دينار في القسم المالي وخذ وصل الفحص الطبي.",
+     "en": "You get a referral for the eye test: pay 25,000 IQD at the finance section and take the medical receipt."
+    },
+    {
+     "ar": "راجع مركزاً صحياً معتمداً من مديرية المرور لفحص البصر (بالنظارات أو بدونها)، ومعك الوصل والاستمارة والمستمسكات.",
+     "en": "Go to a health centre approved by the directorate for the eye test (with or without glasses), with the receipt, form and documents."
+    },
+    {
+     "ar": "يختم المركز الصحي الملف، فترجع به إلى مديرية المرور.",
+     "en": "The health centre stamps the file and you take it back to the directorate."
+    },
+    {
+     "ar": "ادفع 30,000 دينار في القسم المالي لإجراء الاختبارين النظري والعملي.",
+     "en": "Pay 30,000 IQD at the finance section for the theory and practical tests."
+    },
+    {
+     "ar": "بعد نجاحك في الاختبار النظري يختم الضابط استمارتك ويعطيك تذكرة مرقمة، فتنتظر دورك للاختبار العملي.",
+     "en": "After passing the theory test the officer stamps your form and gives you a numbered ticket; you wait your turn for the practical test."
+    },
+    {
+     "ar": "بعد نجاحك في الاختبار العملي يوافق الضابط على طلبك ويختمه.",
+     "en": "After passing the practical test the officer approves and stamps your application."
+    },
+    {
+     "ar": "ادفع 80,000 دينار في القسم المالي لطباعة الإجازة.",
+     "en": "Pay 80,000 IQD at the finance section to print the licence."
+    },
+    {
+     "ar": "راجع الضابط لأخذ بصماتك وتصويرك.",
+     "en": "See the officer for fingerprints and a photo."
+    },
+    {
+     "ar": "تستلم إجازة السوق خلال يوم أو يومين.",
+     "en": "You receive the licence within a day or two."
+    }
+   ]
+  },
+  {
+   "title": {
+    "ar": "الكلفة والصلاحية",
+    "en": "Cost and validity"
+   },
+   "items": [
+    {
+     "ar": "مجموع الرسوم نحو 155,000 دينار، عدا نسخ المستمسكات.",
+     "en": "Fees total about 155,000 IQD, besides copying documents."
+    },
+    {
+     "ar": "صلاحية الإجازة 10 سنوات من تاريخ الإصدار، وفق قانون المرور رقم (8) لسنة 2019.",
+     "en": "The licence is valid for 10 years from issue, under Traffic Law No. 8 of 2019."
+    }
+   ]
+  },
+  {
+   "title": {
+    "ar": "تجديد الإجازة",
+    "en": "Renewing the licence"
+   },
+   "items": [
+    {
+     "ar": "لا تحتاج إلى اختبار نظري ولا عملي للتجديد.",
+     "en": "No theory or practical test is needed to renew."
+    },
+    {
+     "ar": "خذ تذكرة من الاستعلامات واستلم استمارة التجديد وادفع رسمها: 20,000 دينار.",
+     "en": "Take a ticket at the information desk, collect the renewal form and pay its fee: 20,000 IQD."
+    },
+    {
+     "ar": "اجمع في ملف: التذكرة، الاستمارة، وصلها، البطاقة الوطنية أو الهوية، شهادة الجنسية، بطاقة السكن (أصل ونسخة)، صورتين، والإجازة القديمة، ثم خذه إلى الضابط ليختمه.",
+     "en": "Put in a file: the ticket, form, receipt, national card or ID, nationality certificate, residence card (original and copy), two photos and the old licence, then take it to the officer for a stamp."
+    },
+    {
+     "ar": "فحص العين مرة أخرى: 25,000 دينار في القسم المالي، ثم المركز الصحي المعتمد، ثم العودة بالملف المختوم.",
+     "en": "The eye test again: 25,000 IQD at the finance section, then the approved health centre, then back with the stamped file."
+    },
+    {
+     "ar": "يتحقق الموظف من معلوماتك ويأخذ بصماتك وصورتك، وتدفع رسم الإجازة الجديدة (يختلف بحسب نوعها)، فتستلمها بعد ساعة أو في اليوم التالي.",
+     "en": "An officer checks your details, takes fingerprints and a photo; you pay the new licence fee (it depends on the type) and receive it within an hour or the next day."
+    }
+   ]
+  },
+  {
+   "title": {
+    "ar": "إن تأخرت في التجديد",
+    "en": "If you renew late"
+   },
+   "items": [
+    {
+     "ar": "غرامة 50,000 دينار إن لم تجدد خلال 30 يوماً من انتهاء الصلاحية، وتنخفض إلى النصف (25,000) إن دفعتها خلال 72 يوماً، وفق قانون المرور رقم (8) لسنة 2019، المادة 25.",
+     "en": "A 50,000 IQD fine if you don't renew within 30 days of expiry, halved to 25,000 if paid within 72 days, under Traffic Law No. 8 of 2019, article 25."
+    }
+   ]
+  },
+  {
+   "title": {
+    "ar": "تعليمات الاختبار العملي في الساحة",
+    "en": "Practical test instructions in the yard"
+   },
+   "items": [
+    {
+     "ar": "قبل التحرك: اضبط المقعد والمرايا، واربط حزام الأمان فور جلوسك.",
+     "en": "Before moving: adjust the seat and mirrors, and fasten the seat belt as soon as you sit."
+    },
+    {
+     "ar": "انطلق خلال 30 ثانية من بدء الاختبار.",
+     "en": "Move off within 30 seconds of the start of the test."
+    },
+    {
+     "ar": "قُد داخل المسار المحدد، وتجنّب ملامسة الخط الأصفر أو تجاوز حدود المسار.",
+     "en": "Drive inside the marked lane and avoid touching the yellow line or crossing the lane edge."
+    },
+    {
+     "ar": "على الرمبة (المكان المرتفع): قف وقوفاً تاماً 3 ثوانٍ على الأقل و30 ثانية على الأكثر، ولا تدع السيارة ترجع أكثر من 75 سم، ثم انطلق بسلاسة دون أن ينطفئ المحرك.",
+     "en": "On the ramp: stop completely for at least 3 and at most 30 seconds, don't let the car roll back more than 75 cm, then move off smoothly without stalling."
+    },
+    {
+     "ar": "استعمل الإشارة الضوئية عند الانعطاف أو تغيير المسار، والتزم بالعلامات وأولوية السير.",
+     "en": "Use the indicator when turning or changing lane, and obey signs and priorities."
+    }
+   ]
+  }
+ ]
+}
