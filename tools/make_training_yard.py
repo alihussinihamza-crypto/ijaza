@@ -226,11 +226,13 @@ for x in STALLS:
     lines.append(polyline([m(x, STALL_TOP), m(x, CORR_N)], "yellow", 0.13))
 
 # --- الإسفلت داخل الساحة: الممر الشرقي-الغربي وساق T (القرار 180) ---------------------------
-# مضلع على خطوط الوسط للحواف نفسها، بزواياها المدوّرة. الجهة الغربية مفتوحة على المسار عند حافته الداخلية.
+# مضلع على خطوط الوسط للحواف نفسها، بزواياها المدوّرة: يبدأ على الحافة الداخلية للمسار قبل قوس المدخل الشمالي
+# وينتهي عليها بعد قوس المدخل الجنوبي، فيُغلَق على الحافة نفسها حيث ينتهي إسفلت المسار.
+FILLET_PX = 1.6 / S + 2
 paved_outline = fillet_path(
-    [(INNER_X, CORR_N), (CORR_EAST, CORR_N), (CORR_EAST, CORR_S), (STEM_E, CORR_S), (STEM_E, STEM_END),
-     (STEM_W, STEM_END), (STEM_W, CORR_S), (INNER_X, CORR_S)],
-    [1.6, 0.05, 0.2, 1.4, 0.05, 0.05, 1.4, 1.6], True)
+    [(INNER_X, CORR_N - FILLET_PX), (INNER_X, CORR_N), (CORR_EAST, CORR_N), (CORR_EAST, CORR_S), (STEM_E, CORR_S),
+     (STEM_E, STEM_END), (STEM_W, STEM_END), (STEM_W, CORR_S), (INNER_X, CORR_S), (INNER_X, CORR_S + FILLET_PX)],
+    [0, 1.6, 0.05, 0.2, 1.4, 0.05, 0.05, 1.4, 1.6, 0], False)
 paved_points = []
 for point in paved_outline:
     if not paved_points or math.dist(point, paved_points[-1]) > 0.02:

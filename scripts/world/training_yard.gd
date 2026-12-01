@@ -17,7 +17,7 @@ const WALL := Color("e4e6e1", MeshBuilder.KIND_CONCRETE)
 const WALL_CAP := Color("cfd1cc")
 const TEAL := Color("2f8f8c")
 ## الخطوط الصفراء تحدّ المسار والممر (صاحب المشروع يسمّيها «الخط الأصفر»، القرار 180).
-const LINE_COLORS := {"yellow": Color("f5b80c"), "white": Color("f2f2ee")}
+const LINE_COLORS := {"yellow": Color("f2cf1d"), "white": Color("f2f2ee")}
 const TENT := Color("c49a74")
 const BOOTH := Color("e8e8e2")
 const SHADE := Color("2d3236")

@@ -21,7 +21,7 @@
     },
     {
      "id": "hill",
-     "text": {"ar": "اصعد الرمبة أمامك وقف عليها وقوفاً تاماً لا يقل عن 3 ثوانٍ ولا يزيد على 30، ثم انطلق صاعداً بهدوء دون أن ترجع السيارة أكثر من 75 سم ودون أن ينطفئ المحرك.", "en": "Drive up the ramp ahead and stop on it completely for no less than 3 seconds and no more than 30, then move off uphill smoothly without rolling back more than 75 cm and without stalling."},
+     "text": {"ar": "اصعد الرمبة وقف عليها وقوفاً تاماً من 3 إلى 30 ثانية، ثم انطلق صاعداً بهدوء دون أن ترجع أكثر من 75 سم ودون أن ينطفئ المحرك.", "en": "Drive up the ramp ahead and stop on it completely for no less than 3 seconds and no more than 30, then move off uphill smoothly without rolling back more than 75 cm and without stalling."},
      "all": [
       {"key": "hill_attempts", "gain": 1}
      ],
