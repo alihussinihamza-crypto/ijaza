@@ -17,6 +17,11 @@ uniform float lamps = 1.0;
 // الفرامل تضيء المصابيح الخلفية. turn: 1 إشارة اليسار مضاءة الآن، -1 اليمين، 2 الجهتان (الوميض يحسبه السكربت).
 uniform float brake = 0.0;
 uniform float turn = 0.0;
+// شريط بلون آخر على الأبواب (التاكسي: أبيض بشريط برتقالي). band_low و band_high ارتفاعاه في النموذج، و band_on 0 بلا شريط.
+uniform vec3 band_color : source_color = vec3(0.88, 0.44, 0.11);
+uniform float band_on = 0.0;
+uniform float band_low = 0.4;
+uniform float band_high = 0.62;
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -40,7 +45,9 @@ void vertex() {
 
 void fragment() {
 	vec4 texel = texture(atlas, UV);
-	vec3 base = texel.rgb * mix(vec3(1.0), paint, texel.a);
+	float stripe = band_on * step(band_low, model_pos.y) * step(model_pos.y, band_high);
+	vec3 coat_color = mix(paint, band_color, stripe);
+	vec3 base = texel.rgb * mix(vec3(1.0), coat_color, texel.a);
 	vec3 n = normalize(world_normal);
 	vec3 view = normalize(CAMERA_POSITION_WORLD - world_pos);
 	float edge = pow(1.0 - clamp(dot(view, n), 0.0, 1.0), 3.0);
@@ -67,10 +74,17 @@ void fragment() {
 	} else if (COLOR.r > 0.5) {
 		rough = 0.75;
 	} else {
-		// الطلاء لامع، وما عداه (صدّام، شبك، حواف) مطفأ.
-		rough = mix(0.62, 0.36, texel.a);
-		spec = mix(0.3, 0.48, texel.a);
-		glow = sky * (0.02 + 0.24 * edge) * (0.25 + 0.75 * texel.a);
+		// طلاء بطبقة شفافة (القرار 212): لون السيارة تحت طبقة لامعة تعكس السماء والأفق بحدّة،
+		// قليلاً حين ينظر إليها الناظر مباشرة، وكثيراً عند الحواف (فرينل). ما ليس طلاءً (صدّام، شبك) مطفأ.
+		float coat = texel.a;
+		float fresnel = 0.04 + 0.96 * pow(1.0 - clamp(dot(view, n), 0.0, 1.0), 5.0);
+		// الطبقة الشفافة تأخذ من الضوء ما تعكسه: الحواف أغمق قليلاً ولامعة.
+		base *= 1.0 - 0.35 * fresnel * coat;
+		rough = mix(0.62, 0.22, coat);
+		spec = mix(0.3, 0.6, coat);
+		// الطلاء الفاتح يعكس أقل من الداكن نسبةً إلى لونه: الداكن يبدو مرآة، والأبيض يبقى أبيض.
+		float dark = 1.0 - clamp(dot(coat_color, vec3(0.333)), 0.0, 1.0);
+		glow = sky * (0.02 + 0.05 * dark + 0.7 * fresnel) * mix(0.25, 1.0, coat);
 	}
 	ALBEDO = base;
 	ROUGHNESS = rough;

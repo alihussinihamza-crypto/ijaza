@@ -114,6 +114,13 @@ HINT_STUCK,السيارة عالقة. اضغط الزر لإعادتها إلى 
 MENU_START_RESIDENTIAL,الحي السكني,Residential quarter
 MENU_START_DOWNTOWN,مركز المدينة,City centre
 MENU_START_HIGHWAY,الطريق السريع,The highway
+MENU_START_NAJAF,النجف الأشرف,Holy Najaf
+STREET_SUR,شارع السور,Al-Sur Street
+STREET_TUSI,شارع الطوسي,Al-Tusi Street
+STREET_RASOOL,شارع الرسول,Al-Rasoul Street
+STREET_SADIQ,شارع الإمام الصادق,Imam al-Sadiq Street
+STREET_ZAIN,شارع الإمام زين العابدين,Imam Zain al-Abidin Street
+STREET_MEDINA,شارع المدينة,Al-Madina Street
 CHECKPOINT_SIGN,سيطرة · خفّف السرعة,Checkpoint · slow down
 TOAST_PEDESTRIAN,انتبه! مررت قريباً جداً من أحد المشاة,Careful! You passed very close to a pedestrian
 STOP_BANNER_TITLE,دورية المرور خلفك: قف يمين الطريق,Traffic patrol behind you: pull over to the right

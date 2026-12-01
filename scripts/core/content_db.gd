@@ -22,6 +22,7 @@ const FILES := {
 	"residential": "maps/residential.json",
 	"downtown": "maps/downtown.json",
 	"highway": "maps/highway.json",
+	"najaf": "maps/najaf.json",
 	"road_pieces": "road_pieces.json",
 	"traffic_vehicles": "traffic_vehicles.json",
 	"rules": "rules.json",

@@ -29,7 +29,11 @@ const KIND_AWNING := 0.35
 const KIND_WALL := 0.3
 const KIND_CONCRETE := 0.25
 const KIND_GLASS := 0.2
+const KIND_LATTICE := 0.6
+const KIND_GOLD := 0.15
 const KIND_GLOSS := 0.1
+const KIND_TILE := 0.05
+const KIND_HAZARD := 0.0
 const TEXTURES := ["asphalt", "brick", "plaster", "paver", "shutter", "ground", "brick_color"]
 const TEXTURE_DIR := "res://assets/textures/world/"
 const WORLD_SHADER := "res://assets/shaders/world.gdshader"
@@ -123,7 +127,8 @@ func add_building(transform: Transform3D, size: Vector3, color: Color, kind: flo
 			_tool.set_uv2(uv2)
 			_tool.add_vertex(transform * (corners[index][0] as Vector3))
 	uv2 = Vector2.ZERO
-	var roof := color.darkened(0.25)
+	# السطح خرسانة رمادية مغبرّة بشيء من لون المبنى، لا لون الواجهة نفسه (كانت السطوح برتقالية من فوق).
+	var roof := color.lerp(Color(0.6, 0.58, 0.54, color.a), 0.65).darkened(0.12)
 	_quad(transform, Vector3(-half.x, half.y, -half.z), Vector3(-half.x, half.y, half.z),
 		Vector3(half.x, half.y, half.z), Vector3(half.x, half.y, -half.z), Vector3.UP, roof)
 
@@ -209,6 +214,23 @@ func add_loft(transform: Transform3D, rings: Array, colors: Array, skip: Array =
 					_tool.set_uv(uv)
 					_tool.set_uv2(uv2)
 					_tool.add_vertex(transform * points[index])
+
+
+## سطح دوران حول المحور Y المحلي (قبة، رأس مئذنة): profile نقاط (نصف القطر، الارتفاع) من الأسفل إلى الأعلى.
+## العموديات ناعمة، فتبدو القبة مستديرة بعدد قليل من الأضلاع.
+func add_revolution(transform: Transform3D, profile: PackedVector2Array, segments: int, color: Color) -> void:
+	var rings: Array = []
+	for point in profile:
+		var ring := PackedVector3Array()
+		var radius := maxf(point.x, 0.02)
+		for i in segments:
+			var angle := TAU * i / segments
+			ring.append(Vector3(cos(angle) * radius, point.y, sin(angle) * radius))
+		rings.append(ring)
+	var colors: Array = []
+	colors.resize(segments)
+	colors.fill(color)
+	add_loft(transform, rings, colors)
 
 
 ## شكل بيضوي منخفض المضلعات (رأس، كتف...).

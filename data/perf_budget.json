@@ -78,6 +78,14 @@
       "max_primitives": 110000,
       "max_texture_mem_mb": 96,
       "max_static_mem_mb": 250
+    },
+    "najaf": {
+      "note": "Phase 7 (decision 210): the old city of Najaf around the shrine of Imam Ali, 10 x 9 tiles, 18 vehicles and 18 pedestrians. Not measured on a phone.",
+      "min_fps": 30,
+      "max_draw_calls": 340,
+      "max_primitives": 190000,
+      "max_texture_mem_mb": 96,
+      "max_static_mem_mb": 300
     }
   }
 }
