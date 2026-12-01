@@ -228,7 +228,7 @@ ACADEMY_CLOSE,إغلاق,Close
 ACADEMY_GUIDE,دليل السائق,Driver's guide
 ACADEMY_EXAM,اختبار نظري تجريبي,Mock theory exam
 ACADEMY_UNIT,الوحدة %d,Unit %d
-ACADEMY_LOCKED,أكمل الوحدة السابقة أولاً,Finish the previous unit first
+ACADEMY_LOCKED,تُفتح في مسار الإجازة,Opens along the licence path
 ACADEMY_UNIT_DONE,تمّت,Done
 ACADEMY_LESSONS,الدروس,Lessons
 ACADEMY_LESSON_READ,قُرئ,Read
@@ -350,3 +350,19 @@ EXAM_OVER_TEXT,ورقة التقييم جاهزة: فيها كل بند وما �
 EXAM_CONTINUE,تابع إلى المرحلة التالية,Go on to the next stage
 EXAM_SHOW_SHEET,اعرض ورقة التقييم,Show the sheet
 EXAM_LATER,لاحقاً,Later
+MENU_PATH,مسار الإجازة,Licence path
+PATH_TITLE,مسار الإجازة,Licence path
+PATH_NEXT,ما التالي؟,What next?
+PATH_GO,تابع,Go on
+PATH_NEXT_LESSON,اقرأ درس «%s».,Read the lesson '%s'.
+PATH_NEXT_QUIZ,أجب عن أسئلة وحدة «%s».,Answer the questions of the unit '%s'.
+PATH_NEXT_MISSION,نفّذ المهمة العملية «%s».,Do the practical mission '%s'.
+PATH_NEXT_THEORY,أتممت الوحدات كلها. اجتز الاختبار النظري التجريبي.,You have finished every unit. Pass the mock theory exam.
+PATH_NEXT_PRACTICAL,بقي الاختبار العملي التدريبي.,The practical training exam is left.
+PATH_NEXT_CERTIFICATE,اجتزت الاختبارين. خذ شهادة إتمام التدريب.,You passed both exams. Collect your training certificate.
+PATH_NEXT_DONE,أتممت مسار الإجازة. حافظ على مهارتك في القيادة الحرة والتحديات اليومية.,You have finished the licence path. Keep your skill up in free driving and the daily challenges.
+PATH_STAGE_DONE,تمّت,Done
+PATH_STAGE_LOCKED,تُفتح بإتمام ما قبلها,Opens when the one before is done
+PATH_STAGE_UNITS,%d من %d وحدات,%d of %d units
+PATH_EXAMS_NOTE,الاختباران تدريبيان من تصميم اللعبة ومفتوحان دائماً: جرّبهما متى شئت. من اجتازهما نال شهادة إتمام التدريب داخل اللعبة.,Both exams are training exams designed by the game and are always open: try them whenever you like. Passing both earns the in-game training certificate.
+MISSION_STARS_HINT,ثلاث نجوم لمن يُنهيها بلا مخالفة ولا ملاحظة ولا قمع ساقط ولا إعادة خطوة.,"Three stars for finishing with no violation, no note, no cone down and no step repeated."

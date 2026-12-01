@@ -29,8 +29,9 @@ func after_all() -> void:
 
 
 func before_each() -> void:
-	if FileAccess.file_exists(SAVE):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	for path: String in [SAVE, RECORD]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	SaveSystem.set_setting("game/map", "training_yard")
 	SaveSystem.set_setting("game/vehicle", "")
 	SaveSystem.set_setting(DrivingSession.MISSION_SETTING, "m_unit_1")
@@ -123,6 +124,12 @@ func test_unit_one_can_be_finished_by_doing_what_the_instructor_says() -> void:
 	assert_true(_session.mission.done)
 	assert_eq(done.size(), 1)
 	assert_true(AcademyProgress.load_saved().mission_done("m_unit_1"), "progress is saved")
+	# محاولة نظيفة: ثلاث نجوم، ومكافأة أول إنجاز مع نجومها تدخل الرصيد.
+	assert_eq(AcademyProgress.load_saved().stars("m_unit_1"), 3)
+	var rewards: Dictionary = ContentDB.get_doc("economy").rewards
+	assert_eq(_session.mission_reward, int(rewards.mission_iqd) + 3 * int(rewards.mission_star_iqd))
+	assert_eq(Economy.open().balance(), int(ContentDB.get_doc("rules").enforcement.starting_balance_iqd) + _session.mission_reward)
+	assert_eq(_session.hud._mission._done_stars.earned, 3, "the completion panel shows the stars")
 	assert_true(_session.hud._mission._done.visible, "the completion panel offers the way back to the Academy")
 	get_tree().paused = false
 

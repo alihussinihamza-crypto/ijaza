@@ -15,6 +15,9 @@ var _count: Label
 var _flash := 0.0
 var _done: Control
 var _done_title: Label
+var _done_stars: StarRow
+var _done_reward: Label
+var _done_hint: Label
 
 
 func _init() -> void:
@@ -84,6 +87,22 @@ func _build_done() -> void:
 	_done_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_done_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_done_title)
+	# النجوم والمكافأة: ما ناله اللاعب في هذه المحاولة.
+	var prize := HBoxContainer.new()
+	prize.add_theme_constant_override("separation", 18)
+	prize.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(prize)
+	_done_stars = StarRow.new(0, 40.0)
+	prize.add_child(_done_stars)
+	_done_reward = hud.text_label("", 26, UiTheme.TAXI_YELLOW, true)
+	_done_reward.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_done_reward.text_direction = Control.TEXT_DIRECTION_LTR
+	prize.add_child(_done_reward)
+	prize.add_child(hud.text_label("REWARD_EARNED", 18, UiTheme.TEXT_MUTED))
+	_done_hint = hud.text_label("MISSION_STARS_HINT", 18, UiTheme.TEXT_MUTED)
+	_done_hint.layout_direction = Control.LAYOUT_DIRECTION_APPLICATION_LOCALE
+	_done_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_done_hint)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -120,6 +139,9 @@ func _refresh() -> void:
 
 func _on_completed() -> void:
 	_done_title.text = ContentDB.localized(session.mission.mission.get("title", ""))
+	_done_stars.earned = session.mission_stars
+	_done_reward.text = "+" + LawHud.format_iqd(session.mission_reward)
+	_done_hint.visible = session.mission_stars < LicencePath.MAX_STARS
 	_done.visible = true
 	get_tree().paused = true
 

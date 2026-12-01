@@ -97,10 +97,15 @@ func unit_complete(unit: Dictionary) -> bool:
 		and quiz_passed(str(unit.id)) and mission_done(str(unit.get("mission", "")))
 
 
-## الوحدة الأولى مفتوحة دائماً، وكل وحدة تفتحها التي قبلها حين تتم.
+## الوحدة الأولى مفتوحة دائماً، وكل وحدة تفتحها التي قبلها حين تتم. units بترتيب الفتح (ترتيب مسار الإجازة).
+## وحدة بدأها اللاعب من قبل تبقى مفتوحة: تغيير الترتيب بين نسخة وأخرى لا يقفل ما كان يعمل عليه.
 func unit_unlocked(unit: Dictionary, units: Array) -> bool:
 	var position := units.find(unit)
-	return position <= 0 or unit_complete(units[position - 1])
+	return position <= 0 or unit_complete(units[position - 1]) or unit_started(unit)
+
+
+func unit_started(unit: Dictionary) -> bool:
+	return lessons_read(unit) > 0 or quizzes.has(str(unit.get("id", ""))) or mission_done(str(unit.get("mission", "")))
 
 
 func record_exam(score: int, total: int, passed: bool) -> void:

@@ -204,3 +204,28 @@ func test_finishing_a_lesson_pays_once() -> void:
 	assert_eq(screen._reward("lesson", "some_lesson"), int(ContentDB.get_doc("economy").rewards.lesson_iqd))
 	assert_eq(screen._reward("lesson", "some_lesson"), 0)
 	assert_eq(Economy.open().balance(), start + int(ContentDB.get_doc("economy").rewards.lesson_iqd))
+
+
+# --- مسار الإجازة في القائمة ---------------------------------------------------
+
+func test_the_path_is_the_first_button_and_takes_the_player_to_the_next_step() -> void:
+	var menu: Control = await _menu()
+	var path := menu.find_child("Path", true, false) as Button
+	assert_eq(path.get_index(), 0, "the licence path is the first button of its column")
+	path.pressed.emit()
+	var screen: LicenceScreen = menu._academy
+	assert_true(screen.visible)
+	assert_false((screen.find_child("Stage_yard", true, false) as Button).disabled)
+	assert_true((screen.find_child("Stage_residential", true, false) as Button).disabled, "later stages wait")
+	assert_true((screen.find_child("Stage_final", true, false) as Button).disabled)
+	var first_lesson: Dictionary = ContentDB.find_record("lessons", "unit_1").lessons[0]
+	assert_eq(screen.path.next_text(LicencePath.next_step(screen.progress)), tr("PATH_NEXT_LESSON") % str(first_lesson.title.ar))
+	_press(menu, "PathGo")
+	assert_eq(screen._title.text, tr("ACADEMY_UNIT") % 1 + "  " + str(ContentDB.find_record("lessons", "unit_1").title.ar), "the unit page opens")
+	menu.go_back()
+	_press(menu, "Stage_yard")
+	assert_false((screen.find_child("Unit_unit_1", true, false) as Button).disabled)
+	assert_true((screen.find_child("Unit_unit_7", true, false) as Button).disabled, "units open in path order")
+	menu.go_back()
+	menu.go_back()
+	assert_false(screen.visible)

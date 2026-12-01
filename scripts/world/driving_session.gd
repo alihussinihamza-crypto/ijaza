@@ -71,6 +71,10 @@ var _adjusted_seen := false
 var _mirror_seen := false
 var _reversed_m := 0.0
 var _collisions := 0
+var _mission_restarts := 0
+## نجوم المهمة التي أُنجزت الآن وما دُفع عنها: تعرضهما لوحة الختام.
+var mission_stars := 0
+var mission_reward := 0
 var _hinted_handbrake := false
 var _stuck_time := 0.0
 var _safe_timer := 0.0
@@ -97,6 +101,7 @@ func _ready() -> void:
 	if not mission_record.is_empty():
 		mission = MissionRunner.new(mission_record)
 		mission.completed.connect(_on_mission_completed)
+		mission.step_restarted.connect(func(_index: int) -> void: _mission_restarts += 1)
 
 	# مرحلة من الاختبار العملي تُطلب بالطريقة نفسها.
 	var exam_stage := ExamProctor.requested() if mission == null else ""
@@ -207,6 +212,7 @@ func restart() -> void:
 	_mirror_seen = false
 	light_card_seen = false
 	_collisions = 0
+	_mission_restarts = 0
 	if law == null:
 		# عدّاد القيادة يبدأ من جديد مع الإعادة: ما قيد قبلها يُحاسَب الآن.
 		ledger.settle_saved()
@@ -269,7 +275,13 @@ func mission_facts() -> Dictionary:
 
 func _on_mission_completed() -> void:
 	var progress := AcademyProgress.load_saved()
-	progress.mark_mission(str(mission.mission.id))
+	var facts := mission_facts()
+	var mission_id := str(mission.mission.id)
+	# النجوم من نظافة المحاولة (قاعدتها في licence_path.json)، والمكافأة بدنانير اللعبة عن أول إنجاز وكل نجمة جديدة.
+	mission_stars = LicencePath.stars_for({"violations": facts.violations, "notes": facts.notes,
+		"cones": facts.cones_knocked, "restarts": _mission_restarts})
+	progress.mark_mission(mission_id, mission_stars)
+	mission_reward = int(ledger.with_economy(func(economy: Economy) -> int: return economy.reward_mission(mission_id, mission_stars)))
 	GameSettings.vibrate(60)
 	mission_completed.emit()
 

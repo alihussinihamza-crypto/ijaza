@@ -117,8 +117,10 @@ func _page_home() -> void:
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 12)
 	_content.add_child(grid)
+	# الوحدات تُعرض بأرقامها وتُفتح بترتيب مسار الإجازة.
+	var order := LicencePath.ordered_units()
 	for unit: Dictionary in units:
-		var open_now := progress.unit_unlocked(unit, units)
+		var open_now := progress.unit_unlocked(unit, order)
 		var status := ""
 		if progress.unit_complete(unit):
 			status = tr("ACADEMY_UNIT_DONE")
