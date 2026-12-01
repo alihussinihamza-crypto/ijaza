@@ -30,6 +30,10 @@ var _live := DisplayServer.get_name() != "headless"
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# طلب مهمة أو مرحلة اختبار لم يقرأه مشهد القيادة (أُغلق التطبيق أثناء التحميل) لا يبقى
+	# ليخطف القيادة الحرة التالية: الطلب يُكتب من جديد عند كل زر.
+	SaveSystem.set_setting(DrivingSession.MISSION_SETTING, "")
+	SaveSystem.set_setting(ExamProctor.SETTING, "")
 	_build()
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)

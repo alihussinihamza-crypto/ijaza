@@ -16,6 +16,8 @@ const TEND_S := 3.5
 ## المسافة التي يتركها المسعف بينه وبين جنب السيارة، وأقصى ما يمشيه قبل أن يبدأ عمله حيث وصل.
 const MEDIC_CLEARANCE := 0.55
 const MEDIC_PATIENCE_S := 25.0
+## كم ينتظر الإسعاف خلف مركبة واقفة في مساره قبل أن ينزل المسعف من حيث وقف.
+const QUEUE_PATIENCE_S := 1.5
 const MODEL := "van"
 const LENGTH := 5.2
 
@@ -32,6 +34,9 @@ var _target := Vector2.ZERO
 var _beside := Vector2.ZERO
 var _avoid: Array[Dictionary] = []
 var _walked := 0.0
+var _waited := 0.0
+## من يعطي أجسام المركبات الآن (RoadMap._vehicle_bodies): الإسعاف يقف خلف من أمامه، والمسعف يدور حولها.
+var bodies := Callable()
 var _state := 0
 var _timer := 0.0
 var _siren := AudioStreamPlayer.new()
@@ -60,6 +65,7 @@ func call_to(target: Vector2, network: RoadNetwork, beside: Vector2 = Vector2.IN
 	_beside = target if beside == Vector2.INF else beside
 	_avoid = avoid
 	_walked = 0.0
+	_waited = 0.0
 	_path = _route_to(target, network)
 	_length = 0.0
 	for i in _path.size() - 1:
@@ -92,9 +98,13 @@ func _physics_process(delta: float) -> void:
 			# على الطريق: يخفّف وهو يقترب ويقف دون المصاب.
 			var left := _length - STOP_SHORT_M - _travelled
 			var speed := minf(SPEED, sqrt(maxf(2.0 * 3.5 * left, 0.0)) + 0.4)
-			_travelled += speed * delta
+			# أمامه مركبة في مساره: ينتظر خلفها، وإن بقيت واقفة نزل المسعف من هنا. لا يقف داخل سيارة.
+			var blocked := _blocked_ahead()
+			_waited = _waited + delta if blocked else 0.0
+			if not blocked:
+				_travelled += speed * delta
 			_place()
-			if left <= 0.05:
+			if left <= 0.05 or _waited > QUEUE_PATIENCE_S:
 				_state = 1
 				_siren.stop()
 				_spawn_medic()
@@ -120,12 +130,52 @@ func _physics_process(delta: float) -> void:
 				finished.emit()
 
 
+## هل أمام مقدمة الإسعاف مركبة (غيره)؟
+func _blocked_ahead() -> bool:
+	if not bodies.is_valid():
+		return false
+	var here := Vector2(_van.global_position.x, _van.global_position.z)
+	var nose := _along(_travelled + LENGTH * 0.5 + 1.6)
+	for body: Dictionary in bodies.call():
+		if (body.position as Vector2).distance_to(here) < 1.0:
+			continue
+		if PedestrianSim._inside(body, nose, 0.5):
+			return true
+	return false
+
+
+## الأجسام التي يدور المسعف حولها الآن: كل المركبات إن عُرف مصدرها (عدا الإسعاف نفسه)، وإلا ما أُعطي عند الاستدعاء.
+func _obstacles_now() -> Array[Dictionary]:
+	if not bodies.is_valid():
+		return _avoid
+	var here := Vector2(_van.global_position.x, _van.global_position.z)
+	var found: Array[Dictionary] = []
+	for body: Dictionary in bodies.call():
+		if (body.position as Vector2).distance_to(here) >= 1.0:
+			found.append(body)
+	return found
+
+
+## يعيد الإسعاف إلى حاله قبل الاستدعاء (قيادة جديدة في المشهد نفسه).
+func reset() -> void:
+	active = false
+	_state = 0
+	_waited = 0.0
+	if _van != null:
+		_van.visible = false
+	_siren.stop()
+	if _medic != null:
+		_medic.queue_free()
+		_medic = null
+		_medic_player = null
+
+
 ## اتجاه خطوة المسعف: نحو هدفه، وإن اعترضته سيارة سار بمحاذاة جنبها حتى يتجاوزها (لا يمرّ من خلالها).
 func _around_cars(to_goal: Vector3) -> Vector3:
 	var step := to_goal.normalized()
 	var here := Vector2(_medic.global_position.x, _medic.global_position.z)
 	var probe := here + Vector2(step.x, step.z) * 0.9
-	for body: Dictionary in _avoid:
+	for body: Dictionary in _obstacles_now():
 		var heading: Vector2 = body.heading
 		var side := Vector2(-heading.y, heading.x)
 		var half: Vector2 = (body.half as Vector2) + Vector2(MEDIC_CLEARANCE, MEDIC_CLEARANCE)

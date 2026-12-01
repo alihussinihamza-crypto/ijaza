@@ -106,8 +106,10 @@ func _process(delta: float) -> void:
 			if player.is_playing():
 				player.pause()
 			continue
+		if _falls.size() > index:
+			_falls[index] = 0.0
 		var wanted := "walk" if moving else "idle"
-		if player.current_animation != wanted:
+		if player.current_animation != wanted or not player.is_playing():
 			player.play(wanted, 0.3)
 		# سرعة الحركة من سرعة الماشي: القدم لا تنزلق على الأرض.
 		player.speed_scale = walker.speed / PeopleModels.walk_speed() if moving else 1.0
@@ -124,9 +126,16 @@ func _process(delta: float) -> void:
 			var moving := not walker.waiting and walker.frozen <= 0.0
 			if moving:
 				_phases[index] = fmod(_phases[index] + walker.speed * delta * STRIDE_PER_METRE, TAU)
-			var size := _scales[index]
+			var size := 0.0 if walker.gone else _scales[index]
 			var basis := Basis(Vector3.UP, atan2(walker.heading.x, walker.heading.y)).scaled(Vector3(size, size, size))
-			crowd.set_instance_transform(slot, Transform3D(basis, Vector3(walker.position.x, 0.09, walker.position.y)))
+			var height := 0.09
+			if walker.down:
+				# الهيئة المبنية بالكود (بلا نماذج): من سقط يستلقي في اتجاه الصدمة.
+				var push := Vector3(walker.fell_toward.x, 0, walker.fell_toward.y)
+				var axis := Vector3.UP.cross(push).normalized() if push.length() > 0.01 else Vector3.RIGHT
+				basis = Basis(axis, PI * 0.5) * basis
+				height = 0.22
+			crowd.set_instance_transform(slot, Transform3D(basis, Vector3(walker.position.x, height, walker.position.y)))
 			var tint := _tints[index]
 			crowd.set_instance_color(slot, Color.WHITE)
 			crowd.set_instance_custom_data(slot, Color(tint.r, tint.g, tint.b, _phases[index] if moving else -1.0))

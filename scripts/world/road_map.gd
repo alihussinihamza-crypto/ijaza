@@ -494,7 +494,7 @@ func _build_arm(tile: Dictionary, arm: String, outward: Vector2, right: Vector2)
 			if median_half >= 0.7:
 				var shrub_at := last_palm + 2.2
 				while shrub_at < planted - 1.6:
-					_foliage.add_shrub(_flat(center + outward * (half + shrub_at), MEDIAN_HEIGHT), minf(median_half * 1.5, 1.3))
+					_foliage.add_shrub(_flat(center + outward * (half + shrub_at), MEDIAN_HEIGHT), minf(median_half * 1.1, 0.85))
 					shrub_at += 2.4
 			last_palm = planted
 			planted += _rng.randf_range(10.0, 13.0)

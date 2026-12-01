@@ -144,6 +144,11 @@ func _begin() -> void:
 	trail.clear()
 	accident = {}
 	_struck = {}
+	# قيادة جديدة في المشهد نفسه: لا إسعاف واقف من الحادث السابق، ولا ماشٍ ممدَّد على الطريق.
+	if ambulance != null:
+		ambulance.reset()
+	if map != null:
+		map.walkers.revive_all()
 	phone = Phone.IDLE
 	ended = false
 	time = 0.0
@@ -405,7 +410,12 @@ func accident_distance_left() -> float:
 
 ## السيارة تُثبَّت ما دام رجل المرور عندها أو الحادث قيد المعالجة، إلا إن ضغط اللاعب الوقود عمداً.
 func _should_hold() -> bool:
-	if ended or car.input.throttle > HOLD_RELEASE_THROTTLE:
+	if ended:
+		return false
+	# صدم ماشياً ووقف: السيارة لا تتحرك حتى يُنقل المصاب، ولو ضغط الوقود.
+	if not _struck.is_empty() and bool(accident.get("stopped", false)):
+		return true
+	if car.input.throttle > HOLD_RELEASE_THROTTLE:
 		return false
 	return stop.state > PoliceStop.State.ORDERED or bool(accident.get("stopped", false))
 
@@ -567,6 +577,11 @@ func _on_touched(body: Node, speed_kmh: float) -> void:
 func _start_accident() -> void:
 	if not accident.is_empty() or _accident_cooldown > 0.0 or stop.state > PoliceStop.State.ORDERED:
 		return
+	_open_accident()
+
+
+## يفتح إجراءات الحادث بلا شرط (صدم الماشي يفتحها ولو كان رجل المرور عند النافذة).
+func _open_accident() -> void:
 	# من اصطدم مسرعاً يحتاج مسافة ليقف: مسافة «ترك الموقع» تزيد بمسافة الفرملة من سرعة الاصطدام.
 	var speed := car.linear_velocity.length()
 	accident = {"position": Vector2(car.global_position.x, car.global_position.z),
@@ -593,7 +608,7 @@ func _on_pedestrian_struck(walker: PedestrianSim.Walker, speed_kmh: float) -> vo
 	GameSettings.vibrate(300)
 	accident = {}
 	_accident_cooldown = 0.0
-	_start_accident()
+	_open_accident()
 	accident["kind"] = "pedestrian"
 	toast.emit(tr("TOAST_STRUCK_PEDESTRIAN") % roundi(speed_kmh))
 	accident_changed.emit()
@@ -628,6 +643,7 @@ func accident_action(step_id: String) -> bool:
 		var forward := Vector2(car.global_basis.z.x, car.global_basis.z.z).normalized()
 		var around: Array[Dictionary] = [{"position": Vector2(car.global_position.x, car.global_position.z),
 			"heading": forward, "half": Vector2(car.body_size.x * 0.5, car.body_size.z * 0.5)}]
+		ambulance.bodies = Callable(map, "_vehicle_bodies")
 		ambulance.call_to(walker.position, map.network, beside, around)
 		toast.emit(tr("TOAST_AMBULANCE_COMING"))
 	accident_changed.emit()

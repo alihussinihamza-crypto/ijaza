@@ -7,6 +7,10 @@ extends Control
 ## اختار اللاعب ما بعد الملخص: LawSession.REASON_EXIT أو REASON_RESTART.
 signal summary_closed(action: String)
 
+## أقصى ما يُعرض من ملاحظات المدرّب في ملخص القيادة.
+const SUMMARY_NOTES_SHOWN := 4
+## ارتفاع جسم الملخص القابل للتمرير (على لوحة 720).
+const SUMMARY_BODY_HEIGHT := 470.0
 const WIDTH := 700.0
 const FLASH_S := 0.4
 ## فوق هذه السرعة تُخفى لوحة الحادث الكاملة حتى لا تحجب العدادات.
@@ -715,14 +719,24 @@ func _build_summary() -> void:
 	var box := _column(panel, 0)
 	_summary_fields["title"] = hud.text_label("", 30, UiTheme.TAXI_YELLOW, true)
 	box.add_child(_summary_fields["title"])
+	# العنوان والزرّان ثابتان، وما بينهما يُمرَّر: ملخص طويل (سبب، ملاحظات، سحب إجازة) كان يدفع
+	# الزرّين خارج الشاشة واللعبة متوقفة عنده.
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, SUMMARY_BODY_HEIGHT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.process_mode = Node.PROCESS_MODE_ALWAYS
+	box.add_child(scroll)
+	var body := VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(body)
 	_summary_fields["reason"] = _value_label(19, UiTheme.LANE_WHITE)
-	box.add_child(_summary_fields["reason"])
+	body.add_child(_summary_fields["reason"])
 	for id: String in ["time", "distance", "officer", "camera", "accidents", "points", "money", "balance"]:
-		_summary_fields[id] = _field_row(box, "SUMMARY_" + id.to_upper(), true)
-	_summary_fields["notes"] = _field_row(box, "SUMMARY_NOTES", false)
+		_summary_fields[id] = _field_row(body, "SUMMARY_" + id.to_upper(), true)
+	_summary_fields["notes"] = _field_row(body, "SUMMARY_NOTES", false)
 	_summary_fields["suspended"] = hud.text_label("SUMMARY_SUSPENDED", 19, UiTheme.WARNING_RED, true)
 	_summary_fields["suspended"].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(_summary_fields["suspended"])
+	body.add_child(_summary_fields["suspended"])
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 12)
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -774,9 +788,15 @@ func _show_summary() -> void:
 	var money: Dictionary = summary.get("money", {})
 	_summary_fields["money"].text = "+%s  |  -%s" % [format_iqd(int(money.get("clean_iqd", 0))), format_iqd(int(money.get("fuel_iqd", 0)))]
 	_summary_fields["balance"].text = format_iqd(int(summary.balance_iqd))
+	# الأكثر تكراراً أولاً، وأربع على الأكثر: قائمة طويلة تدفع زرَّي الخروج والإعادة خارج الشاشة،
+	# واللعبة متوقفة عندها. ما زاد يُعدّ بالرقم.
+	var note_ids: Array = summary.notes.keys()
+	note_ids.sort_custom(func(a: String, b: String) -> bool: return int(summary.notes[a]) > int(summary.notes[b]))
 	var lines: PackedStringArray = []
-	for note_id: String in summary.notes:
+	for note_id: String in note_ids.slice(0, SUMMARY_NOTES_SHOWN):
 		lines.append("%s (%d)" % [law.note_text(note_id), int(summary.notes[note_id])])
+	if note_ids.size() > SUMMARY_NOTES_SHOWN:
+		lines.append("+%d" % (note_ids.size() - SUMMARY_NOTES_SHOWN))
 	_summary_fields["notes"].text = "\n".join(lines)
 	_summary_fields["notes"].get_parent().visible = not lines.is_empty()
 	_summary_fields["suspended"].visible = bool(summary.suspended)

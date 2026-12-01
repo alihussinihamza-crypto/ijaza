@@ -26,10 +26,15 @@ const CAR_KEEP_OUT := 2.0
 ## جسم المركبة يُوسَّع بهذا المقدار حول الماشي: لا يلامسها ولا يمرّ خلالها.
 const BODY_MARGIN := 0.45
 ## سيارة اللاعب تصدم الماشي إن بلغه جسمها وهي أسرع من هذا (متر/ثانية). دون ذلك يتنحّى عنها.
-const STRIKE_SPEED := 1.4
+## فوق سرعة زحف الأوتوماتيك (نحو 1.6): من حرّر الفرامل وزحف لا يُسقط أحداً، بل يتنحّى عنه الماشي.
+const STRIKE_SPEED := 2.0
 const STRIKE_MARGIN := 0.3
 ## موضع من سقط أمام مقدمة السيارة وهي ما زالت تتحرك (بالمتر من المقدمة؛ سالب لأن العرض يزيحه إلى الأمام).
 const CARRY_AHEAD := -0.25
+## أقصى ما تدفعه المقدمة أمامها قبل أن يُزاح إلى جنب السيارة: لا يُجرّ على الطريق.
+const CARRY_MAX_M := 2.5
+## سرعة تنحّي الماشي عن سيارة تزحف نحوه (متر/ثانية).
+const STEP_ASIDE_SPEED := 1.6
 
 
 var network: RoadNetwork
@@ -60,6 +65,8 @@ class Walker:
 	var gone := false
 	## اتجاه سقوطه (اتجاه الصدمة).
 	var fell_toward := Vector2.ZERO
+	## كم دفعته مقدمة السيارة بعد سقوطه (بالمتر).
+	var carried := 0.0
 	var _warned := false
 
 	func target_index() -> int:
@@ -138,6 +145,8 @@ func _update(walker: Walker, delta: float) -> void:
 		_carried_by_player(walker)
 		return
 	if _struck_by_player(walker):
+		return
+	if _steps_aside(walker, delta):
 		return
 	if walker.frozen > 0.0:
 		walker.frozen -= delta
@@ -239,24 +248,65 @@ func _struck_by_player(walker: Walker) -> bool:
 	return false
 
 
-## من سقط لا تمرّ السيارة من فوقه: مقدمتها تدفعه أمامها حتى تقف، فيبقى ظاهراً أمام السيارة لا تحتها.
-## (العرض يرسمه مستلقياً من قدميه إلى الأمام، وقدماه بعد موضعه بقليل.)
+## من سقط لا تمرّ السيارة من فوقه، أماماً ولا رجوعاً: طرفها يدفعه قليلاً وهي ما زالت تتحرك (فيبقى ظاهراً
+## أمامها لا تحتها)، ثم يُزاح إلى جنبها. لا يُجرّ على الطريق مهما واصل السائق.
+## (العرض يرسمه مستلقياً من قدميه في اتجاه سقوطه، وقدماه بعد موضعه بقليل.)
 func _carried_by_player(walker: Walker) -> void:
 	for body: Dictionary in bodies:
 		if not bool(body.get("player", false)):
 			continue
 		var heading: Vector2 = body.heading
+		var side := Vector2(-heading.y, heading.x)
 		var velocity: Vector2 = body.get("velocity", Vector2.ZERO)
-		if velocity.dot(heading) <= 0.05:
-			continue
 		var half: Vector2 = body.half
 		var offset: Vector2 = walker.position - (body.position as Vector2)
 		var along := offset.dot(heading)
-		var across := offset.dot(Vector2(-heading.y, heading.x))
-		var front := half.y + CARRY_AHEAD
-		if absf(across) < half.x + STRIKE_MARGIN and along > -half.y and along < front:
-			walker.position += heading * (front - along)
-			walker.fell_toward = heading
+		var across := offset.dot(side)
+		var reach := half.y + CARRY_AHEAD
+		if absf(across) >= half.x + STRIKE_MARGIN or absf(along) >= reach:
+			continue
+		var travel := velocity.dot(heading)
+		if absf(travel) > 0.05 and walker.carried < CARRY_MAX_M:
+			var way := signf(travel)
+			walker.carried += absf(way * reach - along)
+			walker.position += heading * (way * reach - along)
+			walker.fell_toward = heading * way
+		else:
+			var out := 1.0 if across >= 0.0 else -1.0
+			walker.position += side * (out * (half.x + STRIKE_MARGIN + 0.25) - across)
+
+
+## سيارة اللاعب تزحف نحوه ببطء (أقل من سرعة الصدم) وبلغه جسمها: يتنحّى إلى أقرب جنبيها، ولا تمرّ من خلاله.
+func _steps_aside(walker: Walker, delta: float) -> bool:
+	for body: Dictionary in bodies:
+		if not bool(body.get("player", false)) or not _inside(body, walker.position, STRIKE_MARGIN):
+			continue
+		var heading: Vector2 = body.heading
+		var side := Vector2(-heading.y, heading.x)
+		var half: Vector2 = body.half
+		var offset: Vector2 = walker.position - (body.position as Vector2)
+		var along := offset.dot(heading)
+		var across := offset.dot(side)
+		var out := 1.0 if across >= 0.0 else -1.0
+		# يخرج من أمام السيارة (أو خلفها) أولاً، ويمشي إلى جنبها.
+		var ends := half.y + STRIKE_MARGIN + 0.02
+		if absf(along) > half.y - 0.2:
+			walker.position += heading * (signf(along) * ends - along)
+		walker.position += side * out * minf(STEP_ASIDE_SPEED * delta, half.x + STRIKE_MARGIN + 0.05 - absf(across))
+		walker.heading = side * out
+		walker.waiting = false
+		return true
+	return false
+
+
+## بداية قيادة جديدة: من سقط أو نُقل يعود ماشياً.
+func revive_all() -> void:
+	for walker in walkers:
+		walker.down = false
+		walker.gone = false
+		walker.carried = 0.0
+		walker.waiting = false
+		walker.frozen = 0.0
 
 
 func _blocked_by_car(walker: Walker) -> bool:
