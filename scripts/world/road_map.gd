@@ -74,6 +74,8 @@ const GARDEN_SETBACK := 1.3
 var network := RoadNetwork.new()
 var traffic := TrafficSim.new()
 var walkers := PedestrianSim.new()
+## ما يقف على الأرض في طريق المشاة: يُجمع عند البناء، ويدور المشاة حوله (القرار 190).
+var walk_obstacles := WalkObstacles.new()
 
 ## عوائق إضافية أمام مركبات المرور غير سيارة اللاعب (دورية المرور الواقفة مثلاً).
 var extra_obstacles: Array[Dictionary] = []
@@ -160,6 +162,8 @@ func setup(map_layout: Dictionary) -> void:
 		func(spec: Dictionary) -> bool: return not (spec.get("not_on", []) as Array).has(map_id))
 	traffic.setup(network, classes, int(settings.get("vehicles", 12)),
 		float(settings.get("chaos", 0.25)), _rng.randi())
+	_collect_walk_obstacles()
+	walkers.obstacles = walk_obstacles
 	walkers.setup(network, traffic, int(settings.get("pedestrians", 10)), _rng.randi())
 	walkers.endangered.connect(func(_walker: PedestrianSim.Walker) -> void: pedestrian_endangered.emit())
 	walkers.struck.connect(func(walker: PedestrianSim.Walker, speed: float, _push: Vector2) -> void:
@@ -171,6 +175,23 @@ func setup(map_layout: Dictionary) -> void:
 	add_child(_walker_view)
 	_walker_view.setup(walkers)
 	_place_spawn()
+
+
+## عوائق المشاة: كل جسم صلب يعلو فوق الرصيف (مبانٍ، أسوار، سيارات واقفة، السيطرة)، وقواعد الشواخص.
+## الأعمدة والشجر والحاويات بلا جسم صلب تُسجَّل حيث تُبنى. الرصيف والجزرة والمطب يُمشى عليها.
+func _collect_walk_obstacles() -> void:
+	for child in _static_body.get_children():
+		var collider := child as CollisionShape3D
+		if collider == null or not (collider.shape is BoxShape3D):
+			continue
+		var size := (collider.shape as BoxShape3D).size
+		var origin := collider.transform.origin
+		if origin.y + size.y * 0.5 < 0.3 or origin.y - size.y * 0.5 > 1.9:
+			continue
+		var forward := collider.transform.basis.z
+		walk_obstacles.add_box(Vector2(origin.x, origin.z), Vector2(forward.x, forward.z), Vector2(size.x * 0.5, size.z * 0.5), "solid")
+	for foot: Vector3 in _posts.feet:
+		walk_obstacles.add_post(Vector2(foot.x, foot.z), 0.06, "sign")
 
 
 ## مقدار الليل (0 إلى 1): اللوحات تضيء من الداخل. الباقي يقرؤه المظلّل من المتغير العام.
@@ -235,6 +256,7 @@ func _physics_process(delta: float) -> void:
 		_populated = true
 		traffic.populate()
 	walkers.bodies = _vehicle_bodies()
+	walkers.staff = _staff_on_foot()
 	walkers.step(delta)
 	traffic.step(delta)
 	_update_signals()
@@ -258,6 +280,15 @@ func _vehicle_bodies() -> Array[Dictionary]:
 		if extra.has("heading"):
 			found.append({"position": extra.position, "heading": extra.heading,
 				"half": extra.get("half", Vector2(1.0, 2.3)), "speed": 0.0})
+	return found
+
+
+## رجل المرور والمسعف حين يمشيان في الشارع (من العوائق الإضافية): المشاة يتنحّون عنهما.
+func _staff_on_foot() -> Array[Vector2]:
+	var found: Array[Vector2] = []
+	for extra: Dictionary in extra_obstacles:
+		if extra.get("person", false):
+			found.append(extra.position)
 	return found
 
 
@@ -624,6 +655,7 @@ func _build_edge_gantry(at: Vector2, outward: Vector2, half_span: float) -> void
 	var right := RoadNetwork.right_of(outward)
 	for side: float in [-1.0, 1.0]:
 		_solid.add_cylinder(_pose(at + right * side * half_span, outward, 3.1), 0.13, 6.2, 6, STREET_LAMP_POLE)
+		walk_obstacles.add_post(at + right * side * half_span, 0.13, "gantry")
 	_solid.add_box(_pose(at, outward, 6.1), Vector3(half_span * 2.0 + 0.4, 0.22, 0.22), STREET_LAMP_POLE)
 	_solid.add_box(_pose(at, outward, 5.3), Vector3(7.4, 1.5, 0.12), Color("0d4f8b"))
 	var label := Label3D.new()
@@ -681,6 +713,8 @@ func _build_road_closure(edge: Vector2, outward: Vector2, half_span: float) -> v
 	collider.shape = box
 	collider.transform = _pose(line - outward * 0.6, outward, 0.8)
 	_edge_body.add_child(collider)
+	# الحاجز عائق للمشاة أيضاً، بعرضه كله ومعه الحاجز المخطط أمامه.
+	walk_obstacles.add_box(line - outward * 1.0, outward, Vector2(half_span, 1.6), "edge_barrier")
 
 
 ## ما وراء حد الخريطة (القرار 211): المدينة لا تنتهي في فراغ. صف مبانٍ خلف الحد، وكل شارع يخرج من الخريطة يكمل
@@ -808,6 +842,7 @@ func _build_street_lamp(tile: Dictionary, arm: String, outward: Vector2, right: 
 	var foot := center + outward * (float(tile.half) + reach * 0.55) + right * side * lateral
 	var inward := -right * side
 	_solid.add_box(_pose(foot, outward, KERB_HEIGHT + 0.22), Vector3(0.22, 0.44, 0.22), STREET_LAMP_POLE.darkened(0.25))
+	walk_obstacles.add_post(foot, 0.11, "street_lamp")
 	_solid.add_cylinder(_pose(foot, outward, STREET_LAMP_HEIGHT * 0.5), 0.075, STREET_LAMP_HEIGHT, 6, STREET_LAMP_POLE, 0.05)
 	_solid.add_box(_pose(foot + inward * STREET_LAMP_ARM * 0.5, outward, STREET_LAMP_HEIGHT),
 		Vector3(STREET_LAMP_ARM, 0.07, 0.07), STREET_LAMP_POLE)
@@ -833,10 +868,12 @@ func _build_street_lamp(tile: Dictionary, arm: String, outward: Vector2, right: 
 		# تاج الشجرة يحجب شاخصة قريبة منه: لا تُزرع عندها.
 		if _posts.is_free(_flat(across, KERB_HEIGHT), TREE_CLEAR_OF_SIGN):
 			WorldProps.add_tree(_foliage, _flat(across, KERB_HEIGHT), tree_height, tree_turn)
+			walk_obstacles.add_post(across, 0.25, "tree")
 	# عند حد الخريطة حاجز على الرصيف في هذا الموضع: لا حاوية فيه.
 	if _rng.randf() < 0.3 and not (tile.arms[arm]["in"][0] as LaneSegment).is_entry:
 		var bin_at := center + outward * (float(tile.half) + reach * 0.9) + right * side * (lateral - 0.35)
 		WorldProps.add_bin(_detail, _pose(bin_at, right, KERB_HEIGHT))
+		walk_obstacles.add_box(bin_at, right, Vector2(0.63, 0.43), "bin")
 
 
 ## سور على الحافة الخارجية للرصيف في الجانبين: البيوت العراقية خلف أسوارها، والمحلات أمامها حاجز منخفض.
@@ -967,6 +1004,7 @@ func _build_signal_poles(tile: Dictionary) -> void:
 		var outward: Vector2 = RoadNetwork.DIRS[arm]
 		var base := _signal_pole_base(tile, arm)
 		_solid.add_box(_pose(base, outward, 1.9), Vector3(0.16, 3.8, 0.16), POLE)
+		walk_obstacles.add_post(base, 0.08, "signal_pole")
 		var housing := _pose(base, outward, 3.2)
 		_solid.add_box(housing, Vector3(0.42, 1.3, 0.3), POLE)
 		var slots: Array[Vector3] = []
@@ -1008,6 +1046,7 @@ func _build_camera(camera: Dictionary) -> void:
 		var along := half + lane.length - lane.stop_s + 7.0 if camera.get("type", "") == "red_light" else lane.length * 0.5 + half
 		var base := center + outward * along - right * (float(profile.half_width) + 0.9)
 		_solid.add_box(_pose(base, outward, 2.5), Vector3(0.14, 5.0, 0.14), CAMERA_POLE)
+		walk_obstacles.add_post(base, 0.07, "camera_pole")
 		# الذراع تمتد فوق الرصيف نحو الطريق، والكاميرا تواجه القادمين.
 		_solid.add_box(_pose(base + right * 0.6, outward, 4.9), Vector3(1.3, 0.1, 0.1), CAMERA_POLE)
 		_solid.add_box(_pose(base + right * 1.2, outward, 4.72), Vector3(0.3, 0.26, 0.5), CAMERA_BODY)

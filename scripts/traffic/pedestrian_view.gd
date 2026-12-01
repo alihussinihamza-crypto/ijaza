@@ -28,6 +28,9 @@ var _players: Array[AnimationPlayer] = []
 ## تقدّم سقوط كل ماشٍ من 0 (واقف) إلى 1 (على الأرض).
 var _falls := PackedFloat32Array()
 const FALL_S := 0.55
+## يبدأ حركة المشي فوق هذه السرعة الفعلية، ويعود إلى الوقوف دون الأخرى (متر/ثانية).
+const WALK_START := 0.25
+const WALK_STOP := 0.1
 
 
 func setup(sim: PedestrianSim) -> void:
@@ -89,8 +92,7 @@ func _process(delta: float) -> void:
 		person.visible = not walker.gone
 		if walker.gone:
 			continue
-		var moving := not walker.waiting and walker.frozen <= 0.0
-		person.transform = Transform3D(Basis(Vector3.UP, atan2(walker.heading.x, walker.heading.y)),
+		person.transform = Transform3D(Basis(Vector3.UP, atan2(walker.facing.x, walker.facing.y)),
 			Vector3(walker.position.x, PERSON_GROUND, walker.position.y))
 		var player := _players[index]
 		if walker.down:
@@ -108,11 +110,13 @@ func _process(delta: float) -> void:
 			continue
 		if _falls.size() > index:
 			_falls[index] = 0.0
-		var wanted := "walk" if moving else "idle"
+		# يمشي ما دام يتقدم فعلاً، ويقف حين يقف (عتبتان حتى لا يتردد بين الحركتين).
+		var walking := player.current_animation == "walk"
+		var wanted := "walk" if walker.pace > (WALK_STOP if walking else WALK_START) else "idle"
 		if player.current_animation != wanted or not player.is_playing():
 			player.play(wanted, 0.3)
-		# سرعة الحركة من سرعة الماشي: القدم لا تنزلق على الأرض.
-		player.speed_scale = walker.speed / PeopleModels.walk_speed() if moving else 1.0
+		# سرعة الحركة من سرعته الفعلية على الأرض: القدم لا تنزلق وهو يتباطأ أو يتبع من أمامه.
+		player.speed_scale = clampf(walker.pace / PeopleModels.walk_speed(), 0.35, 1.6) if wanted == "walk" else 1.0
 	for outfit: String in _crowds:
 		var crowd: MultiMesh = _crowds[outfit]
 		var members: Array = _members[outfit]
@@ -123,11 +127,11 @@ func _process(delta: float) -> void:
 				crowd.set_instance_transform(slot, Transform3D(Basis().scaled(Vector3.ZERO), Vector3.ZERO))
 				continue
 			var walker := _sim.walkers[index]
-			var moving := not walker.waiting and walker.frozen <= 0.0
+			var moving := walker.pace > WALK_STOP
 			if moving:
-				_phases[index] = fmod(_phases[index] + walker.speed * delta * STRIDE_PER_METRE, TAU)
+				_phases[index] = fmod(_phases[index] + walker.pace * delta * STRIDE_PER_METRE, TAU)
 			var size := 0.0 if walker.gone else _scales[index]
-			var basis := Basis(Vector3.UP, atan2(walker.heading.x, walker.heading.y)).scaled(Vector3(size, size, size))
+			var basis := Basis(Vector3.UP, atan2(walker.facing.x, walker.facing.y)).scaled(Vector3(size, size, size))
 			var height := 0.09
 			if walker.down:
 				# الهيئة المبنية بالكود (بلا نماذج): من سقط يستلقي في اتجاه الصدمة.

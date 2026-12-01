@@ -38,6 +38,8 @@ const LINGER_S := 5.0
 const RADIUS := 2.3
 ## أقرب ما يمرّ رجل المرور من جسم السيارة وهو يدور حولها.
 const CLEARANCE := 0.9
+## نصف قطر رجل المرور كعائق أمام المرور.
+const PERSON_RADIUS := 0.5
 
 ## مجلد قصاصات صورة رجل المرور. الاختبارات تغيّره لتجرّب المجسّم بلا صورة.
 static var photo_dir := "res://assets/characters/officer_photo/"
@@ -90,6 +92,10 @@ func obstacles() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if visible:
 		result.append({"position": Vector2(_car.position.x, _car.position.z), "velocity": Vector2.ZERO, "radius": RADIUS})
+		if _officer.visible:
+			# رجل المرور وهو في الشارع: المرور يقف دونه، والمشاة يتنحّون عنه (لا يمرّ أحد من خلاله).
+			var at := _officer.global_position
+			result.append({"position": Vector2(at.x, at.z), "velocity": Vector2.ZERO, "radius": PERSON_RADIUS, "person": true})
 	return result
 
 
