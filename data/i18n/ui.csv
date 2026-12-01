@@ -14,7 +14,7 @@ NOTICES_HEADING,تنبيهات,Notices
 NOTICE_TRAINING,اللعبة وسيلة تدريب وتوعية، ولا تغني عن التدريب العملي ولا عن الاختبار الرسمي.,"This game is a training and awareness aid. It does not replace practical training or the official test."
 NOTICE_UNOFFICIAL,اللعبة غير تابعة لمديرية المرور العامة ولا لوزارة الداخلية.,"This game is not affiliated with the General Traffic Directorate or the Ministry of Interior."
 NOTICE_LAW_CHANGES,القوانين والغرامات قد تتغير، والمرجع هو النص الرسمي النافذ.,"Laws and fines may change. The official text in force is the reference."
-BUILD_PHASE,نسخة تجريبية — المرحلة 6: الاختبار والتقدّم + الدورة النظرية الرسمية,Test build — Phase 6: Exam and progress + official theory course
+BUILD_PHASE,نسخة تجريبية — النجف الأشرف + الدروس قبل الامتحان,Test build — Najaf + lessons before the exam
 BUILD_VERSION,الإصدار %s,Version %s
 PERF_FPS,الإطارات/ث,FPS
 PERF_DRAW_CALLS,نداءات الرسم,Draw calls
