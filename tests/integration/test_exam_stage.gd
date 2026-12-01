@@ -217,6 +217,47 @@ func test_on_the_street_a_violation_is_written_down_and_a_grave_one_ends_the_exa
 	law.end_drive(LawSession.REASON_EXIT)
 
 
+func test_the_task_clock_waits_while_the_officer_has_the_driver_stopped() -> void:
+	await _start("street")
+	var exam := _session.proctor.exam
+	await _frames(30)
+	var before := exam.time_left()
+	_session.law.stop.order(["no_signal"] as Array[String])
+	assert_true(_session.law.stop.is_active())
+	await _frames(120)
+	assert_almost_eq(exam.time_left(), before, 0.2, "two seconds with the officer cost the task no time")
+	_session.law.end_drive(LawSession.REASON_EXIT)
+
+
+func test_a_request_left_over_from_another_map_is_dropped() -> void:
+	# الطلب بقي من جلسة انقطعت، واللاعب دخل قيادة حرة على خريطة أخرى: لا اختبار، والطلب يُمحى.
+	SaveSystem.set_setting("game/map", "training_yard")
+	SaveSystem.set_setting(ExamProctor.SETTING, "street")
+	_session = load(SESSION_SCENE).instantiate()
+	add_child_autofree(_session)
+	await _frames(5)
+	assert_null(_session.proctor)
+	assert_eq(str(SaveSystem.get_setting(ExamProctor.SETTING, "")), "")
+	_session.queue_free()
+	await _frames(2)
+	SaveSystem.set_setting(DrivingSession.MISSION_SETTING, "m_unit_3")
+	var second: DrivingSession = load(SESSION_SCENE).instantiate()
+	add_child_autofree(second)
+	await _frames(5)
+	assert_null(second.mission, "a street mission is not started in the yard")
+	assert_eq(str(SaveSystem.get_setting(DrivingSession.MISSION_SETTING, "")), "")
+
+
+func test_the_car_cannot_be_changed_in_the_middle_of_the_exam() -> void:
+	await _start("yard")
+	var economy := Economy.open()
+	economy.record.balance_iqd = 5000000
+	economy.buy("sedan_manual")
+	economy.save()
+	_session.hud._next_vehicle()
+	assert_eq(str(SaveSystem.get_setting("game/vehicle", "")), "", "the pause-menu button changes nothing during the exam")
+
+
 func test_fleeing_the_officer_during_the_exam_fails_it() -> void:
 	await _start("street")
 	var law := _session.law

@@ -17,9 +17,9 @@
     },
     {
      "id": "drive",
-     "text": {"ar": "اقطع 600 متر بوقود لا يزيد على 60 مليلتراً. إن بلغت آخر الطريق فاستدر من فتحة الجزرة.", "en": "Cover 600 metres on no more than 60 millilitres of fuel. If you reach the end of the road, turn round at the gap in the median."},
+     "text": {"ar": "اقطع 600 متر بوقود لا يزيد على 65 مليلتراً. إن بلغت آخر الطريق فاستدر من فتحة الجزرة.", "en": "Cover 600 metres on no more than 65 millilitres of fuel. If you reach the end of the road, turn round at the gap in the median."},
      "all": [{"key": "distance_m", "gain": 600}],
-     "fail": [{"key": "fuel_ml", "gain": 60}, {"key": "violations", "gain": 1}]
+     "fail": [{"key": "fuel_ml", "gain": 65}, {"key": "violations", "gain": 1}]
     }
    ]
   },

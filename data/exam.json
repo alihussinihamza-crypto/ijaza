@@ -1,7 +1,8 @@
 {
  "schema_version": 1,
- "note": "The game's own practical training exam: a simulation designed by us. The official practical test's manoeuvres, marks and pass mark are not known to us (see exam_config.json and docs/LEGAL_REVIEW.md), so nothing here is official and the game says so on screen. Tasks use the facts of DrivingSession.MISSION_FACTS. Item kinds: check (a fact read when a task ends), task (the task was done in its time), count (a penalty for each time a fact rose; fail_at ends the exam at once), violations (a penalty for each violation; a grave one ends the exam at once).",
+ "note": "The game's own practical training exam: a simulation designed by us. The official practical test's manoeuvres, marks and pass mark are not known to us (see exam_config.json and docs/LEGAL_REVIEW.md), so nothing here is official and the game says so on screen. Tasks use the facts of DrivingSession.MISSION_FACTS. Item kinds: check (a fact read when a task ends), task (the task was done in its time), count (a penalty for each time a fact rose; fail_at ends the exam at once), violations (a penalty for each violation; a grave one ends the exam at once). Passing needs pass_percent of the marks, no instant failure, and no more than max_missed_tasks tasks left undone (so that standing still cannot pass).",
  "pass_percent": 70,
+ "max_missed_tasks": 1,
  "stages": [
   {
    "id": "yard",

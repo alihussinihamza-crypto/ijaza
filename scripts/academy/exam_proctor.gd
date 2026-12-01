@@ -20,11 +20,12 @@ var _seen := 0
 
 
 ## المرحلة المطلوبة (تُمحى بعد قراءتها)، أو نص فارغ.
-static func requested() -> String:
+## طلب لا يخص هذه الخريطة (بقي من جلسة انقطعت) يُمحى ولا يُنفَّذ.
+static func requested(map_id: String) -> String:
 	var stage_id := str(SaveSystem.get_setting(SETTING, ""))
 	if not stage_id.is_empty():
 		SaveSystem.set_setting(SETTING, "")
-	return stage_id if not ExamSession.stage_config(stage_id).is_empty() else ""
+	return stage_id if str(ExamSession.stage_config(stage_id).get("map", "-")) == map_id else ""
 
 
 func setup(driving_session: DrivingSession, stage_id: String) -> void:
@@ -61,7 +62,9 @@ func _physics_process(delta: float) -> void:
 		while _seen < detected.size() and not exam.done:
 			exam.record_violation(detected[_seen], is_grave(detected[_seen]))
 			_seen += 1
-	if not exam.done:
+	# رجل المرور عند السيارة أو حادث قيد المعالجة: وقت المهمة يقف، والوقوف له لا يُحسب «وقوفاً على اليمين».
+	var held := law != null and (law.stop.is_active() or not law.accident.is_empty())
+	if not exam.done and not held:
 		exam.step(delta, session.mission_facts())
 
 

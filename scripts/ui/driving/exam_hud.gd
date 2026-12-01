@@ -160,6 +160,12 @@ func onward() -> void:
 	if not session.proctor.sheet.is_empty():
 		leave()
 		return
+	var next := ExamSession.stage_config(AcademyProgress.load_saved().next_practical_stage())
+	if ContentDB.get_doc(str(next.get("map", ""))).has("grid") \
+			and DriverRecord.load_saved(ContentDB.get_doc("rules").get("enforcement", {})).suspended:
+		# الإجازة مسحوبة: مرحلة الشارع تنتظر. القائمة تقول ما المطلوب لاستعادتها.
+		leave()
+		return
 	_leaving = true
 	request_next_stage()
 	# بناء الخريطة التالية يجمّد الشاشة ثواني: تُكتب «جارٍ التحميل» وتُرسم قبله.

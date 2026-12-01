@@ -14,6 +14,8 @@ signal finished
 const TASK_DONE := "done"
 const TASK_TIMEOUT := "timeout"
 const FAIL_VIOLATION := "violation"
+## سبب رسوب على مستوى الاختبار كله: مهمات كثيرة لم تُنجز.
+const FAIL_TASKS := "tasks"
 
 var stage: Dictionary = {}
 var index := 0
@@ -148,17 +150,29 @@ func result() -> Dictionary:
 		earned += float(line.earned)
 		weight += float(line.weight)
 	return {"stage": str(stage.get("id", "")), "rows": sheet, "earned": earned, "weight": weight,
-		"violations": violations.duplicate(true), "failed": failed_at_once}
+		"violations": violations.duplicate(true), "failed": failed_at_once, "missed": missed_tasks()}
 
 
-## نتيجة الاختبار كله من نتائج مراحله: النسبة، وهل نجح (النسبة تبلغ الحد ولا رسوب فوري في أي مرحلة).
-static func overall(stage_results: Array, pass_percent: float, all_stages: Array = ContentDB.get_doc("exam").get("stages", [])) -> Dictionary:
+## مهمات لم تُنجز: انتهى وقتها، أو لم يبلغها الاختبار.
+func missed_tasks() -> int:
+	var missed := 0
+	for task: Dictionary in tasks():
+		missed += 0 if task_results.get(task.get("id", "")) == TASK_DONE else 1
+	return missed
+
+
+## نتيجة الاختبار كله من نتائج مراحله: النسبة، وهل نجح. النجاح: النسبة تبلغ الحد، ولا رسوب فوري في أي مرحلة،
+## وما فات من المهمات لا يزيد على max_missed (من يقف مكانه لا يرتكب خطأ، ولا ينجح).
+static func overall(stage_results: Array, pass_percent: float, all_stages: Array = ContentDB.get_doc("exam").get("stages", []),
+		max_missed: int = int(ContentDB.get_doc("exam").get("max_missed_tasks", 0))) -> Dictionary:
 	var earned := 0.0
 	var weight := 0.0
 	var failed := ""
+	var missed := 0
 	for entry: Dictionary in stage_results:
 		earned += float(entry.get("earned", 0.0))
 		weight += float(entry.get("weight", 0.0))
+		missed += int(entry.get("missed", 0))
 		if failed.is_empty():
 			failed = str(entry.get("failed", ""))
 	# مرحلة لم تُقَد (رسوب فوري قبلها) تدخل بوزنها كاملاً ودرجتها صفراً.
@@ -170,5 +184,7 @@ static func overall(stage_results: Array, pass_percent: float, all_stages: Array
 			for item: Dictionary in config.get("items", []):
 				weight += float(item.get("weight", 0.0))
 	var percent := earned * 100.0 / maxf(weight, 1.0)
-	return {"earned": earned, "weight": weight, "percent": percent, "failed": failed,
+	if failed.is_empty() and missed > max_missed:
+		failed = FAIL_TASKS
+	return {"earned": earned, "weight": weight, "percent": percent, "failed": failed, "missed": missed,
 		"passed": failed.is_empty() and percent >= pass_percent}

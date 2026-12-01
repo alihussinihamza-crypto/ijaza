@@ -160,6 +160,51 @@ func test_overall_needs_the_pass_mark_and_no_instant_failure() -> void:
 	assert_false(cut_short.passed)
 
 
+func test_standing_still_commits_no_fault_and_still_does_not_pass() -> void:
+	# لاعب لا يفعل شيئاً في مرحلة الشارع: لا مخالفة ولا اصطدام، فبنود «عدم الخطأ» كلها له. لا ينجح بذلك.
+	var street := ExamSession.new(ExamSession.stage_config("street"))
+	var idle := {}
+	for key: String in DrivingSession.MISSION_FACTS:
+		idle[key] = 0
+	idle["stopped"] = true
+	idle["handbrake"] = false
+	idle["seatbelt"] = false
+	for i in 60 * 20:
+		street.step(1.0, idle)
+	assert_true(street.done, "every task ran out of time")
+	var result := street.result()
+	assert_eq(int(result.missed), street.tasks().size())
+	assert_gt(float(result.earned), 0.0, "the no-fault items are his")
+	var yard_weight := 0.0
+	for item: Dictionary in ExamSession.stage_config("yard").items:
+		yard_weight += float(item.weight)
+	var perfect_yard := {"stage": "yard", "earned": yard_weight, "weight": yard_weight, "failed": "", "missed": 0}
+	var total := ExamSession.overall([perfect_yard, result], float(ContentDB.get_doc("exam").pass_percent))
+	assert_false(total.passed)
+	assert_eq(str(total.failed), ExamSession.FAIL_TASKS)
+
+
+func test_one_missed_task_can_still_pass_and_two_cannot() -> void:
+	var stages := [STAGE]
+	var one := {"stage": "s1", "earned": 60.0, "weight": 70.0, "failed": "", "missed": 1}
+	assert_true(ExamSession.overall([one], 70.0, stages, 1).passed)
+	var two := {"stage": "s1", "earned": 60.0, "weight": 70.0, "failed": "", "missed": 2}
+	var total := ExamSession.overall([two], 70.0, stages, 1)
+	assert_false(total.passed)
+	assert_eq(str(total.failed), ExamSession.FAIL_TASKS)
+	# رسوب فوري يبقى هو السبب المكتوب.
+	var grave := {"stage": "s1", "earned": 10.0, "weight": 70.0, "failed": "violation", "missed": 3}
+	assert_eq(str(ExamSession.overall([grave], 70.0, stages, 1).failed), ExamSession.FAIL_VIOLATION)
+
+
+func test_a_stage_counts_the_tasks_left_undone() -> void:
+	var exam := ExamSession.new(STAGE)
+	assert_eq(exam.missed_tasks(), 3)
+	_clean_run(exam)
+	assert_eq(exam.missed_tasks(), 0)
+	assert_eq(int(exam.result().missed), 0)
+
+
 # --- حفظ المحاولة -------------------------------------------------------------
 
 func _stage_result(stage_id: String, share: float, failed: String = "") -> Dictionary:

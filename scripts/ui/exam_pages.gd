@@ -83,7 +83,12 @@ func page_sheet() -> void:
 	needed.add_child(screen.number(str(sheet.get("date", "")), UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED))
 	var failed := str(sheet.get("failed", ""))
 	if not failed.is_empty():
-		var why := screen.text(screen.tr("EXAM_FAILED_VIOLATION" if failed == ExamSession.FAIL_VIOLATION else "EXAM_FAILED_ACCIDENT"), UiTheme.SIZE_BODY, UiTheme.WARNING_RED)
+		var reason := "EXAM_FAILED_ACCIDENT"
+		if failed == ExamSession.FAIL_VIOLATION:
+			reason = "EXAM_FAILED_VIOLATION"
+		elif failed == ExamSession.FAIL_TASKS:
+			reason = "EXAM_FAILED_TASKS"
+		var why := screen.text(screen.tr(reason), UiTheme.SIZE_BODY, UiTheme.WARNING_RED)
 		why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		screen.add(why)
 	screen.add(screen.text(screen.tr("EXAM_PRACTICAL_NOTE"), UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED))
@@ -102,7 +107,9 @@ func page_sheet() -> void:
 		var result: Dictionary = taken[stage.id]
 		title.add_child(screen.number("%s / %s" % [_plain(result.get("earned", 0.0)), _plain(result.get("weight", 0.0))], UiTheme.SIZE_VALUE))
 		for line: Dictionary in result.get("rows", []):
-			box.add_child(_sheet_row(_item(stage, str(line.get("id", ""))), line))
+			# بند بلا وزن (الحادث) لا يُكتب إلا إن وقع.
+			if float(line.get("weight", 0.0)) > 0.0 or int(line.get("count", 0)) > 0:
+				box.add_child(_sheet_row(_item(stage, str(line.get("id", ""))), line))
 		for entry: Dictionary in result.get("violations", []):
 			box.add_child(_violation_row(entry))
 	var buttons := screen.row()

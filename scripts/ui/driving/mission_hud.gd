@@ -126,7 +126,11 @@ func _build_done() -> void:
 	var back := HudButton.new("CHALLENGE_BACK" if session.is_challenge() else "MISSION_BACK_TO_ACADEMY", Vector2(320, 76))
 	back.accent = Color("5fc27e")
 	back.lit = true
-	back.pressed.connect(session.exit_to_academy)
+	back.pressed.connect(func() -> void:
+		# ملخص القيادة (على الطريق) يظهر تحت هذه اللوحة: تُخفى قبله.
+		_done.visible = false
+		get_tree().paused = false
+		session.exit_to_academy())
 	row.add_child(back)
 
 

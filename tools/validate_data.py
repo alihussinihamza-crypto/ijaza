@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 
-RECORD_FILES = ["violations", "law", "signs", "lessons", "questions", "missions"]
+RECORD_FILES = ["violations", "law", "signs", "lessons", "questions", "missions", "challenges", "what_if"]
 LEGAL_FILES = ["violations", "law"]
 LEGAL_REQUIRED = ["id", "article", "source_url", "verified_date", "verified"]
 EXAM_SECTIONS = ["theory_exam", "practical_exam", "emergency_numbers", "target_license_category"]
@@ -151,6 +151,92 @@ def check_rules(report):
                 report.error(f"rules.json note '{note.get('id')}': no {language} text")
 
 
+def _both_languages(report, label, field):
+    for language in UI_LANGUAGES:
+        if not str((field or {}).get(language, "")).strip():
+            report.error(f"{label}: no {language} text")
+
+
+def check_progress_files(report):
+    """ملفات المرحلة 6: الاقتصاد، الاختبار العملي، مسار الإجازة، التحديات، «ماذا تفعل لو؟».
+    كلها أرقام ونصوص من تصميم اللعبة: يُفحص اتساقها مع بقية البيانات، لا مصدرها."""
+    def records(name):
+        return (load_json(DATA / f"{name}.json", report) or {}).get("records", [])
+
+    vehicles = {record.get("id") for record in records("vehicles")}
+    units = {record.get("id") for record in records("lessons")}
+    maps = {path.stem for path in (DATA / "maps").glob("*.json")}
+
+    economy = load_json(DATA / "economy.json", report) or {}
+    priced = economy.get("vehicles", {})
+    for vehicle_id in vehicles - set(priced):
+        report.error(f"economy.json: vehicle '{vehicle_id}' has no price")
+    for vehicle_id in set(priced) - vehicles:
+        report.error(f"economy.json: price for unknown vehicle '{vehicle_id}'")
+    default = (load_json(DATA / "vehicles.json", report) or {}).get("default_vehicle")
+    if priced.get(default, {}).get("price_iqd") != 0:
+        report.error("economy.json: the first car (default_vehicle) must be free")
+    for service in economy.get("services", []):
+        label = f"economy.json service '{service.get('id')}'"
+        if not service.get("every_km", 0) > 0 or not service.get("price_iqd", 0) > 0:
+            report.error(f"{label}: every_km and price_iqd must be positive")
+        _both_languages(report, label + " title", service.get("title"))
+        _both_languages(report, label + " why", service.get("why"))
+
+    exam = load_json(DATA / "exam.json", report) or {}
+    if not 0 < exam.get("pass_percent", 0) <= 100:
+        report.error("exam.json: pass_percent must be between 1 and 100")
+    for stage in exam.get("stages", []):
+        label = f"exam.json stage '{stage.get('id')}'"
+        if stage.get("map") not in maps:
+            report.error(f"{label}: unknown map '{stage.get('map')}'")
+        task_ids = {task.get("id") for task in stage.get("tasks", [])}
+        for task in stage.get("tasks", []):
+            _both_languages(report, f"{label} task '{task.get('id')}'", task.get("text"))
+        for item in stage.get("items", []):
+            item_label = f"{label} item '{item.get('id')}'"
+            _both_languages(report, item_label, item.get("title"))
+            if item.get("kind") not in ("check", "task", "count", "violations"):
+                report.error(f"{item_label}: unknown kind '{item.get('kind')}'")
+            needed = {"check": "after", "task": "task"}.get(item.get("kind"))
+            if needed and item.get(needed) not in task_ids:
+                report.error(f"{item_label}: '{needed}' names a task that is not in the stage")
+
+    path = load_json(DATA / "licence_path.json", report) or {}
+    placed = [unit for stage in path.get("stages", []) for unit in stage.get("units", [])]
+    for unit_id in placed:
+        if unit_id not in units:
+            report.error(f"licence_path.json: unknown unit '{unit_id}'")
+    if sorted(placed) != sorted(units):
+        report.error("licence_path.json: every Academy unit must sit in exactly one stage")
+    for stage in path.get("stages", []):
+        _both_languages(report, f"licence_path.json stage '{stage.get('id')}'", stage.get("title"))
+        if stage.get("map") and stage.get("map") not in maps:
+            report.error(f"licence_path.json stage '{stage.get('id')}': unknown map '{stage.get('map')}'")
+
+    for challenge in records("challenges"):
+        label = f"challenges.json:{challenge.get('id')}"
+        if challenge.get("map") not in maps:
+            report.error(f"{label}: unknown map '{challenge.get('map')}'")
+        if not isinstance(challenge.get("reward_iqd"), int) or challenge["reward_iqd"] <= 0:
+            report.error(f"{label}: reward_iqd must be a positive whole number")
+        _both_languages(report, label + " title", challenge.get("title"))
+        for step in challenge.get("steps", []):
+            _both_languages(report, f"{label} step '{step.get('id')}'", step.get("text"))
+
+    for situation in records("what_if"):
+        label = f"what_if.json:{situation.get('id')}"
+        options = situation.get("options", [])
+        if len(options) != 3:
+            report.error(f"{label}: must offer three actions")
+        if not isinstance(situation.get("answer"), int) or not 0 <= situation["answer"] < max(len(options), 1):
+            report.error(f"{label}: 'answer' must be the number of one of its options")
+        for field in ("title", "situation", "explanation"):
+            _both_languages(report, f"{label} {field}", situation.get(field))
+        for option in options:
+            _both_languages(report, label + " option", option)
+
+
 def check_vo_script(report):
     path = DATA / "vo_script.csv"
     try:
@@ -215,6 +301,7 @@ def main():
     unverified = check_record_files(report) + check_exam_config(report)
     check_ui_strings(report)
     check_rules(report)
+    check_progress_files(report)
     check_vo_script(report)
 
     if unverified:

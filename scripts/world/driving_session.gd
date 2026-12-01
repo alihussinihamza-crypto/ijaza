@@ -104,6 +104,9 @@ func _ready() -> void:
 		# التحديات اليومية مهمات بالصيغة نفسها، وتُطلب بالإعداد نفسه.
 		mission_record = DailyChallenges.find(str(SaveSystem.get_setting(MISSION_SETTING, "")))
 	SaveSystem.set_setting(MISSION_SETTING, "")
+	if str(mission_record.get("map", map_id)) != map_id:
+		# طلب بقي من جلسة انقطعت قبل أن يُقرأ، واللاعب الآن على خريطة أخرى: لا يُنفَّذ.
+		mission_record = {}
 	if not mission_record.is_empty():
 		mission = MissionRunner.new(mission_record)
 		mission.completed.connect(_on_mission_completed)
@@ -113,7 +116,9 @@ func _ready() -> void:
 			mission_failed.emit(reason))
 
 	# مرحلة من الاختبار العملي تُطلب بالطريقة نفسها.
-	var exam_stage := ExamProctor.requested() if mission == null else ""
+	var exam_stage := ExamProctor.requested(map_id)
+	if mission != null:
+		exam_stage = ""
 
 	# المهمة تُشرح على السيارة الأوتوماتيك (D و P في كلام المدرّب): تُقاد بها مهما كانت السيارة المختارة.
 	# في القيادة الحرة يقود اللاعب سيارة يملكها (الكراج)، والمهمة تُقاد بسيارة المدرسة.
@@ -314,7 +319,8 @@ func exit_to_academy() -> void:
 		SaveSystem.set_setting(LicenceScreen.OPEN_PAGE_SETTING, "challenges")
 	else:
 		SaveSystem.set_setting(OPEN_ACADEMY_SETTING, true)
-	exit_to_menu()
+	# على الطريق تُنهى القيادة بملخصها أولاً: ما رآه رجل المرور لا يسقط، والمقاطع النظيفة تُحاسَب.
+	request_exit()
 
 
 func exit_to_menu() -> void:

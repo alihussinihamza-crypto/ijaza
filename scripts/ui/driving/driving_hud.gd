@@ -925,8 +925,8 @@ func _toggle_adjust() -> void:
 
 
 func _next_vehicle() -> void:
-	if session.mission != null and not session.mission.done:
-		# المهمة تُشرح على السيارة الأوتوماتيك، وتبديل السيارة يبني الجلسة من جديد فتضيع المهمة.
+	if (session.mission != null and not session.mission.done) or session.proctor != null:
+		# المهمة (والاختبار) تُقاد بسيارة المدرسة الأوتوماتيك، وتبديل السيارة يبني الجلسة من جديد فتضيع.
 		show_toast(tr("MISSION_CAR_FIXED"))
 		return
 	# السيارات التي يملكها اللاعب فقط: الشراء من الكراج في القائمة الرئيسية.
