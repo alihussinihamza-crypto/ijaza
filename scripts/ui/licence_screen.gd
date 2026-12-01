@@ -1,7 +1,7 @@
 class_name LicenceScreen
 extends AcademyScreen
 ## شاشة التقدّم فوق القائمة: الأكاديمية نفسها (الصنف الأب)، ومعها صفحات المرحلة 6:
-## مسار الإجازة والكراج والاختبار العملي والشهادة. كل مجموعة صفحات في ملفها (GaragePages, ExamPages...) وتبني بعناصر هذه الشاشة.
+## مسار الإجازة والكراج والاختبار العملي والشهادة و«ماذا تفعل لو؟». كل مجموعة صفحات في ملفها (GaragePages, ExamPages...) وتبني بعناصر هذه الشاشة.
 ## الرصيد ظاهر في رأس الشاشة دائماً: اللاعب يرى أثر كل درس وكل دفعة.
 
 ## قيادة تُطلب من صفحة (مرحلة اختبار، تحدٍّ): الخريطة، وإعدادات يقرؤها مشهد القيادة مرة ثم يمحوها.
@@ -14,6 +14,7 @@ var garage: GaragePages
 var exam: ExamPages
 var path: PathPages
 var certificate: CertificatePages
+var whatif: WhatIfPages
 
 var _wallet: Label
 
@@ -24,6 +25,7 @@ func _init() -> void:
 	exam = ExamPages.new(self)
 	path = PathPages.new(self)
 	certificate = CertificatePages.new(self)
+	whatif = WhatIfPages.new(self)
 
 
 func _ready() -> void:
@@ -72,6 +74,8 @@ func open_named(page: String) -> void:
 			open_garage()
 		"path":
 			open_path()
+		"what_if":
+			open_page(whatif.page_intro)
 		_:
 			open()
 
@@ -85,6 +89,10 @@ func _extend_home() -> void:
 	practical.name = "PracticalExam"
 	practical.pressed.connect(_push.bind(exam.page_home))
 	row.add_child(practical)
+	var danger := _entry(tr("WHATIF_TITLE"), "", UiTheme.ASPHALT_LIGHT)
+	danger.name = "WhatIf"
+	danger.pressed.connect(_push.bind(whatif.page_intro))
+	row.add_child(danger)
 
 
 ## يفتح الشاشة على صفحة بعينها. الرجوع منها يغلق الشاشة.
@@ -96,8 +104,21 @@ func open_page(page: Callable) -> void:
 
 
 func _render() -> void:
+	# صفحة «ماذا تفعل لو؟» تشعل عدّها حين تُرسم: أي صفحة غيرها تطفئه.
+	whatif.live = false
 	super()
 	refresh_wallet()
+
+
+func go_back() -> void:
+	whatif.live = false
+	super()
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if visible:
+		whatif.process(delta)
 
 
 func refresh_wallet() -> void:
@@ -106,6 +127,20 @@ func refresh_wallet() -> void:
 
 
 # --- ما تبني به صفحات الملفات الأخرى ------------------------------------------
+
+## مكافأة تُدفع مرة واحدة لكل مفتاح. تعيد ما دُفع.
+func reward(kind: String, key: String) -> int:
+	return _reward(kind, key)
+
+
+func reward_line(amount: int) -> Control:
+	return _reward_line(amount)
+
+
+## يُنزل الصفحة حتى يظهر هذا العنصر (زر «التالي» تحت الشرح).
+func reveal(control: Control) -> void:
+	_reveal.call_deferred(control)
+
 
 func set_title(text: String) -> void:
 	_title.text = text

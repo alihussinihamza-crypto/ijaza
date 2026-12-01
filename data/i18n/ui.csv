@@ -381,3 +381,14 @@ CERT_PRACTICAL,الاختبار العملي,Practical exam
 CERT_DATE,التاريخ,Date
 CERT_STARS,نجوم المهمات,Mission stars
 CERT_NOT_OFFICIAL,هذه شهادة داخل اللعبة فقط. ليست وثيقة رسمية ولا إجازة سوق، ولا تخوّل قيادة أي مركبة.,"This certificate exists inside the game only. It is not an official document or a driving licence, and it does not entitle anyone to drive any vehicle."
+WHATIF_TITLE,ماذا تفعل لو؟,What would you do?
+WHATIF_INTRO,خطر مفاجئ على الطريق لا يترك وقتاً للتفكير: التصرف الصحيح يجب أن يكون جاهزاً في رأسك قبله. اقرأ الموقف واختر ما تفعله قبل أن ينتهي العدّ.,A sudden danger on the road leaves no time to think: the right action must be ready in your head before it happens. Read the situation and choose what you would do before the countdown ends.
+WHATIF_NOTE,النصائح هنا من قواعد القيادة الآمنة المتعارف عليها، للتوعية داخل اللعبة. لا تغني عن مدرّب سياقة ولا عن التدريب العملي.,"The advice here is common safe-driving practice, for awareness inside the game. It does not replace a driving instructor or practical training."
+WHATIF_ROUND,مواقف في الجولة,Situations in a round
+WHATIF_SECONDS,ثوانٍ لكل موقف,Seconds for each
+WHATIF_START,ابدأ الجولة,Start the round
+WHATIF_OF,الموقف %d من %d,Situation %d of %d
+WHATIF_TIME_UP,انتهى الوقت,Time is up
+WHATIF_ALL_RIGHT,كل تصرفاتك صحيحة. أبقِها جاهزة في رأسك.,Every action was right. Keep them ready in your head.
+WHATIF_REVIEW,اقرأ ما فاتك على مهل، ثم أعد الجولة.,"Read what you missed at your own pace, then play the round again."
+WHATIF_AGAIN,جولة أخرى,Another round
