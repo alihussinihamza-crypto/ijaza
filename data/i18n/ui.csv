@@ -228,7 +228,7 @@ ACADEMY_CLOSE,إغلاق,Close
 ACADEMY_GUIDE,دليل السائق,Driver's guide
 ACADEMY_EXAM,اختبار نظري تجريبي,Mock theory exam
 ACADEMY_UNIT,الوحدة %d,Unit %d
-ACADEMY_LOCKED,تُفتح في مسار الإجازة,Opens along the licence path
+ACADEMY_LOCKED,مقفلة,Locked
 ACADEMY_UNIT_DONE,تمّت,Done
 ACADEMY_LESSONS,الدروس,Lessons
 ACADEMY_LESSON_READ,قُرئ,Read
@@ -413,3 +413,6 @@ CHALLENGE_FAIL_COLLISIONS,اصطدمت بشيء. خفّف السرعة واتر�
 CHALLENGE_FAIL_ACCIDENTS,وقع حادث. خفّف السرعة واترك مسافة أمان.,There was a crash. Slow down and leave a safe gap.
 CHALLENGE_FAIL_CONES_KNOCKED,أسقطت قمعاً. خذ وقتك في التوجيه.,You knocked a cone over. Take your time with the steering.
 CHALLENGE_FAIL_OTHER,لم تتحقق شروط التحدي. أعد المحاولة.,The challenge's conditions were not met. Try again.
+RECORD_SUGGESTED,دروس نقترحها عليك,Lessons we suggest for you
+RECORD_SUGGESTED_COUNT,أخطاء تخصّها,Mistakes that point at it
+RECORD_OPEN_UNIT,افتح الوحدة,Open the unit

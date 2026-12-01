@@ -58,6 +58,11 @@ func open_challenges() -> void:
 	open_page(challenges.page_home)
 
 
+## يفتح الشاشة على صفحة وحدة (من اقتراحات سجل السائق).
+func open_unit(unit: Dictionary) -> void:
+	open_page(unit_page(unit))
+
+
 ## صفحة الوحدة في الأكاديمية (دروسها وأسئلتها ومهمتها).
 func unit_page(unit: Dictionary) -> Callable:
 	return _page_unit.bind(unit)

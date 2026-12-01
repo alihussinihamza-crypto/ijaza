@@ -178,6 +178,10 @@ func _build() -> void:
 	# الرصيد وتنبيه الصيانة يتغيّران داخل الشاشات: يُحدَّثان حين تُغلق.
 	_academy.visibility_changed.connect(_refresh_wallet)
 	_record_screen.visibility_changed.connect(_refresh_wallet)
+	# درس مقترح في سجل السائق: يُغلق السجل وتُفتح وحدته.
+	_record_screen.unit_requested.connect(func(unit: Dictionary) -> void:
+		_record_screen.visible = false
+		_academy.open_unit(unit))
 	_refresh_wallet()
 	# الأكاديمية تغطي الشاشة كلها: المشهد خلفها يتوقف حتى تُغلق، ويُبنى عند إغلاقها إن لم يكن بُني.
 	_academy.visibility_changed.connect(func() -> void:
