@@ -7,7 +7,7 @@ CREDITS_OPEN,المصادر والرخص,Credits and licences
 CREDITS_HEADING,المصادر والرخص,Credits and licences
 CREDITS_ENGINE,محرك Godot ومكوّناته,Godot Engine and its components
 CREDITS_LICENCE_TEXTS,نصوص الرخص كاملة,Full licence texts
-CREDITS_SECTIONS_HINT,نصوص الرخص الطويلة مطوية: اضغط على عنوان لعرض نصه، ومرة أخرى لطيّه.,The long licence texts are folded: tap a heading to show its text, and again to fold it.
+CREDITS_SECTIONS_HINT,"نصوص الرخص الطويلة مطوية: اضغط على عنوان لعرض نصه، ومرة أخرى لطيّه.","The long licence texts are folded: tap a heading to show its text, and again to fold it."
 DEV_LABEL_PRODUCED_BY,تطوير وإنتاج,Developed and produced by
 DEV_NAME,المهندس علي الحسيني,Eng. Ali Al-Hussaini
 DEV_LABEL_TITLE,الصفة,Title
