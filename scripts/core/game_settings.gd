@@ -31,6 +31,9 @@ const DEFAULTS := {
 }
 
 
+var _device_logged := false
+
+
 ## الخيارات التي يخفّفها حارس الأداء. تغيير اللاعب لأحدها بيده يوقف الحارس (driving_hud).
 const QUALITY_KEYS: PackedStringArray = ["graphics/mirrors", "graphics/resolution_scale", "graphics/shadows", "graphics/glow"]
 ## مستويات الرسوم من الأخف إلى الأثقل. أرقامها في data/perf_budget.json تحت quality.presets.
@@ -112,10 +115,14 @@ func cycle_quality() -> String:
 ## المستوى الذي يناسب الجهاز: ذاكرة 3GB فما دون منخفض، والمتوسط حتى 6GB أو لمعالج بأنوية قليلة.
 ## على الحاسوب (والاختبارات) عالٍ. الحدود في perf_budget.json تحت quality.device.
 func default_quality() -> String:
-	if not OS.has_feature("mobile"):
-		return "high"
 	var memory := float(OS.get_memory_info().get("physical", -1))
-	return quality_for_device(memory / 1073741824.0 if memory > 0.0 else -1.0, OS.get_processor_count())
+	var memory_gb := memory / 1073741824.0 if memory > 0.0 else -1.0
+	var level := quality_for_device(memory_gb, OS.get_processor_count()) if OS.has_feature("mobile") else "high"
+	if not _device_logged:
+		# مرة في كل تشغيل لم يختر فيه اللاعب مستوى بعد (أول تشغيل): سجل هاتف صاحب المشروع يقول ماذا اختار الجهاز.
+		_device_logged = true
+		print("GameSettings: device quality level %s (%.1f GB RAM, %d cores, mobile %s)" % [level, memory_gb, OS.get_processor_count(), OS.has_feature("mobile")])
+	return level
 
 
 ## memory_gb سالب إن لم يُعرف.
