@@ -76,3 +76,29 @@ func test_over_budget_check_respects_direction() -> void:
 	assert_true(hud_script.is_over_budget(90.0, 80, false), "90 draw calls is over an 80 cap")
 	assert_false(hud_script.is_over_budget(80.0, 80, false))
 	assert_false(hud_script.is_over_budget(999.0, null, false), "no limit means no warning")
+
+
+## نسخة المتجر (القرار 221): إعداد مستقل يبني AAB عبر Gradle، وكل ما عدا ذلك منسوخ من إعداد التجربة
+## (المرشحات، الأذونات، الأيقونات، الحزمة). ومفتاح الرفع لا يُكتب في الملف أبداً: يأتي من البيئة.
+func test_release_preset_is_the_android_preset_built_as_a_signed_aab() -> void:
+	var release := ""
+	for section in _preset.get_sections():
+		if section.ends_with(".options") or _preset.get_value(section, "name", "") != "Android Release":
+			continue
+		release = section
+	assert_ne(release, "", "a preset named Android Release exists")
+	if release.is_empty():
+		return
+	for key in ["platform", "export_filter", "include_filter", "exclude_filter", "script_export_mode"]:
+		assert_eq(_preset.get_value(release, key), _preset.get_value("preset.0", key), key)
+	var options := release + ".options"
+	assert_true(_preset.get_value(options, "gradle_build/use_gradle_build"), "built with Gradle")
+	assert_eq(_preset.get_value(options, "gradle_build/export_format"), 1, "exports an AAB")
+	for key in _preset.get_section_keys("preset.0.options"):
+		if not key.begins_with("gradle_build/"):
+			assert_eq(_preset.get_value(options, key), _option(key), key)
+	for key in _preset.get_section_keys(options):
+		if key.begins_with("keystore/"):
+			assert_eq(str(_preset.get_value(options, key)), "", "%s stays empty in the repository" % key)
+		elif not key.begins_with("gradle_build/"):
+			assert_true(_preset.has_section_key("preset.0.options", key), "%s is also in the Android preset" % key)
