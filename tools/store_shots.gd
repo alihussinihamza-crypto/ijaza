@@ -87,7 +87,7 @@ func _screens() -> void:
 	var cells: Array = root.get_node("ContentDB").get_doc("najaf").landmark.cells
 	var middle := Vector2i((int(cells[0][0]) + int(cells[1][0])) / 2, (int(cells[0][1]) + int(cells[1][1])) / 2)
 	var centre: Vector2 = network.call("cell_center", middle)
-	eye.global_transform = Transform3D(Basis(), Vector3(centre.x + 60.0, 62.0, centre.y - 105.0)).looking_at(Vector3(centre.x, 12.0, centre.y), Vector3.UP)
+	eye.global_transform = Transform3D(Basis(), Vector3(centre.x + 41.0, 40.0, centre.y + 113.0)).looking_at(Vector3(centre.x, 33.0, centre.y), Vector3.UP)
 	await _frames(5)
 	await _shot("03_shrine.png")
 	await _drive("downtown", "night", "04_night.png")
