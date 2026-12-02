@@ -230,7 +230,7 @@ func test_mirrors_see_a_sun_without_shadows_and_the_scene_sees_one_sun() -> void
 	assert_ne(Atmosphere.MIRROR_CAMERA_MASK & 1, 0)
 
 
-## خامات المجسّمات مضغوطة للبطاقة بمستويات تصغير (القرار 233). ألفا خامة السيارة قناع الطلاء لا شفافية:
+## خامات المجسّمات مضغوطة للبطاقة بمستويات تصغير (القرار 233)، والسيارات بـ Basis Universal. ألفا خامة السيارة قناع الطلاء لا شفافية:
 ## «إصلاح حافة الألفا» كان يملأ ما تحت القناع بلون جاره، فصارت مصابيح الشاحنة بيضاء.
 func test_model_textures_are_compressed_for_the_card_with_mipmaps() -> void:
 	var files: Array = ["res://assets/textures/foliage/foliage.png"]
@@ -247,7 +247,9 @@ func test_model_textures_are_compressed_for_the_card_with_mipmaps() -> void:
 	for file: String in files:
 		var config := ConfigFile.new()
 		assert_eq(config.load(file + ".import"), OK, file)
-		assert_eq(int(config.get_value("params", "compress/mode", -1)), 2, file + " is VRAM compressed")
+		# 2 = مضغوطة للبطاقة (ETC2)، 4 = Basis Universal (تُحوَّل إلى ETC2 عند التحميل؛ ملفها أصغر لخامات السيارات).
+		var wanted := 4 if file.contains("/vehicles/") else 2
+		assert_eq(int(config.get_value("params", "compress/mode", -1)), wanted, file + " is compressed for the card")
 		assert_true(bool(config.get_value("params", "mipmaps/generate", false)), file + " has mipmaps")
 		if file.contains("/vehicles/"):
 			assert_false(bool(config.get_value("params", "process/fix_alpha_border", true)), file + ": alpha is the paint mask")

@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bms052n85uou6"
-path.s3tc="res://.godot/imported/tuktuk.png-bb74f152ab44c1b643a5f7ad01f2f500.s3tc.ctex"
-path.etc2="res://.godot/imported/tuktuk.png-bb74f152ab44c1b643a5f7ad01f2f500.etc2.ctex"
+path="res://.godot/imported/tuktuk.png-bb74f152ab44c1b643a5f7ad01f2f500.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/vehicles/tuktuk.png"
-dest_files=["res://.godot/imported/tuktuk.png-bb74f152ab44c1b643a5f7ad01f2f500.s3tc.ctex", "res://.godot/imported/tuktuk.png-bb74f152ab44c1b643a5f7ad01f2f500.etc2.ctex"]
+dest_files=["res://.godot/imported/tuktuk.png-bb74f152ab44c1b643a5f7ad01f2f500.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
