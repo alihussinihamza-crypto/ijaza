@@ -93,3 +93,31 @@ func test_sound_window_cycles_music_and_effects_and_back_closes_it() -> void:
 	assert_false(_menu.exit_dialog_open(), "back closes the window first")
 	GameSettings.set_value(AudioMix.MUSIC_SETTING, saved_music)
 	GameSettings.set_value(AudioMix.EFFECTS_SETTING, saved_effects)
+
+
+func test_credits_window_names_every_source_and_carries_the_licence_texts() -> void:
+	_menu._about_dialog.visible = true
+	var button := _menu.find_child("CreditsButton", true, false) as Button
+	assert_not_null(button, "the about window opens the credits")
+	button.pressed.emit()
+	assert_true(_menu._credits_dialog.visible)
+	var shown := PackedStringArray()
+	for child in _menu._credits_list.get_children():
+		shown.append((child as Label).text)
+	var text := "\n".join(shown)
+	for entry: Dictionary in ContentDB.get_doc("credits").entries:
+		assert_true(text.contains(str(entry.author)), "%s is credited" % entry.id)
+		assert_true(text.contains(str(entry.url).split(" ")[0]), "%s links its source" % entry.id)
+	for needed in ["© OpenStreetMap contributors", "CC BY 4.0", "Permission is hereby granted", "SIL OPEN FONT LICENSE", "Juan Linietsky"]:
+		assert_true(text.contains(needed), "credits carry '%s'" % needed)
+	_back()
+	assert_false(_menu._credits_dialog.visible, "back closes the credits first")
+	assert_true(_menu._about_dialog.visible, "and leaves the about window under it")
+
+
+func test_credits_window_fits_a_phone_screen() -> void:
+	_menu.open_credits()
+	await wait_frames(2)
+	var panel := _menu._credits_dialog.get_child(0) as Control
+	var screen := _menu.get_viewport_rect().size
+	assert_lte(panel.size.y, screen.y, "the credits card fits the screen height")

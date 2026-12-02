@@ -3,6 +3,10 @@ APP_TITLE,إجازة,Ijaza
 APP_SUBTITLE,مدرسة السياقة العراقية,Iraqi Driving School
 LANG_SWITCH,English,العربية
 ABOUT_HEADING,حول اللعبة,About the game
+CREDITS_OPEN,المصادر والرخص,Credits and licences
+CREDITS_HEADING,المصادر والرخص,Credits and licences
+CREDITS_ENGINE,محرك Godot ومكوّناته,Godot Engine and its components
+CREDITS_LICENCE_TEXTS,نصوص الرخص كاملة,Full licence texts
 DEV_LABEL_PRODUCED_BY,تطوير وإنتاج,Developed and produced by
 DEV_NAME,المهندس علي الحسيني,Eng. Ali Al-Hussaini
 DEV_LABEL_TITLE,الصفة,Title

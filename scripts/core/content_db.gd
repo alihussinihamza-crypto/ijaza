@@ -7,6 +7,7 @@ const DATA_DIR := "res://data/"
 ## اسم المستند -> اسم الملف تحت data/.
 const FILES := {
 	"app_info": "app_info.json",
+	"credits": "credits.json",
 	"perf_budget": "perf_budget.json",
 	"exam_config": "exam_config.json",
 	"violations": "violations.json",

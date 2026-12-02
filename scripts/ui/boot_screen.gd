@@ -18,6 +18,8 @@ var _version_label: Label
 var _record_screen: DriverRecordScreen
 var _suspended_dialog: ColorRect
 var _about_dialog: ColorRect
+var _credits_dialog: ColorRect
+var _credits_list: VBoxContainer
 var _exit_dialog: ColorRect
 var _sound_dialog: ColorRect
 ## أزرار مستوى الصوت في نافذة «الصوت»: مفتاح الإعداد -> الزر.
@@ -123,6 +125,8 @@ func go_back() -> void:
 		return
 	if _exit_dialog.visible:
 		_exit_dialog.visible = false
+	elif _credits_dialog.visible:
+		_credits_dialog.visible = false
 	elif _about_dialog.visible:
 		_about_dialog.visible = false
 	elif _sound_dialog.visible:
@@ -210,6 +214,7 @@ func _build() -> void:
 		_academy.open_named(page)
 	_build_suspended_dialog()
 	_build_about_dialog()
+	_build_credits_dialog()
 	_build_sound_dialog()
 	_build_exit_dialog()
 	_build_loading()
@@ -493,11 +498,94 @@ func _build_about_dialog() -> void:
 	_add_row(grid, "DEV_LABEL_PHONE", str(developer.get("phone", "")), true)
 	_add_row(grid, "DEV_LABEL_WEBSITE", str(developer.get("website", "")), true)
 
+	var buttons := _dialog_buttons(box)
+	var credits := Button.new()
+	credits.name = "CreditsButton"
+	credits.text = "CREDITS_OPEN"
+	credits.custom_minimum_size = Vector2(300, 68)
+	credits.pressed.connect(open_credits)
+	buttons.add_child(credits)
 	var close := Button.new()
 	close.text = "CARD_CLOSE"
 	close.custom_minimum_size = Vector2(240, 68)
 	close.pressed.connect(func() -> void: _about_dialog.visible = false)
+	buttons.add_child(close)
+
+
+## «المصادر والرخص»: إسناد كل أصل من خارج المشروع بنصّه (data/credits.json يولّده tools/make_credits.py)،
+## ونصوص الرخص كاملة، ورخص المحرك ومكتباته من المحرك نفسه. تُبنى عند أول فتح: النص طويل.
+func _build_credits_dialog() -> void:
+	var parts := _build_dialog(UiTheme.SIGN_BLUE, 1180)
+	_credits_dialog = parts[0]
+	_credits_dialog.name = "CreditsDialog"
+	var box: VBoxContainer = parts[1]
+	box.add_child(_label("CREDITS_HEADING", UiTheme.SIZE_HEADING, UiTheme.TAXI_YELLOW, true))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(1120, 470)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroll)
+	_credits_list = VBoxContainer.new()
+	_credits_list.name = "CreditsList"
+	_credits_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_credits_list.add_theme_constant_override("separation", 6)
+	scroll.add_child(_credits_list)
+	var close := Button.new()
+	close.text = "CARD_CLOSE"
+	close.custom_minimum_size = Vector2(240, 68)
+	close.pressed.connect(func() -> void: _credits_dialog.visible = false)
 	_dialog_buttons(box).add_child(close)
+
+
+func open_credits() -> void:
+	if _credits_list.get_child_count() == 0:
+		_fill_credits()
+	_credits_dialog.visible = true
+
+
+func _fill_credits() -> void:
+	var locale := Localization.current()
+	var texts: Array[Dictionary] = []
+	for entry: Dictionary in ContentDB.get_doc("credits").get("entries", []):
+		var title: Dictionary = entry.get("title", {})
+		_credits_list.add_child(_label(str(title.get(locale, title.get("ar", ""))), UiTheme.SIZE_VALUE, UiTheme.TAXI_YELLOW, true))
+		for line: String in ["%s — %s" % [entry.get("work", ""), entry.get("author", "")], str(entry.get("url", "")), str(entry.get("license", ""))]:
+			_credits_list.add_child(_latin(line))
+		var changes: Dictionary = entry.get("changes", {})
+		var note := str(changes.get(locale, changes.get("ar", "")))
+		if not note.is_empty():
+			var label := _label(note, UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED)
+			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			_credits_list.add_child(label)
+		if entry.has("license_text"):
+			texts.append(entry)
+	# المحرك: رخصته ومكوّناته ورخصها كما يحملها المحرك نفسه.
+	_credits_list.add_child(_label("CREDITS_ENGINE", UiTheme.SIZE_VALUE, UiTheme.TAXI_YELLOW, true))
+	_credits_list.add_child(_latin(Engine.get_license_text()))
+	var components := PackedStringArray()
+	for component: Dictionary in Engine.get_copyright_info():
+		for part: Dictionary in component.get("parts", []):
+			components.append("%s — %s — %s" % [component.get("name", ""), "; ".join(PackedStringArray(part.get("copyright", []))), part.get("license", "")])
+	_credits_list.add_child(_latin("\n".join(components)))
+	_credits_list.add_child(_label("CREDITS_LICENCE_TEXTS", UiTheme.SIZE_VALUE, UiTheme.TAXI_YELLOW, true))
+	for entry: Dictionary in texts:
+		_credits_list.add_child(_latin("%s\n\n%s" % [entry.get("work", ""), entry.license_text]))
+	var licences: Dictionary = Engine.get_license_info()
+	for name: String in licences:
+		_credits_list.add_child(_latin("%s\n\n%s" % [name, licences[name]]))
+
+
+func _latin(text: String) -> Label:
+	var label := _label(text, UiTheme.SIZE_SMALL, UiTheme.LANE_WHITE)
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.text_direction = Control.TEXT_DIRECTION_LTR
+	# المحاذاة تتبع اتجاه العنصر لا اتجاه النص: نص الرخص يُقرأ من اليسار.
+	label.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.custom_minimum_size.x = 1080
+	return label
 
 
 ## «الصوت»: مستوى الموسيقى والمؤثرات، كل زر ينقل إلى المستوى التالي (100% ثم 50% ثم 25% ثم مطفأ).
