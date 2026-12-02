@@ -16,8 +16,9 @@ const TURN_LIMIT := 7.0
 const SLIDE_LIMIT := 0.35
 
 
-func _build(map_id: String) -> RoadMap:
+func _build(map_id: String, backdrop: bool = false) -> RoadMap:
 	var map := RoadMap.new()
+	map.backdrop = backdrop
 	map.set_physics_process(false)
 	add_child_autofree(map)
 	map.setup(ContentDB.get_doc(map_id))
@@ -55,7 +56,10 @@ func _clumsy_player(map: RoadMap, time: float) -> Dictionary:
 		"velocity": heading * speed, "player": true}
 
 
-func _measure(map: RoadMap, clumsy: bool = false) -> Dictionary:
+## things: سجل العوائق الذي يُقاس عليه (سجل الخريطة نفسها إن لم يُعطَ).
+func _measure(map: RoadMap, clumsy: bool = false, things: WalkObstacles = null) -> Dictionary:
+	if things == null:
+		things = map.walk_obstacles
 	var sim := map.walkers
 	var walkers := sim.walkers
 	var counts := {"person_overlaps": 0, "person_overlap_s": 0.0, "closest_pair": INF,
@@ -111,14 +115,14 @@ func _measure(map: RoadMap, clumsy: bool = false) -> Dictionary:
 					if not pairs.get(key, false):
 						counts.person_overlaps += 1
 				pairs[key] = touching
-			var thing := map.walk_obstacles.hit(walker.position, BODY_RADIUS)
+			var thing := things.hit(walker.position, BODY_RADIUS)
 			if not thing.is_empty():
 				counts.inside_things_s += STEP
 				if not in_thing.get(walker, false):
 					counts.inside_things += 1
 					counts.things[thing.label] = int(counts.things.get(thing.label, 0)) + 1
 			in_thing[walker] = not thing.is_empty()
-			for box: Dictionary in map.walk_obstacles.near(walker.position, 1.0):
+			for box: Dictionary in things.near(walker.position, 1.0):
 				var clear := 1.0 - WalkObstacles.push_out(box, walker.position, 1.0).length()
 				if clear < float(counts.clearance.get(box.label, INF)):
 					counts.clearance[box.label] = snappedf(clear, 0.01)
@@ -148,10 +152,11 @@ func _report(map_id: String, map: RoadMap, counts: Dictionary) -> void:
 		counts.inside_traffic, counts.inside_traffic_s, counts.slides_s, counts.snaps, counts.walked, counts.crossings, counts.longest_stand_s])
 
 
-func _check(map_id: String, clumsy: bool = false) -> void:
-	var map := _build(map_id)
-	var counts := _measure(map, clumsy)
-	_report(map_id + (" with a car stopped on the crossings" if clumsy else ""), map, counts)
+func _check(map_id: String, clumsy: bool = false, backdrop: bool = false) -> void:
+	var map := _build(map_id, backdrop)
+	# المشهد الخفيف يُقاس على سجل الخريطة الكاملة: سجله الفارغ (قبل القرار 258) لم يكن يرى جداراً يُدخل فيه.
+	var counts := _measure(map, clumsy, _build(map_id).walk_obstacles if backdrop else null)
+	_report(map_id + (" with a car stopped on the crossings" if clumsy else "") + (" behind the menu" if backdrop else ""), map, counts)
 	if counts.longest_stand_s > 60.0:
 		var who: PedestrianSim.Walker = counts.stander
 		gut.p("stood longest: at %s leg %s index %d dir %d waiting %s frozen %.1f lane %.2f goal %.2f started %s points %s" % [
@@ -184,6 +189,11 @@ func test_people_in_the_city_centre_keep_apart_and_out_of_things() -> void:
 
 func test_people_in_najaf_keep_apart_and_out_of_things() -> void:
 	_check("najaf")
+
+
+## المشهد الخفيف خلف القائمة (القرار 231) كان بلا سجل عوائق، فمشى مشاته في الجدران (القرار 258).
+func test_people_behind_the_menu_keep_apart_and_out_of_things() -> void:
+	_check(MenuBackdrop.MAP_ID, false, true)
 
 
 func test_a_car_standing_on_the_crossings_does_not_push_people_into_things() -> void:
