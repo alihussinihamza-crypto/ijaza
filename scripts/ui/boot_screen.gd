@@ -579,7 +579,7 @@ func _fill_credits() -> void:
 		for component: Dictionary in Engine.get_copyright_info():
 			for part: Dictionary in component.get("parts", []):
 				components.append("%s — %s — %s" % [component.get("name", ""), "; ".join(PackedStringArray(part.get("copyright", []))), part.get("license", "")])
-		return "%s\n\n%s" % [Engine.get_license_text(), "\n".join(components)])
+		return "%s\n\n%s" % [Engine.get_license_text(), "\n".join(components)], false)
 	_credits_list.add_child(_label("CREDITS_LICENCE_TEXTS", UiTheme.SIZE_VALUE, UiTheme.TAXI_YELLOW, true))
 	for entry: Dictionary in texts:
 		var text := str(entry.license_text)
@@ -591,8 +591,15 @@ func _fill_credits() -> void:
 
 
 ## قسم مطوي: عنوانه زر، ونصه يُبنى عند أول ضغطة (Label واحد)، والضغطة التالية تطويه.
-func _add_credits_section(title: String, text: Callable) -> void:
+## latin: عنوان لاتيني يُقرأ من اليسار مثل نصه.
+func _add_credits_section(title: String, text: Callable, latin: bool = true) -> void:
 	var header := Button.new()
+	if latin:
+		header.layout_direction = Control.LAYOUT_DIRECTION_LTR
+		header.text_direction = Control.TEXT_DIRECTION_LTR
+	else:
+		# العلامة قبل العنوان بلغة اللاعب (بلا هذا وقعت بعد العنوان العربي).
+		header.text_direction = Control.TEXT_DIRECTION_RTL if Localization.is_rtl() else Control.TEXT_DIRECTION_LTR
 	header.set_meta(&"credits_section", true)
 	header.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	header.alignment = HORIZONTAL_ALIGNMENT_LEFT
