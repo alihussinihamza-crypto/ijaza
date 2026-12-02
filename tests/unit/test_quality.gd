@@ -6,7 +6,7 @@ const KEYS: PackedStringArray = [
 	"graphics/quality",
 ]
 const CONFIG := {
-	"min_fps": 29, "warmup_s": 1.0, "window_s": 2.0, "settle_s": 1.0, "ignore_frame_over_s": 0.25,
+	"min_fps": 29, "warmup_s": 1.0, "window_s": 2.0, "settle_s": 1.0, "ignore_frame_over_s": 0.25, "after_player_change_s": 4.0,
 	"steps": [
 		{"key": "graphics/glow", "value": false},
 		{"key": "graphics/resolution_scale", "value": 0.75},
@@ -102,6 +102,38 @@ func test_a_long_frame_is_not_slow_play() -> void:
 	# عودة التطبيق من الخلفية: إطار واحد طوله ثوانٍ.
 	assert_eq(governor.observe(4.0), "")
 	assert_eq(_run(governor, 60.0, 10.0), [])
+
+
+## اللاعب اختار مستوى: الثواني التالية تترجم المظلّلات بإطارات بطيئة. كان الحارس يقيسها فيخفّف التوهج فوق اختياره
+## للتو، ويصير الزر «مخصصة» (القرار 253).
+func test_a_level_just_chosen_is_not_undone_by_shader_compile_hitches() -> void:
+	GameSettings.apply_preset("medium")
+	var governor := _governor()
+	_run(governor, 60.0, 5.0)
+	# زر «جودة الرسوم»: من المتوسط إلى العالي.
+	assert_eq(GameSettings.cycle_quality(), "high")
+	assert_true(GameSettings.value("graphics/glow"))
+	var lowered: Array = []
+	# ثانيتان ونصف من إطارات بطيئة (أقصر من حد الإطار المُهمَل)، ثم لعب سلس.
+	for i in 20:
+		var key := governor.observe(0.12)
+		if key != "":
+			lowered.append(key)
+	lowered.append_array(_run(governor, 60.0, 10.0))
+	assert_eq(lowered, [], "the hitches after a change are not slow play")
+	assert_eq(GameSettings.quality_label(), "high", "the button still shows the level the player chose")
+	# والبطء الحقيقي بعد أن يهدأ التغيير ما زال يُخفَّف.
+	assert_eq(_run(governor, 25.0, 4.5), ["graphics/glow"])
+
+
+## خلف القائمة لا مرايا: خطوة المرايا لا تخفّف شيئاً هناك (القرار 253).
+func test_without_mirrors_the_mirror_step_is_skipped() -> void:
+	var governor := _governor()
+	governor.has_mirrors = false
+	var lowered := _run(governor, 20.0, 60.0)
+	assert_false(lowered.has("graphics/mirrors"), str(lowered))
+	assert_eq(int(GameSettings.value("graphics/mirrors")), 3)
+	assert_true(governor.next_step().is_empty())
 
 
 func test_shipped_steps_name_real_settings() -> void:

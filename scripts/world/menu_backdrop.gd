@@ -35,7 +35,9 @@ func _ready() -> void:
 		if key.begins_with("graphics/"):
 			_apply_quality())
 	# القائمة تُرسم بخيارات الرسوم نفسها، ويخفّفها حارس الأداء إن ثقلت على الهاتف.
-	add_child(QualityGovernor.new())
+	var governor := QualityGovernor.new()
+	governor.has_mirrors = false
+	add_child(governor)
 	# نسخة خفيفة من الخريطة (القرار 231): لا يُبنى ما لا يُرى من مدار الكاميرا ولا ما لا يلمسه أحد.
 	map.backdrop = true
 	add_child(map)
