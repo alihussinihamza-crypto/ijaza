@@ -26,6 +26,9 @@ var environment := Environment.new()
 var time_id := ""
 var weather_id := "clear"
 var night := 0.0
+## يضرب كثافة ضباب الوقت في الصحو، من مستوى الرسوم (fog_factor في perf_budget.json): مدى الرؤية الأقصر في المنخفض
+## والمتوسط ينتهي في ضباب بقدر ما ينتهي فيه مدى العالي، فلا تظهر الأشياء فجأة من هواء صافٍ (القرار 256).
+var fog_factor := 1.0
 
 var _preset: Dictionary = {}
 var _sky_material := ShaderMaterial.new()
@@ -163,7 +166,7 @@ func apply(id: String, weather: String = "clear") -> void:
 	environment.ambient_light_color = Color(str(_preset.get("ambient_color", "cfd9e6"))).lerp(sky_tint, sky_mix * 0.5)
 	environment.ambient_light_energy = float(_preset.get("ambient_energy", 0.55)) * float(_weather.get("ambient_factor", 1.0))
 	environment.fog_light_color = Color(str(_preset.get("fog_color", "cdd5d6"))).lerp(fog_tint, fog_mix)
-	environment.fog_density = maxf(float(_preset.get("fog_density", 0.0045)), float(_weather.get("fog_density", 0.0)))
+	_apply_fog()
 	# الضباب والغبار يحجبان السماء أيضاً، وإلا بدا الأفق صافياً فوق شارع مغبّش.
 	environment.fog_sky_affect = clampf(sky_mix * 0.9, 0.0, 1.0)
 	environment.tonemap_exposure = float(_preset.get("exposure", 1.0)) * float(_weather.get("exposure_factor", 1.0))
@@ -226,12 +229,20 @@ func _set_rain(amount: float) -> void:
 
 ## الظلال والتوهج خياران للاعب: كلاهما يكلّف على الهواتف الضعيفة.
 ## shadow_distance: مدى ظل الشمس بالأمتار من مستوى الرسوم (صفر يبقيه كما هو).
-func set_quality(shadows: bool, glow: bool, shadow_distance: float = 0.0) -> void:
+## fog: معامل ضباب الصحو (fog_factor).
+func set_quality(shadows: bool, glow: bool, shadow_distance: float = 0.0, fog: float = 1.0) -> void:
 	_shadows_wanted = shadows
 	_glow_wanted = glow
 	if shadow_distance > 0.0:
 		sun.directional_shadow_max_distance = shadow_distance
+	fog_factor = maxf(fog, 0.0)
+	_apply_fog()
 	_apply_quality()
+
+
+## ضباب الوقت مضروباً في معامل المستوى، أو ضباب الطقس إن كان أكثف (المطر والغبار والضباب يحجبون المدى أصلاً).
+func _apply_fog() -> void:
+	environment.fog_density = maxf(float(_preset.get("fog_density", 0.0045)) * fog_factor, float(_weather.get("fog_density", 0.0)))
 
 
 ## هل تُرسم ظلال حية الآن؟ (الليل بلا ظلال شمس.)

@@ -202,7 +202,7 @@ func apply_settings(key: String = "") -> void:
 	if atmosphere.time_id != time_of_day() or atmosphere.weather_id != weather():
 		atmosphere.apply(time_of_day(), weather())
 	atmosphere.set_quality(bool(GameSettings.value("graphics/shadows")), bool(GameSettings.value("graphics/glow")),
-		float(GameSettings.detail("shadow_distance_m", 0.0)))
+		float(GameSettings.detail("shadow_distance_m", 0.0)), float(GameSettings.detail("fog_factor", 1.0)))
 	if yard is RoadMap and (key.is_empty() or key.begins_with("graphics/")):
 		(yard as RoadMap).apply_view_ranges(float(GameSettings.detail("range_scale", 1.0)))
 	if yard.has_method("set_night"):

@@ -82,7 +82,7 @@ func _exit_tree() -> void:
 func _apply_quality() -> void:
 	GameSettings.apply_viewport(get_viewport())
 	atmosphere.set_quality(bool(GameSettings.value("graphics/shadows")), bool(GameSettings.value("graphics/glow")),
-		float(GameSettings.detail("shadow_distance_m", 0.0)))
+		float(GameSettings.detail("shadow_distance_m", 0.0)), float(GameSettings.detail("fog_factor", 1.0)))
 	if map.is_inside_tree():
 		map.apply_view_ranges(float(GameSettings.detail("range_scale", 1.0)))
 

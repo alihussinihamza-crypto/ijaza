@@ -266,6 +266,34 @@ func test_mirrors_see_a_sun_without_shadows_and_the_scene_sees_one_sun() -> void
 	assert_ne(Atmosphere.MIRROR_CAMERA_MASK & 1, 0)
 
 
+## ضباب الصحو الخفيف ومدى المنخفض والمتوسط الأقصر كانا يُظهران الأشياء فجأة من هواء صافٍ (القرار 256):
+## عند حد مدى كل مستوى يجب أن يكون ما يُرى من خلال الضباب (exp(-كثافة × مسافة)) بقدر ما يُرى عند حد مدى العالي أو أقل.
+func test_each_level_hides_its_range_edge_in_as_much_fog_as_high() -> void:
+	var atmosphere := Atmosphere.new()
+	add_child_autofree(atmosphere)
+	var doc := ContentDB.get_doc("atmosphere")
+	for time: String in Atmosphere.time_ids():
+		var through := {}
+		for level: String in GameSettings.QUALITY_LEVELS:
+			var data := GameSettings.preset(level)
+			atmosphere.set_quality(bool(data.shadows), bool(data.glow), float(data.shadow_distance_m), float(data.get("fog_factor", 1.0)))
+			atmosphere.apply(time, "clear")
+			var density := atmosphere.environment.fog_density
+			if level == "high":
+				assert_almost_eq(density, float(doc.presets[time].fog_density), 0.000001, "high keeps the fog of 0.9.0: " + time)
+			for full: float in [RoadMap.DETAIL_RANGE, RoadMap.FOLIAGE_RANGE, TrafficView.VISIBLE_RANGE]:
+				through["%s %d" % [level, full]] = exp(-density * full * float(data.range_scale))
+		for level: String in ["low", "medium"]:
+			for full: float in [RoadMap.DETAIL_RANGE, RoadMap.FOLIAGE_RANGE, TrafficView.VISIBLE_RANGE]:
+				assert_lte(float(through["%s %d" % [level, full]]), float(through["high %d" % full]) + 0.000001,
+					"%s at %s: the edge of %.0f m is as hidden as on high" % [level, time, full])
+	# الطقس الكثيف يبقى كما هو: ضبابه أكثف من أي معامل.
+	var low := GameSettings.preset("low")
+	atmosphere.set_quality(false, false, 30.0, float(low.fog_factor))
+	atmosphere.apply("noon", "fog")
+	assert_almost_eq(atmosphere.environment.fog_density, float(doc.weather.fog.fog_density), 0.000001)
+
+
 ## خامات المجسّمات مضغوطة للبطاقة بمستويات تصغير (القرار 233)، والسيارات بـ Basis Universal. ألفا خامة السيارة قناع الطلاء لا شفافية:
 ## «إصلاح حافة الألفا» كان يملأ ما تحت القناع بلون جاره، فصارت مصابيح الشاحنة بيضاء.
 func test_model_textures_are_compressed_for_the_card_with_mipmaps() -> void:

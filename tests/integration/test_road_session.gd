@@ -256,7 +256,11 @@ func test_low_quality_scales_each_range_once() -> void:
 	assert_gt(checked, 0, "traffic cars carry a view range")
 	var detail := _map.find_child("Detail_*", false, false) as GeometryInstance3D
 	assert_almost_eq(detail.visibility_range_end, RoadMap.DETAIL_RANGE * scale, 0.01, "the map details too")
+	var low_fog := _session.atmosphere.environment.fog_density
+	var factor := float(GameSettings.detail("fog_factor"))
 	GameSettings.apply_preset("high")
+	if _session.weather() == "clear":
+		assert_almost_eq(low_fog, _session.atmosphere.environment.fog_density * factor, 0.000001, "low thickens the clear-weather fog (decision 256)")
 	for agent: TrafficAgent in _map._traffic_view._nodes:
 		var visual := (_map._traffic_view._nodes[agent] as Node).get_child(1) as GeometryInstance3D
 		if visual.visibility_range_end > 0.0:
