@@ -31,9 +31,13 @@ func _ready() -> void:
 	atmosphere.apply(chosen if Atmosphere.time_ids().has(chosen) else Atmosphere.default_time(),
 		weather if Atmosphere.weather_ids().has(weather) else "clear")
 	_apply_quality()
-	GameSettings.changed.connect(func(_key: String) -> void: _apply_quality())
+	GameSettings.changed.connect(func(key: String) -> void:
+		if key.begins_with("graphics/"):
+			_apply_quality())
 	# القائمة تُرسم بخيارات الرسوم نفسها، ويخفّفها حارس الأداء إن ثقلت على الهاتف.
-	add_child(QualityGovernor.new())
+	var governor := QualityGovernor.new()
+	governor.has_mirrors = false
+	add_child(governor)
 	# نسخة خفيفة من الخريطة (القرار 231): لا يُبنى ما لا يُرى من مدار الكاميرا ولا ما لا يلمسه أحد.
 	map.backdrop = true
 	add_child(map)
@@ -78,7 +82,7 @@ func _exit_tree() -> void:
 func _apply_quality() -> void:
 	GameSettings.apply_viewport(get_viewport())
 	atmosphere.set_quality(bool(GameSettings.value("graphics/shadows")), bool(GameSettings.value("graphics/glow")),
-		float(GameSettings.detail("shadow_distance_m", 0.0)))
+		float(GameSettings.detail("shadow_distance_m", 0.0)), float(GameSettings.detail("fog_factor", 1.0)))
 	if map.is_inside_tree():
 		map.apply_view_ranges(float(GameSettings.detail("range_scale", 1.0)))
 

@@ -1,5 +1,5 @@
 extends GutTest
-## المشهد خلف القائمة نسخة خفيفة من النجف (القرار 231): بلا أجسام صلبة ولا سجل عوائق، والمقبرة بلا قبور،
+## المشهد خلف القائمة نسخة خفيفة من النجف (القرار 231): بلا أجسام صلبة (وسجل عوائق المشاة باقٍ، القرار 258)، والمقبرة بلا قبور،
 ## وأعداد قليلة من المرور والمشاة.
 
 
@@ -13,7 +13,9 @@ func test_the_menu_scene_is_built_light() -> void:
 	assert_lte(map.traffic.agents.size(), int(menu.vehicles))
 	assert_gt(map.traffic.agents.size(), 0, "the streets still move")
 	assert_lte(map.walkers.walkers.size(), int(menu.pedestrians))
-	assert_eq(map.walk_obstacles.size(), 0, "nobody walks close enough to the camera to need them")
+	# مشاة القائمة كانوا يمشون في الجدران والأعمدة (القرار 258): السجل يُجمع قبل حذف الأجسام.
+	assert_gt(map.walk_obstacles.size(), 100, "the walkers still go round walls and posts")
+	assert_eq(map.walkers.obstacles, map.walk_obstacles)
 	assert_false(is_instance_valid(map._static_body), "nothing to collide with behind a menu")
 	var cemetery := map.find_child("Solid_Cemetery", false, false) as MeshInstance3D
 	assert_not_null(cemetery, "the cemetery ground and wall are still there")

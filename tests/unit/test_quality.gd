@@ -6,7 +6,7 @@ const KEYS: PackedStringArray = [
 	"graphics/quality",
 ]
 const CONFIG := {
-	"min_fps": 29, "warmup_s": 1.0, "window_s": 2.0, "settle_s": 1.0, "ignore_frame_over_s": 0.25,
+	"min_fps": 29, "warmup_s": 1.0, "window_s": 2.0, "settle_s": 1.0, "ignore_frame_over_s": 0.25, "after_player_change_s": 4.0,
 	"steps": [
 		{"key": "graphics/glow", "value": false},
 		{"key": "graphics/resolution_scale", "value": 0.75},
@@ -104,6 +104,38 @@ func test_a_long_frame_is_not_slow_play() -> void:
 	assert_eq(_run(governor, 60.0, 10.0), [])
 
 
+## اللاعب اختار مستوى: الثواني التالية تترجم المظلّلات بإطارات بطيئة. كان الحارس يقيسها فيخفّف التوهج فوق اختياره
+## للتو، ويصير الزر «مخصصة» (القرار 253).
+func test_a_level_just_chosen_is_not_undone_by_shader_compile_hitches() -> void:
+	GameSettings.apply_preset("medium")
+	var governor := _governor()
+	_run(governor, 60.0, 5.0)
+	# زر «جودة الرسوم»: من المتوسط إلى العالي.
+	assert_eq(GameSettings.cycle_quality(), "high")
+	assert_true(GameSettings.value("graphics/glow"))
+	var lowered: Array = []
+	# ثانيتان ونصف من إطارات بطيئة (أقصر من حد الإطار المُهمَل)، ثم لعب سلس.
+	for i in 20:
+		var key := governor.observe(0.12)
+		if key != "":
+			lowered.append(key)
+	lowered.append_array(_run(governor, 60.0, 10.0))
+	assert_eq(lowered, [], "the hitches after a change are not slow play")
+	assert_eq(GameSettings.quality_label(), "high", "the button still shows the level the player chose")
+	# والبطء الحقيقي بعد أن يهدأ التغيير ما زال يُخفَّف.
+	assert_eq(_run(governor, 25.0, 4.5), ["graphics/glow"])
+
+
+## خلف القائمة لا مرايا: خطوة المرايا لا تخفّف شيئاً هناك (القرار 253).
+func test_without_mirrors_the_mirror_step_is_skipped() -> void:
+	var governor := _governor()
+	governor.has_mirrors = false
+	var lowered := _run(governor, 20.0, 60.0)
+	assert_false(lowered.has("graphics/mirrors"), str(lowered))
+	assert_eq(int(GameSettings.value("graphics/mirrors")), 3)
+	assert_true(governor.next_step().is_empty())
+
+
 func test_shipped_steps_name_real_settings() -> void:
 	var steps: Array = ContentDB.get_doc("perf_budget").get("governor", {}).get("steps", [])
 	assert_gt(steps.size(), 0)
@@ -138,6 +170,10 @@ func test_high_is_what_0_9_0_did() -> void:
 	assert_eq(float(high.lod_threshold_px), 3.0)
 	assert_true(high.shadows and high.glow)
 	assert_eq(int(high.mirrors), 3)
+	# 0.9.0 capped the 3D image at governor.default_3d_height_px on a phone (decision 250).
+	var governor: Dictionary = ContentDB.get_doc("perf_budget").governor
+	assert_eq(float(high.max_3d_height_px), float(governor.default_3d_height_px))
+	assert_eq(GameSettings.scale_for_height(1100, float(high.max_3d_height_px)), GameSettings.scale_for_height(1100), "the owner's phone draws at 75% as on 0.9.0")
 
 
 func test_each_level_is_lighter_than_the_next() -> void:
@@ -228,6 +264,34 @@ func test_mirrors_see_a_sun_without_shadows_and_the_scene_sees_one_sun() -> void
 	assert_ne(Atmosphere.MIRROR_CAMERA_MASK & atmosphere.mirror_sun.layers, 0)
 	assert_ne(Atmosphere.SCENE_CAMERA_MASK & 1, 0, "the world itself (layer 1) is seen by both")
 	assert_ne(Atmosphere.MIRROR_CAMERA_MASK & 1, 0)
+
+
+## ضباب الصحو الخفيف ومدى المنخفض والمتوسط الأقصر كانا يُظهران الأشياء فجأة من هواء صافٍ (القرار 256):
+## عند حد مدى كل مستوى يجب أن يكون ما يُرى من خلال الضباب (exp(-كثافة × مسافة)) بقدر ما يُرى عند حد مدى العالي أو أقل.
+func test_each_level_hides_its_range_edge_in_as_much_fog_as_high() -> void:
+	var atmosphere := Atmosphere.new()
+	add_child_autofree(atmosphere)
+	var doc := ContentDB.get_doc("atmosphere")
+	for time: String in Atmosphere.time_ids():
+		var through := {}
+		for level: String in GameSettings.QUALITY_LEVELS:
+			var data := GameSettings.preset(level)
+			atmosphere.set_quality(bool(data.shadows), bool(data.glow), float(data.shadow_distance_m), float(data.get("fog_factor", 1.0)))
+			atmosphere.apply(time, "clear")
+			var density := atmosphere.environment.fog_density
+			if level == "high":
+				assert_almost_eq(density, float(doc.presets[time].fog_density), 0.000001, "high keeps the fog of 0.9.0: " + time)
+			for full: float in [RoadMap.DETAIL_RANGE, RoadMap.FOLIAGE_RANGE, TrafficView.VISIBLE_RANGE]:
+				through["%s %d" % [level, full]] = exp(-density * full * float(data.range_scale))
+		for level: String in ["low", "medium"]:
+			for full: float in [RoadMap.DETAIL_RANGE, RoadMap.FOLIAGE_RANGE, TrafficView.VISIBLE_RANGE]:
+				assert_lte(float(through["%s %d" % [level, full]]), float(through["high %d" % full]) + 0.000001,
+					"%s at %s: the edge of %.0f m is as hidden as on high" % [level, time, full])
+	# الطقس الكثيف يبقى كما هو: ضبابه أكثف من أي معامل.
+	var low := GameSettings.preset("low")
+	atmosphere.set_quality(false, false, 30.0, float(low.fog_factor))
+	atmosphere.apply("noon", "fog")
+	assert_almost_eq(atmosphere.environment.fog_density, float(doc.weather.fog.fog_density), 0.000001)
 
 
 ## خامات المجسّمات مضغوطة للبطاقة بمستويات تصغير (القرار 233)، والسيارات بـ Basis Universal. ألفا خامة السيارة قناع الطلاء لا شفافية:

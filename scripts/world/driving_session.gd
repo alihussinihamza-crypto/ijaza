@@ -192,7 +192,9 @@ func _exit_tree() -> void:
 	get_tree().paused = false
 
 
-func apply_settings() -> void:
+## key: الإعداد الذي تغيّر الآن ("" عند البدء وإعادة المحاولة). مدى الرؤية يمرّ على كل عناصر الخريطة:
+## لا يُعاد لإعداد ليس من الرسوم (الصوت، الاهتزاز).
+func apply_settings(key: String = "") -> void:
 	mirrors.active_count = int(GameSettings.value("graphics/mirrors"))
 	mirrors.frame_interval = int(GameSettings.detail("mirror_interval", 1))
 	# نماذج السيارات تحمل مستويات تفصيل: ما صغر على الشاشة يُرسم بمضلعات أقل (العتبة من مستوى الرسوم).
@@ -200,8 +202,8 @@ func apply_settings() -> void:
 	if atmosphere.time_id != time_of_day() or atmosphere.weather_id != weather():
 		atmosphere.apply(time_of_day(), weather())
 	atmosphere.set_quality(bool(GameSettings.value("graphics/shadows")), bool(GameSettings.value("graphics/glow")),
-		float(GameSettings.detail("shadow_distance_m", 0.0)))
-	if yard is RoadMap:
+		float(GameSettings.detail("shadow_distance_m", 0.0)), float(GameSettings.detail("fog_factor", 1.0)))
+	if yard is RoadMap and (key.is_empty() or key.begins_with("graphics/")):
 		(yard as RoadMap).apply_view_ranges(float(GameSettings.detail("range_scale", 1.0)))
 	if yard.has_method("set_night"):
 		yard.set_night(atmosphere.night)
@@ -592,7 +594,7 @@ func _on_setting_changed(key: String) -> void:
 			law.end_drive(LawSession.REASON_RESTART)
 		reload()
 	else:
-		apply_settings()
+		apply_settings(key)
 
 
 func _build_environment() -> void:

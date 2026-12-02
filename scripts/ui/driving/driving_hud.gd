@@ -92,6 +92,8 @@ var _pause_menu: Control
 var _mission: MissionHud
 var _exam: ExamHud
 var _pause_buttons: Dictionary = {}
+## «كمية المرور تتغير من القيادة التالية»: تظهر حين يختار اللاعب مستوى رسوم بأعداد غير التي بُنيت بها القيادة (القرار 252).
+var _pause_notice: Label
 var _card: Control
 var _card_labels: Dictionary = {}
 var _adjusting := false
@@ -497,6 +499,11 @@ func _build_pause_menu() -> void:
 	var title := text_label("PAUSE_TITLE", 30, UiTheme.TAXI_YELLOW, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
+	_pause_notice = text_label("PAUSE_COUNTS_NEXT_DRIVE", 18, UiTheme.TAXI_YELLOW)
+	_pause_notice.name = "CountsNotice"
+	_pause_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pause_notice.visible = false
+	box.add_child(_pause_notice)
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 10)
@@ -807,6 +814,8 @@ func _refresh_pause_texts() -> void:
 	_set_pause_text("left_handed", "SETTING_LEFT_HANDED", on_off.call(GameSettings.value("controls/left_handed")))
 	_set_pause_text("vibration", "SETTING_VIBRATION", on_off.call(GameSettings.value("controls/vibration")))
 	_set_pause_text("quality", "SETTING_QUALITY", tr(quality_key(GameSettings.quality_label())))
+	# عدد المركبات والمشاة يُقرأ عند بناء الخريطة: المستوى الجديد يغيّره في القيادة التالية.
+	_pause_notice.visible = session.yard is RoadMap and (session.yard as RoadMap).counts_wait_for_next_drive()
 	_set_pause_text("mirrors", "SETTING_MIRRORS", tr(MIRROR_KEYS.get(int(GameSettings.value("graphics/mirrors")), "MIRRORS_ALL")))
 	_set_pause_text("resolution", "SETTING_RESOLUTION", "%d%%" % roundi(float(GameSettings.value("graphics/resolution_scale")) * 100.0))
 	_set_pause_text("shadows", "SETTING_SHADOWS", on_off.call(GameSettings.value("graphics/shadows")))

@@ -95,24 +95,98 @@ func test_sound_window_cycles_music_and_effects_and_back_closes_it() -> void:
 	GameSettings.set_value(AudioMix.EFFECTS_SETTING, saved_effects)
 
 
+## نص كل Label في النافذة، في الأقسام المفتوحة أيضاً.
+func _credits_text() -> String:
+	var shown := PackedStringArray()
+	for label in _menu._credits_list.find_children("*", "Label", true, false):
+		if (label as Label).is_visible_in_tree():
+			shown.append((label as Label).text)
+	return "\n".join(shown)
+
+
+func _credits_headers() -> Array:
+	return _menu._credits_list.get_children().filter(func(child: Node) -> bool: return child.has_meta(&"credits_section"))
+
+
 func test_credits_window_names_every_source_and_carries_the_licence_texts() -> void:
 	_menu._about_dialog.visible = true
 	var button := _menu.find_child("CreditsButton", true, false) as Button
 	assert_not_null(button, "the about window opens the credits")
 	button.pressed.emit()
 	assert_true(_menu._credits_dialog.visible)
-	var shown := PackedStringArray()
-	for child in _menu._credits_list.get_children():
-		shown.append((child as Label).text)
-	var text := "\n".join(shown)
+	var text := _credits_text()
 	for entry: Dictionary in ContentDB.get_doc("credits").entries:
 		assert_true(text.contains(str(entry.author)), "%s is credited" % entry.id)
 		assert_true(text.contains(str(entry.url).split(" ")[0]), "%s links its source" % entry.id)
-	for needed in ["© OpenStreetMap contributors", "CC BY 4.0", "Permission is hereby granted", "SIL OPEN FONT LICENSE", "Juan Linietsky"]:
+	assert_true(text.contains("© OpenStreetMap contributors"))
+	# النصوص الطويلة مطوية ولم تُبنَ بعد (القرار 255): ما يُبنى عند الفتح قصير.
+	assert_lt(text.length(), 12000, "only the attributions are built at first open")
+	assert_false(text.contains("Permission is hereby granted"), "licence texts wait for their heading")
+	var headers := _credits_headers()
+	assert_gt(headers.size(), 5, "the engine, the full licence texts and the engine's licences are sections")
+	for header: Button in headers:
+		header.pressed.emit()
+	text = _credits_text()
+	for needed in ["CC BY 4.0", "Permission is hereby granted", "SIL OPEN FONT LICENSE", "Juan Linietsky"]:
 		assert_true(text.contains(needed), "credits carry '%s'" % needed)
+	(headers[0] as Button).pressed.emit()
+	assert_false(_credits_text().contains("Juan Linietsky"), "a second tap folds the section")
 	_back()
 	assert_false(_menu._credits_dialog.visible, "back closes the credits first")
 	assert_true(_menu._about_dialog.visible, "and leaves the about window under it")
+
+
+## النافذة كانت تبقى بلغة أول فتح (القرار 257).
+func test_credits_follow_the_language() -> void:
+	var start := Localization.current()
+	Localization.apply_locale("ar", false)
+	var first: Dictionary = ContentDB.get_doc("credits").entries[0].title
+	_menu.open_credits()
+	assert_true(_credits_text().contains(str(first.ar)))
+	_back()
+	_menu._on_language_pressed()
+	assert_eq(Localization.current(), "en")
+	_menu.open_credits()
+	var text := _credits_text()
+	assert_true(text.contains(str(first.en)), "rebuilt in English")
+	assert_false(text.contains(str(first.ar)))
+	assert_true((_credits_headers()[0] as Button).text.contains(tr("CREDITS_ENGINE")), "the engine heading too")
+	_back()
+	Localization.apply_locale(start)
+
+
+## المشهد الحي خلف القائمة يتوقف ما دامت النافذة مفتوحة، ويعود حين تُغلق (القرار 255).
+func test_the_live_scene_pauses_behind_the_credits() -> void:
+	var backdrop := MenuBackdrop.new()
+	add_child_autofree(backdrop)
+	await get_tree().process_frame
+	_menu._backdrop = backdrop
+	_menu._about_dialog.visible = true
+	(_menu.find_child("CreditsButton", true, false) as Button).pressed.emit()
+	assert_false(backdrop.visible, "not drawn behind the credits")
+	assert_true(get_viewport().disable_3d)
+	_back()
+	assert_true(backdrop.visible, "live again once they close")
+	assert_false(get_viewport().disable_3d)
+	_menu.open_credits()
+	# لمس الستار خارج البطاقة يغلقها أيضاً.
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	_menu._credits_dialog.gui_input.emit(click)
+	assert_false(_menu._credits_dialog.visible)
+	assert_true(backdrop.visible)
+	_menu._backdrop = null
+
+
+## «نسخة تجريبية — المرحلة 7» لا تظهر في نسخة المتجر (القرار 257).
+func test_the_test_build_line_shows_only_in_debug_builds() -> void:
+	assert_true((_menu.find_child("BuildPhase", true, false) as Label).visible, "the tests run a debug build")
+	var release := (load("res://scenes/ui/boot_screen.tscn") as PackedScene).instantiate()
+	release.debug_build = false
+	add_child_autofree(release)
+	await get_tree().process_frame
+	assert_false((release.find_child("BuildPhase", true, false) as Label).visible)
 
 
 func test_credits_window_fits_a_phone_screen() -> void:

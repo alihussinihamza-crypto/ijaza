@@ -225,3 +225,90 @@ func test_ground_boxes_overlap_test() -> void:
 	# مستدير ربع دورة: طوله صار على x.
 	assert_true(TrafficView.boxes_overlap(Vector2.ZERO, north, Vector2(1, 2), Vector2(2.9, 0), Vector2(1, 0), Vector2(1, 2)))
 	assert_false(TrafficView.boxes_overlap(Vector2.ZERO, north, Vector2(1, 2), Vector2(3.1, 0), Vector2(1, 0), Vector2(1, 2)))
+
+
+func _keep_quality() -> Dictionary:
+	var saved := {}
+	for key: String in Array(GameSettings.QUALITY_KEYS) + [GameSettings.QUALITY_SETTING, QualityGovernor.SETTING]:
+		saved[key] = SaveSystem.get_setting(key)
+	return saved
+
+
+func _restore_quality(saved: Dictionary) -> void:
+	for key: String in saved:
+		SaveSystem.set_setting(key, saved[key])
+
+
+## مدى المرور كان يُضرب في مستوى الرسوم مرتين على المنخفض والمتوسط (190 × s²، القرار 251).
+func test_low_quality_scales_each_range_once() -> void:
+	var saved := _keep_quality()
+	# ما يناديه زر «جودة الرسوم»، مرتين: كل تطبيق للإعدادات بعد الأول كان يضرب المدى من جديد.
+	GameSettings.apply_preset("low")
+	GameSettings.apply_preset("low")
+	var scale := float(GameSettings.detail("range_scale"))
+	assert_lt(scale, 1.0)
+	var checked := 0
+	for agent: TrafficAgent in _map._traffic_view._nodes:
+		var visual := (_map._traffic_view._nodes[agent] as Node).get_child(1) as GeometryInstance3D
+		if visual.visibility_range_end > 0.0:
+			assert_almost_eq(visual.visibility_range_end, TrafficView.VISIBLE_RANGE * scale, 0.01)
+			checked += 1
+	assert_gt(checked, 0, "traffic cars carry a view range")
+	var detail := _map.find_child("Detail_*", false, false) as GeometryInstance3D
+	assert_almost_eq(detail.visibility_range_end, RoadMap.DETAIL_RANGE * scale, 0.01, "the map details too")
+	var low_fog := _session.atmosphere.environment.fog_density
+	var factor := float(GameSettings.detail("fog_factor"))
+	GameSettings.apply_preset("high")
+	if _session.weather() == "clear":
+		assert_almost_eq(low_fog, _session.atmosphere.environment.fog_density * factor, 0.000001, "low thickens the clear-weather fog (decision 256)")
+	for agent: TrafficAgent in _map._traffic_view._nodes:
+		var visual := (_map._traffic_view._nodes[agent] as Node).get_child(1) as GeometryInstance3D
+		if visual.visibility_range_end > 0.0:
+			assert_almost_eq(visual.visibility_range_end, TrafficView.VISIBLE_RANGE, 0.01, "and back to full on high")
+	_restore_quality(saved)
+
+
+## عدد المرور والمشاة يُقرأ عند بناء الخريطة: اللاعب يُخبَر أن المستوى الجديد يغيّره في القيادة التالية (القرار 252).
+func test_pause_menu_says_traffic_amount_changes_from_the_next_drive() -> void:
+	var saved := _keep_quality()
+	var hud := _session.hud
+	hud._open_pause()
+	assert_false(hud._pause_notice.visible, "nothing changed yet")
+	var built := GameSettings.quality()
+	var quality := hud._pause_buttons["quality"] as HudButton
+	var seen_notice := false
+	for i in GameSettings.QUALITY_LEVELS.size():
+		quality.pressed.emit()
+		var differs := _map.level_counts() != _map.built_counts
+		assert_eq(hud._pause_notice.visible, differs, GameSettings.quality())
+		seen_notice = seen_notice or differs
+	assert_true(seen_notice, "a lighter level has fewer cars and people")
+	# من «مخصصة» يعود الزر أولاً إلى مستواه: يُضغط حتى يعود إلى مستوى القيادة.
+	for i in GameSettings.QUALITY_LEVELS.size():
+		if GameSettings.quality() == built and GameSettings.quality_label() != GameSettings.QUALITY_CUSTOM:
+			break
+		quality.pressed.emit()
+	assert_eq(GameSettings.quality(), built, "round the levels and back")
+	assert_false(hud._pause_notice.visible, "back on the level the drive was built with")
+	assert_ne(tr("PAUSE_COUNTS_NEXT_DRIVE"), "PAUSE_COUNTS_NEXT_DRIVE")
+	hud._close_pause()
+	_restore_quality(saved)
+
+
+## مدى الرؤية يمرّ على كل عناصر الخريطة: الصوت والاهتزاز لا يعيدانه.
+func test_sound_and_vibration_do_not_walk_the_view_ranges() -> void:
+	var detail := _map.find_child("Detail_*", false, false) as GeometryInstance3D
+	var before := detail.visibility_range_end
+	detail.set_meta(&"full_range", before * 2.0)
+	var vibration: Variant = GameSettings.value("controls/vibration")
+	_session.hud._pause_buttons["vibration"].pressed.emit()
+	_session.hud._pause_buttons["vibration"].pressed.emit()
+	_session.hud._pause_buttons["music"].pressed.emit()
+	assert_eq(detail.visibility_range_end, before, "the ranges were not walked")
+	assert_eq(GameSettings.value("controls/vibration"), vibration)
+	for i in AudioMix.VOLUME_LEVELS.size() - 1:
+		_session.hud._pause_buttons["music"].pressed.emit()
+	_session.apply_settings()
+	assert_ne(detail.visibility_range_end, before, "a full apply still walks them")
+	detail.set_meta(&"full_range", before / maxf(_map._range_scale, 0.01))
+	_session.apply_settings()

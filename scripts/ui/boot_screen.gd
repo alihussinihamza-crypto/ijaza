@@ -33,6 +33,8 @@ var _loading: Control
 var _backdrop_requested := false
 ## بلا شاشة (الاختبارات) لا مشهد خلف القائمة ولا انتظار.
 var _live := DisplayServer.get_name() != "headless"
+## سطر «نسخة تجريبية» في أسفل القائمة يظهر في نسخ debug وحدها، لا في نسخة المتجر (القرار 257). يُضبط قبل _ready.
+var debug_build := OS.is_debug_build()
 
 
 func _ready() -> void:
@@ -517,7 +519,8 @@ func _build_about_dialog() -> void:
 
 
 ## «المصادر والرخص»: إسناد كل أصل من خارج المشروع بنصّه (data/credits.json يولّده tools/make_credits.py)،
-## ونصوص الرخص كاملة، ورخص المحرك ومكتباته من المحرك نفسه. تُبنى عند أول فتح: النص طويل.
+## ونصوص الرخص كاملة، ورخص المحرك ومكتباته من المحرك نفسه. الإسناد يُبنى عند أول فتح، والنصوص الطويلة
+## (نحو 77,000 حرف) أقسام مطوية لا يُبنى نصها إلا حين يُضغط عنوانها (القرار 255).
 func _build_credits_dialog() -> void:
 	var parts := _build_dialog(UiTheme.SIGN_BLUE, 1180)
 	_credits_dialog = parts[0]
@@ -538,6 +541,10 @@ func _build_credits_dialog() -> void:
 	close.custom_minimum_size = Vector2(240, 68)
 	close.pressed.connect(func() -> void: _credits_dialog.visible = false)
 	_dialog_buttons(box).add_child(close)
+	# المشهد خلف القائمة يتوقف ما دامت النافذة مفتوحة (تُغلق بالزر أو بالرجوع أو بلمس الستار).
+	_credits_dialog.visibility_changed.connect(func() -> void:
+		if _backdrop != null:
+			_backdrop.set_live(not _credits_dialog.visible and not _academy.visible))
 
 
 func open_credits() -> void:
@@ -563,20 +570,61 @@ func _fill_credits() -> void:
 			_credits_list.add_child(label)
 		if entry.has("license_text"):
 			texts.append(entry)
+	var hint := _label("CREDITS_SECTIONS_HINT", UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_credits_list.add_child(hint)
 	# المحرك: رخصته ومكوّناته ورخصها كما يحملها المحرك نفسه.
-	_credits_list.add_child(_label("CREDITS_ENGINE", UiTheme.SIZE_VALUE, UiTheme.TAXI_YELLOW, true))
-	_credits_list.add_child(_latin(Engine.get_license_text()))
-	var components := PackedStringArray()
-	for component: Dictionary in Engine.get_copyright_info():
-		for part: Dictionary in component.get("parts", []):
-			components.append("%s — %s — %s" % [component.get("name", ""), "; ".join(PackedStringArray(part.get("copyright", []))), part.get("license", "")])
-	_credits_list.add_child(_latin("\n".join(components)))
+	_add_credits_section(tr("CREDITS_ENGINE"), func() -> String:
+		var components := PackedStringArray()
+		for component: Dictionary in Engine.get_copyright_info():
+			for part: Dictionary in component.get("parts", []):
+				components.append("%s — %s — %s" % [component.get("name", ""), "; ".join(PackedStringArray(part.get("copyright", []))), part.get("license", "")])
+		return "%s\n\n%s" % [Engine.get_license_text(), "\n".join(components)], false)
 	_credits_list.add_child(_label("CREDITS_LICENCE_TEXTS", UiTheme.SIZE_VALUE, UiTheme.TAXI_YELLOW, true))
 	for entry: Dictionary in texts:
-		_credits_list.add_child(_latin("%s\n\n%s" % [entry.get("work", ""), entry.license_text]))
+		var text := str(entry.license_text)
+		_add_credits_section("%s — %s" % [entry.get("work", ""), entry.get("license", "")], func() -> String: return text)
 	var licences: Dictionary = Engine.get_license_info()
 	for name: String in licences:
-		_credits_list.add_child(_latin("%s\n\n%s" % [name, licences[name]]))
+		var text := str(licences[name])
+		_add_credits_section(name, func() -> String: return text)
+
+
+## قسم مطوي: عنوانه زر، ونصه يُبنى عند أول ضغطة (Label واحد)، والضغطة التالية تطويه.
+## latin: عنوان لاتيني يُقرأ من اليسار مثل نصه.
+func _add_credits_section(title: String, text: Callable, latin: bool = true) -> void:
+	var header := Button.new()
+	if latin:
+		header.layout_direction = Control.LAYOUT_DIRECTION_LTR
+		header.text_direction = Control.TEXT_DIRECTION_LTR
+	else:
+		# العلامة قبل العنوان بلغة اللاعب (بلا هذا وقعت بعد العنوان العربي).
+		header.text_direction = Control.TEXT_DIRECTION_RTL if Localization.is_rtl() else Control.TEXT_DIRECTION_LTR
+	header.set_meta(&"credits_section", true)
+	header.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	header.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	header.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	header.custom_minimum_size = Vector2(0, 56)
+	header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.text = "+   " + title
+	_credits_list.add_child(header)
+	var holder := VBoxContainer.new()
+	holder.visible = false
+	_credits_list.add_child(holder)
+	header.pressed.connect(func() -> void:
+		if holder.get_child_count() == 0:
+			holder.add_child(_latin(str(text.call())))
+		holder.visible = not holder.visible
+		header.text = ("-   " if holder.visible else "+   ") + title)
+
+
+## يمحو نافذة المصادر لتُبنى من جديد بلغة اللاعب (العناوين والملاحظات بلغتين). تُبنى الآن إن كانت مفتوحة.
+func _reset_credits() -> void:
+	for child in _credits_list.get_children():
+		_credits_list.remove_child(child)
+		child.free()
+	if _credits_dialog.visible:
+		_fill_credits()
 
 
 func _latin(text: String) -> Label:
@@ -716,7 +764,10 @@ func _build_footer() -> Control:
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 24)
 
-	footer.add_child(_label("BUILD_PHASE", UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED))
+	var phase := _label("BUILD_PHASE", UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED)
+	phase.name = "BuildPhase"
+	phase.visible = debug_build
+	footer.add_child(phase)
 	_version_label = _label("", UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED)
 	_version_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	footer.add_child(_version_label)
@@ -845,3 +896,5 @@ func _build_suspended_dialog() -> void:
 
 func _on_language_pressed() -> void:
 	Localization.apply_locale(Localization.next_locale())
+	# نافذة المصادر بُنيت بلغة أول فتح: تُبنى من جديد بالجديدة (القرار 257).
+	_reset_credits()
