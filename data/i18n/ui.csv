@@ -86,6 +86,7 @@ TOAST_CHECK_RESULT,أكملت %d من %d قبل التحرك,You completed %d of
 TOAST_CHECK_PERFECT,فحص كامل وبالترتيب الصحيح,"Full check, in the right order"
 YARD_CONES,أقماع ساقطة: %d,Cones down: %d
 PAUSE_TITLE,إيقاف مؤقت,Paused
+PAUSE_COUNTS_NEXT_DRIVE,عدد السيارات والمشاة يتغير مع المستوى الجديد من القيادة التالية.,The amount of traffic and pedestrians changes from the next drive.
 PAUSE_RESUME,متابعة,Resume
 PAUSE_RESTART,إعادة من البداية,Restart
 PAUSE_EXIT,القائمة الرئيسية,Main menu

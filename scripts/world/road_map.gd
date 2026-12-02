@@ -71,7 +71,7 @@ const BEYOND_RANGE := 300.0
 ## بُعد شجر الحديقة عن السور إلى داخل البيت.
 const GARDEN_SETBACK := 1.3
 
-## نسخة خفيفة للمشهد خلف القائمة (القرار 231): لا أجسام صلبة ولا سجل عوائق للمشاة، والمقبرة بلا قبور،
+## نسخة خفيفة للمشهد خلف القائمة (القرار 231): لا أجسام صلبة (وسجل عوائق المشاة يُجمع منها قبل حذفها)، والمقبرة بلا قبور،
 ## وصف واحد وراء الحد، وأعداد المرور والمشاة من perf_budget.json تحت quality.menu. تُضبط قبل setup.
 var backdrop := false
 var network := RoadNetwork.new()
@@ -110,6 +110,8 @@ var _walker_view: PedestrianView
 var _signal_heads: Array = []
 var _populated := false
 var _range_scale := 1.0
+## عدد المركبات والمشاة الذي بُنيت به الخريطة (قبل حد المشهد خلف القائمة).
+var built_counts := Vector2i.ZERO
 ## ما يخصّ خريطة النجف (الحرم، المدينة القديمة، المقبرة): يُنشأ لطابع "najaf" وحده.
 var _najaf: NajafDistrict
 
@@ -164,18 +166,19 @@ func setup(map_layout: Dictionary) -> void:
 	var map_id := str(layout.get("id", ""))
 	var classes: Array = ContentDB.get_records("traffic_vehicles").filter(
 		func(spec: Dictionary) -> bool: return not (spec.get("not_on", []) as Array).has(map_id))
-	var vehicles := scaled_count(int(settings.get("vehicles", 12)), float(GameSettings.detail("traffic_share", 1.0)))
-	var pedestrians := scaled_count(int(settings.get("pedestrians", 10)), float(GameSettings.detail("pedestrian_share", 1.0)))
+	built_counts = level_counts()
+	var vehicles := built_counts.x
+	var pedestrians := built_counts.y
 	if backdrop:
 		var menu: Dictionary = ContentDB.get_doc("perf_budget").get("quality", {}).get("menu", {})
 		vehicles = mini(vehicles, int(menu.get("vehicles", vehicles)))
 		pedestrians = mini(pedestrians, int(menu.get("pedestrians", pedestrians)))
-		# بلا سيارة لاعب: الأجسام الصلبة لا يصدمها شيء، والمشاة البعيدون عن الكاميرا لا يُرى أين يمشون.
+	# عوائق المشاة تُجمع من الأجسام الصلبة قبل أن تُحذف في المشهد الخفيف: بدونها مشى مشاة القائمة في الجدران (القرار 258).
+	_collect_walk_obstacles()
+	if backdrop:
+		# بلا سيارة لاعب: الأجسام الصلبة لا يصدمها شيء.
 		_static_body.queue_free()
 		_edge_body.queue_free()
-		walk_obstacles = WalkObstacles.new()
-	else:
-		_collect_walk_obstacles()
 	traffic.setup(network, classes, vehicles, float(settings.get("chaos", 0.25)), _rng.randi())
 	walkers.obstacles = walk_obstacles
 	walkers.setup(network, traffic, pedestrians, _rng.randi())
@@ -190,6 +193,19 @@ func setup(map_layout: Dictionary) -> void:
 	_walker_view.setup(walkers)
 	apply_view_ranges(float(GameSettings.detail("range_scale", 1.0)))
 	_place_spawn()
+
+
+## عدد المركبات والمشاة (x, y) بمستوى الرسوم الحالي. يُقرأ عند البناء فقط: تغيير المستوى أثناء القيادة
+## يظهر في القيادة التالية، وقائمة الإيقاف تقول ذلك (counts_wait_for_next_drive، القرار 252).
+func level_counts() -> Vector2i:
+	var settings: Dictionary = layout.get("traffic", {})
+	return Vector2i(scaled_count(int(settings.get("vehicles", 12)), float(GameSettings.detail("traffic_share", 1.0))),
+		scaled_count(int(settings.get("pedestrians", 10)), float(GameSettings.detail("pedestrian_share", 1.0))))
+
+
+## هل اختار اللاعب مستوى بأعداد غير التي بُنيت بها هذه القيادة؟
+func counts_wait_for_next_drive() -> bool:
+	return level_counts() != built_counts
 
 
 ## عدد من الخريطة مضروباً في نسبة مستوى الرسوم، ولا ينزل إلى الصفر إن لم يكن صفراً.
@@ -208,6 +224,9 @@ func apply_view_ranges(scale: float) -> void:
 
 func _scale_ranges(node: Node) -> void:
 	for child in node.get_children():
+		# مركبات المرور يضبط مداها TrafficView نفسه (range_scale): ضربها هنا مرة ثانية جعلها 190 × s² (القرار 251).
+		if child == _traffic_view:
+			continue
 		var shape := child as GeometryInstance3D
 		if shape != null and shape.visibility_range_end > 0.0:
 			if not shape.has_meta(&"full_range"):
