@@ -328,7 +328,8 @@ func build_cemetery(edge: Vector2, outward: Vector2, depth: float, width: float)
 	# سور المقبرة على حدها القريب.
 	var wall: Vector2 = place.call(0.0, 2.0)
 	map._solid.add_building(Transform3D(Basis(Vector3.UP, turn), Vector3(wall.x, 1.3, wall.y)), Vector3(width, 2.6, 0.5), Color("c4ac82"), MeshBuilder.KIND_BRICK)
-	var z := 6.0
+	# خلف القائمة: الأرض والسور وحدهما. نحو خمسمئة قبر لا تُميَّز من مدار الكاميرا حول الحرم.
+	var z := 6.0 if not map.backdrop else depth
 	while z < depth:
 		# القبور أكثف قرب الطريق، وأقل في العمق حيث لا تُرى تفاصيلها.
 		var density := lerpf(0.3, 0.12, z / depth)

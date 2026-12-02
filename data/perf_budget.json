@@ -38,6 +38,58 @@
       }
     ]
   },
+  "quality": {
+    "note": "Graphics quality levels (decision 230). The player picks low, medium or high in the pause menu or the menu's settings window; changing one of the visible options afterwards shows 'custom'. A fresh install picks by device: low for 3 GB of RAM or less, medium up to 6 GB or with fewer than 8 cores, high otherwise; a computer is high. The governor still lowers things on top. max_3d_height_px caps the height of the 3D image on a phone (the resolution scale is the highest of 100/75/60% under it). *_range_scale multiplies every visibility range of the maps (details, plants, parked cars, traffic, people). traffic_share and pedestrian_share scale the counts written in each map (never below 1). mirror_interval: a mirror is redrawn every n-th frame. lod_threshold_px: the screen error in pixels before a model drops to a lower detail level (higher is coarser). shadow_distance_m: how far the sun's live shadow reaches. high is exactly what 0.9.0 did. Our numbers, not measured on a phone.",
+    "device": {
+      "low_max_ram_gb": 3.0,
+      "medium_max_ram_gb": 6.0,
+      "high_min_cores": 8,
+      "unknown": "medium"
+    },
+    "presets": {
+      "low": {
+        "max_3d_height_px": 720,
+        "shadows": false,
+        "glow": false,
+        "mirrors": 1,
+        "mirror_interval": 3,
+        "lod_threshold_px": 6.0,
+        "range_scale": 0.65,
+        "traffic_share": 0.65,
+        "pedestrian_share": 0.5,
+        "shadow_distance_m": 30.0
+      },
+      "medium": {
+        "max_3d_height_px": 900,
+        "shadows": true,
+        "glow": false,
+        "mirrors": 3,
+        "mirror_interval": 2,
+        "lod_threshold_px": 4.0,
+        "range_scale": 0.82,
+        "traffic_share": 0.85,
+        "pedestrian_share": 0.75,
+        "shadow_distance_m": 36.0
+      },
+      "high": {
+        "max_3d_height_px": 1200,
+        "shadows": true,
+        "glow": true,
+        "mirrors": 3,
+        "mirror_interval": 1,
+        "lod_threshold_px": 3.0,
+        "range_scale": 1.0,
+        "traffic_share": 1.0,
+        "pedestrian_share": 1.0,
+        "shadow_distance_m": 44.0
+      }
+    },
+    "menu": {
+      "note": "The live scene behind the main menu (MenuBackdrop) is built light (decision 231): no colliders, no walking obstacles, the cemetery without its tombs, the far row beyond the edge left out, and at most these many vehicles and pedestrians (people farther than 85 m are not drawn, and the camera circles 125 m from the shrine).",
+      "vehicles": 8,
+      "pedestrians": 6
+    }
+  },
   "scenes": {
     "boot": {
       "note": "From 0.3.5 the menu shows the residential quarter live behind it (traffic, pedestrians, a slowly orbiting camera), so its cost is that of the map without the driving HUD and mirrors. Build-machine figures at 1600x720: about 110 draw calls and 80,000 to 100,000 primitives with shadows on. Not measured on a phone. From decision 210 the backdrop is Najaf, the camera circling the shrine: about 116 draw calls and 86,000 to 112,000 primitives on the build machine.",

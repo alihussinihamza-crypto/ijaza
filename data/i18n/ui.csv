@@ -277,6 +277,8 @@ EXIT_YES,خروج,Exit
 EXIT_NO,البقاء,Stay
 SETTING_AUTO_QUALITY,ضبط الرسوم تلقائياً,Auto graphics
 QUALITY_LOWERED,خُفّفت الرسوم لتبقى الحركة سلسة. يمكنك تغييرها من قائمة الإيقاف.,Graphics were lowered to keep the game smooth. You can change them in the pause menu.
+SETTING_QUALITY,جودة الرسوم,Graphics quality
+QUALITY_CUSTOM,مخصصة,Custom
 LOADING,جارٍ التحميل…,Loading…
 MISSION_CAR_FIXED,المهمة تُقاد بسيارة الأكاديمية. بدّل السيارة بعد أن تنهيها.,The mission is driven in the Academy car. Change car after you finish it.
 SETTING_WEATHER,الطقس,Weather
@@ -436,6 +438,7 @@ THEORY_EXAM_START,ابدأ الاختبار,Start the exam
 THEORY_PASSED,أحسنت! نجحت. راجع الأسئلة التي أخطأت فيها تحت حتى لا تنساها.,"Well done, you passed. Look over the ones you missed below so you remember them."
 THEORY_FAILED,لم تنجح هذه المرة، ولا بأس. اقرأ شرح ما أخطأت فيه تحت، ثم أعد المحاولة.,"Not this time, and that is fine. Read the explanations of your mistakes below, then try again."
 MENU_SOUND,الصوت,Sound
+MENU_SETTINGS,الإعدادات,Settings
 SETTING_MUSIC,الموسيقى,Music
 SETTING_EFFECTS,أصوات اللعبة,Sound effects
 LICENCE_STEPS_TITLE,طريقك إلى إجازة السوق: الخطوات والأوراق والرسوم,"Your road to a licence: steps, papers and fees"

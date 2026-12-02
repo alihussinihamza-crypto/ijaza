@@ -34,6 +34,8 @@ func _ready() -> void:
 	GameSettings.changed.connect(func(_key: String) -> void: _apply_quality())
 	# القائمة تُرسم بخيارات الرسوم نفسها، ويخفّفها حارس الأداء إن ثقلت على الهاتف.
 	add_child(QualityGovernor.new())
+	# نسخة خفيفة من الخريطة (القرار 231): لا يُبنى ما لا يُرى من مدار الكاميرا ولا ما لا يلمسه أحد.
+	map.backdrop = true
 	add_child(map)
 	map.setup(ContentDB.get_doc(MAP_ID))
 	map.set_night(atmosphere.night)
@@ -53,6 +55,7 @@ func _ready() -> void:
 		_angle = PI
 	camera.fov = 52.0
 	camera.far = 5000.0
+	camera.cull_mask = Atmosphere.SCENE_CAMERA_MASK
 	add_child(camera)
 	camera.make_current()
 	_place()
@@ -73,9 +76,11 @@ func _exit_tree() -> void:
 
 
 func _apply_quality() -> void:
-	get_viewport().mesh_lod_threshold = DrivingSession.MESH_LOD_PIXELS
-	get_viewport().scaling_3d_scale = float(GameSettings.value("graphics/resolution_scale"))
-	atmosphere.set_quality(bool(GameSettings.value("graphics/shadows")), bool(GameSettings.value("graphics/glow")))
+	GameSettings.apply_viewport(get_viewport())
+	atmosphere.set_quality(bool(GameSettings.value("graphics/shadows")), bool(GameSettings.value("graphics/glow")),
+		float(GameSettings.detail("shadow_distance_m", 0.0)))
+	if map.is_inside_tree():
+		map.apply_view_ranges(float(GameSettings.detail("range_scale", 1.0)))
 
 
 func _process(delta: float) -> void:

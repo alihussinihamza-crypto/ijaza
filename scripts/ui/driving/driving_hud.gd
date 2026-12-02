@@ -510,6 +510,8 @@ func _build_pause_menu() -> void:
 		"sensitivity": func() -> void: GameSettings.cycle("controls/sensitivity", GameSettings.SENSITIVITY_LEVELS),
 		"left_handed": func() -> void: GameSettings.set_value("controls/left_handed", not GameSettings.value("controls/left_handed")),
 		"vibration": func() -> void: GameSettings.set_value("controls/vibration", not GameSettings.value("controls/vibration")),
+		# مستوى الرسوم يضع الخيارات كلها معاً، وحارس الأداء يبقى يعمل فوقه.
+		"quality": func() -> void: GameSettings.cycle_quality(),
 		# من غيّر الرسوم بيده لا يُعاكسه حارس الأداء: يتوقف حتى يعيد تشغيله.
 		"mirrors": func() -> void:
 			GameSettings.set_value(QualityGovernor.SETTING, false)
@@ -804,6 +806,7 @@ func _refresh_pause_texts() -> void:
 	_set_pause_text("sensitivity", "SETTING_SENSITIVITY", tr(LEVEL_KEYS[clampi(level, 0, 2)]))
 	_set_pause_text("left_handed", "SETTING_LEFT_HANDED", on_off.call(GameSettings.value("controls/left_handed")))
 	_set_pause_text("vibration", "SETTING_VIBRATION", on_off.call(GameSettings.value("controls/vibration")))
+	_set_pause_text("quality", "SETTING_QUALITY", tr(quality_key(GameSettings.quality_label())))
 	_set_pause_text("mirrors", "SETTING_MIRRORS", tr(MIRROR_KEYS.get(int(GameSettings.value("graphics/mirrors")), "MIRRORS_ALL")))
 	_set_pause_text("resolution", "SETTING_RESOLUTION", "%d%%" % roundi(float(GameSettings.value("graphics/resolution_scale")) * 100.0))
 	_set_pause_text("shadows", "SETTING_SHADOWS", on_off.call(GameSettings.value("graphics/shadows")))
@@ -818,6 +821,11 @@ func _refresh_pause_texts() -> void:
 	_set_pause_text("language", "LANG_SWITCH", "")
 	_set_pause_text("music", "SETTING_MUSIC", volume_text(GameSettings.value(AudioMix.MUSIC_SETTING)))
 	_set_pause_text("effects", "SETTING_EFFECTS", volume_text(GameSettings.value(AudioMix.EFFECTS_SETTING)))
+
+
+## مفتاح نص مستوى الرسوم: منخفضة، متوسطة، عالية، مخصصة.
+static func quality_key(label: String) -> String:
+	return "QUALITY_CUSTOM" if label == GameSettings.QUALITY_CUSTOM else "LEVEL_" + label.to_upper()
 
 
 ## مستوى صوت كما يراه اللاعب: نسبة مئوية، أو «مطفأ».

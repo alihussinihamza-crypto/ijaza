@@ -3,6 +3,7 @@ extends GutTest
 
 const KEYS: PackedStringArray = [
 	"graphics/mirrors", "graphics/resolution_scale", "graphics/shadows", "graphics/glow", "graphics/auto_quality",
+	"graphics/quality",
 ]
 const CONFIG := {
 	"min_fps": 29, "warmup_s": 1.0, "window_s": 2.0, "settle_s": 1.0, "ignore_frame_over_s": 0.25,
@@ -116,6 +117,140 @@ func test_default_render_scale_keeps_tall_phone_screens_affordable() -> void:
 	assert_eq(GameSettings.scale_for_height(1100), 0.75, "the owner's phone")
 	assert_eq(GameSettings.scale_for_height(1440), 0.6)
 	assert_eq(GameSettings.scale_for_height(2160), 0.6)
+
+
+func test_device_picks_a_quality_level() -> void:
+	assert_eq(GameSettings.quality_for_device(2.0, 8), "low", "the reference phone: 2 GB")
+	assert_eq(GameSettings.quality_for_device(3.0, 8), "low")
+	assert_eq(GameSettings.quality_for_device(4.0, 8), "medium")
+	assert_eq(GameSettings.quality_for_device(8.0, 4), "medium", "few cores")
+	assert_eq(GameSettings.quality_for_device(8.0, 8), "high")
+	assert_eq(GameSettings.quality_for_device(-1.0, 8), "medium", "unknown memory")
+	assert_eq(GameSettings.default_quality(), "high", "a computer (and the tests) is high")
+
+
+func test_high_is_what_0_9_0_did() -> void:
+	var high := GameSettings.preset("high")
+	assert_eq(int(high.mirror_interval), 1)
+	assert_eq(float(high.range_scale), 1.0)
+	assert_eq(float(high.traffic_share), 1.0)
+	assert_eq(float(high.pedestrian_share), 1.0)
+	assert_eq(float(high.lod_threshold_px), 3.0)
+	assert_true(high.shadows and high.glow)
+	assert_eq(int(high.mirrors), 3)
+
+
+func test_each_level_is_lighter_than_the_next() -> void:
+	var low := GameSettings.preset("low")
+	var medium := GameSettings.preset("medium")
+	var high := GameSettings.preset("high")
+	for key: String in ["max_3d_height_px", "range_scale", "traffic_share", "pedestrian_share", "shadow_distance_m"]:
+		assert_lt(float(low[key]), float(medium[key]), key)
+		assert_lte(float(medium[key]), float(high[key]), key)
+	for key: String in ["mirror_interval", "lod_threshold_px"]:
+		assert_gt(float(low[key]), float(medium[key]), key)
+		assert_gte(float(medium[key]), float(high[key]), key)
+	assert_false(low.shadows, "no live shadows on low")
+	assert_false(low.glow)
+
+
+func test_choosing_a_level_sets_the_visible_options_and_a_change_makes_it_custom() -> void:
+	for key: String in GameSettings.QUALITY_KEYS:
+		SaveSystem.set_setting(key, null)
+	GameSettings.apply_preset("low")
+	assert_eq(GameSettings.quality(), "low")
+	assert_eq(GameSettings.quality_label(), "low")
+	assert_false(GameSettings.value("graphics/shadows"))
+	assert_false(GameSettings.value("graphics/glow"))
+	assert_eq(int(GameSettings.value("graphics/mirrors")), 1)
+	assert_eq(int(GameSettings.detail("mirror_interval")), 3, "the hidden options follow the level")
+	GameSettings.set_value("graphics/shadows", true)
+	assert_eq(GameSettings.quality_label(), GameSettings.QUALITY_CUSTOM)
+	assert_eq(DrivingHud.quality_key(GameSettings.quality_label()), "QUALITY_CUSTOM")
+	assert_eq(GameSettings.cycle_quality(), "low", "from custom the button goes back to its level first")
+	assert_false(GameSettings.value("graphics/shadows"))
+	assert_eq(GameSettings.cycle_quality(), "medium")
+	assert_eq(GameSettings.cycle_quality(), "high")
+	assert_eq(GameSettings.cycle_quality(), "low")
+	for key: String in ["SETTING_QUALITY", "QUALITY_CUSTOM", "LEVEL_LOW", "LEVEL_MEDIUM", "LEVEL_HIGH", "MENU_SETTINGS"]:
+		assert_ne(tr(key), key, key + " is translated")
+
+
+func test_an_unchosen_level_comes_from_the_device_without_saving_anything() -> void:
+	for key: String in KEYS:
+		SaveSystem.set_setting(key, null)
+	assert_eq(GameSettings.quality(), "high")
+	assert_eq(GameSettings.quality_label(), "high")
+	assert_true(GameSettings.value("graphics/glow"))
+	assert_eq(int(GameSettings.value("graphics/mirrors")), 3)
+	assert_null(SaveSystem.get_setting("graphics/quality"))
+
+
+func test_map_counts_follow_the_level_but_never_reach_zero() -> void:
+	assert_eq(RoadMap.scaled_count(18, 1.0), 18)
+	assert_eq(RoadMap.scaled_count(18, 0.5), 9)
+	assert_eq(RoadMap.scaled_count(1, 0.5), 1)
+	assert_eq(RoadMap.scaled_count(0, 0.5), 0, "a map without pedestrians keeps none")
+
+
+func test_mirrors_redraw_every_nth_frame() -> void:
+	var car := PlayerCar.create(ContentDB.find_record("vehicles", str(ContentDB.get_doc("vehicles").get("default_vehicle", ""))))
+	add_child_autofree(car)
+	var mirrors := MirrorSystem.new()
+	add_child_autofree(mirrors)
+	mirrors.setup(car)
+	mirrors.set_process(false)
+	mirrors.frame_interval = 3
+	var updates := 0
+	for i in 9:
+		mirrors._process(0.016)
+		for mirror: MirrorSystem.Mirror in mirrors._viewports:
+			var viewport: SubViewport = mirrors._viewports[mirror]
+			if viewport.render_target_update_mode == SubViewport.UPDATE_ONCE:
+				updates += 1
+				viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	assert_eq(updates, 3, "one mirror every third frame")
+	for mirror: MirrorSystem.Mirror in mirrors._cameras:
+		assert_eq((mirrors._cameras[mirror] as Camera3D).cull_mask, Atmosphere.MIRROR_CAMERA_MASK)
+
+
+## المرايا كانت ترسم خريطة ظل الشمس من جديد لكل مرآة (القرار 232): ترى شمساً بلا ظل، وكاميرا المشهد لا تراها.
+func test_mirrors_see_a_sun_without_shadows_and_the_scene_sees_one_sun() -> void:
+	var atmosphere := Atmosphere.new()
+	add_child_autofree(atmosphere)
+	atmosphere.apply("noon")
+	assert_false(atmosphere.mirror_sun.shadow_enabled)
+	assert_true(atmosphere.mirror_sun.global_basis.z.is_equal_approx(atmosphere.sun.global_basis.z), "same direction")
+	assert_eq(atmosphere.mirror_sun.light_energy, atmosphere.sun.light_energy)
+	assert_eq(Atmosphere.SCENE_CAMERA_MASK & atmosphere.mirror_sun.layers, 0, "the scene camera does not see the mirror sun")
+	assert_ne(Atmosphere.SCENE_CAMERA_MASK & atmosphere.sun.layers, 0)
+	assert_eq(Atmosphere.MIRROR_CAMERA_MASK & atmosphere.sun.layers, 0, "a mirror does not see the shadowed sun")
+	assert_ne(Atmosphere.MIRROR_CAMERA_MASK & atmosphere.mirror_sun.layers, 0)
+	assert_ne(Atmosphere.SCENE_CAMERA_MASK & 1, 0, "the world itself (layer 1) is seen by both")
+	assert_ne(Atmosphere.MIRROR_CAMERA_MASK & 1, 0)
+
+
+## خامات المجسّمات مضغوطة للبطاقة بمستويات تصغير (القرار 233). ألفا خامة السيارة قناع الطلاء لا شفافية:
+## «إصلاح حافة الألفا» كان يملأ ما تحت القناع بلون جاره، فصارت مصابيح الشاحنة بيضاء.
+func test_model_textures_are_compressed_for_the_card_with_mipmaps() -> void:
+	var files: Array = ["res://assets/textures/foliage/foliage.png"]
+	for name: String in ["asphalt", "brick", "brick_color", "paver", "ground", "plaster", "shutter"]:
+		files.append("res://assets/textures/world/%s.png" % name)
+	for file: String in DirAccess.get_files_at("res://assets/vehicles/"):
+		if file.ends_with(".png"):
+			files.append("res://assets/vehicles/" + file)
+	for person: String in DirAccess.get_directories_at("res://assets/people/"):
+		for file: String in DirAccess.get_files_at("res://assets/people/%s/" % person):
+			if file.ends_with(".png"):
+				files.append("res://assets/people/%s/%s" % [person, file])
+	assert_gt(files.size(), 30)
+	for file: String in files:
+		var config := ConfigFile.new()
+		assert_eq(config.load(file + ".import"), OK, file)
+		assert_eq(int(config.get_value("params", "compress/mode", -1)), 2, file + " is VRAM compressed")
+		assert_true(bool(config.get_value("params", "mipmaps/generate", false)), file + " has mipmaps")
+		if file.contains("/vehicles/"):
+			assert_false(bool(config.get_value("params", "process/fix_alpha_border", true)), file + ": alpha is the paint mask")
 
 
 ## متغيرات النسخة (instance uniform) خلطت ألوان السيارات على هاتف صاحب المشروع (القرار 104).
