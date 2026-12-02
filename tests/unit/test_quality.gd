@@ -138,6 +138,10 @@ func test_high_is_what_0_9_0_did() -> void:
 	assert_eq(float(high.lod_threshold_px), 3.0)
 	assert_true(high.shadows and high.glow)
 	assert_eq(int(high.mirrors), 3)
+	# 0.9.0 capped the 3D image at governor.default_3d_height_px on a phone (decision 250).
+	var governor: Dictionary = ContentDB.get_doc("perf_budget").governor
+	assert_eq(float(high.max_3d_height_px), float(governor.default_3d_height_px))
+	assert_eq(GameSettings.scale_for_height(1100, float(high.max_3d_height_px)), GameSettings.scale_for_height(1100), "the owner's phone draws at 75% as on 0.9.0")
 
 
 func test_each_level_is_lighter_than_the_next() -> void:

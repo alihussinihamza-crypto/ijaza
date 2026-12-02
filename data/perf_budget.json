@@ -8,11 +8,12 @@
     "android_api_min": 24
   },
   "governor": {
-    "note": "QualityGovernor: when the average frame rate over window_s stays below min_fps, the next step that still lowers something is applied, then measurement resumes after settle_s. It never raises a setting. Order: the cheapest loss of looks first. The numbers are ours (decision 105), first set after the owner's phone showed 25 to 29 fps on 0.4.0.",
+    "note": "QualityGovernor: when the average frame rate over window_s stays below min_fps, the next step that still lowers something is applied, then measurement resumes after settle_s. A graphics setting changed by the player restarts the measurement after after_player_change_s (shaders compile then; decision 253), and the mirrors step is skipped where there are no mirrors (the menu). It never raises a setting. Order: the cheapest loss of looks first. The numbers are ours (decision 105), first set after the owner's phone showed 25 to 29 fps on 0.4.0.",
     "min_fps": 29,
     "warmup_s": 4.0,
     "window_s": 3.0,
     "settle_s": 2.0,
+    "after_player_change_s": 4.0,
     "ignore_frame_over_s": 0.25,
     "default_3d_height_px": 900,
     "steps": [
@@ -39,7 +40,7 @@
     ]
   },
   "quality": {
-    "note": "Graphics quality levels (decision 230). The player picks low, medium or high in the pause menu or the menu's settings window; changing one of the visible options afterwards shows 'custom'. A fresh install picks by device: low for 3 GB of RAM or less, medium up to 6 GB or with fewer than 8 cores, high otherwise; a computer is high. The governor still lowers things on top. max_3d_height_px caps the height of the 3D image on a phone (the resolution scale is the highest of 100/75/60% under it). *_range_scale multiplies every visibility range of the maps (details, plants, parked cars, traffic, people). traffic_share and pedestrian_share scale the counts written in each map (never below 1). mirror_interval: a mirror is redrawn every n-th frame. lod_threshold_px: the screen error in pixels before a model drops to a lower detail level (higher is coarser). shadow_distance_m: how far the sun's live shadow reaches. high is exactly what 0.9.0 did. Our numbers, not measured on a phone.",
+    "note": "Graphics quality levels (decision 230). The player picks low, medium or high in the pause menu or the menu's settings window; changing one of the visible options afterwards shows 'custom'. A fresh install picks by device: low for 3 GB of RAM or less, medium up to 6 GB or with fewer than 8 cores, high otherwise; a computer is high. The governor still lowers things on top. max_3d_height_px caps the height of the 3D image on a phone (the resolution scale is the highest of 100/75/60% under it). *_range_scale multiplies every visibility range of the maps (details, plants, parked cars, traffic, people). traffic_share and pedestrian_share scale the counts written in each map (never below 1). mirror_interval: a mirror is redrawn every n-th frame. lod_threshold_px: the screen error in pixels before a model drops to a lower detail level (higher is coarser). shadow_distance_m: how far the sun's live shadow reaches. fog_factor multiplies the clear-weather fog density of each time of day, so the shorter ranges of low and medium end inside as much haze as high's full ranges (decision 256; at least 1 / range_scale). high is exactly what 0.9.0 did, its 3D image capped at governor.default_3d_height_px (decision 250). Our numbers, not measured on a phone.",
     "device": {
       "low_max_ram_gb": 3.0,
       "medium_max_ram_gb": 6.0,
@@ -55,6 +56,7 @@
         "mirror_interval": 3,
         "lod_threshold_px": 6.0,
         "range_scale": 0.65,
+        "fog_factor": 1.55,
         "traffic_share": 0.65,
         "pedestrian_share": 0.5,
         "shadow_distance_m": 30.0
@@ -67,18 +69,20 @@
         "mirror_interval": 2,
         "lod_threshold_px": 4.0,
         "range_scale": 0.82,
+        "fog_factor": 1.22,
         "traffic_share": 0.85,
         "pedestrian_share": 0.75,
         "shadow_distance_m": 36.0
       },
       "high": {
-        "max_3d_height_px": 1200,
+        "max_3d_height_px": 900,
         "shadows": true,
         "glow": true,
         "mirrors": 3,
         "mirror_interval": 1,
         "lod_threshold_px": 3.0,
         "range_scale": 1.0,
+        "fog_factor": 1.0,
         "traffic_share": 1.0,
         "pedestrian_share": 1.0,
         "shadow_distance_m": 44.0
