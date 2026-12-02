@@ -140,6 +140,8 @@ var staff: Array[Vector2] = []
 var _rng := RandomNumberGenerator.new()
 ## المشاة في مربعات بطول PEOPLE_CELL، تُبنى كل خطوة: السؤال عمّن حول ماشٍ لا يمرّ بالجميع.
 var _people: Dictionary = {}
+## مصفوفة _nearby المعادة.
+var _nearby_found: Array = []
 
 
 func setup(road_network: RoadNetwork, traffic_sim: TrafficSim, count: int, random_seed: int = 1) -> void:
@@ -263,8 +265,11 @@ func _index_people() -> void:
 
 
 ## المشاة حول نقطة ضمن reach (تقريباً: كل من في المربعات التي يبلغها).
+## المصفوفة نفسها تُعاد في كل نداء (كانت تُنشأ مئات المرات في كل خطوة):
+## لا يُنادى _nearby وما زالت نتيجة نداء سابق قيد المرور عليها.
 func _nearby(point: Vector2, reach: float) -> Array:
-	var found := []
+	var found := _nearby_found
+	found.clear()
 	var low := Vector2i(floori((point.x - reach) / PEOPLE_CELL), floori((point.y - reach) / PEOPLE_CELL))
 	var high := Vector2i(floori((point.x + reach) / PEOPLE_CELL), floori((point.y + reach) / PEOPLE_CELL))
 	for x in range(low.x, high.x + 1):

@@ -144,12 +144,28 @@ static func search(words: String) -> Array:
 	if wanted.is_empty():
 		return []
 	var found: Array = []
-	for item: Dictionary in entries():
-		var text := " ".join([ContentDB.localized(item.get("name", "")), ContentDB.localized(item.get("meaning", "")),
-			ContentDB.localized(item.get("action", ""))])
-		if normalize(text).contains(wanted):
-			found.append(item)
+	var all := entries()
+	var texts := _search_texts(all)
+	for index in all.size():
+		if (texts[index] as String).contains(wanted):
+			found.append(all[index])
 	return found
+
+
+## نصوص الموسوعة مطبَّعة للبحث، بلغة العرض الحالية. كانت تُطبَّع كلها (184 علامة) مع كل حرف يُكتب.
+static var _search_cache: Dictionary = {}
+
+
+static func _search_texts(all: Array) -> PackedStringArray:
+	var key := "%s/%d/%d" % [TranslationServer.get_locale().substr(0, 2), all.size(), hash(all)]
+	if not _search_cache.has(key):
+		var texts := PackedStringArray()
+		for item: Dictionary in all:
+			texts.append(normalize(" ".join([ContentDB.localized(item.get("name", "")), ContentDB.localized(item.get("meaning", "")),
+				ContentDB.localized(item.get("action", ""))])))
+		_search_cache.clear()
+		_search_cache[key] = texts
+	return _search_cache[key]
 
 
 ## الحروف العربية بأرقامها: لا حرف عربي في الكود.
