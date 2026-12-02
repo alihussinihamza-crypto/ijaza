@@ -237,52 +237,7 @@ func test_handbrake_holds_on_a_hill_and_releasing_it_rolls_back() -> void:
 	assert_lt(car.forward_speed, 0.0, "rolls backward down the slope")
 
 
-## في تسجيل صاحب المشروع علقت السيارة على حافة منحدر الساحة. الصعود من طرفه يجب أن يمرّ بلا اصطدام.
-func test_car_drives_over_the_yard_ramp_without_a_crash() -> void:
-	var yard := TrainingYard.new()
-	add_child_autofree(yard)
-	yard.setup(ContentDB.get_doc("training_yard"))
-	var ramp: Dictionary = yard.layout.ramps[0]
-	var start := TrainingYard.pose_at(ramp.start, ramp.heading_deg, 0.05)
-	var car := _spawn("hatchback_auto", start * Transform3D(Basis(), Vector3(0, 0, -8.0)))
-	watch_signals(car)
-	await _frames(SETTLE_FRAMES)
-	car.drivetrain.start_engine()
-	car.drivetrain.request_selector(Drivetrain.Selector.DRIVE, 0.0)
-	car.input.throttle = 0.45
-	var highest := 0.0
-	var total: float = ramp.length * 2.0 + ramp.top_length
-	var guard := 0
-	while (start.affine_inverse() * car.global_position).z < total + 4.0 and guard < 60 * 40:
-		await get_tree().physics_frame
-		highest = maxf(highest, car.global_position.y)
-		guard += 1
-	var rise: float = ramp.length * tan(deg_to_rad(ramp.angle_deg))
-	gut.p("ramp rise %.2f m, car reached %.2f m" % [rise, highest])
-	assert_lt(guard, 60 * 40, "the car crosses the whole ramp")
-	assert_almost_eq(highest, rise, 0.25, "it climbs to the top")
-	assert_signal_not_emitted(car, "crashed")
-	assert_eq(car.damage, 0.0)
-	assert_true(car.is_upright())
-	assert_eq(car.wheels_on_ground(), 4)
-
-
-func test_ramp_sides_are_fenced_so_the_car_cannot_mount_the_edge() -> void:
-	var yard := TrainingYard.new()
-	add_child_autofree(yard)
-	yard.setup(ContentDB.get_doc("training_yard"))
-	var ramp: Dictionary = yard.layout.ramps[0]
-	var start := TrainingYard.pose_at(ramp.start, ramp.heading_deg, 0.05)
-	# من الجانب، عمودياً على المنحدر، عند ربع طوله حيث الحافة منخفضة.
-	var side := start * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-10.0, 0, ramp.length * 0.25))
-	var car := _spawn("hatchback_auto", side)
-	car.drivetrain.selector = Drivetrain.Selector.NEUTRAL
-	await _frames(SETTLE_FRAMES)
-	car.linear_velocity = car.global_basis.z * 3.0
-	await _frames(240)
-	assert_true(car.is_upright(), "the rail stops it instead of tipping it onto the edge")
-	assert_eq(car.wheels_on_ground(), 4, "all wheels stay on the ground")
-	assert_lt((start.affine_inverse() * car.global_position).x, -3.0, "it never gets onto the ramp")
+# منحدر الساحة (صعوده ونزوله والوقوف عليه وحافته) في test_training_yard.gd.
 
 
 func test_park_holds_on_a_hill_without_the_handbrake() -> void:

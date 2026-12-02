@@ -146,10 +146,15 @@ def shutter() -> None:
 
 
 if __name__ == "__main__":
+    import sys
+
     OUT.mkdir(parents=True, exist_ok=True)
     print("world textures ->", OUT)
-    asphalt()
-    brick()
-    plaster()
-    paver()
+    # الإسفلت والطابوق واللبخ والمقرنص صارت صوراً (tools/make_photo_assets.py). هذه النسخ المحسوبة بدائل:
+    # لا تُكتب فوق الصور إلا بطلب صريح (--all).
+    if "--all" in sys.argv:
+        asphalt()
+        brick()
+        plaster()
+        paver()
     shutter()

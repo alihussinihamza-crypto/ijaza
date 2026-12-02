@@ -14,7 +14,7 @@ NOTICES_HEADING,تنبيهات,Notices
 NOTICE_TRAINING,اللعبة وسيلة تدريب وتوعية، ولا تغني عن التدريب العملي ولا عن الاختبار الرسمي.,"This game is a training and awareness aid. It does not replace practical training or the official test."
 NOTICE_UNOFFICIAL,اللعبة غير تابعة لمديرية المرور العامة ولا لوزارة الداخلية.,"This game is not affiliated with the General Traffic Directorate or the Ministry of Interior."
 NOTICE_LAW_CHANGES,القوانين والغرامات قد تتغير، والمرجع هو النص الرسمي النافذ.,"Laws and fines may change. The official text in force is the reference."
-BUILD_PHASE,نسخة تجريبية — المرحلة 5: العراق الحي,Test build — Phase 5: Living Iraq
+BUILD_PHASE,نسخة تجريبية — النجف الأشرف + الدروس قبل الامتحان,Test build — Najaf + lessons before the exam
 BUILD_VERSION,الإصدار %s,Version %s
 PERF_FPS,الإطارات/ث,FPS
 PERF_DRAW_CALLS,نداءات الرسم,Draw calls
@@ -114,6 +114,13 @@ HINT_STUCK,السيارة عالقة. اضغط الزر لإعادتها إلى 
 MENU_START_RESIDENTIAL,الحي السكني,Residential quarter
 MENU_START_DOWNTOWN,مركز المدينة,City centre
 MENU_START_HIGHWAY,الطريق السريع,The highway
+MENU_START_NAJAF,النجف الأشرف,Holy Najaf
+STREET_SUR,شارع السور,Al-Sur Street
+STREET_TUSI,شارع الطوسي,Al-Tusi Street
+STREET_RASOOL,شارع الرسول,Al-Rasoul Street
+STREET_SADIQ,شارع الإمام الصادق,Imam al-Sadiq Street
+STREET_ZAIN,شارع الإمام زين العابدين,Imam Zain al-Abidin Street
+STREET_MEDINA,شارع المدينة,Al-Madina Street
 CHECKPOINT_SIGN,سيطرة · خفّف السرعة,Checkpoint · slow down
 TOAST_PEDESTRIAN,انتبه! مررت قريباً جداً من أحد المشاة,Careful! You passed very close to a pedestrian
 STOP_BANNER_TITLE,دورية المرور خلفك: قف يمين الطريق,Traffic patrol behind you: pull over to the right
@@ -228,7 +235,7 @@ ACADEMY_CLOSE,إغلاق,Close
 ACADEMY_GUIDE,دليل السائق,Driver's guide
 ACADEMY_EXAM,اختبار نظري تجريبي,Mock theory exam
 ACADEMY_UNIT,الوحدة %d,Unit %d
-ACADEMY_LOCKED,أكمل الوحدة السابقة أولاً,Finish the previous unit first
+ACADEMY_LOCKED,مقفلة,Locked
 ACADEMY_UNIT_DONE,تمّت,Done
 ACADEMY_LESSONS,الدروس,Lessons
 ACADEMY_LESSON_READ,قُرئ,Read
@@ -293,3 +300,193 @@ LAW_EARLY_PAYMENT_DISCOUNT_PERCENT,تخفيض الدفع المبكر (بالم�
 LAW_EARLY_PAYMENT_WINDOW_HOURS,مهلة الدفع المبكر (ساعة),Early payment window (hours)
 LAW_DOUBLES_ONCE_AFTER_DAYS,تتضاعف مرة واحدة بعد (يوم),Doubles once after (days)
 MISSION_WEATHER_FIXED,هذه المهمة لها وقتها وطقسها. غيّرهما بعد أن تنهيها.,This mission has its own time and weather. Change them after you finish it.
+ACCIDENT_TITLE_PEDESTRIAN,صدمت ماشيًا: قف واطلب الإسعاف ولا تغادر,"You hit a pedestrian: stop, call an ambulance and do not leave"
+TOAST_STRUCK_PEDESTRIAN,صدمت ماشيًا بسرعة %d كم/ساعة. قف فورًا.,You hit a pedestrian at %d km/h. Stop at once.
+TOAST_AMBULANCE_COMING,الإسعاف في الطريق. ابقَ في مكانك.,The ambulance is on its way. Stay where you are.
+SUMMARY_TITLE_STRUCK_PEDESTRIAN,صدمت ماشيًا: انتهت القيادة,You hit a pedestrian: the drive is over
+AMBULANCE_SIGN,إسعاف,Ambulance
+SUMMARY_MONEY,القيادة النظيفة | الوقود (دينار),Clean driving | fuel (IQD)
+TOAST_SERVICE_DUE,سيارتك تحتاج صيانة فات موعدها، وتستهلك وقوداً أكثر حتى تُجرى. ادفعها من «الكراج» في القائمة.,Your car is overdue for a service and burns more fuel until it is done. Pay for it in 'Garage' on the menu.
+PAUSE_ONE_CAR,تملك سيارة واحدة. السيارات الأخرى تُشترى من «الكراج» في القائمة الرئيسية.,You own one car. Buy others in 'Garage' on the main menu.
+MENU_GARAGE,الكراج,Garage
+MENU_GARAGE_DUE,الكراج: صيانة,Garage: service
+MENU_BALANCE,الرصيد (دينار),Balance (IQD)
+WALLET_BALANCE,الرصيد,Balance
+REWARD_EARNED,مكافأة (دينار),Reward (IQD)
+GARAGE_TITLE,الكراج,Garage
+GARAGE_NOTE,دنانير اللعبة تكسبها من القيادة النظيفة والدروس والمهمات، وتُخصم منها الغرامات والوقود والصيانة. الأسعار هنا أسعار لعبة مكبَّرة لأن مشاويرها قصيرة، وليست أسعار السوق. لا شراء بمال حقيقي.,"You earn game dinars from clean driving, lessons and missions; fines, fuel and servicing come out of them. Prices here are game prices, scaled up because trips are short: they are not market prices. Nothing is bought with real money."
+GARAGE_KM,قطعت (كم),Driven (km)
+GARAGE_SELECT,اختر هذه,Drive this one
+GARAGE_SELECTED,سيارتك الآن,Your car now
+GARAGE_PRICE,السعر (دينار),Price (IQD)
+GARAGE_BUY,شراء,Buy
+GARAGE_NOT_ENOUGH,رصيدك لا يكفي بعد. القيادة النظيفة وإتمام المهمات يزيدانه.,Your balance is not enough yet. Clean driving and finished missions build it up.
+GARAGE_DUE,فات موعدها: الوقود يزيد,Overdue: fuel use is up
+GARAGE_KM_LEFT,باقٍ لها (كم),Due in (km)
+GARAGE_PAY,ادفع,Pay
+GARAGE_FUEL,الوقود وكلفة السيارة,Fuel and running costs
+GARAGE_FUEL_TEXT,بعد كل قيادة بسيارتك يُملأ الخزان ويُخصم ثمن ما استهلكته: الضغط القوي على الوقود والوقوف والمحرك دائر يزيدانه. والصيانة التي يفوت موعدها تزيد استهلاك الوقود حتى تُجرى. مهمات الأكاديمية والاختبار تُقاد بسيارة المدرسة ووقودها عليها.,"After every drive in your own car the tank is refilled and what you burned is charged: a heavy foot and idling both raise it. A service that is overdue raises fuel use until it is done. Academy missions and the exam are driven in the school's car, and the school pays its fuel."
+GARAGE_FUEL_PRICE,سعر اللتر في اللعبة (دينار),Game price per litre (IQD)
+GARAGE_SPENT_FUEL,ما دفعته للوقود (دينار),Spent on fuel (IQD)
+GARAGE_SPENT_SERVICE,ما دفعته للصيانة (دينار),Spent on servicing (IQD)
+GARAGE_EARNED,ما كسبته من القيادة والدروس (دينار),Earned from driving and lessons (IQD)
+EXAMINER,الفاحص,Examiner
+EXAM_PRACTICAL,الاختبار العملي التدريبي,Practical training exam
+EXAM_PRACTICAL_NOTE,هذا اختبار تدريبي من تصميم اللعبة، وليس الاختبار الرسمي: مناورات الاختبار الرسمي ودرجاته لم تصلنا من مصدر رسمي. تدرّب به ولا تعتمد عليه وحده.,"This is a training exam designed by the game, not the official test: the official manoeuvres and marks have not reached us from an official source. Practise with it, and do not rely on it alone."
+EXAM_PRACTICAL_HOW,فاحص يجلس بجانبك ويقيّم بصمت. لا يقول إلا المطلوب منك، ولا تنبيه ولا ملاحظة في أثناء القيادة. ورقة التقييم تظهر كاملة بعد آخر مرحلة. تُقاد المراحل بسيارة المدرسة الأوتوماتيك.,An examiner sits beside you and marks in silence. He says only what you must do: no warnings and no remarks while you drive. The full sheet appears after the last stage. The stages are driven in the school's automatic car.
+EXAM_PASS_MARK,درجة النجاح في اللعبة,Pass mark in the game
+EXAM_STAGE_TAKEN,أُنجزت,Done
+EXAM_STAGE_NEXT,التالية,Next
+EXAM_PRACTICAL_START,ابدأ الاختبار,Start the exam
+EXAM_PRACTICAL_CONTINUE,تابع إلى المرحلة التالية,Go on to the next stage
+EXAM_PRACTICAL_RESTART,ابدأ من جديد,Start over
+EXAM_PRACTICAL_AGAIN,أعد الاختبار,Take the exam again
+EXAM_LAST_SHEET,ورقة آخر اختبار,Last exam sheet
+EXAM_SHEET,ورقة التقييم,Assessment sheet
+EXAM_SHEET_NONE,لم تُكمل اختباراً عملياً بعد.,You have not finished a practical exam yet.
+EXAM_PASSED,ناجح,Passed
+EXAM_NOT_PASSED,لم تنجح بعد,Not passed yet
+EXAM_FAILED_VIOLATION,انتهى الاختبار فوراً بمخالفة جسيمة. راجع وحدتها في الأكاديمية ثم أعد الاختبار.,"The exam ended at once on a grave violation. Review its unit in the Academy, then take the exam again."
+EXAM_FAILED_ACCIDENT,انتهى الاختبار فوراً بحادث. القيادة الهادئة ومسافة الأمان تحميانك: راجع وحدة السرعة ثم أعد الاختبار.,"The exam ended at once on a crash. Calm driving and a safe gap protect you: review the unit on speed, then take the exam again."
+EXAM_STAGE_NOT_TAKEN,لم تُقَد هذه المرحلة: انتهى الاختبار قبلها.,This stage was not driven: the exam ended before it.
+EXAM_DRIVE_ENDED,انتهت القيادة بأمر من رجل المرور,The drive was ended by the traffic officer
+EXAM_STAGE_DONE,انتهت هذه المرحلة,This stage is over
+EXAM_STAGE_DONE_TEXT,الفاحص لا يقول شيئاً قبل نهاية الاختبار. المرحلة التالية: %s,The examiner says nothing until the exam is over. Next stage: %s
+EXAM_OVER,انتهى الاختبار,The exam is over
+EXAM_OVER_TEXT,ورقة التقييم جاهزة: فيها كل بند وما نلته منه.,The assessment sheet is ready: every item and what you earned for it.
+EXAM_CONTINUE,تابع إلى المرحلة التالية,Go on to the next stage
+EXAM_SHOW_SHEET,اعرض ورقة التقييم,Show the sheet
+EXAM_LATER,لاحقاً,Later
+MENU_PATH,مسار الإجازة,Licence path
+PATH_TITLE,مسار الإجازة,Licence path
+PATH_NEXT,ما التالي؟,What next?
+PATH_GO,تابع,Go on
+PATH_NEXT_LESSON,اقرأ درس «%s».,Read the lesson '%s'.
+PATH_NEXT_QUIZ,أجب عن أسئلة وحدة «%s».,Answer the questions of the unit '%s'.
+PATH_NEXT_MISSION,نفّذ المهمة العملية «%s».,Do the practical mission '%s'.
+PATH_NEXT_THEORY,أتممت الوحدات كلها. اجتز الاختبار النظري التجريبي.,You have finished every unit. Pass the mock theory exam.
+PATH_NEXT_PRACTICAL,بقي الاختبار العملي التدريبي.,The practical training exam is left.
+PATH_NEXT_CERTIFICATE,اجتزت الاختبارين. خذ شهادة إتمام التدريب.,You passed both exams. Collect your training certificate.
+PATH_NEXT_DONE,أتممت مسار الإجازة. حافظ على مهارتك في القيادة الحرة والتحديات اليومية.,You have finished the licence path. Keep your skill up in free driving and the daily challenges.
+PATH_STAGE_DONE,تمّت,Done
+PATH_STAGE_LOCKED,تُفتح بإتمام ما قبلها,Opens when the one before is done
+PATH_STAGE_UNITS,%d من %d وحدات,%d of %d units
+PATH_EXAMS_NOTE,الاختباران تدريبيان من تصميم اللعبة ومفتوحان دائماً: جرّبهما متى شئت. من اجتازهما نال شهادة إتمام التدريب داخل اللعبة.,Both exams are training exams designed by the game and are always open: try them whenever you like. Passing both earns the in-game training certificate.
+MISSION_STARS_HINT,ثلاث نجوم لمن يُنهيها بلا مخالفة ولا ملاحظة ولا قمع ساقط ولا إعادة خطوة.,"Three stars for finishing with no violation, no note, no cone down and no step repeated."
+CERT_TITLE,شهادة إتمام التدريب,Training completion certificate
+CERT_NEEDS_EXAMS,تُفتح باجتياز الاختبارين,Opens when both exams are passed
+CERT_LOCKED,شهادة إتمام التدريب تُمنح داخل اللعبة لمن يجتاز الاختبارين التدريبيين، النظري والعملي.,"The training certificate is given inside the game to whoever passes both training exams, theory and practical."
+CERT_ASK_NAME,مبروك! اجتزت الاختبارين. اكتب اسمك كما تريده على الشهادة.,Congratulations! You passed both exams. Type your name as you want it on the certificate.
+CERT_NAME_PLACEHOLDER,الاسم,Name
+CERT_NAME_LOCAL,الاسم يُحفظ على هذا الهاتف فقط، ولا يُرسل إلى أي مكان.,The name is kept on this phone only and is sent nowhere.
+CERT_ISSUE,أصدر الشهادة,Issue the certificate
+CERT_RENAME,غيّر الاسم,Change the name
+CERT_BODY_BEFORE,تُمنح هذه الشهادة إلى,This certificate is awarded to
+CERT_BODY_AFTER,لإتمام التدريب داخل لعبة «إجازة» واجتياز اختباريها التدريبيين، النظري والعملي.,"for completing the training inside the game 'Ijaza' and passing its two training exams, theory and practical."
+CERT_THEORY,الاختبار النظري,Theory exam
+CERT_PRACTICAL,الاختبار العملي,Practical exam
+CERT_DATE,التاريخ,Date
+CERT_STARS,نجوم المهمات,Mission stars
+CERT_NOT_OFFICIAL,هذه شهادة داخل اللعبة فقط. ليست وثيقة رسمية ولا إجازة سوق، ولا تخوّل قيادة أي مركبة.,"This certificate exists inside the game only. It is not an official document or a driving licence, and it does not entitle anyone to drive any vehicle."
+WHATIF_TITLE,ماذا تفعل لو؟,What would you do?
+WHATIF_INTRO,خطر مفاجئ على الطريق لا يترك وقتاً للتفكير: التصرف الصحيح يجب أن يكون جاهزاً في رأسك قبله. اقرأ الموقف واختر ما تفعله قبل أن ينتهي العدّ.,A sudden danger on the road leaves no time to think: the right action must be ready in your head before it happens. Read the situation and choose what you would do before the countdown ends.
+WHATIF_NOTE,النصائح هنا من قواعد القيادة الآمنة المتعارف عليها، للتوعية داخل اللعبة. لا تغني عن مدرّب سياقة ولا عن التدريب العملي.,"The advice here is common safe-driving practice, for awareness inside the game. It does not replace a driving instructor or practical training."
+WHATIF_ROUND,مواقف في الجولة,Situations in a round
+WHATIF_SECONDS,ثوانٍ لكل موقف,Seconds for each
+WHATIF_START,ابدأ الجولة,Start the round
+WHATIF_OF,الموقف %d من %d,Situation %d of %d
+WHATIF_TIME_UP,انتهى الوقت,Time is up
+WHATIF_ALL_RIGHT,كل تصرفاتك صحيحة. أبقِها جاهزة في رأسك.,Every action was right. Keep them ready in your head.
+WHATIF_REVIEW,اقرأ ما فاتك على مهل، ثم أعد الجولة.,"Read what you missed at your own pace, then play the round again."
+WHATIF_AGAIN,جولة أخرى,Another round
+MENU_CHALLENGES,تحديات اليوم,Today's challenges
+CHALLENGES_TITLE,تحديات اليوم,Today's challenges
+CHALLENGES_NOTE,مهمات قصيرة تتجدد كل يوم. مكافأة كل تحدٍّ مرة واحدة في اليوم، وتُقاد كلها بسيارة المدرسة الأوتوماتيك.,"Short missions that change every day. Each challenge pays once a day, and all are driven in the school's automatic car."
+CHALLENGE,التحدي,Challenge
+CHALLENGE_START,ابدأ,Start
+CHALLENGE_AGAIN,أعده,Again
+CHALLENGE_DONE_TODAY,أُنجز اليوم,Done today
+CHALLENGE_BACK,العودة إلى التحديات,Back to the challenges
+CHALLENGE_ALREADY_PAID,أنجزته اليوم من قبل: مكافأته مرة واحدة في اليوم.,You already finished it today: it pays once a day.
+CHALLENGE_FAILED,لم يكتمل التحدي,The challenge was not completed
+CHALLENGE_RETRY,أعد المحاولة,Try again
+CHALLENGE_FAIL_TIME,انتهى الوقت. الهدوء والتدرّب يختصران الوقت أكثر من العجلة.,Time ran out. Calm and practice save more time than haste.
+CHALLENGE_FAIL_FUEL_ML,استهلكت وقوداً أكثر من المسموح. خفّف قدمك وحافظ على سرعة ثابتة معتدلة.,"You burned more fuel than allowed. Ease your foot and hold a steady, moderate speed."
+CHALLENGE_FAIL_HARSH_BRAKES,فرملة قوية. انظر أبعد أمامك وخفّف مبكراً.,Hard braking. Look further ahead and slow down earlier.
+CHALLENGE_FAIL_HARSH_ACCELS,انطلاق عنيف. اضغط الوقود شيئاً فشيئاً.,A hard take-off. Press the accelerator little by little.
+CHALLENGE_FAIL_VIOLATIONS,وقعت مخالفة. التحدي يُنجز بقيادة ضمن القواعد.,There was a violation. The challenge is done by driving within the rules.
+CHALLENGE_FAIL_NOTES,سجّل المدرّب ملاحظة على قيادتك. أعد المحاولة بهدوء.,The instructor made a note on your driving. Try again calmly.
+CHALLENGE_FAIL_COLLISIONS,اصطدمت بشيء. خفّف السرعة واترك مسافة.,You hit something. Slow down and leave room.
+CHALLENGE_FAIL_ACCIDENTS,وقع حادث. خفّف السرعة واترك مسافة أمان.,There was a crash. Slow down and leave a safe gap.
+CHALLENGE_FAIL_CONES_KNOCKED,أسقطت قمعاً. خذ وقتك في التوجيه.,You knocked a cone over. Take your time with the steering.
+CHALLENGE_FAIL_OTHER,لم تتحقق شروط التحدي. أعد المحاولة.,The challenge's conditions were not met. Try again.
+RECORD_SUGGESTED,دروس نقترحها عليك,Lessons we suggest for you
+RECORD_SUGGESTED_COUNT,أخطاء تخصّها,Mistakes that point at it
+RECORD_OPEN_UNIT,افتح الوحدة,Open the unit
+EXAM_FAILED_TASKS,لم تُنجَز مهمات كافية من الاختبار. الفاحص يقيّم ما تفعله: نفّذ كل مهمة في وقتها.,Too few of the exam's tasks were done. The examiner marks what you do: carry out each task in its time.
+PATH_STAGE_EXAMS_OPEN,الاختباران مفتوحان,Both exams are open
+THEORY_TITLE,الدورة النظرية الرسمية,Official theory course
+THEORY_SOURCE,المصدر:,Source:
+THEORY_MASTERED,أسئلة أتقنتها,Questions mastered
+THEORY_EXAM,الاختبار النظري من الدليل,Theory exam from the guide
+THEORY_CARDS,بطاقات الأسئلة: كل سؤال من الدليل بجوابه وشرحه,Question cards: every question in the guide with its answer and explanation
+THEORY_PRACTICE,تدرّب على أسئلة هذا الفصل,Practise this chapter's questions
+THEORY_EXAM_NOTE,هذا اختبار تجريبي من أسئلة الدليل نفسه: %d سؤالاً، والنجاح %d%% كما في الدليل، والوقت %d دقيقة (عدد الأسئلة والوقت من اللعبة). اقرأ كل سؤال بهدوء، فلا يُظهر الجواب حتى النهاية.,"A practice exam from the guide's own questions: %d questions, pass mark %d%% as in the guide, %d minutes (the number of questions and the time are the game's). Read each question calmly: answers are shown only at the end."
+THEORY_EXAM_START,ابدأ الاختبار,Start the exam
+THEORY_PASSED,أحسنت! نجحت. راجع الأسئلة التي أخطأت فيها تحت حتى لا تنساها.,"Well done, you passed. Look over the ones you missed below so you remember them."
+THEORY_FAILED,لم تنجح هذه المرة، ولا بأس. اقرأ شرح ما أخطأت فيه تحت، ثم أعد المحاولة.,"Not this time, and that is fine. Read the explanations of your mistakes below, then try again."
+MENU_SOUND,الصوت,Sound
+SETTING_MUSIC,الموسيقى,Music
+SETTING_EFFECTS,أصوات اللعبة,Sound effects
+LICENCE_STEPS_TITLE,طريقك إلى إجازة السوق: الخطوات والأوراق والرسوم,"Your road to a licence: steps, papers and fees"
+LICENCE_REQUIRES,ويُشترط الحصول على الفئة %s أولاً.,Category %s must be held first.
+EXAM_VALUE_MOVED_AFTER,تحرّكت بعد %s ثانية من البدء,Moved off %s s after the start
+EXAM_VALUE_STOPPED_FOR,وقفت %s ثانية,Stopped for %s s
+EXAM_VALUE_ROLLED_BACK,رجعت %s م,Rolled back %s m
+EXAM_VALUE_STALLS,انطفأ المحرك %d مرة,The engine stalled %d times
+EXAM_VALUE_LINE_TOUCHES,لمست عجلةٌ الخط %d مرة,A wheel touched the line %d times
+EXAM_VALUE_NO_SIGNAL,انعطفت بلا إشارة %d مرة,Turned without signalling %d times
+EXAM_VALUE_NONE,لم يُقَس,Not measured
+EXAM_ITEM_OK,سليم,Correct
+EXAM_ITEM_FAILS,يُرسب,Fails
+EXAM_FAILED_ITEM,انتهى الاختبار فوراً في بند: %s. هذا من تعليمات الاختبار، ومن يخطئ فيه يرسب. تدرّب عليه ثم أعد الاختبار.,"The exam ended at once on: %s. This is in the test instructions, and getting it wrong fails the test. Practise it, then take the exam again."
+EXAM_OVER_FAILED,انتهى الاختبار فوراً في بند: %s. ورقة التقييم جاهزة.,The exam ended at once on: %s. The assessment sheet is ready.
+TOAST_HILL_GOOD,وقفت %s ثانية ورجعت %s م: انطلاق صحيح من الرمبة.,Stopped %s s and rolled back %s m: a correct start on the ramp.
+TOAST_HILL_SHORT,وقفت %s ثانية فقط. قف %s ثوانٍ على الأقل قبل أن تنطلق.,You stopped only %s s. Stop for at least %s seconds before moving off.
+TOAST_HILL_LONG,وقفت %s ثانية، أكثر من %s. انطلق قبل ذلك.,"You stopped %s s, more than %s. Move off sooner."
+TOAST_HILL_ROLLED,رجعت السيارة %s م والحد %s م. أبقِ قدمك على الفرامل ثم انقلها مباشرة إلى الوقود، أو اسحب فرامل اليد قبل الانطلاق.,"The car rolled back %s m and the limit is %s m. Keep your foot on the brake, then move it straight to the accelerator, or pull the parking brake before moving off."
+TOAST_HILL_STALLED,انطفأ المحرك على الرمبة. شغّله وأعد المحاولة.,The engine stalled on the ramp. Start it and try again.
+CHALLENGE_FAIL_LINES_TOUCHED,لمست عجلةٌ الخط الأصفر، وفي الاختبار هذا يُرسب. خذ المنعطف أبطأ وأوسع، وانظر إلى حيث تريد أن تذهب.,"A wheel touched the yellow line, and in the test that fails you. Take the turn slower and wider, and look where you want to go."
+THEORY_HOME_HELLO,أهلاً بك. أنا رجل المرور، وسأعلّمك كل ما في دليل الاختبار النظري درساً درساً، بالرسوم والعلامات، ثم نتحقق معاً مما تعلّمته، وبعدها تدخل الاختبار. ابدأ من «الدورة النظرية الرسمية».,"Welcome. I am the traffic officer. I will teach you everything in the theory exam guide lesson by lesson, with the drawings and the signs; then we check together what you learnt, and after that you take the exam. Start with the official theory course."
+THEORY_LESSONS_READ,الدروس المقروءة,Lessons read
+THEORY_CHAPTERS_DONE,الفصول التي أتممتها,Chapters completed
+THEORY_LESSONS_STATUS,الدروس %d من %d,Lessons %d / %d
+THEORY_CHECK_NEXT,حان وقت أسئلة التحقق,Time for the check questions
+THEORY_DONE,تمّ ✔,Done ✔
+THEORY_LESSON_IN,من فصل:,From the chapter:
+THEORY_STEP_LESSONS,1. اقرأ الدروس,1. Read the lessons
+THEORY_STEP_CHECK,2. أجب عن أسئلة التحقق,2. Answer the check questions
+THEORY_STEP_REVIEW,3. راجع أسئلة الدليل بأجوبتها,3. Review the guide's questions with their answers
+THEORY_START_LESSONS,ابدأ الدرس الأول,Start the first lesson
+THEORY_CONTINUE,تابع من حيث توقفت,Continue where you stopped
+THEORY_READ_AGAIN,اقرأ الدروس من جديد,Read the lessons again
+THEORY_CHECK_LOCKED,أسئلة التحقق تُفتح حين تقرأ دروس هذا الفصل كلها: أولاً نتعلّم، ثم نسأل.,"The check questions open once you have read all of this chapter's lessons: first we learn, then we ask."
+THEORY_REVIEW,كل أسئلة الفصل من الدليل بأجوبتها وشرحها,All of the chapter's guide questions with answers and explanations
+THEORY_REMEMBER,تذكّر:,Remember:
+THEORY_POINTS_TITLE,تذكّر من هذا الدرس,Remember from this lesson
+THEORY_PICTURES_TITLE,انظر إلى الرسم وتعلّم معناه,Look at the drawing and learn what it means
+THEORY_MORE,الشرح الكامل,Full explanation
+THEORY_CHAPTER_READ,أحسنت! قرأت دروس هذا الفصل كلها. الآن أجب عن أسئلة التحقق: هي من أسئلة الدليل نفسه، وترى بها ما بقي في ذهنك. وإن أخطأت فسأشرح لك.,"Well done! You have read all of this chapter's lessons. Now answer the check questions: they come from the guide itself and show you what stayed with you. If you get one wrong, I will explain it."
+THEORY_ALL_READ,وقرأت دروس الفصول كلها، فصار الاختبار التجريبي مفتوحاً لك.,"And you have read the lessons of every chapter, so the practice exam is now open to you."
+THEORY_BACK_TO_CHAPTER,ارجع إلى صفحة الفصل,Back to the chapter
+THEORY_EXAM_LOCKED_STATUS,يُفتح بعد الدروس,Opens after the lessons
+THEORY_EXAM_LOCKED,الاختبار التجريبي يُفتح حين تقرأ دروس الفصول كلها، حتى تدخله وأنت تعرف الجواب لا تخمّنه. بقيت دروس في %d من %d فصلاً، وهذه هي:,"The practice exam opens once you have read the lessons of every chapter, so that you go in knowing the answers instead of guessing. Lessons remain in %d of %d chapters; here they are:"
+SIGNBOOK_TITLE,موسوعة العلامات المرورية,Traffic sign encyclopedia
+SIGNBOOK_HELLO,هنا كل علامة وخط ورسم في دليل الاختبار، ومعها شواخص شوارع اللعبة. اختر مجموعة، أو اكتب في البحث اسم العلامة أو ما تتذكّره من معناها.,"Here is every sign, line and drawing in the exam guide, with the signs on the game's streets. Pick a group, or type a sign's name or what you remember of its meaning in the search."
+SIGNBOOK_SEARCH,ابحث: قف، جسر، وقوف...,"Search: stop, bridge, parking..."
+SIGNBOOK_NONE,لا علامة بهذا الاسم. جرّب كلمة أخرى.,No sign by that name. Try another word.
+SIGNBOOK_MEANING,معناها,What it means
+SIGNBOOK_ACTION,ماذا تفعل,What you do
+SIGNBOOK_FROM_GUIDE,سؤال الدليل عنها وجوابه,The guide's question about it and its answer
+SIGNBOOK_FROM_GUIDE_TITLE,من دليل الاختبار النظري,From the theory exam guide
+SIGNBOOK_GAME,من شوارع اللعبة,From the game's streets

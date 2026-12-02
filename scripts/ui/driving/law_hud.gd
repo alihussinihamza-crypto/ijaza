@@ -7,6 +7,10 @@ extends Control
 ## اختار اللاعب ما بعد الملخص: LawSession.REASON_EXIT أو REASON_RESTART.
 signal summary_closed(action: String)
 
+## أقصى ما يُعرض من ملاحظات المدرّب في ملخص القيادة.
+const SUMMARY_NOTES_SHOWN := 4
+## ارتفاع جسم الملخص القابل للتمرير (على لوحة 720).
+const SUMMARY_BODY_HEIGHT := 470.0
 const WIDTH := 700.0
 const FLASH_S := 0.4
 ## فوق هذه السرعة تُخفى لوحة الحادث الكاملة حتى لا تحجب العدادات.
@@ -111,11 +115,14 @@ var _dialog: PanelContainer
 var _dialog_text: Label
 var _dialog_button: HudButton
 var _portrait: TextureRect
+var _portrait_view: SubViewport
+var _portrait_player: AnimationPlayer
 var _phone: PanelContainer
 var _phone_text: Label
 var _phone_buttons: Control
 var _accident: PanelContainer
 var _accident_banner: PanelContainer
+var _accident_title: Label
 var _accident_left: Label
 var _accident_ticks: Dictionary = {}
 var _accident_buttons: Dictionary = {}
@@ -211,13 +218,50 @@ func _build_banner() -> void:
 	box.add_child(_banner_left)
 
 
+## صورة حيّة لرجل المرور: نسخة منه في عالم صغير خاص، كاميرا على صدره ورأسه، وهو يتكلم.
+## تُرسم فقط والحوار ظاهر.
+func _live_portrait() -> ViewportTexture:
+	_portrait_view = SubViewport.new()
+	_portrait_view.size = Vector2i(360, 480)
+	_portrait_view.own_world_3d = true
+	_portrait_view.transparent_bg = true
+	_portrait_view.msaa_3d = Viewport.MSAA_2X
+	_portrait_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(_portrait_view)
+	var person := PeopleModels.instance(PeopleModels.staff("officer"))
+	_portrait_view.add_child(person)
+	for node in person.find_children("*", "MeshInstance3D", true, false):
+		(node as MeshInstance3D).visibility_range_end = 0.0
+		(node as MeshInstance3D).lod_bias = 4.0
+	_portrait_player = person.find_child("Player", true, false) as AnimationPlayer
+	_portrait_player.play("talk")
+	var eye := Camera3D.new()
+	eye.fov = 26.0
+	_portrait_view.add_child(eye)
+	eye.look_at_from_position(Vector3(0.12, 1.5, 2.25), Vector3(0, 1.42, 0), Vector3.UP)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-32, 28, 0)
+	sun.light_energy = 1.15
+	_portrait_view.add_child(sun)
+	var air := Environment.new()
+	air.background_mode = Environment.BG_CLEAR_COLOR
+	air.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	air.ambient_light_color = Color("c9d2e0")
+	air.ambient_light_energy = 0.75
+	var world := WorldEnvironment.new()
+	world.environment = air
+	_portrait_view.add_child(world)
+	return _portrait_view.get_texture()
+
+
 func _build_dialog() -> void:
 	_dialog = _panel(Color(0.09, 0.1, 0.12, 0.94))
 	_dialog.mouse_filter = Control.MOUSE_FILTER_STOP
-	if ResourceLoader.exists(PatrolView.photo_dir + "photo.png"):
-		# صورة رجل المرور كما هي، كبيرة بجانب كلامه. تُضاف قبل اللوحة لتقف خلف حافتها.
+	var officer_look := PatrolView.look()
+	if officer_look == "avatar" or (officer_look == "photo" and ResourceLoader.exists(PatrolView.photo_dir + "photo.png")):
+		# رجل المرور كبيراً بجانب كلامه: صورة حيّة له وهو يتكلم، أو الصورة المرجعية كما هي. تُضاف قبل اللوحة لتقف خلف حافتها.
 		_portrait = TextureRect.new()
-		_portrait.texture = load(PatrolView.photo_dir + "photo.png")
+		_portrait.texture = _live_portrait() if officer_look == "avatar" else load(PatrolView.photo_dir + "photo.png")
 		_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
 		_portrait.size = Vector2(PORTRAIT_HEIGHT * _portrait.texture.get_width() / _portrait.texture.get_height(), PORTRAIT_HEIGHT)
@@ -252,6 +296,11 @@ func _refresh_stop() -> void:
 	_dialog.visible = (talking or stop.state == PoliceStop.State.OFFICER_WALKING) and not busy
 	if _portrait != null:
 		_portrait.visible = talking and not busy
+		if _portrait_view != null:
+			_portrait_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if _portrait.visible else SubViewport.UPDATE_DISABLED
+			var motion := "wave" if stop.line == PoliceStop.LINE_GREETING else ("point" if stop.state == PoliceStop.State.CLOSING else "talk")
+			if _portrait.visible and _portrait_player.current_animation != motion and _portrait_player.has_animation(motion):
+				_portrait_player.play(motion, 0.3)
 	if not _dialog.visible:
 		return
 	if talking:
@@ -329,7 +378,8 @@ func _build_accident() -> void:
 	_accident = _panel(Color(0.09, 0.1, 0.12, 0.96), 690.0)
 	_accident.mouse_filter = Control.MOUSE_FILTER_STOP
 	var box := _column(_accident, -2)
-	box.add_child(hud.text_label("ACCIDENT_TITLE", 22, UiTheme.WARNING_RED, true))
+	_accident_title = hud.text_label("ACCIDENT_TITLE", 22, UiTheme.WARNING_RED, true)
+	box.add_child(_accident_title)
 	var steps := GridContainer.new()
 	steps.columns = 2
 	steps.add_theme_constant_override("h_separation", 18)
@@ -371,6 +421,7 @@ func _refresh_accident() -> void:
 		_place(_accident_banner)
 	if not _accident.visible:
 		return
+	_accident_title.text = "ACCIDENT_TITLE_PEDESTRIAN" if law.struck_pedestrian() else "ACCIDENT_TITLE"
 	for step_id: String in _accident_ticks:
 		_accident_ticks[step_id].done = law.accident[step_id]
 	for step_id: String in _accident_buttons:
@@ -668,14 +719,24 @@ func _build_summary() -> void:
 	var box := _column(panel, 0)
 	_summary_fields["title"] = hud.text_label("", 30, UiTheme.TAXI_YELLOW, true)
 	box.add_child(_summary_fields["title"])
+	# العنوان والزرّان ثابتان، وما بينهما يُمرَّر: ملخص طويل (سبب، ملاحظات، سحب إجازة) كان يدفع
+	# الزرّين خارج الشاشة واللعبة متوقفة عنده.
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, SUMMARY_BODY_HEIGHT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.process_mode = Node.PROCESS_MODE_ALWAYS
+	box.add_child(scroll)
+	var body := VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(body)
 	_summary_fields["reason"] = _value_label(19, UiTheme.LANE_WHITE)
-	box.add_child(_summary_fields["reason"])
-	for id: String in ["time", "distance", "officer", "camera", "accidents", "points", "balance"]:
-		_summary_fields[id] = _field_row(box, "SUMMARY_" + id.to_upper(), true)
-	_summary_fields["notes"] = _field_row(box, "SUMMARY_NOTES", false)
+	body.add_child(_summary_fields["reason"])
+	for id: String in ["time", "distance", "officer", "camera", "accidents", "points", "money", "balance"]:
+		_summary_fields[id] = _field_row(body, "SUMMARY_" + id.to_upper(), true)
+	_summary_fields["notes"] = _field_row(body, "SUMMARY_NOTES", false)
 	_summary_fields["suspended"] = hud.text_label("SUMMARY_SUSPENDED", 19, UiTheme.WARNING_RED, true)
 	_summary_fields["suspended"].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(_summary_fields["suspended"])
+	body.add_child(_summary_fields["suspended"])
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 12)
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -724,10 +785,18 @@ func _show_summary() -> void:
 	_summary_fields["camera"].text = _fines_text(summary.camera)
 	_summary_fields["accidents"].text = str(int(summary.accidents))
 	_summary_fields["points"].text = str(int(summary.clean_points))
+	var money: Dictionary = summary.get("money", {})
+	_summary_fields["money"].text = "+%s  |  -%s" % [format_iqd(int(money.get("clean_iqd", 0))), format_iqd(int(money.get("fuel_iqd", 0)))]
 	_summary_fields["balance"].text = format_iqd(int(summary.balance_iqd))
+	# الأكثر تكراراً أولاً، وأربع على الأكثر: قائمة طويلة تدفع زرَّي الخروج والإعادة خارج الشاشة،
+	# واللعبة متوقفة عندها. ما زاد يُعدّ بالرقم.
+	var note_ids: Array = summary.notes.keys()
+	note_ids.sort_custom(func(a: String, b: String) -> bool: return int(summary.notes[a]) > int(summary.notes[b]))
 	var lines: PackedStringArray = []
-	for note_id: String in summary.notes:
+	for note_id: String in note_ids.slice(0, SUMMARY_NOTES_SHOWN):
 		lines.append("%s (%d)" % [law.note_text(note_id), int(summary.notes[note_id])])
+	if note_ids.size() > SUMMARY_NOTES_SHOWN:
+		lines.append("+%d" % (note_ids.size() - SUMMARY_NOTES_SHOWN))
 	_summary_fields["notes"].text = "\n".join(lines)
 	_summary_fields["notes"].get_parent().visible = not lines.is_empty()
 	_summary_fields["suspended"].visible = bool(summary.suspended)

@@ -38,9 +38,14 @@ const LINGER_S := 5.0
 const RADIUS := 2.3
 ## أقرب ما يمرّ رجل المرور من جسم السيارة وهو يدور حولها.
 const CLEARANCE := 0.9
+## نصف قطر رجل المرور كعائق أمام المرور.
+const PERSON_RADIUS := 0.5
 
 ## مجلد قصاصات صورة رجل المرور. الاختبارات تغيّره لتجرّب المجسّم بلا صورة.
 static var photo_dir := "res://assets/characters/officer_photo/"
+## هيئة رجل المرور: "avatar" شخص بهيكل عظمي وحركات مسجّلة، "photo" الصورة الواقفة (القرار 84).
+## فارغ: يُقرأ من rules.json (enforcement.officer_look). الاختبارات تثبّته.
+static var officer_look := ""
 
 var law: LawSession
 
@@ -68,6 +73,10 @@ var _photo_body: MeshInstance3D
 var _photo_legs: Array[MeshInstance3D] = []
 var _photo_material: StandardMaterial3D
 var _breath := 0.0
+var _avatar: Node3D
+var _avatar_player: AnimationPlayer
+## ما يفعله وهو واقف: idle, wave (السلام), talk, write (يكتب المخالفة), point (تفضّل).
+var _standing_action := "idle"
 
 
 func setup(law_session: LawSession) -> void:
@@ -83,6 +92,10 @@ func obstacles() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if visible:
 		result.append({"position": Vector2(_car.position.x, _car.position.z), "velocity": Vector2.ZERO, "radius": RADIUS})
+		if _officer.visible:
+			# رجل المرور وهو في الشارع: المرور يقف دونه، والمشاة يتنحّون عنه (لا يمرّ أحد من خلاله).
+			var at := _officer.global_position
+			result.append({"position": Vector2(at.x, at.z), "velocity": Vector2.ZERO, "radius": PERSON_RADIUS, "person": true})
 	return result
 
 
@@ -267,6 +280,15 @@ func _place_officer(stop: PoliceStop, delta: float) -> void:
 		_move_officer(step[0], step[1], true, delta)
 		return
 	_walk_timed = false
+	match stop.state:
+		PoliceStop.State.TALKING:
+			_standing_action = "wave" if stop.line == PoliceStop.LINE_GREETING else "talk"
+		PoliceStop.State.CARD:
+			_standing_action = "write"
+		PoliceStop.State.CLOSING:
+			_standing_action = "point"
+		_:
+			_standing_action = "idle"
 	var to_car := law.car.global_position - _window_point()
 	# التحية عند السلام، ثم تنزل اليد.
 	_salute = move_toward(_salute, 1.0 if stop.line == PoliceStop.LINE_GREETING else 0.0, delta * 3.0)
@@ -277,6 +299,16 @@ func _move_officer(point: Vector3, facing: Vector3, walking: bool, delta: float)
 	_stride = _stride + delta * STEP_RATE if walking else 0.0
 	_breath += delta
 	var yaw := atan2(facing.x, facing.z) if Vector2(facing.x, facing.z).length() > 0.01 else _officer.rotation.y
+	if _avatar != null:
+		# شخص بهيكل عظمي: الحركة المسجّلة تحرّكه، وسرعة المشي من سرعة سيره فلا تنزلق قدماه.
+		_officer.global_transform = Transform3D(Basis(Vector3.UP, yaw), point)
+		var wanted := "walk" if walking else _standing_action
+		if not _avatar_player.has_animation(wanted):
+			wanted = "idle"
+		if _avatar_player.current_animation != wanted:
+			_avatar_player.play(wanted, 0.35)
+		_avatar_player.speed_scale = WALK_SPEED / PeopleModels.walk_speed() if walking else 1.0
+		return
 	_officer.global_transform = Transform3D(Basis(Vector3.UP, yaw), point + Vector3(0, absf(cos(_stride)) * 0.022 if walking else 0.0, 0))
 	if _legs.is_empty():
 		# الصورة الواقفة: الساقان تتناوبان في الخطو (القدم ترتفع فتقصر الساق للناظر من الأمام)،
@@ -379,10 +411,31 @@ func _build_car() -> void:
 func _build_officer() -> void:
 	_officer.visible = false
 	add_child(_officer)
-	if has_photo():
-		_build_standee()
-	else:
-		_build_modelled_officer()
+	match look():
+		"avatar":
+			_avatar = PeopleModels.instance(PeopleModels.staff("officer"))
+			_avatar.name = "Avatar"
+			_officer.add_child(_avatar)
+			_avatar_player = _avatar.find_child("Player", true, false) as AnimationPlayer
+			_avatar_player.play("idle")
+			# يُرى من مقعد السائق دائماً: لا يختفي بالبعد كالمشاة.
+			for node in _avatar.find_children("*", "MeshInstance3D", true, false):
+				(node as MeshInstance3D).visibility_range_end = 0.0
+				(node as MeshInstance3D).lod_bias = 1.0
+		"photo":
+			_build_standee()
+		_:
+			_build_modelled_officer()
+
+
+## الهيئة التي يظهر بها رجل المرور الآن، بحسب المطلوب وما هو موجود من ملفات.
+static func look() -> String:
+	var wanted := officer_look
+	if wanted == "":
+		wanted = str(ContentDB.get_doc("rules").get("enforcement", {}).get("officer_look", "avatar"))
+	if wanted == "avatar" and not PeopleModels.staff("officer").is_empty():
+		return "avatar"
+	return "photo" if has_photo() else "built"
 
 
 ## الصورة واقفة بارتفاع الرجل، تدور حول محورها العمودي لتواجه الكاميرا (والمرايا كذلك).

@@ -18,6 +18,7 @@ const REASON_FLED := "fled"
 const REASON_IMPOUND := "impound"
 const REASON_SUSPENDED := "suspended"
 const REASON_LEFT_ACCIDENT := "left_accident"
+const REASON_STRUCK := "struck_pedestrian"
 ## اللقطة كل خطوتَي فيزياء: 30 مرة في الثانية تكفي للقواعد وتخفّف الحمل.
 const OBSERVE_EVERY := 2
 const TRAIL_SPACING := 1.0
@@ -62,6 +63,9 @@ var clean_points_earned := 0
 var accidents_in_drive := 0
 var last_observation: DrivingObservation
 var patrol: PatrolView
+var ambulance: AmbulanceView
+## ماشٍ صدمته السيارة في هذه القيادة: {walker, called, taken}، أو فارغ.
+var _struck: Dictionary = {}
 var _edge_cooldown := 0.0
 
 var _rules: Dictionary = {}
@@ -107,6 +111,10 @@ func setup(driving_session: DrivingSession) -> void:
 	patrol = PatrolView.new()
 	map.add_child(patrol)
 	patrol.setup(self)
+	ambulance = AmbulanceView.new()
+	map.add_child(ambulance)
+	ambulance.finished.connect(_on_ambulance_finished)
+	map.pedestrian_struck.connect(_on_pedestrian_struck)
 	var audio := LawAudio.new()
 	add_child(audio)
 	audio.setup(self)
@@ -135,6 +143,12 @@ func _begin() -> void:
 	drive_notes.clear()
 	trail.clear()
 	accident = {}
+	_struck = {}
+	# قيادة جديدة في المشهد نفسه: لا إسعاف واقف من الحادث السابق، ولا ماشٍ ممدَّد على الطريق.
+	if ambulance != null:
+		ambulance.reset()
+	if map != null:
+		map.walkers.revive_all()
 	phone = Phone.IDLE
 	ended = false
 	time = 0.0
@@ -204,7 +218,7 @@ func step(delta: float) -> void:
 	var o := _observe(delta)
 	last_observation = o
 	_track_trail()
-	map.extra_obstacles = patrol.obstacles()
+	map.extra_obstacles = patrol.obstacles() + ambulance.obstacles()
 	engine.observe(o)
 	_step_officer(delta, o)
 	_step_phone(delta, o)
@@ -396,7 +410,12 @@ func accident_distance_left() -> float:
 
 ## السيارة تُثبَّت ما دام رجل المرور عندها أو الحادث قيد المعالجة، إلا إن ضغط اللاعب الوقود عمداً.
 func _should_hold() -> bool:
-	if ended or car.input.throttle > HOLD_RELEASE_THROTTLE:
+	if ended:
+		return false
+	# صدم ماشياً ووقف: السيارة لا تتحرك حتى يُنقل المصاب، ولو ضغط الوقود.
+	if not _struck.is_empty() and bool(accident.get("stopped", false)):
+		return true
+	if car.input.throttle > HOLD_RELEASE_THROTTLE:
 		return false
 	return stop.state > PoliceStop.State.ORDERED or bool(accident.get("stopped", false))
 
@@ -558,6 +577,11 @@ func _on_touched(body: Node, speed_kmh: float) -> void:
 func _start_accident() -> void:
 	if not accident.is_empty() or _accident_cooldown > 0.0 or stop.state > PoliceStop.State.ORDERED:
 		return
+	_open_accident()
+
+
+## يفتح إجراءات الحادث بلا شرط (صدم الماشي يفتحها ولو كان رجل المرور عند النافذة).
+func _open_accident() -> void:
 	# من اصطدم مسرعاً يحتاج مسافة ليقف: مسافة «ترك الموقع» تزيد بمسافة الفرملة من سرعة الاصطدام.
 	var speed := car.linear_velocity.length()
 	accident = {"position": Vector2(car.global_position.x, car.global_position.z),
@@ -573,12 +597,55 @@ func _start_accident() -> void:
 
 
 ## خطوة يؤديها اللاعب بزر: triangle أو help. لا تُقبل والسيارة تتحرك.
+## سيارة اللاعب صدمت ماشياً: يسقط، وتبدأ إجراءات الحادث، وتُسجَّل المخالفة فوراً.
+## حين يطلب اللاعب النجدة يحضر الإسعاف، وبعد أن يُنقل المصاب تنتهي القيادة.
+func _on_pedestrian_struck(walker: PedestrianSim.Walker, speed_kmh: float) -> void:
+	if ended or last_observation == null or not _struck.is_empty():
+		return
+	_struck = {"walker": walker, "called": false, "taken": false}
+	issued.append(_issue("struck_pedestrian", DriverRecord.SOURCE_ACCIDENT))
+	engine.detected.append("struck_pedestrian")
+	GameSettings.vibrate(300)
+	accident = {}
+	_accident_cooldown = 0.0
+	_open_accident()
+	accident["kind"] = "pedestrian"
+	toast.emit(tr("TOAST_STRUCK_PEDESTRIAN") % roundi(speed_kmh))
+	accident_changed.emit()
+
+
+## هل الحادث الجاري صدم ماشٍ؟
+func struck_pedestrian() -> bool:
+	return not _struck.is_empty()
+
+
+func _on_ambulance_finished() -> void:
+	if _struck.is_empty():
+		return
+	(_struck.walker as PedestrianSim.Walker).gone = true
+	(_struck.walker as PedestrianSim.Walker).on_road = false
+	_struck.taken = true
+
+
 func accident_action(step_id: String) -> bool:
 	if accident.is_empty() or not accident.stopped or not accident.has(step_id):
 		return false
 	accident[step_id] = true
 	if step_id == "triangle":
 		_place_triangle()
+	if step_id == "help" and not _struck.is_empty() and not _struck.called:
+		_struck.called = true
+		var walker: PedestrianSim.Walker = _struck.walker
+		# المسعف يقف بجانب صدر المصاب (الممدَّد أمام السيارة)، ويدور حول سيارة اللاعب.
+		var lying: Vector2 = walker.fell_toward
+		var beside := walker.position + lying * 1.5 + Vector2(-lying.y, lying.x) * 0.75
+		var car := session.car
+		var forward := Vector2(car.global_basis.z.x, car.global_basis.z.z).normalized()
+		var around: Array[Dictionary] = [{"position": Vector2(car.global_position.x, car.global_position.z),
+			"heading": forward, "half": Vector2(car.body_size.x * 0.5, car.body_size.z * 0.5)}]
+		ambulance.bodies = Callable(map, "_vehicle_bodies")
+		ambulance.call_to(walker.position, map.network, beside, around)
+		toast.emit(tr("TOAST_AMBULANCE_COMING"))
 	accident_changed.emit()
 	return true
 
@@ -604,6 +671,18 @@ func _step_accident(delta: float, o: DrivingObservation) -> void:
 	var done := true
 	for step_id in ACCIDENT_STEPS:
 		done = done and accident[step_id]
+	if not _struck.is_empty():
+		# صدم ماشٍ: السيارة تبقى واقفة حتى يُنقل المصاب، ثم تنتهي القيادة.
+		if accident.stopped:
+			car.held = true
+		if done and _struck.taken:
+			car.held = false
+			accident = {}
+			end_drive(REASON_STRUCK)
+			return
+		if changed:
+			accident_changed.emit()
+		return
 	if done:
 		accident = {}
 		_accident_cooldown = ACCIDENT_COOLDOWN_S
@@ -682,6 +761,8 @@ func end_drive(reason: String) -> Dictionary:
 		camera_cards.append(_issue(rule_id, DriverRecord.SOURCE_CAMERA))
 	record.drive_seconds += drive_seconds
 	record.distance_m += distance_m()
+	# الاقتصاد: مكافأة المقاطع النظيفة وكلفة الوقود تدخلان الرصيد قبل الحفظ.
+	var money: Dictionary = session.ledger.settle(record) if session.ledger != null else {}
 	record.save()
 	var summary := {
 		"reason": reason,
@@ -694,6 +775,7 @@ func end_drive(reason: String) -> Dictionary:
 		"clean_points": clean_points_earned,
 		"balance_iqd": record.balance_iqd,
 		"suspended": record.suspended,
+		"money": money,
 	}
 	drive_ended.emit(summary)
 	return summary

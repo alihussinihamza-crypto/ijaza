@@ -90,6 +90,7 @@ var _yard_label: Label
 var _adjust_panel: PanelContainer
 var _pause_menu: Control
 var _mission: MissionHud
+var _exam: ExamHud
 var _pause_buttons: Dictionary = {}
 var _card: Control
 var _card_labels: Dictionary = {}
@@ -157,7 +158,8 @@ func is_paused() -> bool:
 
 
 func _law_blocks() -> bool:
-	return (_law != null and _law.is_blocking()) or (_mission != null and _mission.is_blocking())
+	return (_law != null and _law.is_blocking()) or (_mission != null and _mission.is_blocking()) \
+		or (_exam != null and _exam.is_blocking())
 
 
 # ---------------------------------------------------------------------------
@@ -344,6 +346,10 @@ func _build() -> void:
 		_mission = MissionHud.new()
 		_root.add_child(_mission)
 		_mission.setup(self, session)
+	if session.proctor != null:
+		_exam = ExamHud.new()
+		_root.add_child(_exam)
+		_exam.setup(self, session)
 	_layout()
 
 
@@ -533,6 +539,8 @@ func _build_pause_menu() -> void:
 		"vehicle": _next_vehicle,
 		"surface": _next_surface,
 		"language": func() -> void: Localization.apply_locale(Localization.next_locale()),
+		"music": func() -> void: GameSettings.cycle(AudioMix.MUSIC_SETTING, AudioMix.VOLUME_LEVELS),
+		"effects": func() -> void: GameSettings.cycle(AudioMix.EFFECTS_SETTING, AudioMix.VOLUME_LEVELS),
 	}
 	for id: String in actions:
 		var button := HudButton.new("", Vector2(250, 70))
@@ -688,6 +696,8 @@ func _layout_toast() -> void:
 ## لوحة المدرّب في المهمات تأخذ أعلى الوسط: ما كان يُعرض هناك (التنبيه، لوحة ضبط المقعد) ينزل تحتها،
 ## وإلا غطّته فلا يقرأ اللاعب لماذا رُفض طلبه ولا يرى زر «تم».
 func _below_instructor(y: float) -> float:
+	if _exam != null:
+		return maxf(y, _exam.panel_bottom() + 8.0)
 	if _mission == null:
 		return y
 	return maxf(y, _mission.panel_bottom() + 8.0)
@@ -801,12 +811,19 @@ func _refresh_pause_texts() -> void:
 	_set_pause_text("auto_quality", "SETTING_AUTO_QUALITY", on_off.call(GameSettings.value(QualityGovernor.SETTING)))
 	_set_pause_text("time", "SETTING_TIME", tr("TIME_" + session.time_of_day().to_upper()))
 	_set_pause_text("weather", "SETTING_WEATHER", tr("WEATHER_" + session.weather().to_upper()))
-	var vehicle := ContentDB.find_record("vehicles", GameSettings.vehicle_id())
-	_set_pause_text("vehicle", "SETTING_VEHICLE", ContentDB.localized(vehicle.get("name", "")))
+	_set_pause_text("vehicle", "SETTING_VEHICLE", ContentDB.localized(session.car.spec.get("name", "")))
 	var surfaces: Dictionary = ContentDB.get_doc("physics").get("surfaces", {})
 	var surface: Dictionary = surfaces.get(GameSettings.surface_id(session.yard.layout.get("surface", "")), {})
 	_set_pause_text("surface", "SETTING_SURFACE", ContentDB.localized(surface.get("label", "")))
 	_set_pause_text("language", "LANG_SWITCH", "")
+	_set_pause_text("music", "SETTING_MUSIC", volume_text(GameSettings.value(AudioMix.MUSIC_SETTING)))
+	_set_pause_text("effects", "SETTING_EFFECTS", volume_text(GameSettings.value(AudioMix.EFFECTS_SETTING)))
+
+
+## مستوى صوت كما يراه اللاعب: نسبة مئوية، أو «مطفأ».
+static func volume_text(amount: Variant) -> String:
+	var level := float(amount)
+	return TranslationServer.translate("STATE_OFF") if level <= 0.0 else "%d%%" % roundi(level * 100.0)
 
 
 func _set_pause_text(id: String, key: String, value: String) -> void:
@@ -818,6 +835,11 @@ func _refresh_checklist() -> void:
 	var checklist := session.checklist
 	for step: PreDriveChecklist.Step in _ticks:
 		_ticks[step].done = checklist.is_done(step)
+	if session.proctor != null:
+		# في الاختبار العملي لا قائمة تذكّر بالخطوات ولا علامات: الفاحص يقيّم ما يتذكره اللاعب.
+		_checklist_panel.visible = false
+		_layout()
+		return
 	if checklist.is_finished:
 		if _checklist_hide_in < 0.0 and _checklist_panel.visible:
 			_checklist_hide_in = CHECK_RESULT_S
@@ -838,7 +860,7 @@ func _refresh_yard() -> void:
 	if session.licence_goal:
 		text += "\n" + tr("YARD_LICENCE_GOAL")
 	_yard_label.text = text.strip_edges()
-	_yard_label.visible = not _yard_label.text.is_empty()
+	_yard_label.visible = not _yard_label.text.is_empty() and not session.silent()
 	_layout()
 
 
@@ -913,14 +935,20 @@ func _toggle_adjust() -> void:
 
 
 func _next_vehicle() -> void:
-	if session.mission != null and not session.mission.done:
-		# المهمة تُشرح على السيارة الأوتوماتيك، وتبديل السيارة يبني الجلسة من جديد فتضيع المهمة.
+	if (session.mission != null and not session.mission.done) or session.proctor != null:
+		# المهمة (والاختبار) تُقاد بسيارة المدرسة الأوتوماتيك، وتبديل السيارة يبني الجلسة من جديد فتضيع.
 		show_toast(tr("MISSION_CAR_FIXED"))
 		return
+	# السيارات التي يملكها اللاعب فقط: الشراء من الكراج في القائمة الرئيسية.
+	var owned := Economy.open().owned()
 	var ids: Array = []
 	for record: Dictionary in ContentDB.get_records("vehicles"):
-		ids.append(record.id)
-	var next: String = ids[(ids.find(GameSettings.vehicle_id()) + 1) % ids.size()]
+		if owned.has(record.id):
+			ids.append(record.id)
+	if ids.size() < 2:
+		show_toast(tr("PAUSE_ONE_CAR"))
+		return
+	var next: String = ids[(ids.find(session.car.spec.get("id", "")) + 1) % ids.size()]
 	GameSettings.set_value("game/vehicle", next)
 
 

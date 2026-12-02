@@ -169,6 +169,15 @@ func test_a_careful_lap_among_traffic_and_pedestrians_is_charged_with_nothing() 
 	_law.engine.violation.connect(func(rule_id: String, details: Dictionary) -> void:
 		seen.append("%s at cell %s, %.0f s, %.0f km/h" % [rule_id, details.get("cell"), _law.time, fresh.car.speed_kmh()]))
 	await _drive(driver, 420.0, func() -> bool: return driver.finished or _law.ended)
+	if not driver.finished:
+		var me := Vector2(fresh.car.global_position.x, fresh.car.global_position.z)
+		gut.p("DBG car at %s speed %.1f lane kind %s" % [me, fresh.car.speed_kmh(), driver.route[driver.index].kind])
+		for walker in _map.walkers.walkers:
+			if walker.position.distance_to(me) < 25.0:
+				gut.p("DBG walker %s rel %s waiting %s on_road %s leg %s down %s" % [walker.position, walker.position - me, walker.waiting, walker.on_road, walker.current_leg(), walker.down])
+		for body in _map.walkers.bodies:
+			if (body.position as Vector2).distance_to(me) < 25.0:
+				gut.p("DBG body rel %s half %s speed %.1f player %s" % [(body.position as Vector2) - me, body.half, body.speed, body.get("player", false)])
 	assert_true(driver.finished, "the lap was completed (stopped at segment %d of %d)" % [driver.index, driver.route.size()])
 	assert_eq(seen, [], "no violation on a careful lap in traffic")
 	assert_eq(_law.engine.detected, [] as Array[String])
@@ -196,7 +205,8 @@ func test_running_the_red_light_is_caught_by_the_camera_and_billed_after_the_dri
 	var fine := int(ContentDB.find_record("violations", "signal_or_officer_disobeyed").fine_iqd)
 	assert_eq(_endings.size(), 1)
 	assert_eq(_endings[0].camera.size(), 1, "the notice arrives when the drive ends")
-	assert_eq(_law.record.balance_iqd, _balance_at_start() - fine)
+	# نهاية القيادة تحاسب أيضاً على وقودها ومقاطعها النظيفة (الاقتصاد): الغرامة والحساب معاً هما الفرق.
+	assert_eq(_law.record.balance_iqd, _balance_at_start() - fine + int(_endings[0].money.net_iqd))
 	assert_true(_hud._card.visible, "the camera notice is shown as a fine card")
 	assert_eq(_hud._card_fields["source"].text, tr("FINE_SOURCE_CAMERA"))
 	assert_eq(_hud._card_fields["amount"].text, "200,000")
@@ -395,6 +405,53 @@ func test_the_officer_returns_to_the_patrol_without_crossing_the_car() -> void:
 			inside += 1
 	assert_eq(inside, 0)
 	assert_false(car.held, "free to go once the officer has finished")
+
+
+## صاحب المشروع: «دخول شخص بشخص ... ودخول الأشخاص في الأشياء». ماشٍ واقف في طريق رجل المرور يتنحّى له،
+## ورجل المرور لا يمرّ من خلال ماشٍ ولا مركبة، والمرور حوله يقف دونه.
+func test_the_officer_walks_through_no_pedestrian_and_no_vehicle() -> void:
+	_map.traffic.target_count = 10
+	_map.traffic.populate()
+	var driver := await _speed_until_ordered()
+	driver.pulling_over = true
+	await _drive(driver, 20.0, func() -> bool: return _law.stop.state == PoliceStop.State.OFFICER_WALKING)
+	_session.car.controls.handbrake = true
+	# ماشٍ واقف في منتصف آخر جزء من طريق رجل المرور إلى النافذة.
+	var path := _law.patrol._path_to_window()
+	var middle := path[path.size() - 2].lerp(path[path.size() - 1], 0.5)
+	var spot := Vector2(middle.x, middle.z)
+	var walker := PedestrianSim.Walker.new()
+	walker.points = [spot, spot + Vector2(0, 0.01)]
+	walker.legs = [PedestrianSim.SIDEWALK]
+	walker.position = spot
+	walker.frozen = 9999.0
+	_map.walkers.walkers.append(walker)
+	var seen := {"closest": INF, "through_vehicles": 0}
+	var watch := func() -> void:
+		var officer := _law.patrol.officer_position()
+		if not _law.patrol._officer.visible:
+			return
+		var at := Vector2(officer.x, officer.z)
+		seen.closest = minf(seen.closest, at.distance_to(walker.position))
+		for body: Dictionary in _map.walkers.bodies:
+			if not body.get("player", false) and PedestrianSim._inside(body, at, 0.0):
+				seen.through_vehicles += 1
+	for i in 60 * 16:
+		await get_tree().physics_frame
+		watch.call()
+		if _law.stop.state == PoliceStop.State.TALKING:
+			break
+	assert_eq(_law.stop.state, PoliceStop.State.TALKING)
+	for i in 5:
+		_hud._on_dialog_button()
+	_hud._next_card()
+	_hud._on_dialog_button()
+	for i in 60 * 8:
+		await get_tree().physics_frame
+		watch.call()
+	gut.p("officer: closest pedestrian %.2f m, inside a vehicle on %d frames" % [seen.closest, seen.through_vehicles])
+	assert_gt(seen.closest, PedestrianSim.PERSON_GAP - 0.05, "the pedestrian in his way stepped aside: he never walked through him")
+	assert_eq(seen.through_vehicles, 0, "and he walked through no vehicle")
 
 
 func test_not_stopping_for_the_officer_ends_the_drive_as_the_gravest_violation() -> void:
@@ -751,7 +808,89 @@ func test_putting_the_car_back_on_track_is_never_read_as_a_violation() -> void:
 
 # --- صورة رجل المرور -----------------------------------------------------------------
 
+## الهيئة الافتراضية من 0.6.0: شخص بهيكل عظمي وحركات مسجّلة (طلب صاحب المشروع حركة طبيعية).
+func test_the_officer_is_an_animated_person_by_default() -> void:
+	if PeopleModels.staff("officer").is_empty():
+		pending("people models are not imported on this machine")
+		return
+	assert_eq(PatrolView.look(), "avatar")
+	var officer: Node3D = _law.patrol._officer
+	var avatar := officer.get_node_or_null("Avatar")
+	assert_not_null(avatar, "a rigged person, not a picture")
+	assert_null(officer.get_node_or_null("Standee"))
+	var player: AnimationPlayer = _law.patrol._avatar_player
+	for motion in ["idle", "walk", "talk", "write", "wave", "point"]:
+		assert_true(player.has_animation(motion), motion)
+	# يمشي إلى النافذة بحركة المشي، ثم يسلّم، ثم يتكلم.
+	_law.stop.order(["no_signal"])
+	_law.stop.stop_position = Vector2(_session.car.global_position.x, _session.car.global_position.z)
+	_law.stop.state = PoliceStop.State.TALKING
+	_law.stop.line = PoliceStop.LINE_GREETING
+	await _frames(4)
+	assert_eq(player.current_animation, "wave", "a raised hand with the greeting")
+	_law.stop.line = PoliceStop.LINE_WINDOW
+	await _frames(4)
+	assert_eq(player.current_animation, "talk")
+	assert_not_null(_hud._portrait, "and he is on screen beside what he says")
+	assert_true(_hud._portrait.visible)
+	assert_true(_hud._portrait.texture is ViewportTexture, "a live picture of him talking")
+
+
+## مجسّم رجل المرور الذي زوّده صاحب المشروع (خارج المستودع): بهيكله الخاص وحركات الشخصية منقولة إليه.
+func test_the_owners_officer_model_moves_on_its_own_skeleton_when_installed() -> void:
+	var record := PeopleModels.staff("officer")
+	var rig := str(record.get("rig", ""))
+	if record.is_empty() or rig.is_empty() or not ResourceLoader.exists(rig + "_rig.scn"):
+		pending("the owner's officer model is not installed on this machine")
+		return
+	var person := PeopleModels.instance(record)
+	add_child_autofree(person)
+	var skeleton := person.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	assert_ne(skeleton.find_bone("mixamorig_Hips"), -1, "the model's own skeleton")
+	var meshes := person.find_children("*", "MeshInstance3D", true, false)
+	assert_eq(meshes.size(), 1)
+	var body := meshes[0] as MeshInstance3D
+	assert_lt((body.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3, 32000, "light enough for the weak phone")
+	var player := person.find_child("Player", true, false) as AnimationPlayer
+	for motion in ["idle", "walk", "talk", "write", "wave", "point"]:
+		assert_true(player.has_animation(motion), motion)
+	# الطول: من القدم إلى القبعة طول الشخص المكتوب في الملف.
+	var hand := skeleton.find_bone("mixamorig_RightHand")
+	var head := skeleton.find_bone("mixamorig_Head")
+	player.play("idle")
+	player.seek(0.0, true)
+	var standing := (skeleton.global_transform * skeleton.get_bone_global_pose(head)).origin.y
+	assert_between(standing, 1.4, 1.8, "head at a man's height")
+	var hand_down := (skeleton.global_transform * skeleton.get_bone_global_pose(hand)).origin.y
+	assert_lt(hand_down, standing * 0.62, "at rest his hands hang at his sides, not out in the model's A-pose")
+	# التحية ترفع يداً فوق الرأس تقريباً.
+	player.play("wave")
+	var highest := -INF
+	for i in 12:
+		player.seek(player.current_animation_length * i / 12.0, true)
+		for side in ["mixamorig_RightHand", "mixamorig_LeftHand"]:
+			highest = maxf(highest, (skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(side))).origin.y)
+	assert_gt(highest, standing - 0.15, "the greeting raises a hand to head height")
+	# بلا ملفاته تبقى شخصية المكتبة.
+	var plain := record.duplicate()
+	plain["rig"] = "res://assets/characters/no_such_model/officer"
+	plain["dress"] = ""
+	var other := PeopleModels.instance(plain)
+	add_child_autofree(other)
+	assert_eq((other.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D).find_bone("mixamorig_Hips"), -1)
+
+
 func test_the_officer_is_the_reference_photo_when_it_is_installed() -> void:
+	PatrolView.officer_look = "photo"
+	_session.free()
+	await _frames(2)
+	_session = load(SESSION_SCENE).instantiate()
+	add_child_autofree(_session)
+	_session.hud.set_process(false)
+	_law = _session.law
+	_hud = _session.hud._law
+	PatrolView.officer_look = ""
+	await _frames(5)
 	var officer: Node3D = _law.patrol._officer
 	if not PatrolView.has_photo():
 		# المستودع العام لا يحمل الصورة: هذه النسخة تبني الزيّ بالكود.
@@ -801,12 +940,14 @@ func test_the_officer_is_the_reference_photo_when_it_is_installed() -> void:
 func test_without_the_photo_the_officer_is_built_in_code() -> void:
 	var saved := PatrolView.photo_dir
 	PatrolView.photo_dir = "res://no_such_folder/"
+	PatrolView.officer_look = "photo"
 	_session.free()
 	await _frames(2)
 	var fresh: DrivingSession = load(SESSION_SCENE).instantiate()
 	add_child_autofree(fresh)
 	_session = fresh
 	PatrolView.photo_dir = saved
+	PatrolView.officer_look = ""
 	await _frames(5)
 	var officer: Node3D = fresh.law.patrol._officer
 	assert_null(officer.get_node_or_null("Standee"))
@@ -867,3 +1008,74 @@ func test_leaving_at_once_skips_the_summary() -> void:
 	_session.request_exit()
 	assert_signal_emitted_with_parameters(_hud, "summary_closed", [LawSession.REASON_EXIT])
 	assert_false(_hud._summary.visible)
+
+
+# --- صدم ماشٍ ---------------------------------------------------------------------
+
+## صاحب المشروع: «إذا اصطدمت السيارة بالشخص تمرّ من خلاله ولا يسقط. يجب أن يسقط ويحضر الإسعاف وتُسجَّل مخالفة».
+func test_hitting_a_pedestrian_knocks_him_down_brings_the_ambulance_and_is_recorded() -> void:
+	var lane := _lane(2, 0, "w", "in", 1)
+	var driver := _driver(lane, ["e", "e"], 5.0)
+	# ماشٍ واقف في المسار أمام السيارة. السائق الآلي لا يُخبَر به.
+	var walker := PedestrianSim.Walker.new()
+	# على طريق السيارة نفسه: المقطع الثاني من مسارها.
+	var ahead: LaneSegment = driver.route[4]
+	var spot: Vector2 = ahead.position_at(ahead.length * 0.5)
+	walker.points = [spot, spot + Vector2(0, 0.01)]
+	walker.legs = [PedestrianSim.SIDEWALK]
+	walker.position = spot
+	walker.frozen = 9999.0
+	_map.walkers.walkers.append(walker)
+	var struck: Array = []
+	_map.pedestrian_struck.connect(func(_who: PedestrianSim.Walker, kmh: float) -> void: struck.append(kmh))
+	await _drive(driver, 30.0, func() -> bool: return walker.down)
+	assert_true(walker.down, "he fell")
+	assert_eq(struck.size(), 1)
+	assert_true(_law.struck_pedestrian())
+	assert_eq(_law.accident.get("kind"), "pedestrian", "the accident procedure starts")
+	assert_eq(_law.issued.size(), 1, "and it is on the record at once, no officer needed")
+	assert_eq(str(_law.issued[0].rule.id), "struck_pedestrian")
+	assert_eq(str(_law.issued[0].violation.id), "reckless_driving", "under the legal record for negligent driving")
+	# اللاعب يقف ويكمل الإجراءات، ويطلب النجدة: الإسعاف يحضر.
+	driver.pulling_over = true
+	_session.car.input.throttle = 0.0
+	_session.car.input.brake = 1.0
+	for i in 60 * 6:
+		_session.car.input.brake = 1.0
+		_session.car.input.throttle = 0.0
+		await get_tree().physics_frame
+	assert_true(_law.accident.stopped)
+	_session.car.controls.hazards = true
+	assert_true(_law.accident_action("triangle"))
+	assert_false(_law.ambulance.active)
+	assert_true(_law.accident_action("help"))
+	assert_true(_law.ambulance.active, "calling for help brings the ambulance")
+	assert_false(_law.ended, "the drive waits for it")
+	var gone := false
+	for i in 60 * 60:
+		await get_tree().physics_frame
+		if _law.ended:
+			gone = true
+			break
+	assert_true(gone, "once he is taken to hospital the drive ends")
+	assert_true(walker.gone)
+	assert_eq(str(_endings[0].reason), LawSession.REASON_STRUCK)
+	assert_ne(tr("SUMMARY_TITLE_STRUCK_PEDESTRIAN"), "SUMMARY_TITLE_STRUCK_PEDESTRIAN")
+
+
+func test_driving_off_after_hitting_a_pedestrian_is_leaving_the_scene() -> void:
+	var lane := _lane(2, 0, "w", "in", 1)
+	var driver := _driver(lane, ["e", "e", "e"], 5.0)
+	var walker := PedestrianSim.Walker.new()
+	# على طريق السيارة نفسه: المقطع الثاني من مسارها.
+	var ahead: LaneSegment = driver.route[4]
+	var spot: Vector2 = ahead.position_at(ahead.length * 0.5)
+	walker.points = [spot, spot + Vector2(0, 0.01)]
+	walker.legs = [PedestrianSim.SIDEWALK]
+	walker.position = spot
+	walker.frozen = 9999.0
+	_map.walkers.walkers.append(walker)
+	await _drive(driver, 40.0, func() -> bool: return _law.ended)
+	assert_true(walker.down)
+	assert_true(_law.ended, "he kept driving")
+	assert_eq(str(_endings[0].reason), LawSession.REASON_LEFT_ACCIDENT)

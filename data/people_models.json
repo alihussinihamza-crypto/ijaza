@@ -1,17 +1,86 @@
 {
   "schema_version": 1,
-  "note": "Pedestrian models from Microsoft Rocketbox (MIT, see CREDITS.md), copied by tools/make_people.py. gender picks the animation set. height is the height in metres the model is scaled to.",
+  "note": "Pedestrian models from Microsoft Rocketbox (MIT, see CREDITS.md), copied by tools/make_people.py. gender picks the animation set. height is the height in metres the model is scaled to. staff are people with a role (the traffic officer, the paramedic), not pedestrians. A model with a smaller skeleton (a child) gets the same recorded motions with the pelvis height scaled to its own.",
   "people": [
-    {"id": "Business_Male_02", "gender": "m", "height": 1.78},
-    {"id": "Male_Adult_05", "gender": "m", "height": 1.74},
-    {"id": "Male_Adult_14", "gender": "m", "height": 1.72},
-    {"id": "Male_Adult_09", "gender": "m", "height": 1.76},
-    {"id": "Delivery_Male_01", "gender": "m", "height": 1.8},
-    {"id": "Business_Female_02", "gender": "f", "height": 1.65}
+    {
+      "id": "Business_Male_02",
+      "gender": "m",
+      "height": 1.78
+    },
+    {
+      "id": "Male_Adult_05",
+      "gender": "m",
+      "height": 1.74
+    },
+    {
+      "id": "Male_Adult_14",
+      "gender": "m",
+      "height": 1.72
+    },
+    {
+      "id": "Male_Adult_09",
+      "gender": "m",
+      "height": 1.76
+    },
+    {
+      "id": "Delivery_Male_01",
+      "gender": "m",
+      "height": 1.8
+    },
+    {
+      "id": "Business_Female_02",
+      "gender": "f",
+      "height": 1.65
+    },
+    {
+      "id": "Male_Adult_02",
+      "gender": "m",
+      "height": 1.77
+    },
+    {
+      "id": "Female_Adult_05",
+      "gender": "f",
+      "height": 1.66
+    },
+    {
+      "id": "Male_Child_01",
+      "gender": "m",
+      "height": 1.28
+    },
+    {
+      "id": "Female_Child_01",
+      "gender": "f",
+      "height": 1.22
+    }
   ],
   "animations": {
-    "m": {"walk": "m_walk_neutral_01", "idle": "m_idle_neutral_01"},
-    "f": {"walk": "f_walk_neutral_01", "idle": "f_idle_neutral_01"}
+    "m": {
+      "walk": "m_walk_neutral_01",
+      "idle": "m_idle_neutral_01",
+      "talk": "m_gestic_talk_neutral_01",
+      "write": "m_documents_note",
+      "wave": "m_wave_01",
+      "point": "m_gestic_presentation_right_01"
+    },
+    "f": {
+      "walk": "f_walk_neutral_01",
+      "idle": "f_idle_neutral_01"
+    }
   },
-  "walk_speed_ms": 1.35
+  "walk_speed_ms": 1.35,
+  "staff": {
+    "officer": {
+      "id": "Police_Male_05",
+      "gender": "m",
+      "height": 1.8,
+      "dress": "res://assets/characters/officer_model/officer",
+      "rig": "res://assets/characters/officer_model/officer",
+      "rig_height": 0.98
+    },
+    "medic": {
+      "id": "Medical_Male_01",
+      "gender": "m",
+      "height": 1.78
+    }
+  }
 }

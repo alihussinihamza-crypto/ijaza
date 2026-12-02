@@ -9,7 +9,8 @@ const NOTICE_KEYS: PackedStringArray = [
 
 const DRIVING_SCENE := "res://scenes/world/driving_session.tscn"
 ## الخرائط المتاحة: [معرّف الخريطة، مفتاح نص الزر].
-const MAPS := [["training_yard", "MENU_START_YARD"], ["residential", "MENU_START_RESIDENTIAL"],
+## النجف الأشرف أولاً: الخريطة الرئيسية (القرار 210).
+const MAPS := [["najaf", "MENU_START_NAJAF"], ["training_yard", "MENU_START_YARD"], ["residential", "MENU_START_RESIDENTIAL"],
 	["downtown", "MENU_START_DOWNTOWN"], ["highway", "MENU_START_HIGHWAY"]]
 
 var _margin: MarginContainer
@@ -18,7 +19,12 @@ var _record_screen: DriverRecordScreen
 var _suspended_dialog: ColorRect
 var _about_dialog: ColorRect
 var _exit_dialog: ColorRect
-var _academy: AcademyScreen
+var _sound_dialog: ColorRect
+## أزرار مستوى الصوت في نافذة «الصوت»: مفتاح الإعداد -> الزر.
+var _sound_buttons: Dictionary = {}
+var _academy: LicenceScreen
+var _balance: Label
+var _garage_button: Button
 var _backdrop: MenuBackdrop
 var _loading: Control
 var _backdrop_requested := false
@@ -28,6 +34,10 @@ var _live := DisplayServer.get_name() != "headless"
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# طلب مهمة أو مرحلة اختبار لم يقرأه مشهد القيادة (أُغلق التطبيق أثناء التحميل) لا يبقى
+	# ليخطف القيادة الحرة التالية: الطلب يُكتب من جديد عند كل زر.
+	SaveSystem.set_setting(DrivingSession.MISSION_SETTING, "")
+	SaveSystem.set_setting(ExamProctor.SETTING, "")
 	_build()
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
@@ -115,6 +125,8 @@ func go_back() -> void:
 		_exit_dialog.visible = false
 	elif _about_dialog.visible:
 		_about_dialog.visible = false
+	elif _sound_dialog.visible:
+		_sound_dialog.visible = false
 	elif _suspended_dialog.visible:
 		_suspended_dialog.visible = false
 	elif _academy.visible:
@@ -169,9 +181,18 @@ func _build() -> void:
 
 	_record_screen = DriverRecordScreen.new()
 	add_child(_record_screen)
-	_academy = AcademyScreen.new()
+	_academy = LicenceScreen.new()
 	add_child(_academy)
 	_academy.mission_requested.connect(_on_mission_requested)
+	_academy.drive_requested.connect(_on_drive_requested)
+	# الرصيد وتنبيه الصيانة يتغيّران داخل الشاشات: يُحدَّثان حين تُغلق.
+	_academy.visibility_changed.connect(_refresh_wallet)
+	_record_screen.visibility_changed.connect(_refresh_wallet)
+	# درس مقترح في سجل السائق: يُغلق السجل وتُفتح وحدته.
+	_record_screen.unit_requested.connect(func(unit: Dictionary) -> void:
+		_record_screen.visible = false
+		_academy.open_unit(unit))
+	_refresh_wallet()
 	# الأكاديمية تغطي الشاشة كلها: المشهد خلفها يتوقف حتى تُغلق، ويُبنى عند إغلاقها إن لم يكن بُني.
 	_academy.visibility_changed.connect(func() -> void:
 		if _backdrop != null:
@@ -182,8 +203,14 @@ func _build() -> void:
 	if bool(SaveSystem.get_setting(DrivingSession.OPEN_ACADEMY_SETTING, false)):
 		SaveSystem.set_setting(DrivingSession.OPEN_ACADEMY_SETTING, false)
 		_academy.open()
+	# العائد من اختبار أو تحدٍّ يجد صفحته مفتوحة.
+	var page := str(SaveSystem.get_setting(LicenceScreen.OPEN_PAGE_SETTING, ""))
+	if not page.is_empty():
+		SaveSystem.set_setting(LicenceScreen.OPEN_PAGE_SETTING, "")
+		_academy.open_named(page)
 	_build_suspended_dialog()
 	_build_about_dialog()
+	_build_sound_dialog()
 	_build_exit_dialog()
 	_build_loading()
 
@@ -207,20 +234,53 @@ func _build_header() -> Control:
 		heading.add_theme_constant_override("shadow_offset_x", 0)
 		heading.add_theme_constant_override("shadow_offset_y", 4)
 		heading.add_theme_constant_override("shadow_outline_size", 10)
+	# الرصيد تحت العنوان: يراه اللاعب أول ما تفتح القائمة.
+	var purse := MarginContainer.new()
+	purse.add_theme_constant_override("margin_top", 26)
+	purse.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	purse.add_child(_build_wallet())
+	titles.add_child(purse)
 
 	var maps := VBoxContainer.new()
 	maps.add_theme_constant_override("separation", 8)
 	maps.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(maps)
+	# الزر الأول والأبرز: مسار الإجازة، وهو الطور الرئيسي. تحته الأكاديمية، ثم خرائط القيادة الحرة.
+	var path := Button.new()
+	path.name = "Path"
+	path.text = "MENU_PATH"
+	path.custom_minimum_size = Vector2(440, 72)
+	path.add_theme_font_size_override("font_size", UiTheme.SIZE_HEADING)
+	path.add_theme_stylebox_override("normal", _start_style(UiTheme.TAXI_YELLOW.darkened(0.25)))
+	path.add_theme_stylebox_override("hover", _start_style(UiTheme.TAXI_YELLOW.darkened(0.15)))
+	path.add_theme_stylebox_override("pressed", _start_style(UiTheme.TAXI_YELLOW.darkened(0.4)))
+	path.pressed.connect(func() -> void: _academy.open_path())
+	maps.add_child(path)
+	var study := HBoxContainer.new()
+	study.name = "Study"
+	study.add_theme_constant_override("separation", 8)
+	maps.add_child(study)
 	var academy := Button.new()
 	academy.text = "MENU_ACADEMY"
-	academy.custom_minimum_size = Vector2(440, 70)
-	academy.add_theme_font_size_override("font_size", UiTheme.SIZE_VALUE)
-	academy.add_theme_stylebox_override("normal", _start_style(UiTheme.TAXI_YELLOW.darkened(0.25)))
-	academy.add_theme_stylebox_override("hover", _start_style(UiTheme.TAXI_YELLOW.darkened(0.15)))
-	academy.add_theme_stylebox_override("pressed", _start_style(UiTheme.TAXI_YELLOW.darkened(0.4)))
+	academy.custom_minimum_size = Vector2(216, 66)
+	academy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	academy.add_theme_font_size_override("font_size", UiTheme.SIZE_BODY)
+	academy.add_theme_stylebox_override("normal", _start_style(UiTheme.SIGN_BLUE))
+	academy.add_theme_stylebox_override("hover", _start_style(UiTheme.SIGN_BLUE_LIGHT))
+	academy.add_theme_stylebox_override("pressed", _start_style(UiTheme.SIGN_BLUE_DARK))
 	academy.pressed.connect(func() -> void: _academy.open())
-	maps.add_child(academy)
+	study.add_child(academy)
+	var daily := Button.new()
+	daily.name = "Challenges"
+	daily.text = "MENU_CHALLENGES"
+	daily.custom_minimum_size = Vector2(216, 66)
+	daily.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	daily.add_theme_font_size_override("font_size", UiTheme.SIZE_BODY)
+	daily.add_theme_stylebox_override("normal", _start_style(UiTheme.SIGN_BLUE))
+	daily.add_theme_stylebox_override("hover", _start_style(UiTheme.SIGN_BLUE_LIGHT))
+	daily.add_theme_stylebox_override("pressed", _start_style(UiTheme.SIGN_BLUE_DARK))
+	daily.pressed.connect(func() -> void: _academy.open_challenges())
+	study.add_child(daily)
 	# الخرائط الأربع في شبكة من عمودين تحت زر الأكاديمية: عمود واحد من خمسة أزرار يبلغ بطاقة التنبيهات.
 	var map_grid := GridContainer.new()
 	map_grid.columns = 2
@@ -230,7 +290,7 @@ func _build_header() -> Control:
 	for entry: Array in MAPS:
 		var start := Button.new()
 		start.text = entry[1]
-		start.custom_minimum_size = Vector2(216, 70)
+		start.custom_minimum_size = Vector2(216, 66)
 		start.add_theme_font_size_override("font_size", UiTheme.SIZE_BODY)
 		start.add_theme_stylebox_override("normal", _start_style(UiTheme.PALM_GREEN))
 		start.add_theme_stylebox_override("hover", _start_style(UiTheme.PALM_GREEN.lightened(0.12)))
@@ -244,20 +304,88 @@ func _build_header() -> Control:
 	header.add_child(side)
 	var record := Button.new()
 	record.text = "MENU_RECORD"
-	record.custom_minimum_size = Vector2(190, 70)
+	record.custom_minimum_size = Vector2(190, 66)
 	record.pressed.connect(func() -> void: _record_screen.open())
 	side.add_child(record)
+	_garage_button = Button.new()
+	_garage_button.name = "Garage"
+	_garage_button.text = "MENU_GARAGE"
+	_garage_button.custom_minimum_size = Vector2(190, 66)
+	_garage_button.pressed.connect(func() -> void: _academy.open_garage())
+	side.add_child(_garage_button)
 	var about := Button.new()
 	about.text = "ABOUT_HEADING"
-	about.custom_minimum_size = Vector2(190, 70)
+	about.custom_minimum_size = Vector2(190, 66)
 	about.pressed.connect(func() -> void: _about_dialog.visible = true)
 	side.add_child(about)
+	# اللغة والصوت زرّان في صف واحد: عمود الأزرار الجانبية لا يطول عن عمود الخرائط.
+	var small := HBoxContainer.new()
+	small.add_theme_constant_override("separation", 8)
+	side.add_child(small)
 	var language := Button.new()
 	language.text = "LANG_SWITCH"
-	language.custom_minimum_size = Vector2(190, 70)
+	language.custom_minimum_size = Vector2(91, 66)
+	language.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	language.pressed.connect(_on_language_pressed)
-	side.add_child(language)
+	small.add_child(language)
+	var sound := Button.new()
+	sound.name = "Sound"
+	sound.text = "MENU_SOUND"
+	sound.custom_minimum_size = Vector2(91, 66)
+	sound.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sound.pressed.connect(func() -> void: _sound_dialog.visible = true)
+	small.add_child(sound)
+	# الرأس صار ثلاثة صفوف وأربعة أزرار جانبية: الأزرار تُضغط عمودياً حتى تبقى بطاقة التنبيهات والتذييل على الشاشة.
+	for column: Node in [maps, map_grid, study, side, small]:
+		for child: Node in column.get_children():
+			if child is Button:
+				_compact(child as Button)
 	return header
+
+
+## يقلّل الحشوة العمودية للزر (ارتفاعه يحدده custom_minimum_size لا حشوة السمة).
+func _compact(button: Button) -> void:
+	for state: String in ["normal", "hover", "pressed"]:
+		var base := button.get_theme_stylebox(state) if button.has_theme_stylebox_override(state) else get_theme_stylebox(state, "Button")
+		var style := base.duplicate() as StyleBoxFlat
+		style.content_margin_top = 4
+		style.content_margin_bottom = 4
+		button.add_theme_stylebox_override(state, style)
+
+
+## الرصيد بدنانير اللعبة: عنوان صغير ورقم في عنصر يسار-يمين.
+func _build_wallet() -> Control:
+	var chip := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(UiTheme.ASPHALT_DARK, 0.84)
+	style.set_corner_radius_all(14)
+	style.set_content_margin_all(4)
+	style.content_margin_left = 18
+	style.content_margin_right = 18
+	chip.add_theme_stylebox_override("panel", style)
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	chip.add_child(box)
+	var caption := _label("MENU_BALANCE", UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED)
+	box.add_child(caption)
+	_balance = _label("", UiTheme.SIZE_VALUE, UiTheme.TAXI_YELLOW, true)
+	_balance.name = "Balance"
+	_balance.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_balance.text_direction = Control.TEXT_DIRECTION_LTR
+	_balance.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_balance)
+	return chip
+
+
+func _refresh_wallet() -> void:
+	if _balance == null or _garage_button == null:
+		return
+	var economy := Economy.open()
+	_balance.text = LawHud.format_iqd(economy.balance())
+	# صيانة فات موعدها على السيارة المختارة: زر الكراج يقول ذلك.
+	var due := not economy.due_services(GaragePages.current_vehicle(economy)).is_empty()
+	_garage_button.text = "MENU_GARAGE_DUE" if due else "MENU_GARAGE"
+	_garage_button.add_theme_color_override("font_color", UiTheme.TAXI_YELLOW if due else UiTheme.LANE_WHITE)
 
 
 ## ستار داكن فوق المشهد: أغمق في الأعلى والأسفل حيث النص، وشفاف في الوسط.
@@ -372,6 +500,49 @@ func _build_about_dialog() -> void:
 	_dialog_buttons(box).add_child(close)
 
 
+## «الصوت»: مستوى الموسيقى والمؤثرات، كل زر ينقل إلى المستوى التالي (100% ثم 50% ثم 25% ثم مطفأ).
+func _build_sound_dialog() -> void:
+	var parts := _build_dialog(UiTheme.SIGN_BLUE, 640)
+	_sound_dialog = parts[0]
+	_sound_dialog.name = "SoundDialog"
+	var box: VBoxContainer = parts[1]
+	box.add_child(_label("MENU_SOUND", UiTheme.SIZE_HEADING, UiTheme.TAXI_YELLOW, true))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 28)
+	grid.add_theme_constant_override("v_separation", 12)
+	box.add_child(grid)
+	for entry: Array in [[AudioMix.MUSIC_SETTING, "SETTING_MUSIC"], [AudioMix.EFFECTS_SETTING, "SETTING_EFFECTS"]]:
+		var label := _label(entry[1], UiTheme.SIZE_BODY, UiTheme.LANE_WHITE)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		grid.add_child(label)
+		var level := Button.new()
+		level.name = str(entry[0]).get_file().capitalize()
+		level.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		level.custom_minimum_size = Vector2(200, 66)
+		level.pressed.connect(func() -> void:
+			GameSettings.cycle(entry[0], AudioMix.VOLUME_LEVELS)
+			_refresh_sound_buttons())
+		grid.add_child(level)
+		_sound_buttons[entry[0]] = level
+	var close := Button.new()
+	close.text = "CARD_CLOSE"
+	close.custom_minimum_size = Vector2(240, 68)
+	close.pressed.connect(func() -> void: _sound_dialog.visible = false)
+	_dialog_buttons(box).add_child(close)
+	_refresh_sound_buttons()
+
+
+func _refresh_sound_buttons() -> void:
+	for key: String in _sound_buttons:
+		(_sound_buttons[key] as Button).text = DrivingHud.volume_text(GameSettings.value(key))
+
+
+func sound_dialog_open() -> bool:
+	return _sound_dialog.visible
+
+
 ## «هل تريد الخروج من اللعبة؟»: البقاء هو الزر البارز، فالخروج لا يكون بلمسة عابرة.
 func _build_exit_dialog() -> void:
 	var parts := _build_dialog(UiTheme.TAXI_YELLOW, 700)
@@ -401,7 +572,7 @@ func _build_exit_dialog() -> void:
 
 func _build_notices_card() -> Control:
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(560, 0)
+	card.custom_minimum_size = Vector2(700, 0)
 	card.size_flags_vertical = Control.SIZE_SHRINK_END
 	card.add_theme_stylebox_override("panel", _glass(UiTheme.card_style(UiTheme.TAXI_YELLOW)))
 
@@ -483,6 +654,8 @@ func _label(text: String, font_size: int, color: Color, bold: bool = false) -> L
 func _refresh_dynamic_text() -> void:
 	var version := str(ProjectSettings.get_setting("application/config/version", ""))
 	_version_label.text = tr("BUILD_VERSION") % version
+	if _sound_dialog != null:
+		_refresh_sound_buttons()
 
 
 ## يبعد المحتوى عن الحواف المنحنية وثقب الكاميرا في الهواتف.
@@ -509,6 +682,18 @@ func _on_mission_requested(mission: Dictionary) -> void:
 	if _suspended_dialog.visible:
 		# الإجازة مسحوبة: لا مهمة في الشارع الآن.
 		SaveSystem.set_setting(DrivingSession.MISSION_SETTING, "")
+		_academy.visible = false
+
+
+## قيادة تطلبها صفحة (مرحلة اختبار، تحدٍّ): إعداداتها تُسجَّل ليقرأها مشهد القيادة، ثم تُفتح خريطتها.
+func _on_drive_requested(map_id: String, settings: Dictionary) -> void:
+	for key: String in settings:
+		SaveSystem.set_setting(key, settings[key])
+	_on_start_pressed(map_id)
+	if _suspended_dialog.visible:
+		# الإجازة مسحوبة: لا قيادة في الشارع الآن، والطلب يُلغى.
+		for key: String in settings:
+			SaveSystem.set_setting(key, "")
 		_academy.visible = false
 
 

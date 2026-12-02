@@ -30,6 +30,8 @@ var serious_since_lift := 0
 var note_counts: Dictionary = {}
 ## عدد كل ما حُرِّر من وصولات: منه رقم الوصل.
 var receipts := 0
+## حالة الكراج والمكافآت (السيارات المملوكة، عدّادات الصيانة، ما دُفع). يقرؤها ويكتبها Economy وحده.
+var garage: Dictionary = {}
 
 var _serious_tier := ""
 var _suspend_after := 3
@@ -109,6 +111,32 @@ func weak_points(limit: int = 3) -> Array:
 	return result.slice(0, limit)
 
 
+## وحدات الأكاديمية التي يحتاجها السائق، من أخطائه المتكررة: [{unit, count}] الأكثر تكراراً أولاً.
+## rules_doc: مستند القواعد (كل قاعدة وكل ملاحظة تحمل رقم وحدتها). الوحدة تُقترح إن بلغ مجموع أخطائها min_repeats.
+func suggested_units(rules_doc: Dictionary, min_repeats: int = 2, limit: int = 3) -> Array:
+	var unit_of := {}
+	for rule: Dictionary in rules_doc.get("records", []):
+		unit_of[str(rule.get("id", ""))] = int(rule.get("unit", 0))
+	for note: Dictionary in rules_doc.get("notes", []):
+		unit_of[str(note.get("id", ""))] = int(note.get("unit", 0))
+	var counts := {}
+	for entry: Dictionary in entries:
+		var unit := int(unit_of.get(str(entry.get("rule", "")), 0))
+		if unit > 0:
+			counts[unit] = int(counts.get(unit, 0)) + 1
+	for id: String in note_counts:
+		var unit := int(unit_of.get(id, 0))
+		if unit > 0:
+			counts[unit] = int(counts.get(unit, 0)) + int(note_counts[id])
+	var result: Array = []
+	for unit: int in counts:
+		if int(counts[unit]) >= min_repeats:
+			result.append({"unit": unit, "count": int(counts[unit])})
+	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return a.count > b.count if a.count != b.count else a.unit < b.unit)
+	return result.slice(0, limit)
+
+
 func to_dict() -> Dictionary:
 	return {
 		"version": VERSION,
@@ -116,7 +144,7 @@ func to_dict() -> Dictionary:
 		"drive_seconds": drive_seconds, "distance_m": distance_m, "clean_points": clean_points,
 		"stops": stops, "impounds": impounds, "fled": fled, "suspended": suspended,
 		"suspensions": suspensions, "serious_since_lift": serious_since_lift, "note_counts": note_counts,
-		"receipts": receipts,
+		"receipts": receipts, "garage": garage,
 	}
 
 
@@ -140,6 +168,9 @@ func load_dict(data: Dictionary) -> void:
 	note_counts = {}
 	for id: String in data.get("note_counts", {}):
 		note_counts[id] = int(data.note_counts[id])
+	# سجل من نسخة قبل الاقتصاد لا يحمل الحقل: يبدأ الكراج فارغاً والرصيد كما هو.
+	var saved_garage: Variant = data.get("garage", {})
+	garage = (saved_garage as Dictionary).duplicate(true) if saved_garage is Dictionary else {}
 
 
 func save() -> void:

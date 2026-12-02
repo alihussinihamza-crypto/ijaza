@@ -7,6 +7,9 @@ const WHEEL_RADIUS := 0.31
 const BLINK_PERIOD := 0.66
 const RED := Color("ff3b30")
 const AMBER := Color("ffa51f")
+## عند حد الخريطة حاجز يسد الطريق (RoadMap._build_road_closure)، والمرور يخرج من الخريطة ويدخلها من تحته.
+## المركبة في هذه الأمتار الأخيرة لا تُرى ولا تُصدم: تظهر وتختفي قبل الحاجز، لا داخله (القرار 211).
+const EDGE_HIDDEN := 7.0
 
 var _sim: TrafficSim
 var _nodes: Dictionary = {}
@@ -17,10 +20,12 @@ var _lamp_meshes: Dictionary = {}
 var _red: StandardMaterial3D
 var _amber: StandardMaterial3D
 var _blink := 0.0
+var _bounds := Rect2(-Vector2.ONE * 1e6, Vector2.ONE * 2e6)
 
 
 func setup(sim: TrafficSim) -> void:
 	_sim = sim
+	_bounds = sim.network.bounds()
 	name = "TrafficView"
 	_red = _lamp_material(RED)
 	_amber = _lamp_material(AMBER)
@@ -42,6 +47,10 @@ func _physics_process(delta: float) -> void:
 		var point := agent.position()
 		var heading := agent.direction()
 		body.global_transform = Transform3D(Basis(Vector3.UP, atan2(heading.x, heading.y)), Vector3(point.x, 0.0, point.y))
+		var shown := _inside(point)
+		if body.visible != shown:
+			body.visible = shown
+			(body.get_child(0) as CollisionShape3D).set_deferred("disabled", not shown)
 		var hazards := agent.hazards()
 		var indicator := agent.indicator()
 		# العجلات تدور بسرعة المركبة.
@@ -57,6 +66,12 @@ func _physics_process(delta: float) -> void:
 		body.get_child(2).visible = agent.braking()
 		body.get_child(3).visible = lit and (hazards or indicator == 1)
 		body.get_child(4).visible = lit and (hazards or indicator == -1)
+
+
+## أبعد من EDGE_HIDDEN عن حد الخريطة.
+func _inside(point: Vector2) -> bool:
+	var half := _bounds.size * 0.5 - Vector2(EDGE_HIDDEN, EDGE_HIDDEN)
+	return absf(point.x) < half.x and absf(point.y) < half.y
 
 
 func _on_added(agent: TrafficAgent) -> void:
@@ -89,10 +104,12 @@ func _on_added(agent: TrafficAgent) -> void:
 	night.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	night.visible = _night
 	body.add_child(night)
-	add_child(body)
+	# الموضع قبل دخول الشجرة: جسم متحرك (sync_to_physics) يدخلها في الأصل (0، 0) ثم يُكنَس إلى موضعه،
+	# فيصدم ما في وسط الخريطة (قذف سيارة اللاعب من التقاطع المركزي حين ظهرت مركبة جديدة على الحد).
 	var point := agent.position()
 	var heading := agent.direction()
-	body.global_transform = Transform3D(Basis(Vector3.UP, atan2(heading.x, heading.y)), Vector3(point.x, 0.0, point.y))
+	body.transform = global_transform.affine_inverse() * Transform3D(Basis(Vector3.UP, atan2(heading.x, heading.y)), Vector3(point.x, 0.0, point.y))
+	add_child(body)
 	_nodes[agent] = body
 
 
@@ -121,6 +138,13 @@ func _visual_for(agent: TrafficAgent, size: Vector3) -> MeshInstance3D:
 	visual.set_meta("own_lamps", bool(VehicleModels.info(model).get("lamps", true)))
 	visual.lod_bias = 0.5
 	visual.visibility_range_end = 190.0
+	if agent.spec.has("band"):
+		# شريط على الأبواب بلون آخر (التاكسي أبيض بشريط برتقالي، القرار 212).
+		var height := VehicleModels.size(model).y
+		VehicleModels.set_param(visual, &"band_color", Color(str(agent.spec.band)))
+		VehicleModels.set_param(visual, &"band_on", 1.0)
+		VehicleModels.set_param(visual, &"band_low", height * 0.36)
+		VehicleModels.set_param(visual, &"band_high", height * 0.5)
 	if agent.spec.get("id", "") == "taxi":
 		# علامة التاكسي على السقف.
 		var sign := MeshBuilder.new()
@@ -138,6 +162,11 @@ func _body_mesh(agent: TrafficAgent, size: Vector3) -> ArrayMesh:
 		if agent.spec.get("id", "") == "taxi":
 			# علامة التاكسي على السقف.
 			builder.add_box(Transform3D(Basis(), Vector3(0, size.y + 0.09, -size.z * 0.04)), Vector3(0.46, 0.16, 0.2), Color("f5f5f2"))
+		if agent.spec.has("band"):
+			# شريط الأبواب في الهيئة المبنية بالكود أيضاً، وإلا صار التاكسي سيارة بيضاء كغيرها.
+			for side: float in [-1.0, 1.0]:
+				builder.add_box(Transform3D(Basis(), Vector3(side * (size.x * 0.5 + 0.005), size.y * 0.43, 0.0)),
+					Vector3(0.012, size.y * 0.14, size.z * 0.62), Color(str(agent.spec.band)))
 		_meshes[key] = builder.build()
 	return _meshes[key]
 

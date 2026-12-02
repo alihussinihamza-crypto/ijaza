@@ -1,0 +1,216 @@
+{
+ "schema_version": 1,
+ "note": "'What would you do?': sudden-danger situations with one right action among three. The advice is ordinary safe-driving practice as taught in driving schools; it states no law, no fine and no number, and it does not replace a real instructor. The first option of every record is the right one (answer 0): the screen shuffles them. seconds and round are game design.",
+ "seconds": 12,
+ "round": 6,
+ "records": [
+  {
+   "id": "brake_failure",
+   "unit": 12,
+   "title": {"ar": "الفرامل لا تستجيب", "en": "The brakes do not respond"},
+   "situation": {"ar": "تنزل من جسر، تضغط دواسة الفرامل فتنزل إلى الأرض والسيارة لا تخفّف.", "en": "You are coming down off a bridge. You press the brake pedal: it sinks to the floor and the car does not slow."},
+   "options": [
+    {"ar": "أضغط الدواسة مرات متتالية، أنزل إلى غيار أوطأ، وأسحب فرامل اليد شيئاً فشيئاً.", "en": "Pump the pedal, shift down a gear, and pull the parking brake on little by little."},
+    {"ar": "أسحب فرامل اليد بكل قوتي مرة واحدة.", "en": "Pull the parking brake as hard as I can, all at once."},
+    {"ar": "أطفئ المحرك فوراً والسيارة تسير.", "en": "Switch the engine off at once while the car is moving."}
+   ],
+   "answer": 0,
+   "explanation": {"ar": "الضغط المتكرر قد يعيد شيئاً من الفرامل، والمحرك بغيار واطئ يخفّف السيارة. سحب فرامل اليد دفعة واحدة يقفل العجلات الخلفية فتدور السيارة.", "en": "Pumping may bring some braking back, and the engine in a low gear slows the car. Yanking the parking brake locks the rear wheels and the car spins."}
+  },
+  {
+   "id": "tyre_burst",
+   "unit": 12,
+   "title": {"ar": "انفجار إطار", "en": "A tyre bursts"},
+   "situation": {"ar": "على الطريق السريع تسمع دويّاً، والسيارة تسحب بقوة إلى جهة واحدة.", "en": "On the highway you hear a bang, and the car pulls hard to one side."},
+   "options": [
+    {"ar": "أمسك المقود بكلتا يديّ مستقيماً، أرفع قدمي عن الوقود بهدوء، وأترك السيارة تخفّف ثم أقف يميناً.", "en": "Hold the wheel straight with both hands, ease off the accelerator, let the car slow, then stop on the right."},
+    {"ar": "أضغط الفرامل بكل قوتي.", "en": "Brake as hard as I can."},
+    {"ar": "أدير المقود بسرعة نحو كتف الطريق.", "en": "Steer quickly towards the shoulder."}
+   ],
+   "answer": 0,
+   "explanation": {"ar": "السيارة بإطار منفجر غير متزنة: الفرملة القوية أو الانحراف الحاد يقلبانها. ثبّت المقود ودعها تخفّف وحدها أولاً.", "en": "A car on a burst tyre is unstable: hard braking or sharp steering can roll it. Hold the wheel steady and let it slow by itself first."}
+  },
+  {
+   "id": "skid_wet",
+   "unit": 8,
+   "title": {"ar": "انزلاق على طريق مبتل", "en": "A skid on a wet road"},
+   "situation": {"ar": "في منعطف تحت المطر تشعر بمؤخرة السيارة تنزلق إلى الخارج.", "en": "In a bend in the rain you feel the back of the car sliding outwards."},
+   "options": [
+    {"ar": "أرفع قدمي عن الوقود وأوجّه المقود بلطف إلى حيث أريد أن تتجه السيارة.", "en": "Come off the accelerator and steer gently where I want the car to go."},
+    {"ar": "أضغط الفرامل بقوة.", "en": "Brake hard."},
+    {"ar": "أدير المقود إلى آخره عكس الانزلاق.", "en": "Turn the wheel all the way against the slide."}
+   ],
+   "answer": 0,
+   "explanation": {"ar": "الفرملة القوية تُفقد العجلات ما بقي من تماسك، والمبالغة في المقود تقلب الانزلاق إلى الجهة الأخرى. الهدوء واللطف يعيدان التماسك.", "en": "Hard braking takes away what grip is left, and too much steering flips the slide the other way. Calm, gentle inputs bring the grip back."}
+  },
+  {
+   "id": "child_runs_out",
+   "unit": 4,
+   "title": {"ar": "طفل يركض إلى الشارع", "en": "A child runs into the street"},
+   "situation": {"ar": "في شارع سكني تتدحرج كرة من بين سيارتين واقفتين، وخلفها طفل.", "en": "In a residential street a ball rolls out between two parked cars, with a child behind it."},
+   "options": [
+    {"ar": "أفرمل فوراً بقوة والمقود مستقيم.", "en": "Brake at once, hard, with the wheel straight."},
+    {"ar": "أنحرف إلى المسار المقابل لأتفاداه.", "en": "Swerve into the oncoming lane to avoid him."},
+    {"ar": "أضغط المنبّه وأتابع بسرعتي.", "en": "Sound the horn and carry on at my speed."}
+   ],
+   "answer": 0,
+   "explanation": {"ar": "الكرة تسبق طفلاً دائماً. الفرملة المستقيمة أقصر طريق للتوقف، والانحراف قد يضعك أمام مركبة قادمة. وفي الحي السكني سرعتك الواطئة هي التي تنقذه.", "en": "A ball always has a child behind it. Braking in a straight line is the shortest way to stop, and swerving may put you in front of an oncoming vehicle. In a residential street it is your low speed that saves him."}
+  },
+  {
+   "id": "dazzled",
+   "unit": 8,
+   "title": {"ar": "ضوء عالٍ يُعمي عينيك", "en": "Main beam dazzles you"},
+   "situation": {"ar": "ليلاً، سيارة قادمة بضوئها العالي ولا ترى الطريق أمامك.", "en": "At night an oncoming car has its main beam on and you cannot see the road ahead."},
+   "options": [
+    {"ar": "أخفّف السرعة وأنظر إلى حافة الطريق اليمنى حتى تمرّ.", "en": "Slow down and look at the right-hand edge of the road until it has passed."},
+    {"ar": "أشغّل ضوئي العالي عليه ليخفض ضوءه.", "en": "Put my own main beam on him so he dips his."},
+    {"ar": "أحدّق في الضوء لأعرف أين السيارة.", "en": "Stare at the light to see where the car is."}
+   ],
+   "answer": 0,
+   "explanation": {"ar": "حافة الطريق تدلّك على مسارك دون أن يعميك الضوء. والردّ بالضوء العالي يجعل سائقَين لا يريان بدل واحد.", "en": "The edge of the road keeps you in your lane without the light blinding you. Answering with main beam leaves two drivers who cannot see instead of one."}
+  },
+  {
+   "id": "stall_in_junction",
+   "unit": 12,
+   "title": {"ar": "المحرك ينطفئ وسط التقاطع", "en": "The engine stalls in the junction"},
+   "situation": {"ar": "في منتصف تقاطع مزدحم ينطفئ المحرك والسيارة تقف.", "en": "In the middle of a busy junction the engine cuts out and the car stops."},
+   "options": [
+    {"ar": "أشغّل أضواء الطوارئ، أضع الناقل على P أو N وأعيد التشغيل. إن لم يشتغل أطلب المساعدة لدفعها خارج التقاطع.", "en": "Switch on the hazard lights, put the selector in P or N and restart. If it will not start, get help to push it out of the junction."},
+    {"ar": "أترك السيارة في مكانها وأمشي.", "en": "Leave the car where it is and walk away."},
+    {"ar": "أبقى أحاول التشغيل دون أضواء حتى يشتغل.", "en": "Keep trying to start it, with no lights, until it goes."}
+   ],
+   "answer": 0,
+   "explanation": {"ar": "أضواء الطوارئ تخبر من حولك أنك واقف قبل أن يصلوا إليك. والسيارة الواقفة وسط التقاطع خطر على الجميع: إخراجها منه أولى من إصلاحها فيه.", "en": "Hazard lights tell everyone around that you are stopped before they reach you. A car standing in a junction is a danger to all: getting it out comes before fixing it."}
+  },
+  {
+   "id": "aquaplaning",
+   "unit": 8,
+   "title": {"ar": "السيارة تطفو على الماء", "en": "The car floats on water"},
+   "situation": {"ar": "تعبر بركة ماء على سرعة، فيخفّ المقود في يدك فجأة ولا تستجيب السيارة.", "en": "You cross standing water at speed. The steering suddenly goes light and the car does not respond."},
+   "options": [
+    {"ar": "أرفع قدمي عن الوقود وأبقي المقود مستقيماً حتى تعود الإطارات إلى الطريق.", "en": "Come off the accelerator and keep the wheel straight until the tyres are back on the road."},
+    {"ar": "أفرمل بقوة.", "en": "Brake hard."},
+    {"ar": "أدير المقود يميناً ويساراً لأستعيد التماسك.", "en": "Turn the wheel left and right to find grip."}
+   ],
+   "answer": 0,
+   "explanation": {"ar": "الإطارات فوق طبقة ماء لا تمسك شيئاً: أي فرملة أو توجيه الآن يظهر أثره فجأة حين يعود التماسك فتنحرف السيارة. والحل قبلها: سرعة أوطأ في المطر.", "en": "Tyres riding on a film of water grip nothing: any braking or steering now takes effect all at once when grip returns, and the car veers. The cure comes earlier: a lower speed in the rain."}
+  },
+  {
+   "id": "accelerator_stuck",
+   "unit": 12,
+   "title": {"ar": "دواسة الوقود علقت", "en": "The accelerator sticks"},
+   "situation": {"ar": "ترفع قدمك عن الوقود والسيارة تواصل التسارع.", "en": "You lift your foot off the accelerator and the car keeps accelerating."},
+   "options": [
+    {"ar": "أضع الناقل على N، أفرمل بثبات، أقف على يمين الطريق ثم أطفئ المحرك.", "en": "Put the selector in N, brake firmly, stop on the right, then switch the engine off."},
+    {"ar": "أطفئ المحرك وأسحب المفتاح والسيارة مسرعة.", "en": "Switch off and pull the key out while the car is at speed."},
+    {"ar": "أنحني لأحرّر الدواسة بيدي وأنا أقود.", "en": "Bend down to free the pedal by hand while driving."}
+   ],
+   "answer": 0,
+   "explanation": {"ar": "الناقل على N يفصل المحرك عن العجلات فتعود الفرامل كافية. سحب المفتاح قد يقفل المقود، والانحناء يبعد عينيك عن الطريق.", "en": "Neutral cuts the engine off from the wheels, so the brakes are enough again. Pulling the key out may lock the steering, and bending down takes your eyes off the road."}
+  },
+  {
+   "id": "overheating",
+   "unit": 13,
+   "title": {"ar": "حرارة المحرك في الأحمر", "en": "The engine temperature is in the red"},
+   "situation": {"ar": "في زحام الصيف يصعد مؤشر الحرارة إلى الأحمر ويضيء ضوء التحذير.", "en": "In summer traffic the temperature needle climbs into the red and the warning light comes on."},
+   "options": [
+    {"ar": "أقف في مكان آمن، أطفئ المحرك، وأنتظر حتى يبرد قبل أن ألمس شيئاً.", "en": "Stop somewhere safe, switch the engine off, and wait for it to cool before touching anything."},
+    {"ar": "أفتح غطاء الرادياتير فوراً وأصبّ ماءً بارداً.", "en": "Open the radiator cap at once and pour in cold water."},
+    {"ar": "أتابع القيادة حتى أصل البيت.", "en": "Keep driving until I get home."}
+   ],
+   "answer": 0,
+   "explanation": {"ar": "الماء في الرادياتير الساخن تحت ضغط: فتح الغطاء يرشّه مغليّاً على وجهك ويديك. ومتابعة القيادة بمحرك ساخن تتلفه.", "en": "The water in a hot radiator is under pressure: opening the cap sprays it boiling on your face and hands. Driving on with a hot engine wrecks it."}
+  },
+  {
+   "id": "sudden_brake_ahead",
+   "unit": 6,
+   "title": {"ar": "السيارة التي أمامك تفرمل فجأة", "en": "The car in front brakes suddenly"},
+   "situation": {"ar": "تسير خلف سيارة على الشارع الرئيسي، فتضيء أضواء فراملها وتقف فجأة.", "en": "You are following a car on the main road. Its brake lights come on and it stops dead."},
+   "options": [
+    {"ar": "أفرمل بقوة والمقود مستقيم، وأنظر في المرآة.", "en": "Brake hard with the wheel straight, and glance in the mirror."},
+    {"ar": "أنحرف إلى المسار المجاور دون أن أنظر.", "en": "Swerve into the next lane without looking."},
+    {"ar": "أضغط المنبّه وأنتظر أن تتحرك.", "en": "Sound the horn and wait for it to move."}
+   ],
+   "answer": 0,
+   "explanation": {"ar": "إن كانت بينكما مسافة أمان توقفت قبلها بلا عناء. المسار المجاور قد تكون فيه مركبة لم ترها. الدرس: المسافة تُترك قبل الحاجة إليها.", "en": "With a safe gap you stop behind it without drama. The next lane may hold a vehicle you have not seen. The lesson: the gap is left before it is needed."}
+  },
+  {
+   "id": "ambulance_behind",
+   "unit": 4,
+   "title": {"ar": "إسعاف خلفك بصافرته", "en": "An ambulance behind you with its siren on"},
+   "situation": {"ar": "في شارع مزدحم ترى في المرآة سيارة إسعاف تقترب وأضواؤها وصافرتها تعملان.", "en": "In a busy street you see an ambulance closing in your mirror, lights and siren on."},
+   "options": [
+    {"ar": "أعطي إشارة وأتنحّى إلى اليمين بهدوء حتى تمرّ.", "en": "Signal and move calmly over to the right until it has passed."},
+    {"ar": "أقف فجأة في مساري.", "en": "Stop dead in my lane."},
+    {"ar": "أزيد سرعتي لأبقى أمامها.", "en": "Speed up to stay ahead of it."}
+   ],
+   "answer": 0,
+   "explanation": {"ar": "الإسعاف يحتاج ممراً لا سباقاً. الوقوف المفاجئ يسدّ طريقه ويفاجئ من خلفك، والإشارة تخبره إلى أين ستذهب.", "en": "An ambulance needs a path, not a race. Stopping dead blocks it and surprises whoever is behind you, and the signal tells its driver where you are going."}
+  },
+  {
+   "id": "door_opens",
+   "unit": 5,
+   "title": {"ar": "باب سيارة واقفة يُفتح أمامك", "en": "A parked car's door opens in front of you"},
+   "situation": {"ar": "تمرّ بجانب صف سيارات واقفة، فيُفتح باب إحداها على مسارك.", "en": "You are passing a row of parked cars when one of them opens a door into your path."},
+   "options": [
+    {"ar": "أفرمل، ولا أنحرف إلا إن رأيت المسار المجاور خالياً.", "en": "Brake, and move out only if I can see the next lane is clear."},
+    {"ar": "أنحرف يساراً فوراً دون نظر.", "en": "Swerve left at once without looking."},
+    {"ar": "أتابع وأضغط المنبّه ليغلق الباب.", "en": "Carry on and sound the horn so he shuts it."}
+   ],
+   "answer": 0,
+   "explanation": {"ar": "الانحراف الأعمى يبدّل اصطداماً بباب باصطدام بمركبة. ومن يترك مسافة باب بينه وبين السيارات الواقفة لا يُفاجأ أصلاً.", "en": "A blind swerve trades hitting a door for hitting a vehicle. Whoever leaves a door's width beside parked cars is never surprised in the first place."}
+  },
+  {
+   "id": "dust_wall",
+   "unit": 8,
+   "title": {"ar": "عاصفة غبار تحجب الطريق", "en": "A dust storm hides the road"},
+   "situation": {"ar": "على الطريق الخارجي تدخل فجأة في غبار كثيف ولا ترى أبعد من مقدمة سيارتك.", "en": "On the open road you suddenly drive into thick dust and cannot see past your own bonnet."},
+   "options": [
+    {"ar": "أخفّف كثيراً، أشغّل الضوء الواطئ، وإن انعدمت الرؤية أخرج عن الطريق كله وأقف بأضواء الطوارئ.", "en": "Slow right down, switch on dipped headlights, and if I can see nothing, pull completely off the road and stop with the hazard lights on."},
+    {"ar": "أشغّل الضوء العالي وأحافظ على سرعتي.", "en": "Switch on main beam and keep my speed."},
+    {"ar": "أقف في مساري وأنتظر.", "en": "Stop in my lane and wait."}
+   ],
+   "answer": 0,
+   "explanation": {"ar": "الضوء العالي ينعكس على الغبار فيزيد العمى. والوقوف في المسار يضعك في طريق من خلفك وهو لا يراك: الوقوف يكون خارج الطريق.", "en": "Main beam bounces off the dust and blinds you more. Stopping in the lane puts you in the path of whoever is behind and cannot see you: stop off the road."}
+  },
+  {
+   "id": "smoke_from_bonnet",
+   "unit": 12,
+   "title": {"ar": "دخان من غطاء المحرك", "en": "Smoke from under the bonnet"},
+   "situation": {"ar": "وأنت تقود يخرج دخان من حواف غطاء المحرك وتشمّ رائحة احتراق.", "en": "While driving, smoke comes from the edges of the bonnet and you smell burning."},
+   "options": [
+    {"ar": "أقف في مكان آمن، أطفئ المحرك، أُخرج الجميع وأبتعد عن السيارة، ثم أطلب النجدة.", "en": "Stop somewhere safe, switch off, get everyone out and away from the car, then call for help."},
+    {"ar": "أفتح غطاء المحرك كاملاً لأرى مصدر الدخان.", "en": "Open the bonnet fully to see where the smoke is coming from."},
+    {"ar": "أتابع إلى أقرب ورشة.", "en": "Carry on to the nearest garage."}
+   ],
+   "answer": 0,
+   "explanation": {"ar": "فتح الغطاء يُدخل الهواء إلى النار فتكبر في وجهك. الناس أولاً ثم السيارة: ابتعدوا عنها، والمطفأة لمن يعرف استعمالها من مسافة آمنة.", "en": "Opening the bonnet feeds the fire air and it flares in your face. People first, then the car: get away from it, and the extinguisher is for someone who knows how to use it from a safe distance."}
+  },
+  {
+   "id": "drowsy",
+   "unit": 9,
+   "title": {"ar": "النعاس على الطريق", "en": "Drowsiness on the road"},
+   "situation": {"ar": "في مشوار طويل تثقل جفونك وتجد السيارة تميل نحو حافة المسار.", "en": "On a long trip your eyelids grow heavy and you find the car drifting towards the edge of the lane."},
+   "options": [
+    {"ar": "أقف في أول مكان آمن وأستريح أو أنام قليلاً قبل أن أتابع.", "en": "Stop at the first safe place and rest or nap a little before going on."},
+    {"ar": "أفتح النافذة وأرفع صوت الراديو وأتابع.", "en": "Open the window, turn the radio up and carry on."},
+    {"ar": "أزيد السرعة لأصل قبل أن أنام.", "en": "Speed up to arrive before I fall asleep."}
+   ],
+   "answer": 0,
+   "explanation": {"ar": "النعاس لا يعالجه إلا النوم. الهواء والصوت يؤخّرانه دقائق، وغفوة ثوانٍ على السرعة تكفي لترك الطريق.", "en": "Only sleep cures drowsiness. Air and noise put it off for minutes, and a few seconds' doze at speed is enough to leave the road."}
+  },
+  {
+   "id": "oncoming_in_my_lane",
+   "unit": 5,
+   "title": {"ar": "مركبة قادمة في مسارك", "en": "An oncoming vehicle in your lane"},
+   "situation": {"ar": "على طريق بمسارين متقابلين، مركبة تجتاز من الجهة المقابلة وتتجه نحوك في مسارك.", "en": "On a two-way road an oncoming vehicle is overtaking and heading towards you in your lane."},
+   "options": [
+    {"ar": "أخفّف السرعة وأتجه إلى أقصى يميني، وأنبّهه بالضوء والمنبّه.", "en": "Slow down and move as far right as I can, warning him with lights and horn."},
+    {"ar": "أنحرف إلى اليسار لأتفاداه.", "en": "Swerve to the left to avoid him."},
+    {"ar": "أبقى في مكاني بسرعتي: الطريق لي.", "en": "Stay where I am at my speed: the road is mine."}
+   ],
+   "answer": 0,
+   "explanation": {"ar": "هو سيحاول العودة إلى مساره، أي إلى يسارك: إن انحرفت يساراً التقيتما هناك. أن تكون محقاً لا يحميك من الاصطدام، وتخفيف السرعة يعطيه وقتاً ليكمل.", "en": "He will try to get back to his own lane, which is on your left: swerve left and you meet him there. Being in the right does not protect you from a crash, and slowing gives him time to finish."}
+  }
+ ]
+}

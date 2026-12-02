@@ -11,7 +11,7 @@
       },
       "body": {
         "style": "hatchback",
-        "color": "2f78cc",
+        "color": "24548f",
         "length": 3.7,
         "width": 1.62,
         "height": 1.48,
@@ -85,7 +85,7 @@
       },
       "body": {
         "style": "sedan",
-        "color": "c9ccd1",
+        "color": "a9adb3",
         "length": 4.5,
         "width": 1.74,
         "height": 1.44,
@@ -160,7 +160,7 @@
       },
       "body": {
         "style": "pickup",
-        "color": "f5f5f2",
+        "color": "ecece8",
         "length": 5.2,
         "width": 1.82,
         "height": 1.78,
@@ -235,7 +235,7 @@
       },
       "body": {
         "style": "suv",
-        "color": "2e7d4f",
+        "color": "2f4a3a",
         "length": 4.8,
         "width": 1.9,
         "height": 1.82,

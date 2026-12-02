@@ -205,3 +205,136 @@ func test_walker_at_a_signal_waits_for_the_cars_to_have_red() -> void:
 	_run(60.0, check)
 	assert_true(seen.crossed, "he crosses once the cars have red")
 	assert_false(seen.stepped_out_on_green)
+
+
+# --- المشاة وأجسام المركبات ------------------------------------------------------
+
+func _body(at: Vector2, heading: Vector2, speed: float = 0.0, player: bool = false) -> Dictionary:
+	return {"position": at, "heading": heading, "half": Vector2(0.9, 2.2), "speed": speed,
+		"velocity": heading * speed, "player": player}
+
+
+## صاحب المشروع: «الناس يمرّون من خلال السيارات».
+func test_a_walker_never_walks_through_a_standing_car() -> void:
+	var walker := _zebra_walker(true)
+	_at_the_kerb(walker)
+	var target: Vector2 = walker.points[walker.target_index()]
+	var along := (target - walker.position).normalized()
+	# سيارة واقفة على خط العبور نفسه، بعرض الطريق.
+	var car := _body(walker.position + along * 3.0, Vector2(-along.y, along.x))
+	var closest := INF
+	var deepest := -INF
+	for i in int(40.0 / STEP):
+		_walkers.bodies = [car]
+		_walkers.step(STEP)
+		_traffic.step(STEP)
+		var offset: Vector2 = walker.position - (car.position as Vector2)
+		var inside := minf(0.9 - absf(offset.dot(along)), 2.2 - absf(offset.dot(car.heading)))
+		deepest = maxf(deepest, inside)
+		closest = minf(closest, walker.position.distance_to(target))
+	assert_lt(deepest, 0.0, "he was never inside the car's body")
+	assert_lt(closest, 1.0, "and he still got to the other side, round its end")
+
+
+func test_a_walker_struck_by_the_moving_player_falls_and_stays_down() -> void:
+	var walker := _zebra_walker(true)
+	_at_the_kerb(walker)
+	watch_signals(_walkers)
+	var heading := Vector2(1, 0)
+	_walkers.bodies = [_body(walker.position - heading * 1.0, heading, 6.0, true)]
+	_walkers.step(STEP)
+	assert_true(walker.down, "the car reached him at speed")
+	assert_signal_emitted(_walkers, "struck")
+	assert_almost_eq(walker.fell_toward.dot(heading), 1.0, 0.01, "he falls the way he was pushed")
+	var where := walker.position
+	_walkers.bodies = []
+	_run(5.0)
+	assert_eq(walker.position, where, "he does not get up and walk on")
+	assert_has(_traffic.pedestrians_on_road, where, "traffic still stops short of him")
+	walker.gone = true
+	_run(0.5)
+	assert_does_not_have(_traffic.pedestrians_on_road, where, "once the ambulance has taken him the road is clear")
+
+
+func test_the_car_never_ends_up_on_top_of_the_one_it_struck() -> void:
+	var walker := _zebra_walker(true)
+	_at_the_kerb(walker)
+	var heading := Vector2(1, 0)
+	var car := walker.position - heading * 1.0
+	_walkers.bodies = [_body(car, heading, 8.0, true)]
+	_walkers.step(STEP)
+	assert_true(walker.down)
+	var struck_at := walker.position
+	# السيارة تكمل اثني عشر متراً بعد الصدمة (سائق لم يكبح).
+	for i in 120:
+		car += heading * 0.1
+		_walkers.bodies = [_body(car, heading, 6.0, true)]
+		_walkers.step(STEP)
+		assert_false(PedestrianSim._inside(_walkers.bodies[0], walker.position, -0.3), "never underneath the car")
+	assert_lt(walker.position.distance_to(struck_at), PedestrianSim.CARRY_MAX_M + 3.5, "pushed a little, then left beside the car: not dragged down the road")
+	var where := walker.position
+	_walkers.bodies = [_body(car, heading, 0.0, true)]
+	_run(1.0)
+	assert_eq(walker.position, where, "and rests there once the car has stopped")
+
+
+func test_reversing_over_the_one_it_struck_is_not_possible_either() -> void:
+	var walker := _zebra_walker(true)
+	_at_the_kerb(walker)
+	var heading := Vector2(1, 0)
+	# السيارة ترجع إلى الخلف نحوه: مؤخرتها تبلغه.
+	var car := walker.position + heading * 2.3
+	var body := _body(car, heading, 3.0, true)
+	body.velocity = -heading * 3.0
+	_walkers.bodies = [body]
+	_walkers.step(STEP)
+	assert_true(walker.down, "struck by the rear")
+	for i in 80:
+		car -= heading * 0.05
+		body = _body(car, heading, 3.0, true)
+		body.velocity = -heading * 3.0
+		_walkers.bodies = [body]
+		_walkers.step(STEP)
+		assert_false(PedestrianSim._inside(body, walker.position, -0.3), "never underneath the reversing car")
+
+
+## من حرّر الفرامل وزحف نحو ماشٍ: الماشي يتنحّى، ولا تمرّ السيارة من خلاله، ولا يُحسب صدماً.
+func test_a_creeping_car_makes_the_walker_step_aside_and_never_passes_through_him() -> void:
+	var walker := _zebra_walker(true)
+	_at_the_kerb(walker)
+	watch_signals(_walkers)
+	var heading := Vector2(1, 0)
+	var car := walker.position - heading * 3.2
+	for i in 120:
+		car += heading * 1.5 * STEP
+		_walkers.bodies = [_body(car, heading, 1.5, true)]
+		_walkers.step(STEP)
+		assert_false(PedestrianSim._inside(_walkers.bodies[0], walker.position, 0.0), "the car does not pass through him")
+	assert_false(walker.down, "creep speed does not knock anyone down")
+	assert_signal_not_emitted(_walkers, "struck")
+
+
+func test_a_new_drive_puts_fallen_walkers_back_on_their_feet() -> void:
+	var walker := _zebra_walker(true)
+	_at_the_kerb(walker)
+	var heading := Vector2(1, 0)
+	_walkers.bodies = [_body(walker.position - heading * 1.0, heading, 6.0, true)]
+	_walkers.step(STEP)
+	assert_true(walker.down)
+	walker.gone = true
+	_walkers.bodies = []
+	_walkers.revive_all()
+	assert_false(walker.down)
+	assert_false(walker.gone)
+	var where := walker.position
+	_run(4.0)
+	assert_ne(walker.position, where, "he walks on")
+
+
+func test_a_car_inching_forward_does_not_knock_a_walker_down() -> void:
+	var walker := _zebra_walker(true)
+	_at_the_kerb(walker)
+	var heading := Vector2(1, 0)
+	_walkers.bodies = [_body(walker.position - heading * 1.0, heading, 0.8, true)]
+	_walkers.step(STEP)
+	assert_false(walker.down, "at a crawl he steps aside; it is not a collision")

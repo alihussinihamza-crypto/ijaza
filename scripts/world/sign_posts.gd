@@ -20,14 +20,17 @@ static func has(sign_id: String) -> bool:
 
 ## شاخصة على عمود. foot: قاعدة العمود، facing: الاتجاه الذي تواجهه اللوحة (نحو القادم).
 ## posts: بنّاء شبكة العالم، يأخذ العمود وظهر اللوحة.
-func add(sign_id: String, foot: Vector3, facing: Vector2, posts: MeshBuilder, height: float = 2.3, side: float = 0.72) -> void:
+## pole = false: الشاخصة مرسومة على جدار (ساحة التدريب)، بلا عمود ولا ظهر.
+func add(sign_id: String, foot: Vector3, facing: Vector2, posts: MeshBuilder, height: float = 2.3, side: float = 0.72,
+		pole: bool = true) -> void:
 	if not has(sign_id):
 		return
 	count += 1
 	feet.append(foot)
 	var pose := Transform3D(Basis(Vector3.UP, atan2(facing.x, facing.y)), foot)
-	posts.add_cylinder(pose * Transform3D(Basis(), Vector3(0, (height + side * 0.5) * 0.5, -0.04)), 0.035, height + side * 0.5, 5, POLE)
-	posts.add_box(pose * Transform3D(Basis(), Vector3(0, height, -0.012)), Vector3(side * 0.92, side * 0.92, 0.015), BACK)
+	if pole:
+		posts.add_cylinder(pose * Transform3D(Basis(), Vector3(0, (height + side * 0.5) * 0.5, -0.04)), 0.035, height + side * 0.5, 5, POLE)
+		posts.add_box(pose * Transform3D(Basis(), Vector3(0, height, -0.012)), Vector3(side * 0.92, side * 0.92, 0.015), BACK)
 	if not _tools.has(sign_id):
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)

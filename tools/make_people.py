@@ -18,8 +18,11 @@ from pathlib import Path
 from PIL import Image
 
 OUT = Path(__file__).resolve().parent.parent / "assets" / "people"
-PEOPLE = ["Business_Male_02", "Male_Adult_05", "Male_Adult_14", "Male_Adult_09", "Delivery_Male_01", "Business_Female_02"]
-ANIMATIONS = ["m_walk_neutral_01", "f_walk_neutral_01", "m_idle_neutral_01", "f_idle_neutral_01"]
+# المشاة، ثم أصحاب الأدوار: رجل المرور (قميص أبيض وقبعة بيضاء) والمسعف.
+PEOPLE = ["Business_Male_02", "Male_Adult_05", "Male_Adult_14", "Male_Adult_09", "Delivery_Male_01", "Business_Female_02",
+          "Male_Adult_02", "Female_Adult_05", "Male_Child_01", "Female_Child_01", "Police_Male_05", "Medical_Male_01"]
+ANIMATIONS = ["m_walk_neutral_01", "f_walk_neutral_01", "m_idle_neutral_01", "f_idle_neutral_01",
+              "m_gestic_talk_neutral_01", "m_documents_note", "m_wave_01", "m_gestic_presentation_right_01"]
 SIZES = {"body": 512, "head": 256, "opacity": 256}
 
 

@@ -23,6 +23,9 @@ const DEFAULTS := {
 	"game/map": "training_yard",
 	"game/vehicle": "",
 	"game/surface": "",
+	# مستوى الموسيقى والمؤثرات (مقدار خطي من AudioMix.VOLUME_LEVELS؛ 0 صامت).
+	"audio/music": 1.0,
+	"audio/effects": 1.0,
 }
 
 

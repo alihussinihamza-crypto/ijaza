@@ -11,6 +11,11 @@
   "minutes": 15
  },
  "sign_questions_per_quiz": 3,
+ "suggestions": {
+  "note": "Driver record: a unit is suggested when the mistakes that point at it (rules and notes carry their unit in rules.json) were made at least min_repeats times. At most max_units are shown.",
+  "min_repeats": 2,
+  "max_units": 3
+ },
  "guide_law_records": [
   "license_categories_ages",
   "license_category_definitions",

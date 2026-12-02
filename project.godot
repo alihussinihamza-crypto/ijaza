@@ -12,7 +12,7 @@ config/name_localized={
 "ar": "إجازة"
 }
 config/description="Ijaza - Iraqi Driving School. A training aid, not a replacement for practical training or the official test."
-config/version="0.5.0"
+config/version="0.9.0"
 run/main_scene="res://scenes/ui/boot_screen.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0, 0.133333, 0.34902, 1)
@@ -29,6 +29,7 @@ Localization="*res://scripts/core/localization.gd"
 GameSettings="*res://scripts/core/game_settings.gd"
 UiTheme="*res://scripts/ui/ui_theme.gd"
 PerfHud="*res://scripts/ui/perf_hud.gd"
+MusicPlayer="*res://scripts/audio/music_player.gd"
 
 [display]
 
@@ -59,10 +60,15 @@ wetness={
 "type": "float",
 "value": 0.0
 }
+sky_view={
+"type": "sampler2D",
+"value": ""
+}
 
 [rendering]
 
 lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/directional_shadow/16_bits=false
 lights_and_shadows/directional_shadow/size.mobile=2048
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=1
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=0

@@ -1,193 +1,291 @@
 class_name CarAudio
 extends Node
-## أصوات السيارة المؤقتة: محرك تتغير حدّته مع الدورات، طقطقة الإشارة، والمنبّه.
-## تُولَّد الموجات بالكود عند البدء، فلا ملفات صوتية ولا حقوق. تُستبدل بتسجيلات حقيقية في المرحلة 5.
+## أصوات السيارة: المحرك، المشغّل والإطفاء، طقطقة الإشارة، المنبّه، الإطارات والهواء، الصرير، المطر،
+## وأجواء الشارع. كلها حلقات مولَّدة مسبقاً (tools/make_audio.py) في assets/audio/، ومستوياتها
+## المقصودة في data/audio.json. لا توليد صوت في كل إطار: هنا أوزان وحدّة ومستويات فقط (القرار 170).
+##
+## المحرك ست سرعات × طبقتان (أساس وحِمل)، تُسمع منها حلقتان متجاورتان على الأكثر (EngineSound).
+## كل تغيير في المستوى أو الحدّة يُنعَّم، فلا طقّة عند تبديل السرعة أو التشغيل أو الإطفاء.
 
+## LawAudio يولّد صفارته ورنينه بهذه الأداة.
 const MIX_RATE := 22050
-const ENGINE_BASE_RPM := 1000.0
-const ENGINE_MIN_PITCH := 0.55
-const ENGINE_MAX_PITCH := 6.5
-## توافقيات كثيرة مع إبراز 150 إلى 700 هرتز: سماعة الهاتف لا تُسمِع ما دون 150 هرتز تقريباً،
-## والنبضة الأساسية للمحرك عند الخمول نحو 30 هرتز فقط.
-const ENGINE_HARMONICS := 28
-const ENGINE_FORMANT_HZ := 320.0
+## تنعيم الدورات قبل أن تصل الحدّة: تبديل السرعة ينزل بالدورات فجأة في المحاكاة.
+const RPM_SMOOTH_S := 0.06
+const LOAD_ATTACK_S := 0.06
+const LOAD_RELEASE_S := 0.2
+## بعد المفتاح: المشغّل يدير المحرك، ثم يلتقط (تبدأ الحلقات وتعلو الدورات فوق الخمول قليلاً ثم تهدأ).
+const START_CATCH_S := 0.5
+const START_FADE_S := 0.25
+const START_FLARE_RPM := 550.0
+const START_FLARE_S := 0.3
+## المرجع للسرعات: 100 كم/س للإطارات و 120 للهواء.
+const ROAD_REF_MS := 27.8
+const WIND_REF_MS := 33.3
+
+
+## مشغّل حلقة بمستوى مقصود ومقدار يتحرك نحو هدفه بنعومة.
+class Voice:
+	const QUIET := 0.001
+	var player := AudioStreamPlayer.new()
+	var rms_db := -18.0
+	var level_db := -80.0
+	var gain := 0.0
+	var target := 0.0
+	var attack_s := 0.05
+	var release_s := 0.08
+	var _fresh := false
+
+	func _init(stream: AudioStream, file_rms_db: float, bus: String) -> void:
+		player.stream = stream
+		player.bus = bus
+		player.volume_db = -80.0
+		rms_db = file_rms_db
+
+	func step(delta: float) -> void:
+		var tau := attack_s if target > gain else release_s
+		gain = lerpf(gain, target, 1.0 - exp(-delta / maxf(tau, 0.001)))
+		if target <= 0.0 and gain < QUIET:
+			gain = 0.0
+
+	func audible() -> bool:
+		return gain > QUIET or target > QUIET
+
+	func start() -> void:
+		if player.stream != null and not player.playing:
+			player.play()
+			_fresh = true
+
+	func stop() -> void:
+		if player.playing:
+			player.stop()
+
+	## يكتب المستوى في المشغّل. أول إطار بعد البدء يبقى خافتاً حتى يرفعه المحرك تدريجياً لا دفعة.
+	func apply() -> void:
+		if _fresh:
+			player.volume_db = -60.0
+			_fresh = false
+			return
+		player.volume_db = level_db - rms_db + linear_to_db(maxf(gain, 0.00001))
+
+	func run(delta: float) -> void:
+		step(delta)
+		if audible():
+			start()
+		else:
+			stop()
+		apply()
+
 
 var car: PlayerCar
+var engine: EngineSound
 
-var _engine := AudioStreamPlayer.new()
+var _base: Array[Voice] = []
+var _load: Array[Voice] = []
+var _road: Voice
+var _wind: Voice
+var _squeal: Voice
+var _rain: Voice
+var _street: Voice
+var _horn: Voice
 var _tick := AudioStreamPlayer.new()
-var _horn := AudioStreamPlayer.new()
+var _starter := AudioStreamPlayer.new()
+var _stop := AudioStreamPlayer.new()
+var _tick_on: AudioStreamWAV
+var _tick_off: AudioStreamWAV
+
 var _lamp_was_on := false
-## ضجيج الطريق والهواء (يعلو مع السرعة)، صرير الإطارات (حين تنزلق جانباً)، المطر، وأجواء الشارع.
-var _road := AudioStreamPlayer.new()
-var _squeal := AudioStreamPlayer.new()
-var _rain := AudioStreamPlayer.new()
-var _street := AudioStreamPlayer.new()
 var _raining := false
 var _street_level := 0.0
-
-## الحلقات المولَّدة تُحسب مرة واحدة في عمر التطبيق: توليدها يأخذ من زمن التحميل.
-static var _loops: Dictionary = {}
+var _night := 0.0
+var _rpm := 0.0
+var _load_amount := 0.0
+var _was_running := false
+var _since_start := 10.0
 
 
 func setup(player_car: PlayerCar) -> void:
 	car = player_car
 	name = "CarAudio"
-	_engine.stream = make_engine_loop()
-	_engine.volume_db = -14.0
-	_tick.stream = make_tick()
-	_tick.volume_db = -8.0
-	_horn.stream = make_horn_loop()
-	_horn.volume_db = -9.0
-	_road.stream = noise_loop("road", 90.0, 900.0)
-	_squeal.stream = noise_loop("squeal", 1100.0, 2600.0, 1500.0)
-	_rain.stream = noise_loop("rain", 1800.0, 9000.0)
-	_street.stream = noise_loop("street", 60.0, 420.0)
-	for player: AudioStreamPlayer in [_engine, _tick, _horn, _road, _squeal, _rain, _street]:
+	AudioMix.ensure_buses()
+	var doc := AudioMix.doc()
+	engine = EngineSound.new(doc)
+	for layer: Dictionary in doc.get("engine", {}).get("layers", []):
+		var frames := int(layer.get("cycle_samples", 0)) * int(layer.get("cycles", 0))
+		for kind: String in ["base", "load"]:
+			var info: Dictionary = layer.get(kind, {})
+			var voice := Voice.new(AudioMix.stream(str(info.get("file", "")), true, frames), float(info.get("rms_db", -18.0)), AudioMix.EFFECTS_BUS)
+			voice.attack_s = 0.04
+			voice.release_s = 0.06
+			(_base if kind == "base" else _load).append(voice)
+	_road = _voice("road")
+	_wind = _voice("wind")
+	_squeal = _voice("squeal")
+	_squeal.attack_s = 0.08
+	_squeal.release_s = 0.15
+	_rain = _voice("rain")
+	_rain.attack_s = 1.5
+	_rain.release_s = 1.5
+	_street = _voice("street")
+	_street.attack_s = 1.2
+	_street.release_s = 1.2
+	_horn = _voice("horn")
+	_horn.attack_s = 0.012
+	_horn.release_s = 0.05
+	_horn.level_db = AudioMix.level_db("horn_db")
+	_tick_on = AudioMix.sound("tick_on")
+	_tick_off = AudioMix.sound("tick_off")
+	_tick.volume_db = AudioMix.level_db("tick_peak_db") - float(AudioMix.doc().get("sounds", {}).get("tick_on", {}).get("peak_db", -1.5))
+	_starter.stream = AudioMix.sound("starter")
+	_starter.volume_db = AudioMix.level_db("starter_db") - AudioMix.sound_rms_db("starter")
+	_stop.stream = AudioMix.sound("stop")
+	_stop.volume_db = AudioMix.level_db("stop_db") - AudioMix.sound_rms_db("stop")
+	for player: AudioStreamPlayer in [_tick, _starter, _stop]:
+		player.bus = AudioMix.EFFECTS_BUS
 		add_child(player)
+	for voice: Voice in voices():
+		add_child(voice.player)
+	_was_running = car.drivetrain.engine_running
+	_rpm = car.drivetrain.rpm
 
 
-## الطقس والمكان من الجلسة: مطر، ومقدار ضجيج الشارع حول السيارة (0 ساحة فارغة، 1 مركز المدينة).
-func set_surroundings(raining: bool, street_level: float) -> void:
+func _voice(sound_id: String) -> Voice:
+	return Voice.new(AudioMix.sound(sound_id), AudioMix.sound_rms_db(sound_id), AudioMix.EFFECTS_BUS)
+
+
+## كل الحلقات (للاختبارات ولإضافتها إلى الشجرة).
+func voices() -> Array[Voice]:
+	var all: Array[Voice] = []
+	all.append_array(_base)
+	all.append_array(_load)
+	all.append_array([_road, _wind, _squeal, _rain, _street, _horn])
+	return all
+
+
+## الطقس والمكان من الجلسة: مطر، ومقدار ضجيج الشارع حول السيارة (0 ساحة أو طريق مفتوح، 1 مركز المدينة)،
+## ومقدار الليل (0..1): الشارع ليلاً أهدأ.
+func set_surroundings(raining: bool, street_level: float, night: float = 0.0) -> void:
 	_raining = raining
 	_street_level = clampf(street_level, 0.0, 1.0)
+	_night = clampf(night, 0.0, 1.0)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if car == null:
 		return
-	var train := car.drivetrain
-	if train.engine_running or train.rpm > 150.0:
-		if not _engine.playing:
-			_engine.play()
-		_engine.pitch_scale = clampf(train.rpm / ENGINE_BASE_RPM, ENGINE_MIN_PITCH, ENGINE_MAX_PITCH)
-		_engine.volume_db = -16.0 + 7.0 * car.input.throttle
-	elif _engine.playing:
-		_engine.stop()
+	update(delta)
 
-	var lamp_on := car.controls.is_indicating() and car.controls.blink_phase_on()
-	if lamp_on != _lamp_was_on and car.controls.is_indicating():
-		_tick.pitch_scale = 1.0 if lamp_on else 0.8
-		_tick.play()
-	_lamp_was_on = lamp_on
 
-	if car.controls.horn and not _horn.playing:
-		_horn.play()
-	elif not car.controls.horn and _horn.playing:
-		_horn.stop()
+## خطوة واحدة: تقرأ السيارة وتضبط الأصوات. منفصلة عن _process لتناديها الاختبارات بزمن معلوم.
+func update(delta: float) -> void:
+	_update_engine(delta)
+	_update_tick()
+	_horn.target = 1.0 if car.controls.horn else 0.0
+	_horn.run(delta)
 
 	var speed := absf(car.forward_speed)
-	_fade(_road, clampf(speed / 30.0, 0.0, 1.0), -34.0, -15.0)
-	_road.pitch_scale = 0.7 + 0.6 * clampf(speed / 30.0, 0.0, 1.0)
+	var window := AudioMix.level_db("window_open_db", 6.0) if car.controls.window_open else 0.0
+	_road.level_db = AudioMix.level_db("road_db")
+	_road.target = pow(clampf(speed / ROAD_REF_MS, 0.0, 1.4), 1.2)
+	_road.player.pitch_scale = 0.8 + 0.4 * clampf(speed / ROAD_REF_MS, 0.0, 1.0)
+	_road.run(delta)
+	_wind.level_db = AudioMix.level_db("wind_db") + window
+	_wind.target = pow(clampf(speed / WIND_REF_MS, 0.0, 1.3), 2.0)
+	_wind.player.pitch_scale = 0.9 + 0.2 * clampf(speed / WIND_REF_MS, 0.0, 1.0)
+	_wind.run(delta)
 	# الانزلاق الجانبي: سرعة السيارة على محورها العرضي.
 	var sideways := absf(car.linear_velocity.dot(car.global_basis.x))
-	_fade(_squeal, clampf((sideways - 1.6) / 3.0, 0.0, 1.0) if speed > 4.0 else 0.0, -30.0, -11.0)
-	_fade(_rain, 1.0 if _raining else 0.0, -30.0, -17.0)
-	_fade(_street, _street_level, -36.0, -22.0)
+	_squeal.level_db = AudioMix.level_db("squeal_db")
+	_squeal.target = clampf((sideways - 1.6) / 3.0, 0.0, 1.0) if speed > 4.0 else 0.0
+	_squeal.run(delta)
+	_rain.level_db = AudioMix.level_db("rain_db") + window * 0.7
+	_rain.target = 1.0 if _raining else 0.0
+	_rain.run(delta)
+	_street.level_db = street_level_db(_street_level, _night) + window
+	_street.target = 1.0 if _street_level > 0.0 else 0.0
+	_street.run(delta)
 
 
-## يشغّل الحلقة بمقدار 0..1 بين صوتين بالديسيبل، ويوقفها عند الصفر.
-func _fade(player: AudioStreamPlayer, amount: float, quiet_db: float, loud_db: float) -> void:
-	if amount <= 0.01:
-		if player.playing:
-			player.stop()
-		return
-	if not player.playing:
-		player.play()
-	player.volume_db = lerpf(quiet_db, loud_db, amount)
+## مستوى أجواء الشارع: مركز المدينة نهاراً هو الأعلى، والحي أخفض بقدر مقداره، والليل أهدأ.
+static func street_level_db(street_level: float, night: float) -> float:
+	return AudioMix.level_db("street_db", -44.0) + linear_to_db(maxf(street_level, 0.0001)) \
+		+ AudioMix.level_db("street_night_db", -6.0) * clampf(night, 0.0, 1.0)
 
 
-## حلقة ضجيج بين ترددين (مرشّحان بقطب واحد)، وطرفاها ممزوجان فلا يُسمع موضع الالتحام.
-## tone_hz: نغمة تُضاف للصرير. تُحفظ باسمها فلا تُحسب مرتين.
-static func noise_loop(id: String, low_hz: float, high_hz: float, tone_hz: float = 0.0) -> AudioStreamWAV:
-	if _loops.has(id):
-		return _loops[id]
-	var frames := int(MIX_RATE * 1.4)
-	var blend := int(MIX_RATE * 0.15)
-	var raw := PackedFloat32Array()
-	raw.resize(frames + blend)
-	var random := RandomNumberGenerator.new()
-	random.seed = hash(id)
-	var low_pass := 0.0
-	var high_pass := 0.0
-	var keep_low := exp(-TAU * high_hz / MIX_RATE)
-	var keep_high := exp(-TAU * low_hz / MIX_RATE)
-	var peak := 0.001
-	for i in frames + blend:
-		var white := random.randf_range(-1.0, 1.0)
-		low_pass = low_pass * keep_low + white * (1.0 - keep_low)
-		high_pass = high_pass * keep_high + low_pass * (1.0 - keep_high)
-		var value := low_pass - high_pass
-		if tone_hz > 0.0:
-			value = value * 0.6 + 0.25 * sin(TAU * tone_hz * i / MIX_RATE) * (0.6 + 0.4 * sin(TAU * 7.0 * i / MIX_RATE))
-		raw[i] = value
-		peak = maxf(peak, absf(value))
-	var samples := PackedFloat32Array()
-	samples.resize(frames)
-	for i in frames:
-		var value := raw[i]
-		if i < blend:
-			var mix := float(i) / blend
-			value = raw[i] * mix + raw[frames + i] * (1.0 - mix)
-		samples[i] = value / peak * 0.8
-	var stream := to_stream(samples, true)
-	_loops[id] = stream
-	return stream
+func _update_engine(delta: float) -> void:
+	var train := car.drivetrain
+	var running := train.engine_running
+	if running and not _was_running:
+		_since_start = 0.0
+		if _starter.stream != null:
+			_starter.play()
+	elif not running and _was_running and _rpm > 300.0 and _stop.stream != null:
+		_stop.play()
+	_was_running = running
+	_since_start += delta
+
+	_rpm = lerpf(_rpm, train.rpm, 1.0 - exp(-delta / RPM_SMOOTH_S))
+	var throttle := clampf(car.input.throttle, 0.0, 1.0) if running else 0.0
+	var tau := LOAD_ATTACK_S if throttle > _load_amount else LOAD_RELEASE_S
+	_load_amount = lerpf(_load_amount, throttle, 1.0 - exp(-delta / tau))
+
+	var envelope := EngineSound.spin_gain(_rpm)
+	var heard_rpm := _rpm
+	if running:
+		# بعد المفتاح: صامت حتى يلتقط، ثم يعلو وترتفع الدورات قليلاً فوق الخمول وتهدأ (بلا قطع: الزيادة تخمد وحدها).
+		envelope *= smoothstep(START_CATCH_S, START_CATCH_S + START_FADE_S, _since_start)
+		var after := maxf(_since_start - START_CATCH_S, 0.0) / START_FLARE_S
+		heard_rpm += START_FLARE_RPM * after * after * exp(2.0 - 2.0 * after)
+	set_engine_state(heard_rpm, _load_amount, envelope)
+	for i in _base.size():
+		_base[i].step(delta)
+		_load[i].step(delta)
+		if _base[i].audible() or _load[i].audible():
+			# الطبقتان تبدآن معاً في الإطار نفسه: نبضاتهما من الأحداث نفسها فتبقيان متزامنتين.
+			_base[i].start()
+			_load[i].start()
+		else:
+			_base[i].stop()
+			_load[i].stop()
+		_base[i].apply()
+		_load[i].apply()
 
 
-## حلقة محرك عند 1000 دورة: نبضات احتراق لأربع أسطوانات مع توافقياتها.
-static func make_engine_loop() -> AudioStreamWAV:
-	var firing_hz := ENGINE_BASE_RPM / 60.0 * 2.0
-	var cycles := 8
-	var frames := int(MIX_RATE * cycles / firing_hz)
-	var samples := PackedFloat32Array()
-	samples.resize(frames)
-	var weights := PackedFloat32Array()
-	var offsets := PackedFloat32Array()
-	for harmonic in range(1, ENGINE_HARMONICS + 1):
-		var octaves := log(harmonic * firing_hz / ENGINE_FORMANT_HZ)
-		weights.append((0.3 + exp(-octaves * octaves / 0.9)) / pow(harmonic, 0.5))
-		# أطوار متباعدة ثابتة حتى لا تتراكم القمم في نبضة حادة واحدة.
-		offsets.append(fmod(harmonic * harmonic * 0.37, 1.0) * TAU)
-	var peak := 0.0
-	for i in frames:
-		var phase := float(i) / frames * cycles
-		var value := 0.0
-		for index in ENGINE_HARMONICS:
-			value += weights[index] * sin(TAU * phase * (index + 1) + offsets[index])
-		# خشونة خفيفة تختلف بين نبضة وأخرى حتى لا يبدو الصوت نغمة صافية.
-		value *= 1.0 + 0.18 * sin(TAU * phase * 0.5) + 0.08 * sin(TAU * phase * 0.25)
-		samples[i] = value
-		peak = maxf(peak, absf(value))
-	for i in frames:
-		samples[i] = samples[i] / peak * 0.8
-	return to_stream(samples, true)
+## يضبط أهداف حلقات المحرك ومستوياتها وحدّتها لهذه الدورات والحِمل. envelope: مقدار المحرك كله.
+func set_engine_state(rpm: float, load: float, envelope: float) -> void:
+	var weights := engine.weights(rpm)
+	var base_db := engine.base_level_db(rpm, load)
+	var load_db := engine.load_level_db(rpm, load)
+	for i in _base.size():
+		var pitch := engine.pitch(i, rpm)
+		_base[i].target = weights[i] * envelope
+		_base[i].level_db = base_db
+		_load[i].target = weights[i] * envelope
+		_load[i].level_db = load_db
+		_base[i].player.pitch_scale = pitch
+		_load[i].player.pitch_scale = pitch
 
 
-static func make_tick() -> AudioStreamWAV:
-	var frames := int(MIX_RATE * 0.03)
-	var samples := PackedFloat32Array()
-	samples.resize(frames)
-	for i in frames:
-		var fade := 1.0 - float(i) / frames
-		samples[i] = sin(TAU * 1900.0 * i / MIX_RATE) * fade * fade * 0.7
-	return to_stream(samples, false)
+func _update_tick() -> void:
+	var lamp_on := car.controls.is_indicating() and car.controls.blink_phase_on()
+	if lamp_on != _lamp_was_on and car.controls.is_indicating():
+		_tick.stream = _tick_on if lamp_on else _tick_off
+		if _tick.stream != null:
+			_tick.play()
+	_lamp_was_on = lamp_on
 
 
-## منبّه بنغمتين معاً.
-static func make_horn_loop() -> AudioStreamWAV:
-	var frames := int(MIX_RATE * 0.2)
-	var samples := PackedFloat32Array()
-	samples.resize(frames)
-	for i in frames:
-		var time := float(i) / MIX_RATE
-		var value := 0.0
-		for tone: float in [400.0, 500.0]:
-			value += sin(TAU * tone * time) + 0.4 * sin(TAU * tone * 2.0 * time) + 0.2 * sin(TAU * tone * 3.0 * time)
-		samples[i] = value * 0.2
-	return to_stream(samples, true)
+func engine_voices() -> Array[Voice]:
+	var all: Array[Voice] = []
+	all.append_array(_base)
+	all.append_array(_load)
+	return all
 
 
+func street_voice() -> Voice:
+	return _street
+
+
+## صوت قصير مولَّد بالكود (LawAudio): عيّنات بين -1 و 1 إلى موجة 16 بت.
 static func to_stream(samples: PackedFloat32Array, looped: bool) -> AudioStreamWAV:
 	var bytes := PackedByteArray()
 	bytes.resize(samples.size() * 2)

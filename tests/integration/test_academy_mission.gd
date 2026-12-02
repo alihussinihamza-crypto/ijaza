@@ -4,25 +4,34 @@ extends GutTest
 
 const SESSION_SCENE := "res://scenes/world/driving_session.tscn"
 const SAVE := "user://test_academy_mission.json"
+const RECORD := "user://test_academy_mission_record.json"
 
 var _session: DrivingSession
 var _saved_path := ""
+var _saved_record_path := ""
 
 
 func before_all() -> void:
 	_saved_path = AcademyProgress.save_path
 	AcademyProgress.save_path = SAVE
+	# إنجاز المهمة وإعادة الساحة يكتبان في سجل السائق (المكافأة وحساب القيادة): سجل اختبار.
+	_saved_record_path = DriverRecord.save_path
+	DriverRecord.save_path = RECORD
 
 
 func after_all() -> void:
 	AcademyProgress.save_path = _saved_path
+	if FileAccess.file_exists(RECORD):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(RECORD))
+	DriverRecord.save_path = _saved_record_path
 	if FileAccess.file_exists(SAVE):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 
 
 func before_each() -> void:
-	if FileAccess.file_exists(SAVE):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	for path: String in [SAVE, RECORD]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	SaveSystem.set_setting("game/map", "training_yard")
 	SaveSystem.set_setting("game/vehicle", "")
 	SaveSystem.set_setting(DrivingSession.MISSION_SETTING, "m_unit_1")
@@ -98,7 +107,7 @@ func test_unit_one_can_be_finished_by_doing_what_the_instructor_says() -> void:
 		await get_tree().physics_frame
 		if _step_id() != "drive":
 			break
-	assert_eq(_step_id(), "stop", "fifteen metres driven")
+	assert_eq(_step_id(), "stop", "ten metres driven")
 	car.input.throttle = 0.0
 	car.input.brake = 0.7
 	for i in 60 * 8:
@@ -115,6 +124,12 @@ func test_unit_one_can_be_finished_by_doing_what_the_instructor_says() -> void:
 	assert_true(_session.mission.done)
 	assert_eq(done.size(), 1)
 	assert_true(AcademyProgress.load_saved().mission_done("m_unit_1"), "progress is saved")
+	# محاولة نظيفة: ثلاث نجوم، ومكافأة أول إنجاز مع نجومها تدخل الرصيد.
+	assert_eq(AcademyProgress.load_saved().stars("m_unit_1"), 3)
+	var rewards: Dictionary = ContentDB.get_doc("economy").rewards
+	assert_eq(_session.mission_reward, int(rewards.mission_iqd) + 3 * int(rewards.mission_star_iqd))
+	assert_eq(Economy.open().balance(), int(ContentDB.get_doc("rules").enforcement.starting_balance_iqd) + _session.mission_reward)
+	assert_eq(_session.hud._mission._done_stars.earned, 3, "the completion panel shows the stars")
 	assert_true(_session.hud._mission._done.visible, "the completion panel offers the way back to the Academy")
 	get_tree().paused = false
 

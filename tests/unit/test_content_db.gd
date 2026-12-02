@@ -20,8 +20,8 @@ func test_every_time_of_day_is_complete_and_named() -> void:
 	for id: String in doc.get("order", []):
 		assert_has(presets, id)
 		var preset: Dictionary = presets[id]
-		for key in ["label_key", "night", "sun_pitch", "sun_yaw", "sun_color", "sun_energy", "sky_top", "sky_horizon",
-				"ambient_color", "ambient_energy", "fog_color", "fog_density", "cloud_cover"]:
+		for key in ["label_key", "night", "sun_pitch", "sun_yaw", "sun_color", "sun_energy", "sky_image", "sky_sun_u",
+				"ambient_color", "ambient_energy", "fog_color", "fog_density", "sky_exposure"]:
 			assert_has(preset, key, "%s.%s" % [id, key])
 		assert_ne(tr(str(preset.label_key)), str(preset.label_key), "%s has a name in ui.csv" % id)
 		assert_lt(float(preset.sun_pitch), 0.0, "the light comes from above")
@@ -56,7 +56,7 @@ func test_every_pedestrian_model_loads_with_its_walk_and_idle() -> void:
 		var person := PeopleModels.instance(record)
 		assert_not_null(person, str(record.id))
 		var player := person.find_child("Player", true, false) as AnimationPlayer
-		for action in PeopleModels.ANIMATIONS:
+		for action in ["walk", "idle"]:
 			assert_true(player.has_animation(action), "%s can %s" % [record.id, action])
 			assert_eq(player.get_animation(action).loop_mode, Animation.LOOP_LINEAR)
 		assert_eq(person.find_children("*", "MeshInstance3D", true, false).size(), 1, "one mesh per person")

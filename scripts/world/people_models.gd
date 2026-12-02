@@ -4,11 +4,13 @@ extends RefCounted
 ## كل شخص شبكة واحدة بثلاث مواد صغيرة (جسم، رأس، شعر)، ومستويات تفصيل تُولَّد عند الاستيراد.
 
 const DIR := "res://assets/people/"
-const ANIMATIONS := ["walk", "idle"]
+
+const RECORDED_RIG := "Bip01"
 
 static var _materials: Dictionary = {}
 static var _libraries: Dictionary = {}
 static var _heights: Dictionary = {}
+static var _dress_materials: Dictionary = {}
 
 
 static func records() -> Array:
@@ -25,9 +27,20 @@ static func walk_speed() -> float:
 	return float(ContentDB.get_doc("people_models").get("walk_speed_ms", 1.35))
 
 
-## شخص جاهز: قدماه عند y = 0، وجهه نحو +Z، وله AnimationPlayer باسم Player فيه walk و idle.
+## صاحب دور (officer, medic) من staff في الملف، أو قاموس فارغ إن غاب نموذجه.
+static func staff(role: String) -> Dictionary:
+	var record: Dictionary = ContentDB.get_doc("people_models").get("staff", {}).get(role, {})
+	if record.is_empty() or not ResourceLoader.exists(DIR + "%s/%s.fbx" % [record.id, record.id]):
+		return {}
+	return record
+
+
+## شخص جاهز: قدماه عند y = 0، وجهه نحو +Z، وله AnimationPlayer باسم Player فيه حركات جنسه (walk, idle, ...).
 static func instance(record: Dictionary) -> Node3D:
 	var id := str(record.id)
+	var rigged := _rigged(record)
+	if rigged != null:
+		return rigged
 	var scene := load(DIR + "%s/%s.fbx" % [id, id]) as PackedScene
 	if scene == null:
 		return null
@@ -51,10 +64,12 @@ static func instance(record: Dictionary) -> Node3D:
 		mesh.visibility_range_end_margin = 8.0
 		if not _heights.has(id):
 			_heights[id] = mesh.get_aabb().size
+	_wear(model, str(record.get("dress", "")))
 	var player := AnimationPlayer.new()
 	player.name = "Player"
 	model.add_child(player)
-	player.add_animation_library("", _library(str(record.get("gender", "m"))))
+	var rig := _rig_name(model)
+	player.add_animation_library("", _library(str(record.get("gender", "m")), _pelvis_height(model, rig), rig))
 	# النموذج يُكبَّر إلى طول الشخص، ويدور ليواجه +Z.
 	var holder := Node3D.new()
 	holder.name = id
@@ -65,18 +80,125 @@ static func instance(record: Dictionary) -> Node3D:
 	return holder
 
 
+## شخص مجلود بهيكله الخاص (مجسّم رجل المرور من صاحب المشروع، هيكل Mixamo)، بحركات منقولة إليه مسبقاً
+## (tools/officer_model/bake_rigged.gd). rig: مسار بلا لاحقة تتبعه _rig.scn و _anims.res وخامات officer_*.
+## إن غاب شيء منها يعود null فتُستعمل الشخصية من المكتبة.
+static func _rigged(record: Dictionary) -> Node3D:
+	var rig := str(record.get("rig", ""))
+	if rig.is_empty() or not ResourceLoader.exists(rig + "_rig.scn") or not ResourceLoader.exists(rig + "_anims.res"):
+		return null
+	var scene := load(rig + "_rig.scn") as PackedScene
+	var library := load(rig + "_anims.res") as AnimationLibrary
+	if scene == null or library == null:
+		return null
+	var model := scene.instantiate() as Node3D
+	var folder := rig.get_base_dir() + "/"
+	if not _dress_materials.has(rig):
+		var material := StandardMaterial3D.new()
+		if ResourceLoader.exists(folder + "officer_albedo.jpg"):
+			material.albedo_texture = load(folder + "officer_albedo.jpg")
+		if ResourceLoader.exists(folder + "officer_normal.png"):
+			material.normal_enabled = true
+			material.normal_texture = load(folder + "officer_normal.png")
+			material.normal_scale = 0.8
+		if ResourceLoader.exists(folder + "officer_rm.jpg"):
+			# خامة glTF: الخشونة في القناة الخضراء، والمعدن في الزرقاء (أزرار وشارات).
+			material.roughness_texture = load(folder + "officer_rm.jpg")
+			material.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+			material.metallic_texture = load(folder + "officer_rm.jpg")
+			material.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
+			material.metallic = 1.0
+		material.roughness = 1.0
+		material.metallic_specular = 0.3
+		_dress_materials[rig] = material
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		mesh.material_override = _dress_materials[rig]
+		mesh.lod_bias = 0.45
+		mesh.visibility_range_end = 85.0
+		mesh.visibility_range_end_margin = 8.0
+	var player := AnimationPlayer.new()
+	player.name = "Player"
+	model.add_child(player)
+	player.add_animation_library("", library)
+	var holder := Node3D.new()
+	holder.name = str(record.id)
+	holder.add_child(model)
+	model.scale = Vector3.ONE * (float(record.get("height", 1.75)) / float(record.get("rig_height", 0.98)))
+	return holder
+
+
+## «لباس» بديل للشخصية: شبكة أخرى مجلودة على الهيكل نفسه (مجسّم رجل المرور الذي زوّده صاحب المشروع،
+## يُبنى بـ tools/make_officer_model.sh). الهيكل والحركات كما هي، وشبكة المكتبة تُزال.
+## dress: مسار بلا لاحقة، تتبعه _mesh.res و _skin.res و .jpg. إن غابت الملفات بقيت الشخصية كما هي.
+static func _wear(model: Node3D, dress: String) -> void:
+	if dress.is_empty() or not ResourceLoader.exists(dress + "_mesh.res") \
+			or not ResourceLoader.exists(dress + "_skin.res") or not ResourceLoader.exists(dress + ".jpg"):
+		return
+	var skeletons := model.find_children("*", "Skeleton3D", true, false)
+	if skeletons.is_empty():
+		return
+	var skeleton := skeletons[0] as Skeleton3D
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		node.get_parent().remove_child(node)
+		node.free()
+	var body := MeshInstance3D.new()
+	body.name = "Dress"
+	body.mesh = load(dress + "_mesh.res")
+	body.skin = load(dress + "_skin.res")
+	if not _dress_materials.has(dress):
+		var material := StandardMaterial3D.new()
+		material.albedo_texture = load(dress + ".jpg")
+		material.roughness = 0.85
+		material.metallic_specular = 0.25
+		# الذراع مفصولة عن الجنب عند الإبط (كانتا ملتحمتين في المجسّم): الوجه الخلفي يسدّ ما ينكشف.
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_dress_materials[dress] = material
+	body.material_override = _dress_materials[dress]
+	body.lod_bias = 0.45
+	body.visibility_range_end = 85.0
+	body.visibility_range_end_margin = 8.0
+	skeleton.add_child(body)
+	body.skeleton = NodePath("..")
+
+
+## ارتفاع حوض النموذج في وضعه الأصلي (عظم Bip01)، مقرَّباً: به تُنسب الحركات المسجّلة لهيكل أصغر (طفل).
+## اسم جذر الهيكل: Bip01 للبالغين و Bip02 للأطفال في المكتبة. الحركات مسجّلة على Bip01 وتُعاد تسميتها.
+static func _rig_name(model: Node3D) -> String:
+	for node in model.find_children("*", "Skeleton3D", true, false):
+		if (node as Skeleton3D).get_bone_count() > 0:
+			return (node as Skeleton3D).get_bone_name(0)
+	return RECORDED_RIG
+
+
+static func _pelvis_height(model: Node3D, rig: String) -> float:
+	for node in model.find_children("*", "Skeleton3D", true, false):
+		var skeleton := node as Skeleton3D
+		var bone := skeleton.find_bone(rig)
+		if bone >= 0:
+			var rest := skeleton.get_bone_rest(bone).origin.abs()
+			return snappedf(maxf(rest.x, maxf(rest.y, rest.z)), 0.02)
+	return 0.0
+
+
 ## الحركة مسجّلة والشخص يتقدم: يُثبَّت الجذر أفقياً ويبقى صعوده وهبوطه، والمحاكاة هي التي تنقله.
-static func _pin_in_place(animation: Animation, track: int) -> void:
+## pelvis: ارتفاع حوض النموذج؛ إن خالف ارتفاع الحوض المسجّل (طفل) نُسب إليه، فلا تطفو قدماه.
+static func _pin_in_place(animation: Animation, track: int, pelvis: float) -> void:
 	var keys := animation.track_get_key_count(track)
 	if keys == 0:
 		return
 	var first: Vector3 = animation.track_get_key_value(track, 0)
 	# المحور العمودي هو الأكبر قيمة (ارتفاع الحوض)، والآخران أفقيان.
 	var up := first.abs().max_axis_index()
+	var ratio := 1.0
+	if pelvis > 0.0 and absf(first[up]) > 0.001:
+		ratio = pelvis / absf(first[up])
+		if absf(ratio - 1.0) < 0.08:
+			ratio = 1.0
 	for key in keys:
 		var value: Vector3 = animation.track_get_key_value(track, key)
-		var pinned := first
-		pinned[up] = value[up]
+		var pinned := first * ratio
+		pinned[up] = value[up] * ratio
 		animation.track_set_key_value(track, key, pinned)
 
 
@@ -99,11 +221,12 @@ static func _material(id: String, kind: String) -> StandardMaterial3D:
 
 
 ## مكتبة حركات تتشاركها كل النسخ من الجنس نفسه. الحركة تُؤخذ من ملفها كما سُجّلت، وتُكرَّر.
-static func _library(gender: String) -> AnimationLibrary:
-	if not _libraries.has(gender):
+static func _library(gender: String, pelvis: float = 0.0, rig: String = RECORDED_RIG) -> AnimationLibrary:
+	var cache_key := "%s/%.2f/%s" % [gender, pelvis, rig]
+	if not _libraries.has(cache_key):
 		var library := AnimationLibrary.new()
 		var names: Dictionary = ContentDB.get_doc("people_models").get("animations", {}).get(gender, {})
-		for action: String in ANIMATIONS:
+		for action: String in names:
 			var scene := load(DIR + "anim/%s.fbx" % str(names.get(action, ""))) as PackedScene
 			if scene == null:
 				continue
@@ -118,8 +241,14 @@ static func _library(gender: String) -> AnimationLibrary:
 					if not path.begins_with("Skeleton3D:"):
 						animation.remove_track(track)
 					elif path == "Skeleton3D:Bip01" and animation.track_get_type(track) == Animation.TYPE_POSITION_3D:
-						_pin_in_place(animation, track)
+						_pin_in_place(animation, track, pelvis)
+					elif animation.track_get_type(track) == Animation.TYPE_POSITION_3D or animation.track_get_type(track) == Animation.TYPE_SCALE_3D:
+						# مواضع العظام الأخرى أطوال هيكل من سُجّلت عليه الحركة: كل نموذج يبقى بأطوال هيكله.
+						animation.remove_track(track)
+				if rig != RECORDED_RIG:
+					for track in animation.get_track_count():
+						animation.track_set_path(track, NodePath(str(animation.track_get_path(track)).replace(RECORDED_RIG, rig)))
 				library.add_animation(action, animation)
 			source.free()
-		_libraries[gender] = library
-	return _libraries[gender]
+		_libraries[cache_key] = library
+	return _libraries[cache_key]

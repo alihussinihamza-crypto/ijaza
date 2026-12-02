@@ -22,6 +22,7 @@ const FILES := {
 	"residential": "maps/residential.json",
 	"downtown": "maps/downtown.json",
 	"highway": "maps/highway.json",
+	"najaf": "maps/najaf.json",
 	"road_pieces": "road_pieces.json",
 	"traffic_vehicles": "traffic_vehicles.json",
 	"rules": "rules.json",
@@ -30,6 +31,15 @@ const FILES := {
 	"vehicle_models": "vehicle_models.json",
 	"people_models": "people_models.json",
 	"academy": "academy.json",
+	"economy": "economy.json",
+	"exam": "exam.json",
+	"licence_path": "licence_path.json",
+	"what_if": "what_if.json",
+	"challenges": "challenges.json",
+	"theory_guide": "theory_guide.json",
+	"theory_lessons": "theory_lessons.json",
+	"licence_steps": "licence_steps.json",
+	"audio": "audio.json",
 }
 
 ## الملفات التي تحمل سجلات قانونية وتخضع لقاعدة المصادر.

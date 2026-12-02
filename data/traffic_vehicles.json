@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "Traffic vehicle classes. models lists the car models (assets/vehicles, see CREDITS.md) a vehicle of this class may use; style is the code-built shape used when a model is missing. Generic cars: no real makes. size is [width, height, length] in metres. not_on lists maps a class does not appear on (no tuk-tuks on the highway).",
+  "note": "Traffic vehicle classes. models lists the car models (assets/vehicles, see CREDITS.md) a vehicle of this class may use; style is the code-built shape used when a model is missing. Generic cars: no real makes. size is [width, height, length] in metres. not_on lists maps a class does not appear on (no tuk-tuks on the highway). colors follow the Iraqi street (mostly white, then silver, grey and black; decision 212). band paints a stripe along the doors in that colour: taxis are white with an orange band (decision 212).",
   "records": [
     {
       "id": "saloon",
@@ -15,12 +15,18 @@
       ],
       "style": "sedan",
       "colors": [
-        "c9ccd1",
-        "8a8f98",
-        "f5f5f2",
-        "23262b",
-        "7b2d26",
-        "2e4a6b"
+        "ecece8",
+        "ecece8",
+        "ecece8",
+        "dedbd2",
+        "b9bdc3",
+        "b9bdc3",
+        "6e737a",
+        "1d1f23",
+        "1d1f23",
+        "6a221e",
+        "22314f",
+        "b5a68a"
       ],
       "weight": 4,
       "speed_factor": 1.0,
@@ -47,11 +53,15 @@
         "compact"
       ],
       "colors": [
-        "c9ccd1",
-        "f5f5f2",
-        "7b2d26",
-        "2e4a6b",
-        "a8a39a"
+        "ecece8",
+        "ecece8",
+        "b9bdc3",
+        "b9bdc3",
+        "6e737a",
+        "6a221e",
+        "22314f",
+        "b5a68a",
+        "8c1c1c"
       ],
       "weight": 3,
       "speed_factor": 1.0
@@ -69,14 +79,15 @@
       ],
       "style": "sedan",
       "colors": [
-        "f2b705"
+        "ecece8"
       ],
       "weight": 3,
       "speed_factor": 1.05,
       "stops_for_passengers": true,
       "models": [
         "sedan"
-      ]
+      ],
+      "band": "e0701c"
     },
     {
       "id": "minibus",
@@ -91,8 +102,10 @@
       ],
       "style": "minibus",
       "colors": [
-        "f5f5f2",
-        "c9ccd1"
+        "ecece8",
+        "ecece8",
+        "dedbd2",
+        "b9bdc3"
       ],
       "weight": 2,
       "speed_factor": 0.9,
@@ -115,9 +128,11 @@
       ],
       "style": "pickup",
       "colors": [
-        "f5f5f2",
-        "8a8f98",
-        "2e7d4f"
+        "ecece8",
+        "ecece8",
+        "b9bdc3",
+        "6e737a",
+        "b5a68a"
       ],
       "weight": 2,
       "speed_factor": 0.95,
@@ -142,10 +157,13 @@
         "offroad"
       ],
       "colors": [
-        "23262b",
-        "f5f5f2",
-        "2e7d4f",
-        "8a8f98"
+        "1d1f23",
+        "1d1f23",
+        "ecece8",
+        "ecece8",
+        "b9bdc3",
+        "6e737a",
+        "2d3f35"
       ],
       "weight": 2,
       "speed_factor": 1.0
@@ -163,9 +181,9 @@
       ],
       "style": "minibus",
       "colors": [
-        "f5f5f2",
-        "c9ccd1",
-        "2e4a6b"
+        "ecece8",
+        "dedbd2",
+        "22314f"
       ],
       "weight": 1.5,
       "speed_factor": 0.85,
@@ -186,7 +204,10 @@
       ],
       "style": "hatchback",
       "colors": [
-        "f2b705"
+        "b8312a",
+        "1f4f8a",
+        "d9a21b",
+        "2e6e45"
       ],
       "weight": 2,
       "speed_factor": 0.7,
