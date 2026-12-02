@@ -5,9 +5,9 @@ extends GutTest
 ## نسبة الأحمر الصافي في مصابيح النموذج عند كل طرف: [الأمامي (+Z)، الخلفي (-Z)]. المصابيح الخلفية حمراء.
 func _lamp_redness(id: String) -> Array:
 	var mesh := VehicleModels.mesh(id, "Full")
-	var image := (load(VehicleModels.DIR + id + ".png") as Texture2D).get_image()
-	if image.is_compressed():
-		image.decompress()
+	# الصورة الأصلية لا الخامة المستوردة: الخامة مضغوطة للبطاقة (القرار 233) فتتزحزح ألوان المصابيح الداكنة
+	# قليلاً حول حدود هذا الفحص، وهو يسأل عن اتجاه النموذج لا عن الضغط.
+	var image := Image.load_from_file(VehicleModels.DIR + id + ".png")
 	var sums := [0.0, 0.0]
 	var counts := [0, 0]
 	var length := VehicleModels.size(id).z
