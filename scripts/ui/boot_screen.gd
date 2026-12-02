@@ -24,6 +24,7 @@ var _exit_dialog: ColorRect
 var _sound_dialog: ColorRect
 ## أزرار مستوى الصوت في نافذة «الصوت»: مفتاح الإعداد -> الزر.
 var _sound_buttons: Dictionary = {}
+var _quality_button: Button
 var _academy: LicenceScreen
 var _balance: Label
 var _garage_button: Button
@@ -335,10 +336,13 @@ func _build_header() -> Control:
 	small.add_child(language)
 	var sound := Button.new()
 	sound.name = "Sound"
-	sound.text = "MENU_SOUND"
+	sound.text = "MENU_SETTINGS"
 	sound.custom_minimum_size = Vector2(91, 66)
 	sound.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sound.pressed.connect(func() -> void: _sound_dialog.visible = true)
+	sound.pressed.connect(func() -> void:
+		# حارس الأداء ربما خفّف شيئاً منذ آخر مرة: الزر يعرض الحال الآن.
+		_refresh_sound_buttons()
+		_sound_dialog.visible = true)
 	small.add_child(sound)
 	# الرأس صار ثلاثة صفوف وأربعة أزرار جانبية: الأزرار تُضغط عمودياً حتى تبقى بطاقة التنبيهات والتذييل على الشاشة.
 	for column: Node in [maps, map_grid, study, side, small]:
@@ -588,18 +592,31 @@ func _latin(text: String) -> Label:
 	return label
 
 
-## «الصوت»: مستوى الموسيقى والمؤثرات، كل زر ينقل إلى المستوى التالي (100% ثم 50% ثم 25% ثم مطفأ).
+## «الإعدادات»: جودة الرسوم (منخفضة، متوسطة، عالية)، ومستوى الموسيقى والمؤثرات، كل زر ينقل إلى المستوى التالي
+## (الصوت: 100% ثم 50% ثم 25% ثم مطفأ). باقي خيارات الرسوم في قائمة الإيقاف أثناء القيادة.
 func _build_sound_dialog() -> void:
 	var parts := _build_dialog(UiTheme.SIGN_BLUE, 640)
 	_sound_dialog = parts[0]
 	_sound_dialog.name = "SoundDialog"
 	var box: VBoxContainer = parts[1]
-	box.add_child(_label("MENU_SOUND", UiTheme.SIZE_HEADING, UiTheme.TAXI_YELLOW, true))
+	box.add_child(_label("MENU_SETTINGS", UiTheme.SIZE_HEADING, UiTheme.TAXI_YELLOW, true))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 28)
 	grid.add_theme_constant_override("v_separation", 12)
 	box.add_child(grid)
+	var quality_label := _label("SETTING_QUALITY", UiTheme.SIZE_BODY, UiTheme.LANE_WHITE)
+	quality_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	quality_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	grid.add_child(quality_label)
+	_quality_button = Button.new()
+	_quality_button.name = "Quality"
+	_quality_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_quality_button.custom_minimum_size = Vector2(200, 66)
+	_quality_button.pressed.connect(func() -> void:
+		GameSettings.cycle_quality()
+		_refresh_sound_buttons())
+	grid.add_child(_quality_button)
 	for entry: Array in [[AudioMix.MUSIC_SETTING, "SETTING_MUSIC"], [AudioMix.EFFECTS_SETTING, "SETTING_EFFECTS"]]:
 		var label := _label(entry[1], UiTheme.SIZE_BODY, UiTheme.LANE_WHITE)
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -623,6 +640,7 @@ func _build_sound_dialog() -> void:
 
 
 func _refresh_sound_buttons() -> void:
+	_quality_button.text = tr(DrivingHud.quality_key(GameSettings.quality_label()))
 	for key: String in _sound_buttons:
 		(_sound_buttons[key] as Button).text = DrivingHud.volume_text(GameSettings.value(key))
 

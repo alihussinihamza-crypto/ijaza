@@ -80,6 +80,8 @@ func _screens() -> void:
 	var eye := Camera3D.new()
 	eye.fov = 50.0
 	eye.far = 3000.0
+	# كاميرا جديدة ترى طبقات المشهد وحدها، وإلا أضاءتها شمس المرايا أيضاً (CLAUDE.md).
+	eye.cull_mask = int((load("res://scripts/world/atmosphere.gd") as Script).get_script_constant_map()["SCENE_CAMERA_MASK"])
 	session.add_child(eye)
 	eye.make_current()
 	# الحرم من فوق أسطح المدينة القديمة: المعلم الأول في الخريطة.

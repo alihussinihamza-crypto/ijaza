@@ -10,8 +10,18 @@ const SKY_SHADER := "res://assets/shaders/sky.gdshader"
 const SKY_DIR := "res://assets/textures/sky/"
 const RAIN_SHADER := "res://assets/shaders/rain.gdshader"
 const RAIN_STREAKS := 900
+## الشمس على طبقة عرض خاصة بها، ونسخة منها بلا ظل على طبقة أخرى للمرايا (القرار 232): كل مرآة كانت
+## تُعيد رسم خريطة ظل الشمس لنفسها، بقدر ما ترسم صورتها. كاميرا المشهد لا ترى نسخة المرايا،
+## وكاميرا المرآة لا ترى الشمس ذات الظل. **أي كاميرا جديدة ترى العالم تأخذ SCENE_CAMERA_MASK**، وإلا أضاءتها شمسان.
+const SUN_LAYER := 1 << 18
+const MIRROR_SUN_LAYER := 1 << 19
+const ALL_LAYERS := (1 << 20) - 1
+const SCENE_CAMERA_MASK := ALL_LAYERS & ~MIRROR_SUN_LAYER
+const MIRROR_CAMERA_MASK := ALL_LAYERS & ~SUN_LAYER
 
 var sun := DirectionalLight3D.new()
+## الشمس كما تراها المرايا: الاتجاه واللون والشدة نفسها، بلا ظل.
+var mirror_sun := DirectionalLight3D.new()
 var environment := Environment.new()
 var time_id := ""
 var weather_id := "clear"
@@ -87,7 +97,12 @@ func _init() -> void:
 	sun.shadow_bias = 0.05
 	sun.shadow_normal_bias = 0.7
 	sun.shadow_blur = 1.2
+	sun.layers = SUN_LAYER
 	add_child(sun)
+	mirror_sun.name = "MirrorSun"
+	mirror_sun.layers = MIRROR_SUN_LAYER
+	mirror_sun.shadow_enabled = false
+	add_child(mirror_sun)
 
 
 func _exit_tree() -> void:
@@ -128,6 +143,9 @@ func apply(id: String, weather: String = "clear") -> void:
 	sun.light_energy = float(_preset.get("sun_energy", 1.0)) * float(_weather.get("sun_factor", 1.0))
 	sun.shadow_opacity = float(_preset.get("shadow_opacity", 0.6)) * float(_weather.get("shadow_factor", 1.0))
 	sun.shadow_normal_bias = float(_preset.get("shadow_normal_bias", 0.7))
+	mirror_sun.rotation = sun.rotation
+	mirror_sun.light_color = sun.light_color
+	mirror_sun.light_energy = sun.light_energy
 	# السماء: صورة الوقت، أو صورة الطقس إن فرض واحدة (غيم المطر). تُدار حتى تقع شمسها على اتجاه الضوء.
 	var sky_image := str(_weather.get("sky_image", _preset.get("sky_image", "noon")))
 	var toward_sun := sun.transform.basis.z
@@ -207,9 +225,12 @@ func _set_rain(amount: float) -> void:
 
 
 ## الظلال والتوهج خياران للاعب: كلاهما يكلّف على الهواتف الضعيفة.
-func set_quality(shadows: bool, glow: bool) -> void:
+## shadow_distance: مدى ظل الشمس بالأمتار من مستوى الرسوم (صفر يبقيه كما هو).
+func set_quality(shadows: bool, glow: bool, shadow_distance: float = 0.0) -> void:
 	_shadows_wanted = shadows
 	_glow_wanted = glow
+	if shadow_distance > 0.0:
+		sun.directional_shadow_max_distance = shadow_distance
 	_apply_quality()
 
 

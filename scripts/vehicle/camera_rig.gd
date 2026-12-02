@@ -42,6 +42,8 @@ func setup(player_car: PlayerCar) -> void:
 	name = "CameraRig"
 	camera.near = 0.12
 	camera.far = 5000.0
+	# لا ترى شمس المرايا (Atmosphere.MIRROR_SUN_LAYER): ترى الشمس ذات الظل.
+	camera.cull_mask = Atmosphere.SCENE_CAMERA_MASK
 	add_child(camera)
 	camera.make_current()
 	_chase_yaw = car.global_rotation.y

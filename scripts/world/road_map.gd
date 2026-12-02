@@ -71,6 +71,9 @@ const BEYOND_RANGE := 300.0
 ## بُعد شجر الحديقة عن السور إلى داخل البيت.
 const GARDEN_SETBACK := 1.3
 
+## نسخة خفيفة للمشهد خلف القائمة (القرار 231): لا أجسام صلبة ولا سجل عوائق للمشاة، والمقبرة بلا قبور،
+## وصف واحد وراء الحد، وأعداد المرور والمشاة من perf_budget.json تحت quality.menu. تُضبط قبل setup.
+var backdrop := false
 var network := RoadNetwork.new()
 var traffic := TrafficSim.new()
 var walkers := PedestrianSim.new()
@@ -106,6 +109,7 @@ var _walker_view: PedestrianView
 ## [التقاطع، الذراع، المصباح، مواضع الأحمر والأصفر والأخضر].
 var _signal_heads: Array = []
 var _populated := false
+var _range_scale := 1.0
 ## ما يخصّ خريطة النجف (الحرم، المدينة القديمة، المقبرة): يُنشأ لطابع "najaf" وحده.
 var _najaf: NajafDistrict
 
@@ -160,11 +164,21 @@ func setup(map_layout: Dictionary) -> void:
 	var map_id := str(layout.get("id", ""))
 	var classes: Array = ContentDB.get_records("traffic_vehicles").filter(
 		func(spec: Dictionary) -> bool: return not (spec.get("not_on", []) as Array).has(map_id))
-	traffic.setup(network, classes, int(settings.get("vehicles", 12)),
-		float(settings.get("chaos", 0.25)), _rng.randi())
-	_collect_walk_obstacles()
+	var vehicles := scaled_count(int(settings.get("vehicles", 12)), float(GameSettings.detail("traffic_share", 1.0)))
+	var pedestrians := scaled_count(int(settings.get("pedestrians", 10)), float(GameSettings.detail("pedestrian_share", 1.0)))
+	if backdrop:
+		var menu: Dictionary = ContentDB.get_doc("perf_budget").get("quality", {}).get("menu", {})
+		vehicles = mini(vehicles, int(menu.get("vehicles", vehicles)))
+		pedestrians = mini(pedestrians, int(menu.get("pedestrians", pedestrians)))
+		# بلا سيارة لاعب: الأجسام الصلبة لا يصدمها شيء، والمشاة البعيدون عن الكاميرا لا يُرى أين يمشون.
+		_static_body.queue_free()
+		_edge_body.queue_free()
+		walk_obstacles = WalkObstacles.new()
+	else:
+		_collect_walk_obstacles()
+	traffic.setup(network, classes, vehicles, float(settings.get("chaos", 0.25)), _rng.randi())
 	walkers.obstacles = walk_obstacles
-	walkers.setup(network, traffic, int(settings.get("pedestrians", 10)), _rng.randi())
+	walkers.setup(network, traffic, pedestrians, _rng.randi())
 	walkers.endangered.connect(func(_walker: PedestrianSim.Walker) -> void: pedestrian_endangered.emit())
 	walkers.struck.connect(func(walker: PedestrianSim.Walker, speed: float, _push: Vector2) -> void:
 		pedestrian_struck.emit(walker, speed * 3.6))
@@ -174,7 +188,32 @@ func setup(map_layout: Dictionary) -> void:
 	_walker_view = PedestrianView.new()
 	add_child(_walker_view)
 	_walker_view.setup(walkers)
+	apply_view_ranges(float(GameSettings.detail("range_scale", 1.0)))
 	_place_spawn()
+
+
+## عدد من الخريطة مضروباً في نسبة مستوى الرسوم، ولا ينزل إلى الصفر إن لم يكن صفراً.
+static func scaled_count(count: int, share: float) -> int:
+	return 0 if count <= 0 else maxi(1, roundi(count * share))
+
+
+## مدى الرؤية من مستوى الرسوم: كل مدى في الخريطة (التفاصيل، الزرع، ما وراء الحد، الواقفات، المرور، المشاة)
+## مضروباً في scale. المدى الأصلي يُحفظ في العنصر نفسه، فالتغيير يُعاد من غير تراكم.
+func apply_view_ranges(scale: float) -> void:
+	_range_scale = scale
+	if _traffic_view != null:
+		_traffic_view.range_scale = scale
+	_scale_ranges(self)
+
+
+func _scale_ranges(node: Node) -> void:
+	for child in node.get_children():
+		var shape := child as GeometryInstance3D
+		if shape != null and shape.visibility_range_end > 0.0:
+			if not shape.has_meta(&"full_range"):
+				shape.set_meta(&"full_range", shape.visibility_range_end)
+			shape.visibility_range_end = float(shape.get_meta(&"full_range")) * _range_scale
+		_scale_ranges(child)
 
 
 ## عوائق المشاة: كل جسم صلب يعلو فوق الرصيف (مبانٍ، أسوار، سيارات واقفة، السيطرة)، وقواعد الشواخص.
@@ -229,6 +268,8 @@ func _flush_chunk(label: String, far := 0.0) -> void:
 
 func attach_player(car: PlayerCar) -> void:
 	_car = car
+	if _traffic_view != null:
+		_traffic_view.player = car
 	car.touched.connect(_on_player_touched)
 
 
@@ -752,7 +793,8 @@ func _build_beyond() -> void:
 					Vector3(float(profile.sidewalk), KERB_HEIGHT, 30.0), SIDEWALK)
 		# صفّان: الأول على الحد تقطعه الشوارع الخارجة، والثاني بعد ثلاثين متراً بلا فتحات، فينتهي كل شارع
 		# خارج بمبانٍ تسدّ آخره كتقاطع على شكل T، لا بالأفق.
-		for row in 2:
+		# خلف القائمة صف واحد: الكاميرا تدور حول الحرم بعيداً عن الحد.
+		for row in (1 if backdrop else 2):
 			var start := reach + (3.0 if row == 0 else 31.0)
 			var at := -span - 26.0
 			while at < span + 26.0:

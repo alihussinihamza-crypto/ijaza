@@ -10,6 +10,21 @@ const AMBER := Color("ffa51f")
 ## عند حد الخريطة حاجز يسد الطريق (RoadMap._build_road_closure)، والمرور يخرج من الخريطة ويدخلها من تحته.
 ## المركبة في هذه الأمتار الأخيرة لا تُرى ولا تُصدم: تظهر وتختفي قبل الحاجز، لا داخله (القرار 211).
 const EDGE_HIDDEN := 7.0
+## مدى رؤية المركبة بمستوى الرسوم العالي (يُضرب في range_scale).
+const VISIBLE_RANGE := 190.0
+## هامش حول جسمَي المركبة وسيارة اللاعب في فحص التداخل قبل أن تصير المركبة صلبة.
+const SOLID_CLEARANCE := 0.3
+
+## سيارة اللاعب: المركبة الخارجة من وراء الحد لا تصير صلبة وهي متداخلة معها.
+var player: PlayerCar
+## من مستوى الرسوم (RoadMap.apply_view_ranges).
+var range_scale := 1.0:
+	set(value):
+		range_scale = value
+		for agent: TrafficAgent in _nodes:
+			var visual := (_nodes[agent] as Node).get_child(1) as GeometryInstance3D
+			if visual.visibility_range_end > 0.0:
+				visual.visibility_range_end = VISIBLE_RANGE * range_scale
 
 var _sim: TrafficSim
 var _nodes: Dictionary = {}
@@ -48,9 +63,13 @@ func _physics_process(delta: float) -> void:
 		var heading := agent.direction()
 		body.global_transform = Transform3D(Basis(Vector3.UP, atan2(heading.x, heading.y)), Vector3(point.x, 0.0, point.y))
 		var shown := _inside(point)
-		if body.visible != shown:
-			body.visible = shown
-			(body.get_child(0) as CollisionShape3D).set_deferred("disabled", not shown)
+		body.visible = shown
+		# المركبة التي ظهرت من وراء الحد فوق سيارة اللاعب (أو لصقها) تبقى بلا جسم حتى تفترقا:
+		# جسم يظهر داخل جسم يقذفه المحرك، ويُحسب اصطداماً لم يقع.
+		var solid := shown and (bool(body.get_meta(&"solid", true)) or not _touches_player(agent, point, heading))
+		if bool(body.get_meta(&"solid", true)) != solid:
+			body.set_meta(&"solid", solid)
+			(body.get_child(0) as CollisionShape3D).set_deferred("disabled", not solid)
 		var hazards := agent.hazards()
 		var indicator := agent.indicator()
 		# العجلات تدور بسرعة المركبة.
@@ -66,6 +85,29 @@ func _physics_process(delta: float) -> void:
 		body.get_child(2).visible = agent.braking()
 		body.get_child(3).visible = lit and (hazards or indicator == 1)
 		body.get_child(4).visible = lit and (hazards or indicator == -1)
+
+
+## هل جسم المركبة (بهامش) يتداخل مع جسم سيارة اللاعب؟ فحص المحاور الفاصلة لمستطيلين على الأرض.
+func _touches_player(agent: TrafficAgent, point: Vector2, heading: Vector2) -> bool:
+	if player == null or not is_instance_valid(player):
+		return false
+	var size: Array = agent.spec.get("size", [1.72, 1.45, agent.length])
+	var forward := Vector2(player.global_basis.z.x, player.global_basis.z.z).normalized()
+	var at := Vector2(player.global_position.x, player.global_position.z)
+	return boxes_overlap(point, heading, Vector2(float(size[0]), agent.length) * 0.5 + Vector2.ONE * SOLID_CLEARANCE,
+		at, forward, Vector2(player.body_size.x, player.body_size.z) * 0.5)
+
+
+## مستطيلان على الأرض: المركز، الاتجاه (المحور الطولي)، ونصف العرض ونصف الطول.
+static func boxes_overlap(a: Vector2, a_forward: Vector2, a_half: Vector2, b: Vector2, b_forward: Vector2, b_half: Vector2) -> bool:
+	var axes := [a_forward, Vector2(a_forward.y, -a_forward.x), b_forward, Vector2(b_forward.y, -b_forward.x)]
+	var gap := b - a
+	for axis: Vector2 in axes:
+		var reach_a := a_half.y * absf(axis.dot(a_forward)) + a_half.x * absf(axis.cross(a_forward))
+		var reach_b := b_half.y * absf(axis.dot(b_forward)) + b_half.x * absf(axis.cross(b_forward))
+		if absf(gap.dot(axis)) > reach_a + reach_b:
+			return false
+	return true
 
 
 ## أبعد من EDGE_HIDDEN عن حد الخريطة.
@@ -137,7 +179,7 @@ func _visual_for(agent: TrafficAgent, size: Vector3) -> MeshInstance3D:
 	# نموذج بلا مصابيح معلَّمة (التكتك): تبقى له مصابيح الصندوق، وإلا لم يُرَ له ضوء فرامل ولا إشارة.
 	visual.set_meta("own_lamps", bool(VehicleModels.info(model).get("lamps", true)))
 	visual.lod_bias = 0.5
-	visual.visibility_range_end = 190.0
+	visual.visibility_range_end = VISIBLE_RANGE * range_scale
 	if agent.spec.has("band"):
 		# شريط على الأبواب بلون آخر (التاكسي أبيض بشريط برتقالي، القرار 212).
 		var height := VehicleModels.size(model).y
@@ -207,7 +249,11 @@ func _night_mesh(spec_id: String, size: Vector3) -> ArrayMesh:
 		for side: float in [-1.0, 1.0]:
 			fx.add_pool(Transform3D(upright, Vector3(side * (half_x - 0.3), height, half_z + 0.03)), Vector2(0.9, 0.9), Color(1.0, 0.95, 0.8, 1.6))
 			fx.add_pool(Transform3D(upright, Vector3(side * (half_x - 0.3), height, -half_z - 0.03)), Vector2(0.7, 0.7), Color(1.0, 0.08, 0.04, 1.2))
-		_night_meshes[spec_id] = fx.build()[0].mesh
+		# تُؤخذ الشبكة وحدها: العقد التي يبنيها GroundFx لا تدخل الشجرة، فتُحرَّر هنا (كانت تبقى يتيمة).
+		var built: Array = fx.build()
+		_night_meshes[spec_id] = (built[0] as MeshInstance3D).mesh
+		for node: Node in built:
+			node.free()
 	return _night_meshes[spec_id]
 
 

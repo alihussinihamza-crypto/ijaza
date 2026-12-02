@@ -21,11 +21,14 @@ var car: PlayerCar
 ## عدد المرايا العاملة: 3 الكل، 1 الوسطى فقط، 0 بلا مرايا.
 var active_count := 3
 var enabled := true
+## كل كم إطاراً تُرسم مرآة (من مستوى الرسوم): 1 مرآة في كل إطار، 3 مرآة كل ثلاثة إطارات.
+var frame_interval := 1
 
 var _viewports: Dictionary = {}
 var _cameras: Dictionary = {}
 var _adjust := {Mirror.LEFT: Vector2.ZERO, Mirror.CENTER: Vector2.ZERO, Mirror.RIGHT: Vector2.ZERO}
 var _turn := 0
+var _frame := 0
 
 
 func setup(player_car: PlayerCar) -> void:
@@ -46,6 +49,8 @@ func setup(player_car: PlayerCar) -> void:
 		camera.near = 0.3
 		# ما بعد 110 متراً لا يُميَّز في مرآة صغيرة، وقطع الخريطة الأبعد لا تُرسم لها.
 		camera.far = 110.0
+		# الشمس بلا ظل: ظل في صورة 176 بكسل لا يُرى، وخريطته كانت تُرسم لكل مرآة من جديد (القرار 232).
+		camera.cull_mask = Atmosphere.MIRROR_CAMERA_MASK
 		viewport.add_child(camera)
 		_viewports[mirror] = viewport
 		_cameras[mirror] = camera
@@ -76,6 +81,10 @@ func _process(_delta: float) -> void:
 			active.append(mirror)
 	if active.is_empty():
 		return
+	_frame += 1
+	if _frame < frame_interval:
+		return
+	_frame = 0
 	_turn = (_turn + 1) % active.size()
 	var mirror := active[_turn]
 	_cameras[mirror].global_transform = car.global_transform * _mount(mirror)

@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bdisyd7vf40um"
-path="res://.godot/imported/paver.png-482a9abd0fb2efbd9c690ef9e28f3764.ctex"
+path.s3tc="res://.godot/imported/paver.png-482a9abd0fb2efbd9c690ef9e28f3764.s3tc.ctex"
+path.etc2="res://.godot/imported/paver.png-482a9abd0fb2efbd9c690ef9e28f3764.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/world/paver.png"
-dest_files=["res://.godot/imported/paver.png-482a9abd0fb2efbd9c690ef9e28f3764.ctex"]
+dest_files=["res://.godot/imported/paver.png-482a9abd0fb2efbd9c690ef9e28f3764.s3tc.ctex", "res://.godot/imported/paver.png-482a9abd0fb2efbd9c690ef9e28f3764.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.92
 compress/uastc_level=0

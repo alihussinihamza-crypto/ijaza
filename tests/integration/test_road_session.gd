@@ -192,3 +192,36 @@ func test_training_yard_still_loads_when_chosen() -> void:
 	assert_true(yard_session.yard is TrainingYard)
 	assert_not_null(yard_session.yard.cones)
 	assert_eq(yard_session.speed_limit_kmh(), 0.0, "no speed limit sign in the yard")
+
+
+## مركبة تظهر من وراء الحد (EDGE_HIDDEN) وسيارة اللاعب فوقها: لا تصير صلبة حتى تفترقا،
+## وإلا قذف المحرك السيارتين وسُجّل اصطدام لم يقع.
+func test_a_vehicle_appearing_on_the_player_stays_ghost_until_they_part() -> void:
+	var view := _map._traffic_view
+	var target: TrafficAgent = _map.traffic.agents[0]
+	var body := view._nodes[target] as AnimatableBody3D
+	var collider := body.get_child(0) as CollisionShape3D
+	# كأنها خرجت الآن من وراء الحد: بلا جسم.
+	target.crashed_timer = 5.0
+	body.visible = false
+	body.set_meta(&"solid", false)
+	collider.disabled = true
+	var point := target.position()
+	var heading := target.direction()
+	_session.car.reset_to(Transform3D(Basis(Vector3.UP, atan2(heading.x, heading.y)), Vector3(point.x, 0.6, point.y)))
+	await _frames(10)
+	assert_true(body.visible, "it is shown")
+	assert_true(collider.disabled, "but not solid while it overlaps the player's car")
+	_session.car.reset_to(_map.spawn_pose)
+	await _frames(5)
+	assert_false(collider.disabled, "solid once they have parted")
+
+
+func test_ground_boxes_overlap_test() -> void:
+	var north := Vector2(0, 1)
+	assert_true(TrafficView.boxes_overlap(Vector2.ZERO, north, Vector2(1, 2), Vector2(0, 3.9), north, Vector2(1, 2)))
+	assert_false(TrafficView.boxes_overlap(Vector2.ZERO, north, Vector2(1, 2), Vector2(0, 4.1), north, Vector2(1, 2)))
+	assert_false(TrafficView.boxes_overlap(Vector2.ZERO, north, Vector2(1, 2), Vector2(2.1, 0), north, Vector2(1, 2)))
+	# مستدير ربع دورة: طوله صار على x.
+	assert_true(TrafficView.boxes_overlap(Vector2.ZERO, north, Vector2(1, 2), Vector2(2.9, 0), Vector2(1, 0), Vector2(1, 2)))
+	assert_false(TrafficView.boxes_overlap(Vector2.ZERO, north, Vector2(1, 2), Vector2(3.1, 0), Vector2(1, 0), Vector2(1, 2)))

@@ -19,7 +19,6 @@ const MIN_CRASH_VIBRATION_MS := 60
 ## السيارة عالقة إذا طُلب منها التحرك ولم تتحرك هذه المدة، أو بقيت مقلوبة.
 const STUCK_AFTER_S := 2.5
 const RESCUE_CLEARANCE := 5.5
-const MESH_LOD_PIXELS := 3.0
 const MISSION_SETTING := "academy/mission"
 const OPEN_ACADEMY_SETTING := "academy/open_on_menu"
 ## الحقائق التي تبلّغها الجلسة لمهمات الأكاديمية (انظر mission_facts و MissionRunner).
@@ -195,12 +194,15 @@ func _exit_tree() -> void:
 
 func apply_settings() -> void:
 	mirrors.active_count = int(GameSettings.value("graphics/mirrors"))
-	# نماذج السيارات تحمل مستويات تفصيل: ما صغر على الشاشة يُرسم بمضلعات أقل.
-	get_viewport().mesh_lod_threshold = MESH_LOD_PIXELS
-	get_viewport().scaling_3d_scale = float(GameSettings.value("graphics/resolution_scale"))
+	mirrors.frame_interval = int(GameSettings.detail("mirror_interval", 1))
+	# نماذج السيارات تحمل مستويات تفصيل: ما صغر على الشاشة يُرسم بمضلعات أقل (العتبة من مستوى الرسوم).
+	GameSettings.apply_viewport(get_viewport())
 	if atmosphere.time_id != time_of_day() or atmosphere.weather_id != weather():
 		atmosphere.apply(time_of_day(), weather())
-	atmosphere.set_quality(bool(GameSettings.value("graphics/shadows")), bool(GameSettings.value("graphics/glow")))
+	atmosphere.set_quality(bool(GameSettings.value("graphics/shadows")), bool(GameSettings.value("graphics/glow")),
+		float(GameSettings.detail("shadow_distance_m", 0.0)))
+	if yard is RoadMap:
+		(yard as RoadMap).apply_view_ranges(float(GameSettings.detail("range_scale", 1.0)))
 	if yard.has_method("set_night"):
 		yard.set_night(atmosphere.night)
 	var blob := car.get_node_or_null("Shadow") as Node3D
