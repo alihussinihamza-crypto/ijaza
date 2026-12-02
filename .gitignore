@@ -11,6 +11,10 @@ build/*
 *.keystore
 *.jks
 release-signing.properties
+upload.env
+
+# قالب Gradle لأندرويد: يولّده tools/build.sh --release من قوالب Godot في كل بناء (القرار 220)
+/android/
 
 # أدوات وأنظمة
 __pycache__/
