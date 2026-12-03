@@ -187,8 +187,8 @@ func test_people_in_the_city_centre_keep_apart_and_out_of_things() -> void:
 	_check("downtown")
 
 
-func test_people_in_najaf_keep_apart_and_out_of_things() -> void:
-	_check("najaf")
+func test_people_in_the_city_keep_apart_and_out_of_things() -> void:
+	_check("city")
 
 
 ## المشهد الخفيف خلف القائمة (القرار 231) كان بلا سجل عوائق، فمشى مشاته في الجدران (القرار 258).

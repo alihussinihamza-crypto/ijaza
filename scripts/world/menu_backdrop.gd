@@ -1,15 +1,12 @@
 class_name MenuBackdrop
 extends Node3D
-## مشهد حيّ خلف القائمة الرئيسية: النجف الأشرف بمرورها ومشاتها، وكاميرا تدور ببطء حول الحرم العلوي
-## (القرار 210). في خريطة بلا معلم تدور فوق تقاطع الإشارة.
+## مشهد حيّ خلف القائمة الرئيسية: المدينة بمرورها ومشاتها، وكاميرا تدور ببطء فوق التقاطع الذي يسمّيه
+## layout.backdrop (تقاطع الشارع العريض بشارع السوق، القرار 301). في خريطة بلا backdrop تدور فوق تقاطع إشارة.
 ## لا سيارة لاعب ولا محاسبة: للعرض فقط.
 
-const MAP_ID := "najaf"
+const MAP_ID := "city"
 const ORBIT_RADIUS := 30.0
 const ORBIT_HEIGHT := 10.5
-## حول المعلم: أبعد وأعلى، فتُرى القبة والمئذنتان فوق سور الصحن وسطوح المدينة القديمة.
-const LANDMARK_RADIUS := 125.0
-const LANDMARK_HEIGHT := 6.0
 const ORBIT_SPEED := 0.035
 
 var map := RoadMap.new()
@@ -47,16 +44,13 @@ func _ready() -> void:
 	for junction: RoadJunction in map.network.junctions:
 		if junction.lights != null:
 			_focus = Vector3(junction.center.x, 1.5, junction.center.y)
-	var landmark: Dictionary = map.layout.get("landmark", {})
-	if landmark.has("cells"):
-		var first: Vector2 = map.network.cell_center(Vector2i(int(landmark.cells[0][0]), int(landmark.cells[0][1])))
-		var last: Vector2 = map.network.cell_center(Vector2i(int(landmark.cells[1][0]), int(landmark.cells[1][1])))
-		var dome := (first + last) * 0.5 + NajafDistrict.from_east_north(landmark.get("dome", {}).get("offset", [0, 0]))
-		_focus = Vector3(dome.x, 20.0, dome.y)
-		_radius = LANDMARK_RADIUS
-		_height = LANDMARK_HEIGHT
-		_aside = LANDMARK_RADIUS * 0.22
-		_angle = PI
+	var backdrop: Dictionary = map.layout.get("backdrop", {})
+	if backdrop.has("cell"):
+		var at: Vector2 = map.network.cell_center(Vector2i(int(backdrop.cell[0]), int(backdrop.cell[1])))
+		_focus = Vector3(at.x, 1.5, at.y)
+		_radius = float(backdrop.get("radius", ORBIT_RADIUS))
+		_height = float(backdrop.get("height", ORBIT_HEIGHT))
+		_aside = _radius * 0.2
 	camera.fov = 52.0
 	camera.far = 5000.0
 	camera.cull_mask = Atmosphere.SCENE_CAMERA_MASK
@@ -95,5 +89,5 @@ func _process(delta: float) -> void:
 func _place() -> void:
 	var around := Vector3(sin(_angle), 0, cos(_angle)) * _radius
 	var eye := Transform3D(Basis(), _focus + around + Vector3(0, _height + sin(_angle * 0.7) * 2.0, 0)).looking_at(_focus, Vector3.UP)
-	# المعلم في يمين الشاشة: أزرار القائمة على يسارها.
+	# التقاطع في يمين الشاشة: أزرار القائمة على يسارها.
 	camera.global_transform = eye.looking_at(_focus - eye.basis.x * _aside, Vector3.UP)

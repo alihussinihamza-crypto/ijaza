@@ -2,7 +2,7 @@ extends GutTest
 ## خرائط الطرق كلها: الشبكة تُبنى بلا خطأ، والمرور يجري فيها دقائق بلا تعلّق ولا تداخل.
 
 const STEP := 1.0 / 20.0
-const MAPS: PackedStringArray = ["residential", "downtown", "highway", "najaf"]
+const MAPS: PackedStringArray = ["residential", "downtown", "highway", "city"]
 
 
 func _network(map_id: String) -> RoadNetwork:
@@ -42,7 +42,7 @@ func test_posted_limits_have_a_sign_to_show_them() -> void:
 
 
 func test_five_minutes_of_traffic_flow_on_every_new_map() -> void:
-	for map_id: String in ["downtown", "highway", "najaf"]:
+	for map_id: String in ["downtown", "highway", "city"]:
 		var layout := ContentDB.get_doc(map_id)
 		var network := _network(map_id)
 		var sim := TrafficSim.new()

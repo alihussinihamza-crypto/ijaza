@@ -64,16 +64,6 @@ ENTRIES = [
                     "en": "Reduced and channel-packed; upper half of the sky panoramas. Credited with thanks."},
     },
     {
-        "id": "osm",
-        "title": {"ar": "خريطة النجف الأشرف", "en": "Map of Najaf"},
-        "work": "OpenStreetMap",
-        "author": "© OpenStreetMap contributors",
-        "url": "https://www.openstreetmap.org/copyright",
-        "license": "Open Database License (ODbL) 1.0 — https://opendatacommons.org/licenses/odbl/",
-        "changes": {"ar": "أُخذ ترتيب الشوارع حول الحرم العلوي الشريف واتجاهاتها ومقاسات الحرم، وقُرّبت إلى شبكة اللعبة.",
-                    "en": "Street order and bearings around the shrine and the shrine's dimensions, approximated to the game's grid."},
-    },
-    {
         "id": "font",
         "title": {"ar": "خط Cairo", "en": "Cairo typeface"},
         "work": "Cairo",

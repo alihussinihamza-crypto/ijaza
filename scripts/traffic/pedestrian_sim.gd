@@ -151,12 +151,18 @@ func setup(road_network: RoadNetwork, traffic_sim: TrafficSim, count: int, rando
 	if network.crossings.is_empty():
 		return
 	var palette := ["c9ccd1", "5d87b5", "7b2d26", "2e7d4f", "e8dcc0", "23262b", "b08d57"]
+	# خطوط العبور بأوزانها (crowd): خط في السوق يأخذ ثلاثة مشاة حيث يأخذ غيره واحداً.
+	# كل عنصر [خط العبور، رقم النسخة]: نسخ الخط الواحد تتناوب بين العبور من الخط ومن غيره.
+	var pool: Array = []
+	for crossing: Dictionary in network.crossings:
+		for copy in int(crossing.get("crowd", 1)):
+			pool.append([crossing, copy])
 	for i in count:
-		var crossing: Dictionary = network.crossings[i % network.crossings.size()]
+		var crossing: Dictionary = pool[i % pool.size()][0]
 		var walker := Walker.new()
 		walker.crossing = crossing
 		# في الشوارع الهادئة نصف المشاة يعبرون أيضاً من غير خط العبور.
-		var loops: bool = crossing.quiet_street and (i / network.crossings.size()) % 2 == 1
+		var loops: bool = crossing.quiet_street and (i / pool.size() + int(pool[i % pool.size()][1])) % 2 == 1
 		_build_path(walker, crossing, loops)
 		walker.speed = _rng.randf_range(1.1, 1.5)
 		_place(walker)

@@ -63,7 +63,7 @@ func test_the_voice_script_ships_with_the_build() -> void:
 
 func test_perf_budget_exists_for_every_planned_scene() -> void:
 	var scenes: Dictionary = ContentDB.get_doc("perf_budget").get("scenes", {})
-	for scene_id in ["boot", "training_yard", "residential", "downtown", "highway", "najaf"]:
+	for scene_id in ["boot", "training_yard", "residential", "downtown", "highway", "city"]:
 		assert_true(scenes.has(scene_id), "budget for %s" % scene_id)
 		for limit in ["min_fps", "max_draw_calls", "max_primitives", "max_texture_mem_mb"]:
 			assert_true(scenes.get(scene_id, {}).has(limit), "%s.%s" % [scene_id, limit])

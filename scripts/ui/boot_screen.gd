@@ -9,9 +9,10 @@ const NOTICE_KEYS: PackedStringArray = [
 
 const DRIVING_SCENE := "res://scenes/world/driving_session.tscn"
 ## الخرائط المتاحة: [معرّف الخريطة، مفتاح نص الزر].
-## النجف الأشرف أولاً: الخريطة الرئيسية (القرار 210).
-const MAPS := [["najaf", "MENU_START_NAJAF"], ["training_yard", "MENU_START_YARD"], ["residential", "MENU_START_RESIDENTIAL"],
+## المدينة أولاً: الخريطة الرئيسية، وزرّها يفتح اختيار مكان البداية (القراران 301 و 303).
+const MAPS := [["city", "MENU_START_CITY"], ["training_yard", "MENU_START_YARD"], ["residential", "MENU_START_RESIDENTIAL"],
 	["downtown", "MENU_START_DOWNTOWN"], ["highway", "MENU_START_HIGHWAY"]]
+const CITY_MAP := "city"
 
 var _margin: MarginContainer
 var _version_label: Label
@@ -21,6 +22,8 @@ var _about_dialog: ColorRect
 var _credits_dialog: ColorRect
 var _credits_list: VBoxContainer
 var _exit_dialog: ColorRect
+## اختيار مكان البداية في المدينة: زر لكل مكان من layout.places.
+var _places_dialog: ColorRect
 var _sound_dialog: ColorRect
 ## أزرار مستوى الصوت في نافذة «الصوت»: مفتاح الإعداد -> الزر.
 var _sound_buttons: Dictionary = {}
@@ -43,6 +46,7 @@ func _ready() -> void:
 	# ليخطف القيادة الحرة التالية: الطلب يُكتب من جديد عند كل زر.
 	SaveSystem.set_setting(DrivingSession.MISSION_SETTING, "")
 	SaveSystem.set_setting(ExamProctor.SETTING, "")
+	SaveSystem.set_setting(DrivingSession.PLACE_SETTING, "")
 	_build()
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
@@ -128,6 +132,8 @@ func go_back() -> void:
 		return
 	if _exit_dialog.visible:
 		_exit_dialog.visible = false
+	elif _places_dialog.visible:
+		_places_dialog.visible = false
 	elif _credits_dialog.visible:
 		_credits_dialog.visible = false
 	elif _about_dialog.visible:
@@ -220,6 +226,7 @@ func _build() -> void:
 	_build_credits_dialog()
 	_build_sound_dialog()
 	_build_exit_dialog()
+	_build_places_dialog()
 	_build_loading()
 
 
@@ -303,7 +310,11 @@ func _build_header() -> Control:
 		start.add_theme_stylebox_override("normal", _start_style(UiTheme.PALM_GREEN))
 		start.add_theme_stylebox_override("hover", _start_style(UiTheme.PALM_GREEN.lightened(0.12)))
 		start.add_theme_stylebox_override("pressed", _start_style(UiTheme.PALM_GREEN.darkened(0.2)))
-		start.pressed.connect(_on_start_pressed.bind(entry[0]))
+		if entry[0] == CITY_MAP:
+			start.name = "CityButton"
+			start.pressed.connect(open_places)
+		else:
+			start.pressed.connect(_on_start_pressed.bind(entry[0]))
 		map_grid.add_child(start)
 
 	var side := VBoxContainer.new()
@@ -866,6 +877,53 @@ func _on_start_pressed(map_id: String) -> void:
 	if _live:
 		await _cover_drawn()
 	get_tree().change_scene_to_file(DRIVING_SCENE)
+
+
+## نافذة «من أين تبدأ؟»: زر لكل مكان في المدينة، يبدأ القيادة عنده.
+func _build_places_dialog() -> void:
+	var parts := _build_dialog(UiTheme.PALM_GREEN, 1000)
+	_places_dialog = parts[0]
+	_places_dialog.name = "PlacesDialog"
+	var box: VBoxContainer = parts[1]
+	box.add_child(_label("PLACES_HEADING", UiTheme.SIZE_HEADING, UiTheme.TAXI_YELLOW, true))
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	box.add_child(grid)
+	for entry: Dictionary in ContentDB.get_doc(CITY_MAP).get("places", []):
+		var button := Button.new()
+		button.name = "Place_" + str(entry.get("id", ""))
+		button.text = str(entry.get("key", ""))
+		button.custom_minimum_size = Vector2(300, 62)
+		button.add_theme_font_size_override("font_size", UiTheme.SIZE_BODY)
+		button.add_theme_stylebox_override("normal", _start_style(UiTheme.PALM_GREEN))
+		button.add_theme_stylebox_override("hover", _start_style(UiTheme.PALM_GREEN.lightened(0.12)))
+		button.add_theme_stylebox_override("pressed", _start_style(UiTheme.PALM_GREEN.darkened(0.2)))
+		button.pressed.connect(start_at_place.bind(str(entry.get("id", ""))))
+		grid.add_child(button)
+	var close := Button.new()
+	close.text = "CARD_CLOSE"
+	close.custom_minimum_size = Vector2(240, 64)
+	close.pressed.connect(func() -> void: _places_dialog.visible = false)
+	_dialog_buttons(box).add_child(close)
+
+
+func open_places() -> void:
+	_places_dialog.visible = true
+
+
+func places_open() -> bool:
+	return _places_dialog.visible
+
+
+## يبدأ القيادة الحرة في المدينة عند مكان: يُسجَّل ليقرأه مشهد القيادة مرة.
+func start_at_place(place_id: String) -> void:
+	_places_dialog.visible = false
+	SaveSystem.set_setting(DrivingSession.PLACE_SETTING, place_id)
+	_on_start_pressed(CITY_MAP)
+	if _suspended_dialog.visible:
+		SaveSystem.set_setting(DrivingSession.PLACE_SETTING, "")
 
 
 ## رسالة قصيرة تقول ما حدث وما المطلوب، وزر يأخذ اللاعب إلى حيث يستعيد إجازته.
