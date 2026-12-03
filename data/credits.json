@@ -58,8 +58,8 @@
       "url": "https://github.com/microsoft/Microsoft-Rocketbox",
       "license": "MIT (full text below)",
       "changes": {
-        "ar": "اثنا عشر شخصاً بخامات مصغّرة، وثماني حركات ثُبّت جذرها في مكانه.",
-        "en": "Twelve characters with reduced textures; eight animations with the root fixed in place."
+        "ar": "خمسة وعشرون شخصاً بخامات مصغّرة، وأربعة عشر زياً مصبوغاً من خاماتهم (ألوان الدشداشة والثوب والحجاب، وزي المدرسة)، وعشر حركات ثُبّت جذرها في مكانه.",
+        "en": "Twenty-five characters with reduced textures; fourteen outfits dyed from their textures (dishdasha, dress and hijab colours, school uniforms); ten animations with the root fixed in place."
       },
       "license_text": "MIT License\n\nCopyright (c) 2020 Microsoft\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
     },

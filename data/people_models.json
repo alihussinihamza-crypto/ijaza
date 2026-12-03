@@ -1,56 +1,373 @@
 {
   "schema_version": 1,
-  "note": "Pedestrian models from Microsoft Rocketbox (MIT, see CREDITS.md), copied by tools/make_people.py. gender picks the animation set. height is the height in metres the model is scaled to. staff are people with a role (the traffic officer, the paramedic), not pedestrians. A model with a smaller skeleton (a child) gets the same recorded motions with the pelvis height scaled to its own.",
+  "note": "Pedestrian models from Microsoft Rocketbox (MIT, see CREDITS.md), copied by tools/make_people.py. base is the model a person is built from (default: id); look is a dyed outfit of that model (<look>_<part>.png, written by tools/make_people.py). gender picks the animation set, or motion if given (m_slow, f_slow: the recorded slow walk for older people); walk_speeds is the ground speed each walk was recorded at, so the feet do not slide. pace scales the walker's speed (older people walk slower). groups name the crowd groups data/people_mix.json weighs. height is the height in metres the model is scaled to. staff are people with a role (the traffic officer, the paramedic), not pedestrians. A model with a smaller skeleton (a child) gets the same recorded motions with the pelvis height scaled to its own.",
   "people": [
     {
       "id": "Business_Male_02",
       "gender": "m",
-      "height": 1.78
+      "height": 1.78,
+      "groups": [
+        "man_shirt"
+      ]
     },
     {
       "id": "Male_Adult_05",
       "gender": "m",
-      "height": 1.74
+      "height": 1.74,
+      "groups": [
+        "man_shirt"
+      ]
     },
     {
       "id": "Male_Adult_14",
       "gender": "m",
-      "height": 1.72
+      "height": 1.72,
+      "groups": [
+        "man_shirt"
+      ]
     },
     {
       "id": "Male_Adult_09",
       "gender": "m",
-      "height": 1.76
+      "height": 1.76,
+      "groups": [
+        "student"
+      ]
     },
     {
       "id": "Delivery_Male_01",
       "gender": "m",
-      "height": 1.8
+      "height": 1.8,
+      "groups": [
+        "man_shirt"
+      ]
     },
     {
       "id": "Business_Female_02",
       "gender": "f",
-      "height": 1.65
+      "height": 1.65,
+      "groups": [
+        "woman_modern"
+      ]
     },
     {
       "id": "Male_Adult_02",
       "gender": "m",
-      "height": 1.77
+      "height": 1.77,
+      "groups": [
+        "man_shirt"
+      ]
     },
     {
       "id": "Female_Adult_05",
       "gender": "f",
-      "height": 1.66
+      "height": 1.66,
+      "groups": [
+        "woman_modern"
+      ]
     },
     {
       "id": "Male_Child_01",
       "gender": "m",
-      "height": 1.28
+      "height": 1.28,
+      "groups": [
+        "child"
+      ]
     },
     {
       "id": "Female_Child_01",
       "gender": "f",
-      "height": 1.22
+      "height": 1.22,
+      "groups": [
+        "child"
+      ]
+    },
+    {
+      "id": "Male_Adult_15",
+      "gender": "m",
+      "height": 1.75,
+      "groups": [
+        "man_dishdasha"
+      ]
+    },
+    {
+      "id": "dishdasha_grey",
+      "gender": "m",
+      "height": 1.73,
+      "groups": [
+        "man_dishdasha"
+      ],
+      "base": "Male_Adult_15",
+      "look": "grey"
+    },
+    {
+      "id": "dishdasha_beige",
+      "gender": "m",
+      "height": 1.77,
+      "groups": [
+        "man_dishdasha"
+      ],
+      "base": "Male_Adult_15",
+      "look": "beige"
+    },
+    {
+      "id": "dishdasha_brown",
+      "gender": "m",
+      "height": 1.71,
+      "groups": [
+        "man_dishdasha"
+      ],
+      "base": "Male_Adult_15",
+      "look": "brown"
+    },
+    {
+      "id": "Male_Adult_19",
+      "gender": "m",
+      "height": 1.76,
+      "groups": [
+        "man_shmagh"
+      ]
+    },
+    {
+      "id": "shmagh_grey",
+      "gender": "m",
+      "height": 1.74,
+      "groups": [
+        "man_shmagh"
+      ],
+      "base": "Male_Adult_19",
+      "look": "grey"
+    },
+    {
+      "id": "Male_Adult_21",
+      "gender": "m",
+      "height": 1.78,
+      "groups": [
+        "man_shmagh"
+      ]
+    },
+    {
+      "id": "shmagh_beige",
+      "gender": "m",
+      "height": 1.75,
+      "groups": [
+        "man_shmagh"
+      ],
+      "base": "Male_Adult_21",
+      "look": "beige"
+    },
+    {
+      "id": "shmagh_navy",
+      "gender": "m",
+      "height": 1.72,
+      "groups": [
+        "man_shmagh"
+      ],
+      "base": "Male_Adult_21",
+      "look": "navy"
+    },
+    {
+      "id": "Female_Adult_10",
+      "gender": "f",
+      "height": 1.62,
+      "groups": [
+        "woman_abaya"
+      ]
+    },
+    {
+      "id": "Female_Adult_06",
+      "gender": "f",
+      "height": 1.63,
+      "groups": [
+        "woman_hijab"
+      ]
+    },
+    {
+      "id": "hijab_black",
+      "gender": "f",
+      "height": 1.6,
+      "groups": [
+        "woman_abaya"
+      ],
+      "base": "Female_Adult_06",
+      "look": "black"
+    },
+    {
+      "id": "hijab_navy",
+      "gender": "f",
+      "height": 1.64,
+      "groups": [
+        "woman_hijab",
+        "student"
+      ],
+      "base": "Female_Adult_06",
+      "look": "navy"
+    },
+    {
+      "id": "hijab_brown",
+      "gender": "f",
+      "height": 1.61,
+      "groups": [
+        "woman_hijab"
+      ],
+      "base": "Female_Adult_06",
+      "look": "brown"
+    },
+    {
+      "id": "hijab_maroon",
+      "gender": "f",
+      "height": 1.65,
+      "groups": [
+        "woman_hijab",
+        "student"
+      ],
+      "base": "Female_Adult_06",
+      "look": "maroon"
+    },
+    {
+      "id": "Female_Child_02",
+      "gender": "f",
+      "height": 1.3,
+      "groups": [
+        "child"
+      ]
+    },
+    {
+      "id": "schoolgirl",
+      "gender": "f",
+      "height": 1.32,
+      "groups": [
+        "schoolchild"
+      ],
+      "base": "Female_Child_02",
+      "look": "school"
+    },
+    {
+      "id": "schoolgirl_grey",
+      "gender": "f",
+      "height": 1.26,
+      "groups": [
+        "schoolchild"
+      ],
+      "base": "Female_Child_02",
+      "look": "school_grey"
+    },
+    {
+      "id": "schoolboy",
+      "gender": "m",
+      "height": 1.3,
+      "groups": [
+        "schoolchild"
+      ],
+      "base": "Male_Child_01",
+      "look": "school"
+    },
+    {
+      "id": "schoolboy_white",
+      "gender": "m",
+      "height": 1.24,
+      "groups": [
+        "schoolchild"
+      ],
+      "base": "Male_Child_01",
+      "look": "school_white"
+    },
+    {
+      "id": "Male_Child_02",
+      "gender": "m",
+      "height": 1.34,
+      "groups": [
+        "child"
+      ]
+    },
+    {
+      "id": "Business_Male_06",
+      "gender": "m",
+      "height": 1.76,
+      "groups": [
+        "man_shirt"
+      ]
+    },
+    {
+      "id": "Male_Adult_08",
+      "gender": "m",
+      "height": 1.74,
+      "groups": [
+        "man_shirt",
+        "student"
+      ]
+    },
+    {
+      "id": "Male_Adult_17",
+      "gender": "m",
+      "height": 1.75,
+      "groups": [
+        "student"
+      ]
+    },
+    {
+      "id": "Male_Adult_20",
+      "gender": "m",
+      "height": 1.73,
+      "groups": [
+        "student",
+        "man_shirt"
+      ]
+    },
+    {
+      "id": "Male_Adult_03",
+      "gender": "m",
+      "height": 1.7,
+      "groups": [
+        "elderly"
+      ],
+      "motion": "m_slow",
+      "pace": 0.78
+    },
+    {
+      "id": "Business_Male_04",
+      "gender": "m",
+      "height": 1.69,
+      "groups": [
+        "elderly"
+      ],
+      "motion": "m_slow",
+      "pace": 0.8
+    },
+    {
+      "id": "elder_dishdasha",
+      "gender": "m",
+      "height": 1.68,
+      "groups": [
+        "elderly"
+      ],
+      "base": "Male_Adult_15",
+      "look": "brown",
+      "motion": "m_slow",
+      "pace": 0.75
+    },
+    {
+      "id": "elder_shmagh",
+      "gender": "m",
+      "height": 1.7,
+      "groups": [
+        "elderly"
+      ],
+      "base": "Male_Adult_19",
+      "look": "grey",
+      "motion": "m_slow",
+      "pace": 0.78
+    },
+    {
+      "id": "elder_abaya",
+      "gender": "f",
+      "height": 1.56,
+      "groups": [
+        "elderly"
+      ],
+      "base": "Female_Adult_10",
+      "motion": "f_slow",
+      "pace": 0.72
     }
   ],
   "animations": {
@@ -65,9 +382,21 @@
     "f": {
       "walk": "f_walk_neutral_01",
       "idle": "f_idle_neutral_01"
+    },
+    "m_slow": {
+      "walk": "m_walk_slow_01",
+      "idle": "m_idle_neutral_01"
+    },
+    "f_slow": {
+      "walk": "f_walk_slow_01",
+      "idle": "f_idle_neutral_01"
     }
   },
   "walk_speed_ms": 1.35,
+  "walk_speeds": {
+    "m_slow": 1.1,
+    "f_slow": 0.9
+  },
   "staff": {
     "officer": {
       "id": "Police_Male_05",

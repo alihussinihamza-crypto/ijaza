@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "note": "Who walks the streets (decision 331). mixes: crowd name -> weight of each group (the groups field of a person in people_models.json). A map uses people_mix from its layout if it names one, else the mix of its style in map_styles, else default. people_zones in a map layout ([{\"mix\": \"school\", \"at\": [x, z], \"radius\": 40}], world metres) give the walkers who start inside a zone that zone's mix: children near a school, students near a university. Code may also append zones to PedestrianView.zones before setup. Weights are game design, not statistics.",
+  "default": "residential",
+  "map_styles": {
+    "": "residential",
+    "downtown": "downtown",
+    "open": "open",
+    "najaf": "najaf"
+  },
+  "mixes": {
+    "residential": {
+      "man_dishdasha": 3,
+      "man_shmagh": 2,
+      "man_shirt": 3,
+      "woman_abaya": 3,
+      "woman_hijab": 3,
+      "woman_modern": 0.3,
+      "child": 1.5,
+      "schoolchild": 0.6,
+      "elderly": 1.5,
+      "student": 1
+    },
+    "downtown": {
+      "man_dishdasha": 2,
+      "man_shmagh": 1.5,
+      "man_shirt": 4,
+      "woman_abaya": 2.5,
+      "woman_hijab": 3,
+      "woman_modern": 0.6,
+      "child": 0.5,
+      "schoolchild": 0.3,
+      "elderly": 1,
+      "student": 2
+    },
+    "open": {
+      "man_dishdasha": 3,
+      "man_shmagh": 3,
+      "man_shirt": 2,
+      "woman_abaya": 2,
+      "woman_hijab": 1,
+      "child": 0.5,
+      "elderly": 1
+    },
+    "najaf": {
+      "man_dishdasha": 4,
+      "man_shmagh": 3,
+      "man_shirt": 2,
+      "woman_abaya": 5,
+      "woman_hijab": 2,
+      "child": 1,
+      "schoolchild": 0.3,
+      "elderly": 2,
+      "student": 0.5
+    },
+    "market": {
+      "man_dishdasha": 3,
+      "man_shmagh": 2,
+      "man_shirt": 3,
+      "woman_abaya": 4,
+      "woman_hijab": 3,
+      "child": 1,
+      "elderly": 1.5
+    },
+    "school": {
+      "schoolchild": 8,
+      "woman_abaya": 2,
+      "woman_hijab": 1,
+      "man_shirt": 1,
+      "man_dishdasha": 1
+    },
+    "university": {
+      "student": 6,
+      "woman_hijab": 3,
+      "woman_modern": 0.8,
+      "man_shirt": 2
+    }
+  }
+}

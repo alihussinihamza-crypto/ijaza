@@ -31,6 +31,7 @@ const FILES := {
 	"street_signs": "street_signs.json",
 	"vehicle_models": "vehicle_models.json",
 	"people_models": "people_models.json",
+	"people_mix": "people_mix.json",
 	"academy": "academy.json",
 	"economy": "economy.json",
 	"exam": "exam.json",

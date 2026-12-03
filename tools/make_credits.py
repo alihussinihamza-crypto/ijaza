@@ -50,8 +50,8 @@ ENTRIES = [
         "url": "https://github.com/microsoft/Microsoft-Rocketbox",
         "license": "MIT (full text below)",
         "license_file": "assets/people/LICENSE-Rocketbox.txt",
-        "changes": {"ar": "اثنا عشر شخصاً بخامات مصغّرة، وثماني حركات ثُبّت جذرها في مكانه.",
-                    "en": "Twelve characters with reduced textures; eight animations with the root fixed in place."},
+        "changes": {"ar": "خمسة وعشرون شخصاً بخامات مصغّرة، وأربعة عشر زياً مصبوغاً من خاماتهم (ألوان الدشداشة والثوب والحجاب، وزي المدرسة)، وعشر حركات ثُبّت جذرها في مكانه.",
+                    "en": "Twenty-five characters with reduced textures; fourteen outfits dyed from their textures (dishdasha, dress and hijab colours, school uniforms); ten animations with the root fixed in place."},
     },
     {
         "id": "polyhaven",
