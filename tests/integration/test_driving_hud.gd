@@ -130,7 +130,9 @@ func test_pedal_pressure_follows_finger_height() -> void:
 	var brake := _hud()._brake
 	_touch(0, brake.global_position + Vector2(brake.size.x * 0.5, brake.size.y * 0.5), true)
 	await _frames(30)
-	assert_almost_eq(_session.car.input.brake, 0.5, 0.05)
+	assert_almost_eq(brake.value, 0.5, 0.05)
+	assert_almost_eq(_session.car.input.brake, PedalControl.response(0.5, brake.curve), 0.05,
+		"the brake response curve gives finer control in the light half")
 
 
 func test_a_touch_is_not_counted_twice_through_the_emulated_mouse() -> void:
@@ -358,7 +360,7 @@ func test_camera_modes_cycle_and_top_view_switches_mirrors_off() -> void:
 			assert_true(_session.mirrors.enabled)
 		rig.cycle_mode()
 		await _frames(2)
-	assert_eq(seen.size(), 4)
+	assert_eq(seen.size(), CameraRig.Mode.size())
 	assert_eq(rig.mode, seen[0], "cycles back to the first view")
 
 

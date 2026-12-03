@@ -11,6 +11,9 @@ const HINT_COOLDOWN_S := 4.0
 const BUTTON_STEER_RATE := 2.4
 const BUTTON_STEER_RETURN := 4.5
 const TILT_FULL_LOCK := 0.45
+## منحنيا الدواستين (PedalControl.curve، القرار 372). القابض خطي: نقطة التعشيق تُحسّ بالموضع نفسه.
+const GAS_CURVE := 1.6
+const BRAKE_CURVE := 1.3
 const GAS_COLOR := Color("5fc27e")
 const BRAKE_COLOR := Color("e0483d")
 const CLUTCH_COLOR := Color("b8bec9")
@@ -102,6 +105,9 @@ var _hint_cooldown := 0.0
 var _was_stalled := false
 var _camera_before_adjust: CameraRig.Mode = CameraRig.Mode.CHASE
 var _law: LawHud
+var _abs_pulse := 0.0
+var _last_gear := ""
+const ABS_PULSE_S := 0.11
 
 
 func setup(driving_session: DrivingSession) -> void:
@@ -117,7 +123,9 @@ func setup(driving_session: DrivingSession) -> void:
 	session.yard_changed.connect(_refresh_yard)
 	session.restarted.connect(_on_restarted)
 	session.stuck_changed.connect(_on_stuck_changed)
-	session.rig.mode_changed.connect(func(_mode: CameraRig.Mode) -> void: _refresh_mirrors())
+	session.rig.mode_changed.connect(func(_mode: CameraRig.Mode) -> void:
+		_refresh_mirrors()
+		_refresh_camera_caption())
 	GameSettings.changed.connect(func(_key: String) -> void: _apply_settings())
 	get_viewport().size_changed.connect(_layout)
 	_apply_settings()
@@ -185,6 +193,29 @@ func _process(delta: float) -> void:
 	_dashboard.speed_limit = session.speed_limit_kmh()
 	_refresh_states()
 	_hint_engine_problems()
+	_haptics(delta)
+
+
+## اهتزاز خفيف يحسّه السائق (إذن الاهتزاز موجود، ويطفئه خيار controls/vibration): نبض ABS ونقلة الناقل.
+func _haptics(delta: float) -> void:
+	_abs_pulse = maxf(_abs_pulse - delta, 0.0)
+	if car.abs_active and _abs_pulse <= 0.0:
+		_abs_pulse = ABS_PULSE_S
+		GameSettings.vibrate(16)
+	var gear := car.drivetrain.gear_label()
+	if gear != _last_gear:
+		if not _last_gear.is_empty():
+			GameSettings.vibrate(12)
+		_last_gear = gear
+
+
+const CAMERA_VIEW_KEYS := ["CAMERA_VIEW_CHASE", "CAMERA_VIEW_FAR", "CAMERA_VIEW_HOOD", "CAMERA_VIEW_COCKPIT", "CAMERA_VIEW_TOP"]
+
+
+## زر الكاميرا يكتب المنظور الحالي تحت اسمه.
+func _refresh_camera_caption() -> void:
+	if _camera_button != null:
+		_camera_button.sub_caption = tr(CAMERA_VIEW_KEYS[session.rig.mode])
 
 
 func _write_input(delta: float) -> void:
@@ -203,9 +234,11 @@ func _write_input(delta: float) -> void:
 				input.steer = clampf(tilt / TILT_FULL_LOCK * float(GameSettings.value("controls/sensitivity")), -1.0, 1.0)
 		_:
 			input.steer = _wheel.steer
-	input.throttle = _gas.value
-	input.brake = _brake.value
-	input.clutch = _clutch.value if car.drivetrain.is_manual else 0.0
+	input.throttle = _gas.output()
+	input.brake = _brake.output()
+	input.clutch = _clutch.output() if car.drivetrain.is_manual else 0.0
+	# اللاعب يقود باللمس: عون المقود يعمل (السائق الآلي يكتب المدخل والواجهة متوقفة، فيبقى بلا عون).
+	car.steer_assist = true
 	if OS.has_feature("pc"):
 		_read_keyboard(input)
 
@@ -264,6 +297,8 @@ func _build() -> void:
 	_gas = PedalControl.new("HUD_GAS", GAS_COLOR, Vector2(98, 204))
 	_brake = PedalControl.new("HUD_BRAKE", BRAKE_COLOR, Vector2(112, 172))
 	_clutch = PedalControl.new("HUD_CLUTCH", CLUTCH_COLOR, Vector2(92, 172))
+	_gas.curve = GAS_CURVE
+	_brake.curve = BRAKE_CURVE
 	for pedal: PedalControl in [_gas, _brake, _clutch]:
 		_root.add_child(pedal)
 	_clutch.visible = car.drivetrain.is_manual
@@ -313,7 +348,7 @@ func _build() -> void:
 
 	_pause_button = _button("HUD_PAUSE", Vector2(104, 62))
 	_pause_button.pressed.connect(_open_pause)
-	_camera_button = _button("HUD_CAMERA", Vector2(112, 62))
+	_camera_button = _button("HUD_CAMERA", Vector2(150, 62))
 	_camera_button.pressed.connect(func() -> void: session.rig.cycle_mode())
 
 	_engine = _button("HUD_ENGINE", Vector2(126, 58))
@@ -740,6 +775,7 @@ func _notification(what: int) -> void:
 
 func _refresh_all() -> void:
 	_refresh_states()
+	_refresh_camera_caption()
 	_refresh_switch_texts()
 	_refresh_pause_texts()
 	_refresh_checklist()
@@ -944,9 +980,9 @@ func _toggle_adjust() -> void:
 		_mirror_views[mirror].adjusting = _adjusting
 	if _adjusting:
 		_camera_before_adjust = session.rig.mode
-		session.rig.set_mode(CameraRig.Mode.COCKPIT)
+		session.rig.set_mode(CameraRig.Mode.COCKPIT, false)
 	else:
-		session.rig.set_mode(_camera_before_adjust)
+		session.rig.set_mode(_camera_before_adjust, false)
 		session.note_adjusted()
 	_layout()
 

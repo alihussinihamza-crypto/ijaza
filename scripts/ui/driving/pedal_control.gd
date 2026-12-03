@@ -6,8 +6,11 @@ const MIN_PRESS := 0.2
 const RISE_RATE := 5.0
 const FALL_RATE := 9.0
 
-## قيمة الدواسة بعد التنعيم، من 0 إلى 1.
+## قيمة الدواسة بعد التنعيم، من 0 إلى 1 (موضع الإصبع).
 var value := 0.0
+## منحنى الاستجابة (القرار 372): ما تطلبه الدواسة = value ^ curve. فوق 1 يعطي تحكماً أدق في الضغط الخفيف
+## (زحف هادئ، فرملة ناعمة قبل الوقوف) ويبقى أعلى الدواسة ضغطاً كاملاً.
+var curve := 1.0
 var label_key := ""
 var color := Color("f5f5f2")
 
@@ -25,6 +28,15 @@ func _init(key: String, pedal_color: Color, minimum: Vector2) -> void:
 ## قيمة الضغط لموضع إصبع عمودي داخل دواسة بارتفاع معيّن.
 static func press_for(y: float, height: float) -> float:
 	return clampf(1.0 - y / maxf(height, 1.0), MIN_PRESS, 1.0)
+
+
+## ما يصل إلى السيارة: موضع الإصبع بعد منحنى الاستجابة.
+func output() -> float:
+	return response(value, curve)
+
+
+static func response(amount: float, exponent: float) -> float:
+	return pow(clampf(amount, 0.0, 1.0), exponent)
 
 
 func _pointer_down(position: Vector2) -> void:

@@ -13,6 +13,8 @@ const DEFAULTS := {
 	"controls/sensitivity": 1.0,
 	"controls/left_handed": false,
 	"controls/vibration": true,
+	# منظور القيادة المحفوظ (CameraRig.MODE_IDS، القرار 370).
+	"camera/view": "chase",
 	"graphics/mirrors": 3,
 	"graphics/resolution_scale": 1.0,
 	"graphics/shadows": true,
