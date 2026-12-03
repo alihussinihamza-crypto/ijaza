@@ -81,7 +81,8 @@ static func instance(record: Dictionary) -> Node3D:
 
 
 ## شخص مجلود بهيكله الخاص (مجسّم رجل المرور من صاحب المشروع، هيكل Mixamo)، بحركات منقولة إليه مسبقاً
-## (tools/officer_model/bake_rigged.gd). rig: مسار بلا لاحقة تتبعه _rig.scn و _anims.res وخامات officer_*.
+## (tools/officer_model/bake_rigged.gd)، أو مجسّم بلا هيكل جُلد على ذلك الهيكل نفسه (transfer_rigged.py، القرار 320).
+## rig: مسار بلا لاحقة تتبعه _rig.scn و _anims.res وخامات officer_*.
 ## إن غاب شيء منها يعود null فتُستعمل الشخصية من المكتبة.
 static func _rigged(record: Dictionary) -> Node3D:
 	var rig := str(record.get("rig", ""))
