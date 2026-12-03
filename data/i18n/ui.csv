@@ -371,6 +371,10 @@ EXAM_CONTINUE,تابع إلى المرحلة التالية,Go on to the next st
 EXAM_SHOW_SHEET,اعرض ورقة التقييم,Show the sheet
 EXAM_LATER,لاحقاً,Later
 MENU_PATH,مسار الإجازة,Licence path
+MENU_PATH_HINT,من الدرس الأول حتى الشهادة: خطوة بعد خطوة,From the first lesson to your certificate: step by step
+MENU_ACADEMY_HINT,الدروس والعلامات والدليل,"Lessons, signs, the guide"
+MENU_CHALLENGES_HINT,مهمة جديدة كل يوم,A new task every day
+MENU_FREE_DRIVE,قيادة حرة,Free drive
 PATH_TITLE,مسار الإجازة,Licence path
 PATH_NEXT,ما التالي؟,What next?
 PATH_GO,تابع,Go on

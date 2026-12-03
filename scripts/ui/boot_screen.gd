@@ -175,15 +175,7 @@ func _build() -> void:
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(gap)
-	var body := HBoxContainer.new()
-	body.add_theme_constant_override("separation", 24)
-	column.add_child(body)
-	var room := Control.new()
-	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	body.add_child(room)
-	body.add_child(_build_notices_card())
-
+	column.add_child(_build_actions())
 	column.add_child(_build_footer())
 
 	_record_screen = DriverRecordScreen.new()
@@ -223,135 +215,211 @@ func _build() -> void:
 	_build_loading()
 
 
+## القائمة (القرار 373): العلامة والرصيد في رأس، والتنبيهات بطاقة صغيرة مقابلها. في الأسفل عمودان:
+## «ابدأ» (مسار الإجازة بطاقة ذهبية كبيرة، وتحتها الأكاديمية والتحديات) و«قيادة حرة» (الخرائط)، ثم شريط أدوات.
+## المشهد الحي يُرى في الوسط بينهما.
 func _build_header() -> Control:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 24)
 
+	var brand := HBoxContainer.new()
+	brand.add_theme_constant_override("separation", 18)
+	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(brand)
+	var logo := TextureRect.new()
+	logo.texture = load("res://assets/ui/icon.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.custom_minimum_size = Vector2(96, 96)
+	logo.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	brand.add_child(logo)
 	var titles := VBoxContainer.new()
-	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	titles.add_theme_constant_override("separation", -28)
-	header.add_child(titles)
-
+	titles.add_theme_constant_override("separation", -22)
+	brand.add_child(titles)
 	var title := _label("APP_TITLE", UiTheme.SIZE_TITLE, UiTheme.TAXI_YELLOW, true)
 	titles.add_child(title)
 	var subtitle := _label("APP_SUBTITLE", UiTheme.SIZE_SUBTITLE, UiTheme.LANE_WHITE)
+	subtitle.add_theme_font_override("font", UiTheme.font_semibold)
 	titles.add_child(subtitle)
 	for heading: Label in [title, subtitle]:
 		# ظل تحت العنوان: يُقرأ فوق أي مشهد.
-		heading.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+		heading.add_theme_color_override("font_shadow_color", Color(0, 0.02, 0.1, 0.75))
 		heading.add_theme_constant_override("shadow_offset_x", 0)
-		heading.add_theme_constant_override("shadow_offset_y", 4)
-		heading.add_theme_constant_override("shadow_outline_size", 10)
+		heading.add_theme_constant_override("shadow_offset_y", 3)
+		heading.add_theme_constant_override("shadow_outline_size", 6)
 	# الرصيد تحت العنوان: يراه اللاعب أول ما تفتح القائمة.
 	var purse := MarginContainer.new()
-	purse.add_theme_constant_override("margin_top", 26)
+	purse.add_theme_constant_override("margin_top", 22)
 	purse.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	purse.add_child(_build_wallet())
 	titles.add_child(purse)
+	header.add_child(_build_notices_card())
+	return header
 
-	var maps := VBoxContainer.new()
-	maps.add_theme_constant_override("separation", 8)
-	maps.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	header.add_child(maps)
-	# الزر الأول والأبرز: مسار الإجازة، وهو الطور الرئيسي. تحته الأكاديمية، ثم خرائط القيادة الحرة.
-	var path := Button.new()
+
+## العمودان في أسفل القائمة: «ابدأ» و«قيادة حرة».
+func _build_actions() -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+
+	var start := VBoxContainer.new()
+	start.name = "Start"
+	start.add_theme_constant_override("separation", 12)
+	start.size_flags_vertical = Control.SIZE_SHRINK_END
+	row.add_child(start)
+	# الزر الأول والأبرز: مسار الإجازة، وهو الطور الرئيسي. تحته الأكاديمية والتحديات.
+	var path := _tile("MENU_PATH", "MENU_PATH_HINT", "path", Vector2(560, 116), true)
 	path.name = "Path"
-	path.text = "MENU_PATH"
-	path.custom_minimum_size = Vector2(440, 72)
-	path.add_theme_font_size_override("font_size", UiTheme.SIZE_HEADING)
-	path.add_theme_stylebox_override("normal", _start_style(UiTheme.TAXI_YELLOW.darkened(0.25)))
-	path.add_theme_stylebox_override("hover", _start_style(UiTheme.TAXI_YELLOW.darkened(0.15)))
-	path.add_theme_stylebox_override("pressed", _start_style(UiTheme.TAXI_YELLOW.darkened(0.4)))
 	path.pressed.connect(func() -> void: _academy.open_path())
-	maps.add_child(path)
+	start.add_child(path)
 	var study := HBoxContainer.new()
 	study.name = "Study"
-	study.add_theme_constant_override("separation", 8)
-	maps.add_child(study)
-	var academy := Button.new()
-	academy.text = "MENU_ACADEMY"
-	academy.custom_minimum_size = Vector2(216, 66)
+	study.add_theme_constant_override("separation", 12)
+	start.add_child(study)
+	var academy := _tile("MENU_ACADEMY", "MENU_ACADEMY_HINT", "academy", Vector2(274, 86))
 	academy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	academy.add_theme_font_size_override("font_size", UiTheme.SIZE_BODY)
-	academy.add_theme_stylebox_override("normal", _start_style(UiTheme.SIGN_BLUE))
-	academy.add_theme_stylebox_override("hover", _start_style(UiTheme.SIGN_BLUE_LIGHT))
-	academy.add_theme_stylebox_override("pressed", _start_style(UiTheme.SIGN_BLUE_DARK))
 	academy.pressed.connect(func() -> void: _academy.open())
 	study.add_child(academy)
-	var daily := Button.new()
+	var daily := _tile("MENU_CHALLENGES", "MENU_CHALLENGES_HINT", "challenge", Vector2(274, 86))
 	daily.name = "Challenges"
-	daily.text = "MENU_CHALLENGES"
-	daily.custom_minimum_size = Vector2(216, 66)
 	daily.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	daily.add_theme_font_size_override("font_size", UiTheme.SIZE_BODY)
-	daily.add_theme_stylebox_override("normal", _start_style(UiTheme.SIGN_BLUE))
-	daily.add_theme_stylebox_override("hover", _start_style(UiTheme.SIGN_BLUE_LIGHT))
-	daily.add_theme_stylebox_override("pressed", _start_style(UiTheme.SIGN_BLUE_DARK))
 	daily.pressed.connect(func() -> void: _academy.open_challenges())
 	study.add_child(daily)
-	# الخرائط الأربع في شبكة من عمودين تحت زر الأكاديمية: عمود واحد من خمسة أزرار يبلغ بطاقة التنبيهات.
+
+	var room := Control.new()
+	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(room)
+
+	var drive := PanelContainer.new()
+	drive.name = "FreeDrive"
+	var panel := _glass(UiTheme.surface_style(UiTheme.NAVY_900, UiTheme.RADIUS_CARD))
+	panel.set_content_margin_all(16)
+	drive.add_theme_stylebox_override("panel", panel)
+	drive.size_flags_vertical = Control.SIZE_SHRINK_END
+	row.add_child(drive)
+	var maps := VBoxContainer.new()
+	maps.add_theme_constant_override("separation", 10)
+	drive.add_child(maps)
+	var heading := HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 10)
+	maps.add_child(heading)
+	heading.add_child(_icon("wheel", 28, UiTheme.TAXI_YELLOW))
+	heading.add_child(_label("MENU_FREE_DRIVE", UiTheme.SIZE_BODY, UiTheme.LANE_WHITE, true))
+	# الخرائط في شبكة من عمودين، النجف أولاً.
 	var map_grid := GridContainer.new()
 	map_grid.columns = 2
-	map_grid.add_theme_constant_override("h_separation", 8)
-	map_grid.add_theme_constant_override("v_separation", 8)
+	map_grid.add_theme_constant_override("h_separation", 10)
+	map_grid.add_theme_constant_override("v_separation", 10)
 	maps.add_child(map_grid)
 	for entry: Array in MAPS:
-		var start := Button.new()
-		start.text = entry[1]
-		start.custom_minimum_size = Vector2(216, 66)
-		start.add_theme_font_size_override("font_size", UiTheme.SIZE_BODY)
-		start.add_theme_stylebox_override("normal", _start_style(UiTheme.PALM_GREEN))
-		start.add_theme_stylebox_override("hover", _start_style(UiTheme.PALM_GREEN.lightened(0.12)))
-		start.add_theme_stylebox_override("pressed", _start_style(UiTheme.PALM_GREEN.darkened(0.2)))
-		start.pressed.connect(_on_start_pressed.bind(entry[0]))
-		map_grid.add_child(start)
+		var start_map := Button.new()
+		start_map.text = entry[1]
+		start_map.custom_minimum_size = Vector2(232, 62)
+		start_map.add_theme_font_size_override("font_size", UiTheme.SIZE_BODY - 2)
+		start_map.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		UiTheme.tint_button(start_map, UiTheme.PALM_GREEN if entry[0] != "najaf" else UiTheme.SIGN_BLUE)
+		UiTheme.set_button_icon(start_map, "pin", 26)
+		_compact(start_map)
+		start_map.pressed.connect(_on_start_pressed.bind(entry[0]))
+		map_grid.add_child(start_map)
+	return row
 
-	var side := VBoxContainer.new()
-	side.add_theme_constant_override("separation", 8)
-	side.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	header.add_child(side)
-	var record := Button.new()
-	record.text = "MENU_RECORD"
-	record.custom_minimum_size = Vector2(190, 66)
+
+## شريط الأدوات في الأسفل: سجل السائق، الكراج، حول اللعبة، اللغة، الإعدادات.
+func _build_dock() -> Control:
+	var dock := HBoxContainer.new()
+	dock.name = "Dock"
+	dock.add_theme_constant_override("separation", 10)
+	var record := _dock_button("MENU_RECORD", "record")
 	record.pressed.connect(func() -> void: _record_screen.open())
-	side.add_child(record)
-	_garage_button = Button.new()
+	dock.add_child(record)
+	_garage_button = _dock_button("MENU_GARAGE", "garage")
 	_garage_button.name = "Garage"
-	_garage_button.text = "MENU_GARAGE"
-	_garage_button.custom_minimum_size = Vector2(190, 66)
 	_garage_button.pressed.connect(func() -> void: _academy.open_garage())
-	side.add_child(_garage_button)
-	var about := Button.new()
-	about.text = "ABOUT_HEADING"
-	about.custom_minimum_size = Vector2(190, 66)
+	dock.add_child(_garage_button)
+	var about := _dock_button("ABOUT_HEADING", "info")
 	about.pressed.connect(func() -> void: _about_dialog.visible = true)
-	side.add_child(about)
-	# اللغة والصوت زرّان في صف واحد: عمود الأزرار الجانبية لا يطول عن عمود الخرائط.
-	var small := HBoxContainer.new()
-	small.add_theme_constant_override("separation", 8)
-	side.add_child(small)
-	var language := Button.new()
-	language.text = "LANG_SWITCH"
-	language.custom_minimum_size = Vector2(91, 66)
-	language.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dock.add_child(about)
+	var language := _dock_button("LANG_SWITCH", "globe")
 	language.pressed.connect(_on_language_pressed)
-	small.add_child(language)
-	var sound := Button.new()
+	dock.add_child(language)
+	var sound := _dock_button("MENU_SETTINGS", "settings")
 	sound.name = "Sound"
-	sound.text = "MENU_SETTINGS"
-	sound.custom_minimum_size = Vector2(91, 66)
-	sound.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sound.pressed.connect(func() -> void:
 		# حارس الأداء ربما خفّف شيئاً منذ آخر مرة: الزر يعرض الحال الآن.
 		_refresh_sound_buttons()
 		_sound_dialog.visible = true)
-	small.add_child(sound)
-	# الرأس صار ثلاثة صفوف وأربعة أزرار جانبية: الأزرار تُضغط عمودياً حتى تبقى بطاقة التنبيهات والتذييل على الشاشة.
-	for column: Node in [maps, map_grid, study, side, small]:
-		for child: Node in column.get_children():
-			if child is Button:
-				_compact(child as Button)
-	return header
+	dock.add_child(sound)
+	return dock
+
+
+func _dock_button(key: String, icon_name: String) -> Button:
+	var button := Button.new()
+	button.text = key
+	button.custom_minimum_size = Vector2(0, 60)
+	button.add_theme_font_size_override("font_size", UiTheme.SIZE_SMALL + 1)
+	for state: String in ["normal", "hover", "pressed"]:
+		button.add_theme_stylebox_override(state, _glass(UiTheme.button_style(UiTheme.NAVY_800, state)))
+	UiTheme.set_button_icon(button, icon_name, 26)
+	_compact(button)
+	return button
+
+
+## بطاقة كبيرة بأيقونة وعنوان وسطر شرح. primary: ذهبية بنص كحلي (الفعل الأول في القائمة).
+func _tile(title_key: String, hint_key: String, icon_name: String, minimum: Vector2, primary: bool = false) -> Button:
+	var tile := Button.new()
+	tile.custom_minimum_size = minimum
+	if primary:
+		UiTheme.primary_button(tile)
+	else:
+		UiTheme.tint_button(tile, UiTheme.SIGN_BLUE)
+	var ink := UiTheme.NAVY_950 if primary else UiTheme.LANE_WHITE
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.add_theme_constant_override("separation", 16)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pad := 26 if primary else 18
+	row.offset_left = pad
+	row.offset_right = -pad
+	tile.add_child(row)
+	var badge := PanelContainer.new()
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var round := StyleBoxFlat.new()
+	round.bg_color = Color(UiTheme.NAVY_950, 0.14) if primary else Color(1, 1, 1, 0.08)
+	round.set_corner_radius_all(40)
+	round.set_content_margin_all(12 if primary else 9)
+	badge.add_theme_stylebox_override("panel", round)
+	badge.add_child(_icon(icon_name, 44 if primary else 30, ink))
+	row.add_child(badge)
+	var words := VBoxContainer.new()
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_theme_constant_override("separation", -8)
+	row.add_child(words)
+	var heading := _label(title_key, UiTheme.SIZE_HEADING + 4 if primary else UiTheme.SIZE_BODY, ink, true)
+	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.add_child(heading)
+	var hint := _label(hint_key, UiTheme.SIZE_SMALL if primary else UiTheme.SIZE_SMALL - 3,
+		Color(ink, 0.78) if primary else UiTheme.TEXT_MUTED)
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint.clip_text = true
+	words.add_child(hint)
+	return tile
+
+
+func _icon(icon_name: String, side: int, tint: Color) -> TextureRect:
+	var picture := TextureRect.new()
+	picture.texture = UiTheme.icon(icon_name)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.custom_minimum_size = Vector2(side, side)
+	picture.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	picture.modulate = tint
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return picture
 
 
 ## يقلّل الحشوة العمودية للزر (ارتفاعه يحدده custom_minimum_size لا حشوة السمة).
@@ -361,6 +429,8 @@ func _compact(button: Button) -> void:
 		var style := base.duplicate() as StyleBoxFlat
 		style.content_margin_top = 4
 		style.content_margin_bottom = 4
+		style.content_margin_left = 18
+		style.content_margin_right = 18
 		button.add_theme_stylebox_override(state, style)
 
 
@@ -368,11 +438,13 @@ func _compact(button: Button) -> void:
 func _build_wallet() -> Control:
 	var chip := PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(UiTheme.ASPHALT_DARK, 0.84)
-	style.set_corner_radius_all(14)
-	style.set_content_margin_all(4)
-	style.content_margin_left = 18
-	style.content_margin_right = 18
+	style.bg_color = Color(UiTheme.NAVY_950, 0.78)
+	style.set_corner_radius_all(30)
+	style.set_content_margin_all(2)
+	style.content_margin_left = 20
+	style.content_margin_right = 20
+	style.set_border_width_all(1)
+	style.border_color = Color(UiTheme.TAXI_YELLOW, 0.35)
 	chip.add_theme_stylebox_override("panel", style)
 	var box := HBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
@@ -426,14 +498,8 @@ func _glass(style: StyleBoxFlat) -> StyleBoxFlat:
 	return glass
 
 
-func _start_style(color: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.set_corner_radius_all(14)
-	style.set_content_margin_all(16)
-	style.set_border_width_all(3)
-	style.border_color = UiTheme.LANE_WHITE
-	return style
+func _start_style(color: Color, state: String = "normal") -> StyleBoxFlat:
+	return UiTheme.button_style(color, state)
 
 
 ## خط مسار متقطع، كالعلامة الأرضية وسط الشارع.
@@ -455,7 +521,7 @@ func _build_lane_line() -> Control:
 ## تعيد [الستار، صندوق المحتوى].
 func _build_dialog(accent: Color, width: float) -> Array:
 	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.72)
+	shade.color = Color(0.0, 0.02, 0.08, 0.78)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.visible = false
 	shade.gui_input.connect(func(event: InputEvent) -> void:
@@ -474,6 +540,14 @@ func _build_dialog(accent: Color, width: float) -> Array:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
 	panel.add_child(box)
+	# تظهر النافذة بتلاشٍ قصير مع تكبير خفيف من وسطها.
+	shade.visibility_changed.connect(func() -> void:
+		if shade.visible and shade.is_inside_tree():
+			UiTheme.fade_in(shade)
+			panel.pivot_offset = panel.size * 0.5
+			panel.scale = Vector2(0.96, 0.96)
+			panel.create_tween().tween_property(panel, "scale", Vector2.ONE, UiTheme.FADE_S * 1.4) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
 	return [shade, box]
 
 
@@ -711,9 +785,7 @@ func _build_exit_dialog() -> void:
 	stay.name = "Stay"
 	stay.text = "EXIT_NO"
 	stay.custom_minimum_size = Vector2(300, 72)
-	stay.add_theme_stylebox_override("normal", _start_style(UiTheme.PALM_GREEN))
-	stay.add_theme_stylebox_override("hover", _start_style(UiTheme.PALM_GREEN.lightened(0.12)))
-	stay.add_theme_stylebox_override("pressed", _start_style(UiTheme.PALM_GREEN.darkened(0.2)))
+	UiTheme.primary_button(stay)
 	stay.pressed.connect(func() -> void: _exit_dialog.visible = false)
 	buttons.add_child(stay)
 	var leave := Button.new()
@@ -726,25 +798,34 @@ func _build_exit_dialog() -> void:
 
 func _build_notices_card() -> Control:
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(700, 0)
-	card.size_flags_vertical = Control.SIZE_SHRINK_END
-	card.add_theme_stylebox_override("panel", _glass(UiTheme.card_style(UiTheme.TAXI_YELLOW)))
+	card.name = "Notices"
+	card.custom_minimum_size = Vector2(520, 0)
+	card.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var style := _glass(UiTheme.surface_style(UiTheme.NAVY_900, 18))
+	style.set_content_margin_all(14)
+	style.content_margin_left = 18
+	style.content_margin_right = 18
+	card.add_theme_stylebox_override("panel", style)
 
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 4)
+	box.add_theme_constant_override("separation", 2)
 	card.add_child(box)
-	box.add_child(_label("NOTICES_HEADING", UiTheme.SIZE_BODY, UiTheme.TAXI_YELLOW, true))
+	var heading := HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 8)
+	box.add_child(heading)
+	heading.add_child(_icon("info", 22, UiTheme.TAXI_YELLOW))
+	heading.add_child(_label("NOTICES_HEADING", UiTheme.SIZE_SMALL, UiTheme.TAXI_YELLOW, true))
 
 	for i in NOTICE_KEYS.size():
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
 		box.add_child(row)
 
-		var number := _label(str(i + 1), UiTheme.SIZE_SMALL, UiTheme.ASPHALT_DARK, true)
+		var number := _label(str(i + 1), UiTheme.SIZE_SMALL - 6, UiTheme.ASPHALT_DARK, true)
 		number.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		number.custom_minimum_size = Vector2(30, 30)
+		number.custom_minimum_size = Vector2(22, 22)
 		number.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		var badge := StyleBoxFlat.new()
 		badge.bg_color = UiTheme.TAXI_YELLOW
@@ -752,33 +833,45 @@ func _build_notices_card() -> Control:
 		number.add_theme_stylebox_override("normal", badge)
 		row.add_child(number)
 
-		var text := _label(NOTICE_KEYS[i], UiTheme.SIZE_SMALL, UiTheme.LANE_WHITE)
+		var text := _label(NOTICE_KEYS[i], UiTheme.SIZE_SMALL - 4, Color(UiTheme.LANE_WHITE, 0.86))
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		text.add_theme_constant_override("line_spacing", -8)
+		text.add_theme_constant_override("line_spacing", -10)
 		row.add_child(text)
 	return card
 
 
 func _build_footer() -> Control:
 	var footer := HBoxContainer.new()
-	footer.add_theme_constant_override("separation", 24)
+	footer.add_theme_constant_override("separation", 18)
+	footer.add_child(_build_dock())
+	var room := Control.new()
+	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	footer.add_child(room)
+	var lines := VBoxContainer.new()
+	lines.add_theme_constant_override("separation", -10)
+	lines.size_flags_vertical = Control.SIZE_SHRINK_END
+	footer.add_child(lines)
+	var versions := HBoxContainer.new()
+	versions.add_theme_constant_override("separation", 14)
 
-	var phase := _label("BUILD_PHASE", UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED)
+	var phase := _label("BUILD_PHASE", UiTheme.SIZE_SMALL - 4, UiTheme.TEXT_MUTED)
 	phase.name = "BuildPhase"
 	phase.visible = debug_build
-	footer.add_child(phase)
-	_version_label = _label("", UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED)
+	lines.add_child(phase)
+	lines.add_child(versions)
+	_version_label = _label("", UiTheme.SIZE_SMALL - 4, UiTheme.TEXT_MUTED)
 	_version_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	footer.add_child(_version_label)
+	versions.add_child(_version_label)
 
 	var engine := Engine.get_version_info()
 	var engine_label := _label(
 		"Godot %d.%d.%d" % [engine.major, engine.minor, engine.patch],
-		UiTheme.SIZE_SMALL, UiTheme.TEXT_MUTED)
+		UiTheme.SIZE_SMALL - 4, UiTheme.TEXT_MUTED)
 	engine_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	engine_label.text_direction = Control.TEXT_DIRECTION_LTR
-	footer.add_child(engine_label)
+	versions.add_child(engine_label)
 	return footer
 
 

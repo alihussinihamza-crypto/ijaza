@@ -32,6 +32,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_backdrop())
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right"]:
@@ -53,8 +54,15 @@ func _ready() -> void:
 	_exam_clock.text_direction = Control.TEXT_DIRECTION_LTR
 	header.add_child(_exam_clock)
 	var back := _button("ACADEMY_BACK", Vector2(170, 70))
+	UiTheme.set_button_icon(back, "back", 30)
 	back.pressed.connect(go_back)
 	header.add_child(back)
+	# خط رفيع تحت الرأس يفصله عن المحتوى.
+	var rule := ColorRect.new()
+	rule.color = UiTheme.HAIRLINE
+	rule.custom_minimum_size = Vector2(0, 2)
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(rule)
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -113,6 +121,7 @@ func _render() -> void:
 	_scroll.scroll_vertical = 0
 	_stack.back().call()
 	_footer.visible = _footer.get_child_count() > 0
+	UiTheme.fade_in(_content)
 
 
 func _process(delta: float) -> void:
@@ -545,10 +554,7 @@ func _button(key: String, minimum: Vector2, tint: Color = UiTheme.SIGN_BLUE) -> 
 	var button := Button.new()
 	button.text = key
 	button.custom_minimum_size = minimum
-	button.add_theme_stylebox_override("normal", _entry_style(tint))
-	button.add_theme_stylebox_override("hover", _entry_style(tint.lightened(0.1)))
-	button.add_theme_stylebox_override("pressed", _entry_style(tint.darkened(0.2)))
-	button.add_theme_stylebox_override("disabled", _entry_style(UiTheme.ASPHALT))
+	UiTheme.tint_button(button, tint)
 	return button
 
 
@@ -565,11 +571,31 @@ func _entry(caption: String, status: String, tint: Color) -> Button:
 
 
 func _entry_style(tint: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = tint
-	style.set_corner_radius_all(12)
-	style.set_content_margin_all(14)
-	return style
+	if UiTheme.is_surface(tint):
+		var surface := UiTheme.surface_style(tint, 16)
+		surface.set_content_margin_all(14)
+		return surface
+	return UiTheme.button_style(tint)
+
+
+## خلفية الشاشة: تدرّج كحلي عمودي هادئ بدل لون مسطح.
+func _backdrop() -> Control:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 1.0])
+	gradient.colors = PackedColorArray([UiTheme.NAVY_850, UiTheme.NAVY_950])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill_from = Vector2(0.5, 0)
+	texture.fill_to = Vector2(0.5, 1)
+	texture.width = 4
+	texture.height = 128
+	var back := TextureRect.new()
+	back.name = "Backdrop"
+	back.texture = texture
+	back.stretch_mode = TextureRect.STRETCH_SCALE
+	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return back
 
 
 func _picture(image: String, side: int) -> TextureRect:
