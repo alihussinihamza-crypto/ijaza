@@ -33,7 +33,9 @@
       "models": [
         "sedan",
         "saloon",
-        "wagon"
+        "wagon",
+        "tozzo",
+        "kiri"
       ]
     },
     {
@@ -50,7 +52,8 @@
       "style": "hatchback",
       "models": [
         "hatchback",
-        "compact"
+        "compact",
+        "ace"
       ],
       "colors": [
         "ecece8",
@@ -85,7 +88,9 @@
       "speed_factor": 1.05,
       "stops_for_passengers": true,
       "models": [
-        "sedan"
+        "sedan",
+        "tozzo",
+        "kiri"
       ],
       "band": "e0701c"
     },
@@ -112,7 +117,8 @@
       "stops_for_passengers": true,
       "models": [
         "minivan",
-        "van"
+        "van",
+        "minibus"
       ]
     },
     {
@@ -137,7 +143,8 @@
       "weight": 2,
       "speed_factor": 0.95,
       "models": [
-        "pickup"
+        "pickup",
+        "conquer"
       ]
     },
     {
@@ -154,7 +161,8 @@
       "style": "suv",
       "models": [
         "suv",
-        "offroad"
+        "offroad",
+        "urban"
       ],
       "colors": [
         "1d1f23",
@@ -188,7 +196,8 @@
       "weight": 1.5,
       "speed_factor": 0.85,
       "models": [
-        "box_truck"
+        "box_truck",
+        "lct"
       ]
     },
     {
@@ -217,6 +226,32 @@
       ],
       "not_on": [
         "highway"
+      ]
+    },
+    {
+      "id": "bus",
+      "name": {
+        "ar": "حافلة نقل عام",
+        "en": "City bus"
+      },
+      "size": [
+        2.5,
+        3.3,
+        10.5
+      ],
+      "style": "minibus",
+      "colors": [
+        "ecece8"
+      ],
+      "weight": 0.5,
+      "speed_factor": 0.8,
+      "stops_for_passengers": true,
+      "models": [
+        "city_bus"
+      ],
+      "not_on": [
+        "residential",
+        "najaf"
       ]
     }
   ]

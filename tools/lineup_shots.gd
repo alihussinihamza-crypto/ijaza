@@ -92,8 +92,12 @@ func _run() -> void:
 	else:
 		var vehicles: Variant = load("res://scripts/world/vehicle_models.gd")
 		var ids: Array = root.get_node("ContentDB").call("get_doc", "vehicle_models").get("models", {}).keys()
+		# -- cars <id> <id> ...: only these models.
+		var wanted := OS.get_cmdline_user_args().slice(1)
+		if not wanted.is_empty():
+			ids = ids.filter(func(id: String) -> bool: return id in wanted)
 		var paints := [Color("ecece8"), Color("b9bdc3"), Color("1d1f23"), Color("6a221e"), Color("22314f"), Color("b5a68a")]
-		var per_row := 6
+		var per_row := 4
 		for index in ids.size():
 			var id: String = ids[index]
 			if not vehicles.has(id):
@@ -101,11 +105,11 @@ func _run() -> void:
 			var car: MeshInstance3D = vehicles.instance(id, paints[index % paints.size()])
 			stage.add_child(car)
 			var row := index / per_row
-			car.position = Vector3((index % per_row - per_row * 0.5 + 0.5) * 3.6, 0, -row * 9.0)
+			car.position = Vector3((index % per_row - per_row * 0.5 + 0.5) * 3.4, 0, -row * 8.0)
 		var rows := (ids.size() + per_row - 1) / per_row
 		for side: Array in [["front", 1.0], ["back", -1.0]]:
-			var middle := Vector3(0, 1.0, -(rows - 1) * 4.5)
-			camera.position = middle + Vector3(6.0 * float(side[1]), 7.0, float(side[1]) * (rows * 9.0 + 12.0))
+			var middle := Vector3(0, 0.8, -(rows - 1) * 4.0)
+			camera.position = middle + Vector3(3.0 * float(side[1]), 3.5 + rows * 1.5, float(side[1]) * (rows * 4.0 + 9.0))
 			camera.look_at(middle)
 			await _shot("cars_%s.png" % side[0])
 	quit()

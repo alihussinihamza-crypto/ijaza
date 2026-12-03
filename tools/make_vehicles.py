@@ -122,6 +122,8 @@ class Glb:
             rotation = np.linalg.inv(world[:3, :3]).T
             for primitive in self.json["meshes"][node["mesh"]]["primitives"]:
                 attributes = primitive["attributes"]
+                if primitive.get("mode", 4) != 4 or "NORMAL" not in attributes:
+                    continue  # خطوط أو نقاط بلا سطح
                 position = self.accessor(attributes["POSITION"]).astype(np.float64)
                 position = position @ world[:3, :3].T + world[:3, 3]
                 normal = self.accessor(attributes["NORMAL"]).astype(np.float64) @ rotation.T
