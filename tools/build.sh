@@ -143,6 +143,19 @@ verify_apk() {
   [[ "$size_mb" -le "$max_mb" ]] || fail "APK is ${size_mb} MB, over the ${max_mb} MB limit"
   "$BUILD_TOOLS/apksigner" verify "$apk" 2>/dev/null || fail "APK signature does not verify"
   echo "signature:    OK"
+  # رجل المرور (مجسّم صاحب المشروع، خارج المستودع): هيكله وحركاته وخاماته كلها، وإلا عاد البديل.
+  local listing missing="" owned
+  listing="$(unzip -Z1 "$apk")"
+  for owned in officer_rig.scn officer_anims.res officer_albedo.jpg officer_normal.png officer_rm.jpg; do
+    grep -q "^assets/assets/characters/officer_model/$owned" <<<"$listing" || missing="$missing $owned"
+  done
+  grep -q "officer_source_rig.scn" <<<"$listing" && fail "APK carries officer_source_rig.scn (a build input, see export_presets.cfg)"
+  if [[ -n "$missing" ]]; then
+    [[ "$MODE" == "release" ]] && fail "officer model files missing from the APK:$missing"
+    echo "WARNING: officer model files missing, the built uniform ships instead:$missing"
+  else
+    echo "officer:      owner's model, skeleton, motions and textures"
+  fi
   if [[ "$MODE" != "debug" ]]; then
     [[ "$target_sdk" -ge "$TARGET_SDK_REQUIRED" ]] || fail "targetSdk is '$target_sdk', Google Play needs >= $TARGET_SDK_REQUIRED"
     grep -q "^application-debuggable" <<<"$badging" && fail "release APK is debuggable"
@@ -238,7 +251,7 @@ echo "signature:    OK, upload key $KEY_SHA256"
 
 # مواد صاحب المشروع خارج المستودع (رجل المرور، الموسيقى): بدونها تعود البدائل المبنية بالكود.
 MISSING=""
-for owned in officer_model/officer_rig.scn officer_photo/standee.png audio/music/theme.ogg; do
+for owned in officer_model/officer_rig.scn officer_model/officer_anims.res officer_photo/standee.png audio/music/theme.ogg; do
   grep -q "assets/assets/.*$owned" <<<"$AAB_LIST" || MISSING="$MISSING $owned"
 done
 if [[ -n "$MISSING" ]]; then
