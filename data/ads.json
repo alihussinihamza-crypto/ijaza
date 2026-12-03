@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "note": "Street advertising (decisions 350-359). tools/make_ads.py draws every design below into two atlases per set (wide 2:1, tall 9:16) in assets/ads/<set>/; the order of entries of one format is the order of the cells. 'private' designs use photos kept outside the repository (assets/ads/private is git-ignored); 'public' designs are drawn from shapes and type only and are used when the private atlases are missing. Shop names are invented; slogans give advice only: no legal article, number or fine. 'kind' decides where an ad may stand: safety campaigns on billboards and walls, shop ads on shop streets and vehicles.",
+  "atlas": {
+    "wide": {"cell": [1024, 512], "columns": 2, "rows": 4},
+    "tall": {"cell": [576, 1024], "columns": 4, "rows": 2}
+  },
+  "campaign_tag": {"ar": "معاً من أجل طريق آمن", "en": "Together for a safe road"},
+  "texts": {
+    "seatbelt": {
+      "headline": {"ar": "اربط حزام الأمان", "en": "Buckle up"},
+      "sub_photo": {"ar": "أنا بانتظارك في البيت", "en": "I'm waiting for you at home"},
+      "sub": {"ar": "في كل مشوار، قريباً كان أو بعيداً", "en": "Every trip, near or far"}
+    },
+    "phone": {
+      "headline": {"ar": "لا تستعمل الهاتف أثناء السياقة", "en": "No phone while driving"},
+      "sub_photo": {"ar": "عيناك على الطريق، فنحن نعبره", "en": "Eyes on the road: we cross it too"},
+      "sub": {"ar": "الرسالة تنتظر، والطريق لا ينتظر", "en": "The message can wait. The road can't"}
+    },
+    "slow": {
+      "headline": {"ar": "تمهّل، أطفالنا في الطريق", "en": "Slow down, our children are on the road"},
+      "sub": {"ar": "قرب البيوت والمدارس خفّف سرعتك", "en": "Ease off near homes and schools"}
+    },
+    "crossing": {
+      "headline": {"ar": "احترم ممر المشاة", "en": "Respect the crossing"},
+      "sub": {"ar": "قف ودعهم يعبرون بأمان", "en": "Stop and let them cross safely"}
+    },
+    "bakery": {
+      "brand": {"ar": "حلويات الدار", "en": "Al-Dar Sweets"},
+      "headline": {"ar": "دونات طازجة كل صباح", "en": "Fresh doughnuts every morning"},
+      "sub": {"ar": "حلويات ومعجنات للعائلة", "en": "Sweets and pastries for the family"}
+    },
+    "pharmacy": {
+      "brand": {"ar": "صيدلية الشفاء", "en": "Al-Shifa Pharmacy"},
+      "headline": {"ar": "صحة أطفالكم أمانة", "en": "Your children's health, in safe hands"},
+      "sub": {"ar": "أدوية ومستلزمات الأطفال", "en": "Medicines and baby care"}
+    },
+    "kids_store": {
+      "brand": {"ar": "عالم الصغار", "en": "Little World"},
+      "headline": {"ar": "كل ما يحتاجه طفلك", "en": "Everything your child needs"},
+      "sub": {"ar": "ملابس وألعاب ومستلزمات", "en": "Clothes, toys and essentials"}
+    },
+    "books": {
+      "brand": {"ar": "مكتبة النور", "en": "Al-Noor Bookshop"},
+      "headline": {"ar": "القراءة متعة", "en": "Reading is fun"},
+      "sub": {"ar": "كتب وقرطاسية للأطفال", "en": "Books and stationery for children"}
+    }
+  },
+  "sets": {
+    "private": [
+      {"id": "seatbelt_photo_w", "format": "wide", "kind": "safety", "text": "seatbelt", "sub": "sub_photo", "layout": "split", "photo": "doctor_drawn_square", "crop": [0.0, 0.0, 0.62, 0.7], "photo_side": "left", "theme": "campaign"},
+      {"id": "phone_photo_w", "format": "wide", "kind": "safety", "text": "phone", "sub": "sub_photo", "layout": "split", "photo": "baby_doctor_photo", "crop": [0.1, 0.18, 1.0, 0.66], "photo_side": "right", "theme": "campaign_teal"},
+      {"id": "slow_photo_w", "format": "wide", "kind": "safety", "text": "slow", "layout": "split", "photo": "doctor_drawn_tall", "crop": [0.0, 0.0, 1.0, 0.54], "photo_side": "left", "theme": "campaign_yellow"},
+      {"id": "crossing_photo_w", "format": "wide", "kind": "safety", "text": "crossing", "layout": "split", "photo": "donut", "crop": [0.0, 0.14, 1.0, 0.68], "photo_side": "right", "theme": "campaign", "decor": "zebra"},
+      {"id": "bakery_photo_w", "format": "wide", "kind": "shop", "text": "bakery", "layout": "split", "photo": "donut", "crop": [0.0, 0.17, 1.0, 0.71], "photo_side": "left", "theme": "bakery"},
+      {"id": "pharmacy_photo_w", "format": "wide", "kind": "shop", "text": "pharmacy", "layout": "split", "photo": "doctor_photo", "crop": [0.0, 0.0, 1.0, 0.54], "photo_side": "right", "theme": "pharmacy"},
+      {"id": "kids_photo_w", "format": "wide", "kind": "shop", "text": "kids_store", "layout": "split", "photo": "baby_doctor_photo", "crop": [0.0, 0.2, 0.92, 0.7], "photo_side": "left", "theme": "kids"},
+      {"id": "books_poster_w", "format": "wide", "kind": "shop", "text": "books", "layout": "poster_side", "photo": "learn_poster", "photo_side": "left", "theme": "books"},
+      {"id": "learn_poster_t", "format": "tall", "kind": "shop", "layout": "poster", "photo": "learn_poster"},
+      {"id": "slow_photo_t", "format": "tall", "kind": "safety", "text": "slow", "layout": "stack", "photo": "doctor_drawn_tall", "crop": [0.0, 0.0, 1.0, 0.5], "theme": "campaign_yellow"},
+      {"id": "bakery_photo_t", "format": "tall", "kind": "shop", "text": "bakery", "layout": "stack", "photo": "donut", "crop": [0.0, 0.2, 1.0, 0.7], "theme": "bakery"},
+      {"id": "pharmacy_photo_t", "format": "tall", "kind": "shop", "text": "pharmacy", "layout": "stack", "photo": "doctor_photo", "crop": [0.0, 0.0, 1.0, 0.5], "theme": "pharmacy"},
+      {"id": "seatbelt_photo_t", "format": "tall", "kind": "safety", "text": "seatbelt", "sub": "sub_photo", "layout": "stack", "photo": "doctor_drawn_square", "crop": [0.0, 0.0, 0.72, 0.77], "theme": "campaign"},
+      {"id": "kids_photo_t", "format": "tall", "kind": "shop", "text": "kids_store", "layout": "stack", "photo": "baby_doctor_photo", "crop": [0.0, 0.16, 1.0, 0.66], "theme": "kids"},
+      {"id": "crossing_photo_t", "format": "tall", "kind": "safety", "text": "crossing", "layout": "stack", "photo": "donut", "crop": [0.0, 0.16, 1.0, 0.66], "theme": "campaign", "decor": "zebra"},
+      {"id": "phone_photo_t", "format": "tall", "kind": "safety", "text": "phone", "sub": "sub_photo", "layout": "stack", "photo": "baby_doctor_photo", "crop": [0.08, 0.2, 0.92, 0.62], "theme": "campaign_teal"}
+    ],
+    "public": [
+      {"id": "seatbelt_w", "format": "wide", "kind": "safety", "text": "seatbelt", "layout": "icon", "icon": "seatbelt", "theme": "campaign"},
+      {"id": "phone_w", "format": "wide", "kind": "safety", "text": "phone", "layout": "icon", "icon": "phone", "theme": "campaign_teal"},
+      {"id": "slow_w", "format": "wide", "kind": "safety", "text": "slow", "layout": "icon", "icon": "gauge", "theme": "campaign_yellow"},
+      {"id": "crossing_w", "format": "wide", "kind": "safety", "text": "crossing", "layout": "icon", "icon": "zebra", "theme": "campaign"},
+      {"id": "bakery_w", "format": "wide", "kind": "shop", "text": "bakery", "layout": "icon", "icon": "donut", "theme": "bakery"},
+      {"id": "pharmacy_w", "format": "wide", "kind": "shop", "text": "pharmacy", "layout": "icon", "icon": "cross", "theme": "pharmacy"},
+      {"id": "kids_w", "format": "wide", "kind": "shop", "text": "kids_store", "layout": "icon", "icon": "balloons", "theme": "kids"},
+      {"id": "books_w", "format": "wide", "kind": "shop", "text": "books", "layout": "icon", "icon": "book", "theme": "books"},
+      {"id": "books_t", "format": "tall", "kind": "shop", "text": "books", "layout": "icon", "icon": "book", "theme": "books"},
+      {"id": "slow_t", "format": "tall", "kind": "safety", "text": "slow", "layout": "icon", "icon": "gauge", "theme": "campaign_yellow"},
+      {"id": "bakery_t", "format": "tall", "kind": "shop", "text": "bakery", "layout": "icon", "icon": "donut", "theme": "bakery"},
+      {"id": "pharmacy_t", "format": "tall", "kind": "shop", "text": "pharmacy", "layout": "icon", "icon": "cross", "theme": "pharmacy"},
+      {"id": "seatbelt_t", "format": "tall", "kind": "safety", "text": "seatbelt", "layout": "icon", "icon": "seatbelt", "theme": "campaign"},
+      {"id": "kids_t", "format": "tall", "kind": "shop", "text": "kids_store", "layout": "icon", "icon": "balloons", "theme": "kids"},
+      {"id": "crossing_t", "format": "tall", "kind": "safety", "text": "crossing", "layout": "icon", "icon": "zebra", "theme": "campaign"},
+      {"id": "phone_t", "format": "tall", "kind": "safety", "text": "phone", "layout": "icon", "icon": "phone", "theme": "campaign_teal"}
+    ]
+  },
+  "themes": {
+    "campaign": {"back": "0b2a4a", "panel": "123a63", "ink": "ffffff", "accent": "ffc629", "accent_ink": "0b2a4a", "soft": "b9cde3"},
+    "campaign_teal": {"back": "0a4f57", "panel": "0e6670", "ink": "ffffff", "accent": "ffd23f", "accent_ink": "0a4f57", "soft": "bfe3e0"},
+    "campaign_yellow": {"back": "ffc629", "panel": "ffd65c", "ink": "14213d", "accent": "14213d", "accent_ink": "ffc629", "soft": "5b4a12"},
+    "bakery": {"back": "fff1e2", "panel": "ffe0c2", "ink": "4a2620", "accent": "ef4b7f", "accent_ink": "ffffff", "soft": "8a5a4a"},
+    "pharmacy": {"back": "f2faf6", "panel": "d7f0e4", "ink": "0b3d2e", "accent": "0e9f6e", "accent_ink": "ffffff", "soft": "3f6b5c"},
+    "kids": {"back": "3fb6ea", "panel": "6fcaf0", "ink": "ffffff", "accent": "ff6b4a", "accent_ink": "ffffff", "soft": "e6f7ff"},
+    "books": {"back": "ff8f1f", "panel": "ffa64d", "ink": "ffffff", "accent": "0f2d5c", "accent_ink": "ffffff", "soft": "fff0dd"}
+  },
+  "liveries": {
+    "note": "Side panels of the ad on traffic vehicles, keyed by model id (or by the vehicle class id when it has no model). Fractions of the model's size: x is the half width at which the panel stands (just outside the body), y and z the panel's span (z from the back, -0.5, to the front, 0.5). 'share' is the chance that a vehicle of that type carries an ad.",
+    "models": {
+      "box_truck": {"x": 0.503, "y": [0.36, 0.93], "z": [-0.47, 0.17], "share": 0.85},
+      "van": {"x": 0.475, "y": [0.34, 0.8], "z": [-0.42, 0.12], "share": 0.6},
+      "minivan": {"x": 0.485, "y": [0.42, 0.66], "z": [-0.36, 0.05], "share": 0.35}
+    },
+    "classes": {
+      "box_truck": {"x": 0.505, "y": [0.36, 0.93], "z": [-0.47, 0.17], "share": 0.85},
+      "minibus": {"x": 0.505, "y": [0.42, 0.72], "z": [-0.4, 0.1], "share": 0.35}
+    }
+  },
+  "placement": {
+    "note": "Game layout numbers (ours, not law). Distances in metres.",
+    "billboard_size": [8.0, 4.0],
+    "billboard_height": 6.5,
+    "billboard_every_tiles": 2,
+    "verge_setback": 3.5,
+    "wall_min_height": 7.0,
+    "wall_share": 0.3,
+    "rooftop_share": 0.3,
+    "banner_share": 0.3,
+    "panel_share": 0.5,
+    "panel_size": [1.2, 2.13],
+    "clear_of_signs": 3.0,
+    "clear_of_crossing": 6.0
+  }
+}
