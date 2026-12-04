@@ -27,7 +27,8 @@ const LIT_VEHICLE := 0.0
 ## نصف بكسل من حافة الخانة: مستويات التصغير لا تخلط إعلاناً بجاره.
 const UV_INSET := 0.0015
 const SHOP_FLOOR := 4.4
-const FLOOR := 3.3
+## أوطأ طابق فوق المحل في الخرائط (المدينة 3.2، مركز المدينة 3.3).
+const FLOOR := 3.2
 
 ## للاختبارات: "public" أو "private" يفرض مجموعة. فارغ: الخاصة إن وُجدت، وإلا العامة.
 static var force_set := ""
@@ -374,6 +375,7 @@ func _panel(foot: Vector2, facing: Vector2, size: Vector2) -> void:
 
 # ------------------------------------------------------------ المباني
 
+
 ## المباني من جسم الخريطة الصلب: صناديق قائمة على الأرض أعلى من 3.3 م وأعرض من 4 م في الجهتين.
 func _buildings(solid: StaticBody3D) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
@@ -387,7 +389,7 @@ func _buildings(solid: StaticBody3D) -> Array[Dictionary]:
 		var origin := collider.transform.origin
 		if size.y < 3.3 or minf(size.x, size.z) < 4.0 or absf(origin.y - size.y * 0.5) > 0.3:
 			continue
-		found.append({"transform": collider.transform, "size": size})
+		found.append({"transform": collider.transform, "size": size, "shop": bool(collider.get_meta(RoadMap.SHOP_META, false))})
 	return found
 
 
@@ -421,19 +423,14 @@ func _street_faces(building: Dictionary) -> Array[Dictionary]:
 	return faces
 
 
-## محل: ارتفاعه طابق المحلات وطوابق فوقه (4.4 + 3.3 × ن)، ويطل على شارع محلات.
-static func _is_shop_height(height: float) -> bool:
-	var floors := (height - SHOP_FLOOR) / FLOOR
-	return height >= SHOP_FLOOR - 0.01 and absf(floors - roundf(floors)) < 0.02
-
-
 func _dress_building(building: Dictionary) -> void:
 	var size: Vector3 = building.size
 	var faces := _street_faces(building)
 	if faces.is_empty():
 		return
 	var face: Dictionary = faces[_rng.randi() % faces.size()]
-	var shop: bool = face.frontage == "shops" and _is_shop_height(size.y)
+	# محل (علامة RoadMap.SHOP_META، لا ارتفاع: طوابق المدينة 3.2 م وطوابق مركز المدينة 3.3) يطل على شارع محلات.
+	var shop: bool = face.frontage == "shops" and bool(building.get("shop", false))
 	var roll := _rng.randf()
 	if size.y >= float(_config.get("wall_min_height", 7.0)) and roll < float(_config.get("wall_share", 0.45)):
 		_wall_wrap(building, face)

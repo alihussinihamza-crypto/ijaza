@@ -61,6 +61,8 @@ const BUMP_HEIGHT := 0.07
 const DASH := 3.0
 const PLAYER_RADIUS := 2.3
 const BOUNDARY_THICKNESS := 0.28
+## علامة على جسم مبنى فيه محل في طابقه الأرضي (يقرؤها AdBoards).
+const SHOP_META := &"shop"
 const HOUSE_WALL_HEIGHT := 1.9
 const SHOP_BARRIER_HEIGHT := 0.5
 const EDGE_TURN_GAP := 15.0
@@ -422,6 +424,9 @@ func _add_building(transform: Transform3D, size: Vector3, color: Color, shop: bo
 	box.size = size
 	collider.shape = box
 	collider.transform = transform
+	if shop:
+		# المحل معلَّم صراحة (AdBoards يعلّق عليه الرايات ولوحات السطح): ارتفاعه يختلف من خريطة لأخرى.
+		collider.set_meta(SHOP_META, true)
 	_static_body.add_child(collider)
 
 

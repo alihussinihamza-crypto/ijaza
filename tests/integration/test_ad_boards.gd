@@ -103,3 +103,14 @@ func test_a_map_builds_with_the_public_set_alone() -> void:
 	for child in ads.find_children("AdFaces_*", "MeshInstance3D", false, false):
 		var atlas := ((child as MeshInstance3D).material_override as ShaderMaterial).get_shader_parameter("atlas") as Texture2D
 		assert_true(atlas.resource_path.begins_with(AdBoards.PUBLIC_DIR), atlas.resource_path)
+
+
+func test_the_city_shops_carry_banners_and_rooftop_boards() -> void:
+	# طوابق المدينة 3.2 م لا 3.3: حين كان المحل يُعرف من ارتفاعه لم تأخذ المدينة راية ولا لوحة سطح.
+	var ads := _ads(_build("city"))
+	var seen := {}
+	for ad: Dictionary in ads.placed:
+		seen[ad.type] = int(seen.get(ad.type, 0)) + 1
+	assert_gt(int(seen.get("banner", 0)), 3, "city shop streets have banners: %s" % seen)
+	assert_gt(int(seen.get("rooftop", 0)), 0, "and rooftop boards: %s" % seen)
+
