@@ -19,7 +19,7 @@ NOTICES_HEADING,تنبيهات,Notices
 NOTICE_TRAINING,اللعبة وسيلة تدريب وتوعية، ولا تغني عن التدريب العملي ولا عن الاختبار الرسمي.,"This game is a training and awareness aid. It does not replace practical training or the official test."
 NOTICE_UNOFFICIAL,اللعبة غير تابعة لمديرية المرور العامة ولا لوزارة الداخلية.,"This game is not affiliated with the General Traffic Directorate or the Ministry of Interior."
 NOTICE_LAW_CHANGES,القوانين والغرامات قد تتغير، والمرجع هو النص الرسمي النافذ.,"Laws and fines may change. The official text in force is the reference."
-BUILD_PHASE,نسخة تجريبية — المرحلة 7: الصقل والإصدار,Test build — Phase 7: polish and release
+BUILD_PHASE,نسخة تجريبية — المرحلة 8: النقلة,Test build — Phase 8: the leap
 BUILD_VERSION,الإصدار %s,Version %s
 PERF_FPS,الإطارات/ث,FPS
 PERF_DRAW_CALLS,نداءات الرسم,Draw calls
@@ -501,8 +501,8 @@ SIGNBOOK_ACTION,ماذا تفعل,What you do
 SIGNBOOK_FROM_GUIDE,سؤال الدليل عنها وجوابه,The guide's question about it and its answer
 SIGNBOOK_FROM_GUIDE_TITLE,من دليل الاختبار النظري,From the theory exam guide
 SIGNBOOK_GAME,من شوارع اللعبة,From the game's streets
-MENU_START_CITY,المدينة,The city
-PLACES_HEADING,من أين تبدأ القيادة؟,Where do you want to start?
+MENU_START_CITY,المدينة الكبيرة,The big city
+PLACES_HEADING,من أين تبدأ في المدينة الكبيرة؟,Where in the big city do you start?
 PLACE_SOUQ,السوق,The souq
 PLACE_SCHOOL,المدرسة,The school
 PLACE_UNIVERSITY,الجامعة,The university

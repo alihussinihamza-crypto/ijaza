@@ -178,7 +178,7 @@ func test_the_live_scene_pauses_behind_the_credits() -> void:
 	_menu._backdrop = null
 
 
-## «نسخة تجريبية — المرحلة 7» لا تظهر في نسخة المتجر (القرار 257).
+## «نسخة تجريبية — المرحلة 8» لا تظهر في نسخة المتجر (القرار 257).
 func test_the_test_build_line_shows_only_in_debug_builds() -> void:
 	assert_true((_menu.find_child("BuildPhase", true, false) as Label).visible, "the tests run a debug build")
 	var release := (load("res://scenes/ui/boot_screen.tscn") as PackedScene).instantiate()
@@ -203,3 +203,14 @@ func test_every_menu_button_fits_the_screen() -> void:
 		if not button.is_visible_in_tree():
 			continue
 		assert_true(screen.encloses(button.get_global_rect()), "%s is on screen" % button.text)
+
+
+func test_the_two_city_buttons_read_apart_and_the_build_line_names_this_phase() -> void:
+	# «المدينة» بجانب «مركز المدينة» كانا يلتبسان (مراجعة المرحلة 8).
+	for locale: String in ["ar", "en"]:
+		Localization.apply_locale(locale, false)
+		var city := tr("MENU_START_CITY")
+		var centre := tr("MENU_START_DOWNTOWN")
+		assert_false(centre.contains(city) or city.contains(centre), "%s: «%s» and «%s» read apart" % [locale, city, centre])
+		assert_true(tr("BUILD_PHASE").contains("8"), locale + ": the test build line names Phase 8")
+	Localization.apply_locale("ar", false)
