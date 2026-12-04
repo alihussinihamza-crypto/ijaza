@@ -25,6 +25,11 @@ var range_scale := 1.0:
 			var visual := (_nodes[agent] as Node).get_child(1) as GeometryInstance3D
 			if visual.visibility_range_end > 0.0:
 				visual.visibility_range_end = VISIBLE_RANGE * range_scale
+				# إعلان جانبي المركبة (AdBoards.dress_vehicle) ينسخ مداها عند بنائه: بدونه بقيت لوحاته معلّقة في الهواء
+				# بعد أن اختفت المركبة على «منخفضة».
+				var livery := visual.get_node_or_null(^"Livery") as GeometryInstance3D
+				if livery != null:
+					livery.visibility_range_end = visual.visibility_range_end
 
 var _sim: TrafficSim
 var _nodes: Dictionary = {}

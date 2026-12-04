@@ -325,3 +325,22 @@ func test_changing_the_car_keeps_the_chosen_place() -> void:
 	_session.keep_place_for_reload()
 	assert_eq(str(SaveSystem.get_setting(DrivingSession.PLACE_SETTING, "")), "", "no place chosen, none kept")
 
+
+func test_a_vehicle_livery_follows_the_vehicle_view_range() -> void:
+	# المدى يتغير مع مستوى الرسوم بعد البناء: إعلان جانب المركبة كان يبقى بمداه القديم فيُرى بلا مركبة.
+	var view := TrafficView.new()
+	var body := Node3D.new()
+	body.add_child(Node3D.new())
+	var visual := MeshInstance3D.new()
+	visual.visibility_range_end = TrafficView.VISIBLE_RANGE
+	body.add_child(visual)
+	var livery := MeshInstance3D.new()
+	livery.name = "Livery"
+	livery.visibility_range_end = TrafficView.VISIBLE_RANGE
+	visual.add_child(livery)
+	view._nodes[TrafficAgent.new()] = body
+	view.range_scale = 0.6
+	assert_almost_eq(visual.visibility_range_end, TrafficView.VISIBLE_RANGE * 0.6, 0.01)
+	assert_almost_eq(livery.visibility_range_end, visual.visibility_range_end, 0.01, "the side ad leaves with its vehicle")
+	body.free()
+	view.free()
