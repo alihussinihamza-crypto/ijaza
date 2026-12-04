@@ -190,7 +190,7 @@ func setup(map_layout: Dictionary) -> void:
 	_traffic_view.setup(traffic)
 	_walker_view = PedestrianView.new()
 	add_child(_walker_view)
-	_walker_view.setup(walkers)
+	_walker_view.setup(walkers, layout)
 	apply_view_ranges(float(GameSettings.detail("range_scale", 1.0)))
 	_place_spawn()
 

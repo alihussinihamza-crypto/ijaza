@@ -25,6 +25,8 @@ var _tints: Array[Color] = []
 var _scales := PackedFloat32Array()
 var _people: Array[Node3D] = []
 var _players: Array[AnimationPlayer] = []
+## السرعة التي سُجّلت بها مشية كل ماشٍ (المشية البطيئة أبطأ).
+var _walk_speeds := PackedFloat32Array()
 ## تقدّم سقوط كل ماشٍ من 0 (واقف) إلى 1 (على الأرض).
 var _falls := PackedFloat32Array()
 const FALL_S := 0.55
@@ -33,13 +35,29 @@ const WALK_START := 0.25
 const WALK_STOP := 0.1
 
 
-func setup(sim: PedestrianSim) -> void:
+## مناطق لها خليط مشاة خاص ({mix, at: Vector2 أو [x, z] بالمتر، radius}): المدرسة وما حولها أطفال بزيّهم.
+## تُقرأ من people_zones في تخطيط الخريطة، ويمكن لمن يبني الخريطة أن يضيف إليها قبل setup.
+var zones: Array = []
+## الشخص الذي اختير لكل ماشٍ (سجله في people_models.json).
+var chosen: Array[Dictionary] = []
+
+
+## layout: تخطيط الخريطة (لخليط المشاة people_mix ومناطقه people_zones). بلا تخطيط: الخليط الافتراضي.
+func setup(sim: PedestrianSim, layout: Dictionary = {}) -> void:
 	_sim = sim
 	name = "PedestrianView"
 	var records := PeopleModels.records()
 	if not records.is_empty():
+		zones.append_array(layout.get("people_zones", []))
+		var map_mix := PeopleModels.mix_for_map(layout)
+		var turns := {}
 		for index in sim.walkers.size():
-			var person := PeopleModels.instance(records[index % records.size()])
+			var walker := sim.walkers[index]
+			var record := PeopleModels.pick(mix_at(walker.position, map_mix), index, turns)
+			chosen.append(record)
+			# كبار السن أبطأ: السرعة التي يقصدها الماشي تُضرب في pace.
+			walker.speed *= float(record.get("pace", 1.0))
+			var person := PeopleModels.instance(record)
 			add_child(person)
 			var player := person.find_child("Player", true, false) as AnimationPlayer
 			player.play("walk")
@@ -47,6 +65,7 @@ func setup(sim: PedestrianSim) -> void:
 			player.seek(fmod(index * 0.37, 1.0), true)
 			_people.append(person)
 			_players.append(player)
+			_walk_speeds.append(PeopleModels.walk_speed(record))
 		_process(0.0)
 		return
 	var material := ShaderMaterial.new()
@@ -80,6 +99,16 @@ func setup(sim: PedestrianSim) -> void:
 		add_child(visual)
 		_crowds[outfit] = crowd
 	_process(0.0)
+
+
+## خليط المشاة عند نقطة: أول منطقة تحويها، وإلا خليط الخريطة.
+func mix_at(point: Vector2, map_mix: String) -> String:
+	for zone: Dictionary in zones:
+		var at: Variant = zone.get("at", Vector2.ZERO)
+		var centre := at as Vector2 if at is Vector2 else Vector2(float(at[0]), float(at[1]))
+		if point.distance_to(centre) <= float(zone.get("radius", 30.0)):
+			return str(zone.get("mix", map_mix))
+	return map_mix
 
 
 func _process(delta: float) -> void:
@@ -116,7 +145,7 @@ func _process(delta: float) -> void:
 		if player.current_animation != wanted or not player.is_playing():
 			player.play(wanted, 0.3)
 		# سرعة الحركة من سرعته الفعلية على الأرض: القدم لا تنزلق وهو يتباطأ أو يتبع من أمامه.
-		player.speed_scale = clampf(walker.pace / PeopleModels.walk_speed(), 0.35, 1.6) if wanted == "walk" else 1.0
+		player.speed_scale = clampf(walker.pace / _walk_speeds[index], 0.35, 1.6) if wanted == "walk" else 1.0
 	for outfit: String in _crowds:
 		var crowd: MultiMesh = _crowds[outfit]
 		var members: Array = _members[outfit]

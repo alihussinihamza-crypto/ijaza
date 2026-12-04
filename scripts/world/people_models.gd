@@ -13,18 +13,93 @@ static var _heights: Dictionary = {}
 static var _dress_materials: Dictionary = {}
 
 
+## الأشخاص الذين وُجدت ملفاتهم: النموذج (base، أو id إن غاب)، وخامة الزي (look) إن كان له زي مصبوغ.
 static func records() -> Array:
 	return (ContentDB.get_doc("people_models").get("people", []) as Array).filter(
-		func(entry: Dictionary) -> bool: return ResourceLoader.exists(DIR + "%s/%s.fbx" % [entry.id, entry.id]))
+		func(entry: Dictionary) -> bool:
+			var base := base_of(entry)
+			if not ResourceLoader.exists(DIR + "%s/%s.fbx" % [base, base]):
+				return false
+			var look := str(entry.get("look", ""))
+			return look.is_empty() or ResourceLoader.exists(DIR + "%s/%s_body.png" % [base, look]))
 
 
 static func available() -> bool:
 	return not records().is_empty()
 
 
+## النموذج الذي يُبنى منه الشخص: أكثر من شخص يتشاركون نموذجاً واحداً بأزياء مصبوغة أو مشية أخرى.
+static func base_of(record: Dictionary) -> String:
+	return str(record.get("base", record.get("id", "")))
+
+
+## مجموعة الحركات (animations في الملف): الجنس، أو motion إن كانت له مشية أخرى (كبار السن: مشية بطيئة).
+static func motion_of(record: Dictionary) -> String:
+	return str(record.get("motion", record.get("gender", "m")))
+
+
 ## سرعة المشي التي سُجّلت بها حركة المشي: سرعة العرض تُنسب إليها حتى لا تنزلق القدمان.
-static func walk_speed() -> float:
-	return float(ContentDB.get_doc("people_models").get("walk_speed_ms", 1.35))
+## record: الشخص (لكل مجموعة حركات سرعتها في walk_speeds)، أو فارغ لسرعة المشية العادية.
+static func walk_speed(record: Dictionary = {}) -> float:
+	var doc := ContentDB.get_doc("people_models")
+	var speeds: Dictionary = doc.get("walk_speeds", {})
+	var motion := motion_of(record) if not record.is_empty() else ""
+	return float(speeds.get(motion, doc.get("walk_speed_ms", 1.35)))
+
+
+## خليط المشاة (data/people_mix.json): وزن كل فئة (groups في سجل الشخص) في خليط بهذا الاسم.
+static func mix(mix_name: String) -> Dictionary:
+	var mixes: Dictionary = ContentDB.get_doc("people_mix").get("mixes", {})
+	return mixes.get(mix_name, mixes.get(default_mix(), {}))
+
+
+static func default_mix() -> String:
+	return str(ContentDB.get_doc("people_mix").get("default", "residential"))
+
+
+## اسم خليط الخريطة: people_mix في تخطيطها إن ذُكر، وإلا خليط طابعها (style) من map_styles.
+static func mix_for_map(layout: Dictionary) -> String:
+	if layout.has("people_mix"):
+		return str(layout.people_mix)
+	var styles: Dictionary = ContentDB.get_doc("people_mix").get("map_styles", {})
+	return str(styles.get(str(layout.get("style", "")), default_mix()))
+
+
+## يختار شخصاً للماشي رقم slot من خليط: الفئة بوزنها (عشوائية ثابتة من الرقم واسم الخليط)،
+## ثم أشخاص الفئة بالتناوب (turns يحفظ دور كل فئة بين النداءات) حتى لا يتكرر الزي نفسه متجاوراً.
+## فئة بلا أشخاص موجودين تُترك، وإن لم يبقَ شيء يُختار من الجميع بالتناوب.
+static func pick(mix_name: String, slot: int, turns: Dictionary) -> Dictionary:
+	var available_records := records()
+	if available_records.is_empty():
+		return {}
+	var members := {}
+	for record: Dictionary in available_records:
+		for group: String in record.get("groups", []):
+			if not members.has(group):
+				members[group] = []
+			(members[group] as Array).append(record)
+	var weights := mix(mix_name)
+	var total := 0.0
+	for group: String in weights:
+		if members.has(group):
+			total += maxf(float(weights[group]), 0.0)
+	var chosen := ""
+	if total > 0.0:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash("%s/%d" % [mix_name, slot])
+		var roll := rng.randf() * total
+		for group: String in weights:
+			if not members.has(group) or float(weights[group]) <= 0.0:
+				continue
+			chosen = group
+			roll -= float(weights[group])
+			if roll < 0.0:
+				break
+	var pool: Array = members.get(chosen, available_records)
+	var key := chosen if not chosen.is_empty() else "*"
+	var turn := int(turns.get(key, 0))
+	turns[key] = turn + 1
+	return pool[turn % pool.size()]
 
 
 ## صاحب دور (officer, medic) من staff في الملف، أو قاموس فارغ إن غاب نموذجه.
@@ -37,7 +112,7 @@ static func staff(role: String) -> Dictionary:
 
 ## شخص جاهز: قدماه عند y = 0، وجهه نحو +Z، وله AnimationPlayer باسم Player فيه حركات جنسه (walk, idle, ...).
 static func instance(record: Dictionary) -> Node3D:
-	var id := str(record.id)
+	var id := base_of(record)
 	var rigged := _rigged(record)
 	if rigged != null:
 		return rigged
@@ -57,7 +132,10 @@ static func instance(record: Dictionary) -> Node3D:
 				kind = "head"
 			elif source != null and source.resource_name.contains("opacity"):
 				kind = "opacity"
-			mesh.set_surface_override_material(surface, _material(id, kind))
+			elif source != null and source.resource_name.contains("keffiyeh"):
+				# الشماغ: قماش بخامته، بلا ألفا.
+				kind = "keffiyeh"
+			mesh.set_surface_override_material(surface, _material(id, kind, str(record.get("look", ""))))
 		# يُرى الشخص بتفاصيله كاملة قريباً فقط، ويختفي من بعيد.
 		mesh.lod_bias = 0.45
 		mesh.visibility_range_end = 85.0
@@ -69,10 +147,10 @@ static func instance(record: Dictionary) -> Node3D:
 	player.name = "Player"
 	model.add_child(player)
 	var rig := _rig_name(model)
-	player.add_animation_library("", _library(str(record.get("gender", "m")), _pelvis_height(model, rig), rig))
+	player.add_animation_library("", _library(motion_of(record), _pelvis_height(model, rig), rig))
 	# النموذج يُكبَّر إلى طول الشخص، ويدور ليواجه +Z.
 	var holder := Node3D.new()
-	holder.name = id
+	holder.name = str(record.get("id", id))
 	holder.add_child(model)
 	var size: Vector3 = _heights.get(id, Vector3.ONE)
 	var tall := maxf(size.x, maxf(size.y, size.z))
@@ -203,11 +281,14 @@ static func _pin_in_place(animation: Animation, track: int, pelvis: float) -> vo
 		animation.track_set_key_value(track, key, pinned)
 
 
-static func _material(id: String, kind: String) -> StandardMaterial3D:
-	var key := id + "/" + kind
+## look: زي مصبوغ (<look>_<kind>.png في مجلد النموذج)، وما لم يُصبغ من الأجزاء يبقى بخامته الأصلية.
+static func _material(id: String, kind: String, look: String = "") -> StandardMaterial3D:
+	var path := DIR + "%s/%s.png" % [id, kind]
+	if not look.is_empty() and ResourceLoader.exists(DIR + "%s/%s_%s.png" % [id, look, kind]):
+		path = DIR + "%s/%s_%s.png" % [id, look, kind]
+	var key := path
 	if not _materials.has(key):
 		var material := StandardMaterial3D.new()
-		var path := DIR + "%s/%s.png" % [id, kind]
 		if ResourceLoader.exists(path):
 			material.albedo_texture = load(path)
 		material.roughness = 0.85

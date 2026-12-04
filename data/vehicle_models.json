@@ -187,6 +187,122 @@
    "tintable": false,
    "lamps": false,
    "triangles": 8128
+  },
+  "tozzo": {
+   "size": [
+    1.927,
+    1.422,
+    4.55
+   ],
+   "wheel_radius": 0.316,
+   "wheelbase": 2.673,
+   "track": 1.485,
+   "wheel_height": 0.316,
+   "axle_front": 1.454,
+   "axle_rear": -1.219,
+   "wheel_side": 1.0,
+   "tintable": true,
+   "triangles": 15690
+  },
+  "kiri": {
+   "size": [
+    1.824,
+    1.367,
+    4.45
+   ],
+   "wheel_radius": 0.296,
+   "wheelbase": 2.548,
+   "track": 1.473,
+   "wheel_height": 0.296,
+   "axle_front": 1.381,
+   "axle_rear": -1.167,
+   "wheel_side": 1.0,
+   "tintable": true,
+   "triangles": 15028
+  },
+  "ace": {
+   "size": [
+    1.9,
+    1.504,
+    4.0
+   ],
+   "wheel_radius": 0.31,
+   "wheelbase": 2.503,
+   "track": 1.467,
+   "wheel_height": 0.31,
+   "axle_front": 1.147,
+   "axle_rear": -1.356,
+   "wheel_side": 1.0,
+   "tintable": true,
+   "triangles": 12825
+  },
+  "urban": {
+   "size": [
+    1.953,
+    1.577,
+    4.45
+   ],
+   "wheel_radius": 0.339,
+   "wheelbase": 2.774,
+   "track": 1.49,
+   "wheel_height": 0.339,
+   "axle_front": 1.413,
+   "axle_rear": -1.362,
+   "wheel_side": 1.0,
+   "tintable": true,
+   "triangles": 13210
+  },
+  "conquer": {
+   "size": [
+    2.011,
+    1.764,
+    5.0
+   ],
+   "wheel_radius": 0.335,
+   "wheelbase": 2.888,
+   "track": 1.353,
+   "wheel_height": 0.335,
+   "axle_front": 1.671,
+   "axle_rear": -1.218,
+   "wheel_side": 1.0,
+   "tintable": true,
+   "triangles": 17662
+  },
+  "lct": {
+   "size": [
+    2.575,
+    3.004,
+    6.2
+   ],
+   "wheel_radius": 0.377,
+   "wheelbase": 3.541,
+   "track": 1.915,
+   "wheel_height": 0.377,
+   "axle_front": 1.982,
+   "axle_rear": -1.558,
+   "wheel_side": 1.0,
+   "tintable": true,
+   "triangles": 13740
+  },
+  "minibus": {
+   "size": [
+    2.05,
+    2.651,
+    5.4
+   ],
+   "tintable": false,
+   "lamps": false,
+   "triangles": 1670
+  },
+  "city_bus": {
+   "size": [
+    2.5,
+    3.559,
+    11.0
+   ],
+   "tintable": false,
+   "lamps": false,
+   "triangles": 1098
   }
  }
 }

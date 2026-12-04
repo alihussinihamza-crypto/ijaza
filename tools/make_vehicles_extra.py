@@ -10,6 +10,7 @@
 يضيف إلى data/vehicle_models.json ولا يمسّ ما فيه من سيارات tools/make_vehicles.py.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -25,8 +26,18 @@ MODELS = {
     "09d718c9cf72401b8534d265a06a803f.glb": {"id": "van", "kind": "parts", "length": 5.1},
     "663a0953c038434a918cb85725c88ffa.glb": {"id": "box_truck", "kind": "parts", "length": 6.6},
     "5775d012693741008acff9dad410e92d.glb": {"id": "tuktuk", "kind": "single", "length": 2.7, "flip": True},
+    # سيارات الشارع العراقي (القرار 332): صالون متوسط، صالون قديم، صغيرة، رباعية صغيرة، بيك أب، شاحنة توزيع.
+    "d43bb748da364af2b3f0a9348365f0fb.glb": {"id": "tozzo", "kind": "parts", "optics": "large", "length": 4.55},
+    "5c17c582ef9549798f694b660feea42a.glb": {"id": "kiri", "kind": "parts", "optics": "large", "length": 4.45},
+    "055ff8a21b8d4d279debca089e2fafcd.glb": {"id": "ace", "kind": "parts", "optics": "large", "length": 4.0},
+    "2866efdfa943484391ef8313768e074d.glb": {"id": "urban", "kind": "parts", "optics": "large", "length": 4.45},
+    "6c48c94be8974dc7a5932f697c0ba68f.glb": {"id": "conquer", "kind": "parts", "optics": "large", "length": 5.0},
+    "3be03b6a43aa41898c9ca806b8787052.glb": {"id": "lct", "kind": "parts", "optics": "large", "length": 6.2},
+    "57aee03dbd5840109a72921d3a0bb950.glb": {"id": "minibus", "kind": "single", "length": 5.4, "width": 2.05},
+    "9c662e4666c54d51a008541cb8cb1869.glb": {"id": "city_bus", "kind": "single", "length": 11.0, "width": 2.5},
 }
-DROP = ("Interior", "Steering_Wheel", "Numberplate", "Badges", "Headlights_Glass", "Taillights_Glass", "_Inner")
+DROP = ("Interior", "Steering_Wheel", "Numberplate", "Badges", "Headlights_Glass", "Headlight_Glass", "Taillights_Glass",
+        "Rearlights_Glass", "_Inner", "_INNER", "_inner")
 LAMPS = ("Headlights", "Brakelights", "Blinkers", "Reverse")
 
 
@@ -39,6 +50,17 @@ def material_image(glb: Glb, material: int) -> tuple:
     # اللون الأساسي خطّي: يُحوَّل إلى sRGB كما تُخزَّن الخامات.
     rgb = tuple(int(round(255 * (c ** (1 / 2.2)))) for c in factor[:3])
     return Image.new("RGB", (64, 64), rgb), True
+
+
+def optics_image(glb: Glb, material: int, rect: tuple, lift: bool) -> Image.Image:
+    """خامة المصابيح بمقاس مربعها. lift: عدسات هذه المجموعة داكنة (مصباح مطفأ، أحمر 50 من 255):
+    تُفتَّح كما تبدو في النهار، فالخلفي أحمر يُرى والأمامي أبيض، والظلمة بينها تبقى."""
+    image = material_image(glb, material)[0].resize(rect[2:], Image.LANCZOS).convert("RGBA")
+    if not lift:
+        return image
+    rgba = np.asarray(image).astype(np.float64) / 255.0
+    rgba[..., :3] = 1.0 - (1.0 - rgba[..., :3]) ** 2.5
+    return Image.fromarray((rgba * 255 + 0.5).astype(np.uint8), "RGBA")
 
 
 def merge(arrays: list) -> tuple:
@@ -69,7 +91,7 @@ def convert_parts(glb: Glb, spec: dict) -> dict:
         if any(word in name for word in DROP):
             continue
         for index in indices:
-            if "WheelStock" in name:
+            if "WheelStock" in name or re.search(r"_Wheel_[FR][LR]$", name):
                 groups["wheel"].append(index)
             elif "Headlights" in name:
                 groups["lamp_front"].append(index)
@@ -112,6 +134,10 @@ def convert_parts(glb: Glb, spec: dict) -> dict:
     tintable = False
     pasted = set()
     body = []
+    # optics: "large" لمركبة هيكلها بلون واحد بلا خامة (القرار 332): خامة المصابيح المشتركة في المربع الكبير
+    # (512) فتبقى المصابيح الحمراء حمراء، والطلاء لون واحد في مربع المصابيح الصغير.
+    large = spec.get("optics") == "large"
+    optics_rect = BODY_RECT if large else OPTICS_RECT
     for group in ("other", "lamp_front", "lamp_rear"):
         for index in groups[group]:
             for material_name, material, position, normal, uv, indices in glb.primitives(index):
@@ -125,23 +151,36 @@ def convert_parts(glb: Glb, spec: dict) -> dict:
                 elif group != "other":
                     color[:, 2] = 1.0
                     if material not in pasted:
-                        atlas.paste(material_image(glb, material)[0].resize(OPTICS_RECT[2:], Image.LANCZOS).convert("RGBA"), OPTICS_RECT[:2])
-                    mapped = into_rect(uv, OPTICS_RECT)
+                        atlas.paste(optics_image(glb, material, optics_rect, large), optics_rect[:2])
+                    mapped = into_rect(uv, optics_rect)
                 elif "bodymat" in lowered:
                     if material not in pasted:
                         image, flat = material_image(glb, material)
-                        if flat:
+                        if large:
+                            if not flat:
+                                sys.exit(spec["id"] + ": optics 'large' needs a body of one flat colour")
+                            atlas.paste(Image.new("RGBA", OPTICS_RECT[2:], (236, 236, 236, 255)), OPTICS_RECT[:2])
+                            tintable = True
+                        elif flat:
                             # هيكل بلون واحد بلا خامة: كله طلاء، يأخذ لون المركبة في اللعبة.
                             masked = Image.new("RGBA", BODY_RECT[2:], (236, 236, 236, 255))
                             tintable = True
                         else:
                             masked, tintable = paint_mask(image.resize(BODY_RECT[2:], Image.LANCZOS))
-                        atlas.paste(masked, BODY_RECT[:2])
-                    mapped = into_rect(uv, BODY_RECT)
+                        if not large:
+                            atlas.paste(masked, BODY_RECT[:2])
+                    if large:
+                        centre = [[(OPTICS_RECT[0] + OPTICS_RECT[2] * 0.5) / ATLAS[0], (OPTICS_RECT[1] + OPTICS_RECT[3] * 0.5) / ATLAS[1]]]
+                        mapped = np.tile(np.array(centre), (len(local), 1))
+                    else:
+                        mapped = into_rect(uv, BODY_RECT)
                 elif "bottom" in lowered or "lights_and_glass" in lowered:
-                    rect = SPARE_RECT if "bottom" in lowered else OPTICS_RECT
+                    rect = SPARE_RECT if "bottom" in lowered else optics_rect
                     if material not in pasted:
-                        atlas.paste(material_image(glb, material)[0].resize(rect[2:], Image.LANCZOS).convert("RGBA"), rect[:2])
+                        if rect == optics_rect:
+                            atlas.paste(optics_image(glb, material, optics_rect, large), rect[:2])
+                        else:
+                            atlas.paste(material_image(glb, material)[0].resize(rect[2:], Image.LANCZOS).convert("RGBA"), rect[:2])
                     mapped = into_rect(uv, rect)
                 else:
                     continue
@@ -149,7 +188,11 @@ def convert_parts(glb: Glb, spec: dict) -> dict:
                 body.append((local, normal @ frame.T, mapped, np.zeros((len(local), 2)), color, indices))
     # قناع الطلاء في خامة الهيكل وحدها.
     alpha = np.asarray(atlas)[..., 3].copy()
-    alpha[:, 512:] = 0
+    if large:
+        alpha[:] = 0
+        alpha[OPTICS_RECT[1]:OPTICS_RECT[1] + OPTICS_RECT[3], OPTICS_RECT[0]:OPTICS_RECT[0] + OPTICS_RECT[2]] = 255
+    else:
+        alpha[:, 512:] = 0
     atlas.putalpha(Image.fromarray(alpha))
 
     wheel = []
@@ -210,25 +253,32 @@ def convert_single(glb: Glb, spec: dict) -> dict:
     frame = np.stack([side, up, forward])
     middle = (low + high) * 0.5
     scale = spec["length"] / float(span[long_axis])
+    # نموذج كرتوني أعرض من الحقيقة: «width» يضيّقه وحده دون أن يغيّر طوله.
+    narrow = spec.get("width", float(span[2 - long_axis]) * scale) / (float(span[2 - long_axis]) * scale)
     atlas = Image.new("RGBA", ATLAS, (*GLASS_COLOR, 0))
     arrays = []
     for material_name, material, position, normal, uv, indices in parts:
         local = (position - middle) @ frame.T
         local[:, 1] += span[1] * 0.5
         local *= scale
+        local[:, 0] *= narrow
+        normal = normal @ frame.T
+        normal[:, 0] /= narrow
+        normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-9)
         image = material_image(glb, material)[0]
         atlas.paste(image.resize(BODY_RECT[2:], Image.LANCZOS).convert("RGBA"), BODY_RECT[:2])
         color = np.zeros((len(local), 4))
         color[:, 3] = 1.0
         if np.linalg.det(frame) < 0:
             indices = indices.reshape(-1, 3)[:, ::-1].reshape(-1)
-        arrays.append((local, normal @ frame.T, into_rect(uv, BODY_RECT), np.zeros((len(local), 2)), color, indices))
+        arrays.append((local, normal, into_rect(uv, BODY_RECT), np.zeros((len(local), 2)), color, indices))
     alpha = Image.new("L", ATLAS, 0)
     atlas.putalpha(alpha)
     atlas.save(OUT / f"{spec['id']}.png")
     mesh = merge(arrays)
     triangles = write_gltf(spec["id"], {"Full": mesh, "Body": mesh})
     size = np.abs(span @ np.abs(frame.T)) * scale
+    size[0] *= narrow
     return {"size": [round(float(size[0]), 3), round(float(span[1] * scale), 3), round(float(size[2]), 3)],
             "tintable": False, "lamps": False, "triangles": triangles}
 
