@@ -133,6 +133,17 @@ func _speed_for_traffic(position: Vector2) -> float:
 				var their_speed := maxf((other.velocity as Vector2).dot(forward), 0.0)
 				# فجوة ثانيتين زائد مترين.
 				limit = minf(limit, _approach_speed(gap - 2.5 - their_speed * 2.0, their_speed))
+				continue
+			# مركبة تعبر مساره في التقاطع (يمينه أو يساره، أو مقابلة وهو ينعطف): ينظر أين تكون بعد ثانية
+			# وثانيتين، ويعطيها الطريق إن كانت ستقف على مساره قريباً منه. كان يدخل في عرضها.
+			var velocity: Vector2 = other.get("velocity", Vector2.ZERO)
+			if velocity.length() < 0.5:
+				continue
+			for seconds: float in [0.5, 1.0, 1.5, 2.0]:
+				var later := _gap_on_path(probes, (other.position as Vector2) + velocity * seconds, 2.2)
+				if later < INF and later < maxf(car.forward_speed, 2.0) * seconds + 8.0:
+					limit = minf(limit, _approach_speed(later - car.body_size.z * 0.5 - 3.0, 0.0))
+					break
 	if walkers.is_valid():
 		var on_road: Array = walkers.call()
 		for walker: Vector2 in on_road:
