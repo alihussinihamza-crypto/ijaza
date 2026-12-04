@@ -441,3 +441,21 @@ func test_the_camera_button_names_the_current_view() -> void:
 	_session.rig.set_mode(CameraRig.Mode.COCKPIT)
 	assert_eq(hud._camera_button.caption, tr("CAMERA_VIEW_COCKPIT"))
 	assert_true(_session.mirrors.enabled, "mirrors stay on from the driver seat")
+
+
+func test_rule_thresholds_read_the_finger_not_the_curved_pedal() -> void:
+	# القرار 381: «ضغط الوقود ليتحرك» و«يفرمل بقوة» يُقاسان بموضع الإصبع. نصف دواسة الوقود يطلب ثلثها بعد المنحنى.
+	var gas := _hud()._gas
+	_touch(0, gas.global_position + Vector2(gas.size.x * 0.5, gas.size.y * 0.5), true)
+	await _frames(30)
+	var input := _session.car.input
+	assert_almost_eq(input.throttle, PedalControl.response(gas.value, gas.curve), 0.01, "the car gets the curved pedal")
+	assert_almost_eq(input.gas_pressed(), gas.value, 0.01, "the rules see where the finger is")
+	assert_gt(input.gas_pressed(), LawSession.HOLD_RELEASE_THROTTLE, "half the pedal is a deliberate press")
+	assert_gt(input.gas_pressed(), DrivingSession.STUCK_THROTTLE)
+	assert_lt(input.throttle, LawSession.HOLD_RELEASE_THROTTLE, "measured after the curve it was not (the bug)")
+	_touch(0, gas.global_position + Vector2(gas.size.x * 0.5, gas.size.y * 0.5), false)
+	await _frames(30)
+	# ما كتبه غير الواجهة (السائق الآلي، الاختبارات) يُقرأ كما هو.
+	input.throttle = 0.6
+	assert_eq(input.gas_pressed(), 0.6)

@@ -492,7 +492,7 @@ func _watch_for_stuck(delta: float) -> void:
 	var train := car.drivetrain
 	# القابض المضغوط يفصل المحرك: من يبحث عن نقطة التعشيق ليس عالقاً.
 	var wants_to_move := train.engine_running and train.direction() != 0 \
-		and car.input.throttle > STUCK_THROTTLE and car.input.brake < 0.1 and not car.controls.handbrake \
+		and car.input.gas_pressed() > STUCK_THROTTLE and car.input.brake_pressed() < 0.1 and not car.controls.handbrake \
 		and Drivetrain.clutch_engagement(car.input.clutch) > 0.0
 	var not_moving := absf(car.forward_speed) < STUCK_SPEED and car.linear_velocity.length() < STUCK_SPEED * 2.0
 	if (wants_to_move and not_moving) or not car.is_upright() and not_moving and car.wheels_on_ground() < 3:

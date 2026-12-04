@@ -234,8 +234,7 @@ func _write_input(delta: float) -> void:
 				input.steer = clampf(tilt / TILT_FULL_LOCK * float(GameSettings.value("controls/sensitivity")), -1.0, 1.0)
 		_:
 			input.steer = _wheel.steer
-	input.throttle = _gas.output()
-	input.brake = _brake.output()
+	input.write_pedals(_gas.value, _gas.output(), _brake.value, _brake.output())
 	input.clutch = _clutch.output() if car.drivetrain.is_manual else 0.0
 	# اللاعب يقود باللمس: عون المقود يعمل (السائق الآلي يكتب المدخل والواجهة متوقفة، فيبقى بلا عون).
 	car.steer_assist = true

@@ -270,8 +270,9 @@ func _observe(delta: float) -> DrivingObservation:
 	o.last_mirror_check = _last_mirror
 	# الفرملة العنيفة تُقاس والسائق يضغط الفرامل فقط: الاصطدام ليس فرملة.
 	var slowing := (_last_forward_speed - car.forward_speed) / delta
-	o.braking = slowing if car.input.brake > 0.5 and car.forward_speed > 0.0 else 0.0
-	o.throttle = car.input.throttle
+	# «يضغط الفرامل» و«يضغط الوقود» بموضع الإصبع لا بما بعد منحنى الدواسة (القرار 381).
+	o.braking = slowing if car.input.brake_pressed() > 0.5 and car.forward_speed > 0.0 else 0.0
+	o.throttle = car.input.gas_pressed()
 	o.raining = session.atmosphere.is_raining()
 	o.low_visibility = session.atmosphere.low_visibility()
 	o.lights_on = controls.lights == CarControls.Lights.LOW
@@ -415,7 +416,7 @@ func _should_hold() -> bool:
 	# صدم ماشياً ووقف: السيارة لا تتحرك حتى يُنقل المصاب، ولو ضغط الوقود.
 	if not _struck.is_empty() and bool(accident.get("stopped", false)):
 		return true
-	if car.input.throttle > HOLD_RELEASE_THROTTLE:
+	if car.input.gas_pressed() > HOLD_RELEASE_THROTTLE:
 		return false
 	return stop.state > PoliceStop.State.ORDERED or bool(accident.get("stopped", false))
 

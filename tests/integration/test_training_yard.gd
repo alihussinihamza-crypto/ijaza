@@ -254,6 +254,17 @@ func test_moving_the_foot_from_brake_to_accelerator_in_a_third_of_a_second_rolls
 	assert_true(bool(attempt.good), "a correct start on the ramp")
 
 
+func test_the_gas_curve_keeps_the_hill_start_fair_for_a_finger_at_mid_pedal() -> void:
+	# الواجهة ترسل الوقود بعد منحناه (القرار 372): إصبع في منتصف الدواسة يطلب ثلثها. القياس الذي يحكم على الرجوع
+	# (75 سم) يبقى عادلاً لمن ينقل قدمه في ثلث ثانية ويضغط نصف الدواسة (القرار 381).
+	var throttle := PedalControl.response(0.5, DrivingHud.GAS_CURVE)
+	var attempt := await _ramp_move_off(0.3, throttle)
+	gut.p("brake -> mid-pedal (%.2f after the curve) in 0.3 s: rolled back %.2f m" % [throttle, float(attempt.get("rollback_m", -1.0))])
+	assert_false(attempt.is_empty(), "it moved off")
+	assert_lt(float(attempt.rollback_m), 0.75 * 0.5, "well inside the limit")
+	assert_true(bool(attempt.good))
+
+
 func test_a_slow_foot_change_is_reported() -> void:
 	var attempt := await _ramp_move_off(1.0, 0.5)
 	gut.p("brake -> accelerator in 1.0 s: rolled back %.2f m" % attempt.rollback_m)
