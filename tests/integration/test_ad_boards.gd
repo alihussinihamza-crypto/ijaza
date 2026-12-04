@@ -5,8 +5,8 @@ extends GutTest
 const MAPS := ["residential", "downtown", "highway"]
 ## أقرب ما تقف إليه لوحة على الأرض من شاخصة (اختبار الشواخص يمنع شاختين ضمن 2.5 م).
 const SIGN_CLEARANCE := 2.5
-## ممر يبقى للمشاة بين لوح الرصيف وحافته.
-const WALKWAY := 0.9
+## ممر يبقى للمشاة بين لوح الرصيف وحافته: اللوح موازٍ للشارع لصق حاجز المحلات.
+const WALKWAY := 1.6
 
 
 func after_each() -> void:
@@ -70,7 +70,7 @@ func test_pavement_panels_are_obstacles_with_a_walkway_beside_them() -> void:
 			var profile: Dictionary = map.network.profiles[map.network.tiles[segment.cell].arms[segment.arm].profile]
 			# بُعد اللوح عن محور الطريق: الحافة الداخلية للرصيف عند half_width.
 			var centre_offset := _offset_from_axis(map, segment, at)
-			var inner := centre_offset - float(profile.half_width) - (float(ad.size.x) + 0.3) * 0.5
+			var inner := centre_offset - float(profile.half_width) - 0.2
 			assert_true(inner >= WALKWAY, "%s: %.2f m left between the panel and the kerb" % [map_id, inner])
 
 

@@ -328,8 +328,8 @@ func _unipole(foot: Vector2, facing: Vector2, size: Vector2, height: float) -> v
 
 # ------------------------------------------------------------ ألواح الأرصفة (شوارع المحلات)
 
-## لوح إعلان قائم بوجهين على رصيف شارع المحلات، بجانب حاجز المحلات، يواجه السائقين في الاتجاهين.
-## لا يقف قرب عبور المشاة ولا قرب شاخصة أو عمود أو شجرة.
+## لوح إعلان قائم بوجهين على رصيف شارع المحلات، لصق حاجز المحلات وموازٍ للشارع: وجه للشارع ووجه للمحلات،
+## ولا يأخذ من عرض الرصيف إلا 0.4 م (لوح معترض كان يحبس المشاة عند الأركان). لا يقف قرب عبور المشاة ولا قرب شاخصة أو عمود أو شجرة.
 func _pavement_panels(tile: Dictionary, arm: String) -> void:
 	var outward: Vector2 = RoadNetwork.DIRS[arm]
 	var right := RoadNetwork.right_of(outward)
@@ -351,12 +351,12 @@ func _pavement_panels(tile: Dictionary, arm: String) -> void:
 	for side: float in [-1.0, 1.0]:
 		if _rng.randf() >= float(_config.get("panel_share", 0.5)):
 			continue
-		var lateral := float(profile.half_width) + sidewalk - 0.85
+		var lateral := float(profile.half_width) + sidewalk - 0.32
 		var along := _rng.randf_range(near, far)
 		var foot: Vector2 = tile.center + outward * (float(tile.half) + along) + right * side * lateral
 		if not _posts.is_free(_flat(foot), float(_config.get("clear_of_signs", 3.0))) or _obstacles.blocks(foot, 1.3):
 			continue
-		_panel(foot, outward, size)
+		_panel(foot, -right * side, size)
 
 
 func _panel(foot: Vector2, facing: Vector2, size: Vector2) -> void:
