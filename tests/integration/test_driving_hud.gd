@@ -419,3 +419,25 @@ func test_manual_car_shows_a_clutch_and_numbered_gears() -> void:
 	assert_true(manual.hud._gear_buttons.has("5"))
 	assert_false(manual.hud._gear_buttons.has("P"))
 	assert_lt(manual.hud._clutch.position.x, manual.hud._brake.position.x, "clutch is left of the brake")
+
+
+func test_every_driving_control_is_on_screen_and_none_overlap() -> void:
+	var hud := _hud()
+	var screen := Rect2(Vector2.ZERO, hud._root.get_viewport_rect().size)
+	var controls: Array[Control] = [hud._wheel, hud._gas, hud._brake, hud._handbrake, hud._dashboard, hud._signal_left,
+		hud._signal_right, hud._hazards, hud._pause_button, hud._camera_button, hud._engine, hud._belt, hud._switches_toggle, hud._gear_row]
+	for control in controls:
+		var rect := Rect2(control.global_position, control.size)
+		assert_true(screen.encloses(rect), "%s fits the screen" % control.name)
+	for i in controls.size():
+		for j in range(i + 1, controls.size()):
+			var a := Rect2(controls[i].global_position, controls[i].size)
+			var b := Rect2(controls[j].global_position, controls[j].size)
+			assert_false(a.intersects(b), "%s and %s do not overlap" % [controls[i].get_class(), controls[j].get_class()])
+
+
+func test_the_camera_button_names_the_current_view() -> void:
+	var hud := _hud()
+	_session.rig.set_mode(CameraRig.Mode.COCKPIT)
+	assert_eq(hud._camera_button.caption, tr("CAMERA_VIEW_COCKPIT"))
+	assert_true(_session.mirrors.enabled, "mirrors stay on from the driver seat")

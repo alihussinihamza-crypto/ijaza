@@ -215,7 +215,7 @@ const CAMERA_VIEW_KEYS := ["CAMERA_VIEW_CHASE", "CAMERA_VIEW_FAR", "CAMERA_VIEW_
 ## زر الكاميرا يكتب المنظور الحالي تحت اسمه.
 func _refresh_camera_caption() -> void:
 	if _camera_button != null:
-		_camera_button.sub_caption = tr(CAMERA_VIEW_KEYS[session.rig.mode])
+		_camera_button.caption = tr(CAMERA_VIEW_KEYS[session.rig.mode])
 
 
 func _write_input(delta: float) -> void:
@@ -313,15 +313,15 @@ func _build() -> void:
 	_dashboard.light_tapped.connect(_open_card)
 	_root.add_child(_dashboard)
 
-	_signal_left = _button("", Vector2(88, 60))
+	_signal_left = _button("", Vector2(96, 76))
 	_signal_left.glyph = HudButton.Glyph.ARROW_LEFT
 	_signal_left.accent = Color("5fc27e")
 	_signal_left.pressed.connect(func() -> void: car.controls.toggle_indicator(CarControls.Indicator.LEFT))
-	_signal_right = _button("", Vector2(88, 60))
+	_signal_right = _button("", Vector2(96, 76))
 	_signal_right.glyph = HudButton.Glyph.ARROW_RIGHT
 	_signal_right.accent = Color("5fc27e")
 	_signal_right.pressed.connect(func() -> void: car.controls.toggle_indicator(CarControls.Indicator.RIGHT))
-	_hazards = _button("", Vector2(76, 60))
+	_hazards = _button("", Vector2(72, 48))
 	_hazards.glyph = HudButton.Glyph.TRIANGLE
 	_hazards.accent = Color("e0483d")
 	_hazards.pressed.connect(func() -> void: car.controls.toggle_hazards())
@@ -346,18 +346,23 @@ func _build() -> void:
 	_look_right.pressed.connect(_on_look.bind(-1))
 	_look_right.released.connect(_on_look.bind(0))
 
-	_pause_button = _button("HUD_PAUSE", Vector2(104, 62))
+	_pause_button = _button("", Vector2(72, 66))
+	_pause_button.icon = UiTheme.icon("pause")
 	_pause_button.pressed.connect(_open_pause)
-	_camera_button = _button("HUD_CAMERA", Vector2(150, 62))
+	_camera_button = _button("", Vector2(150, 66))
+	_camera_button.icon = UiTheme.icon("camera")
 	_camera_button.pressed.connect(func() -> void: session.rig.cycle_mode())
 
-	_engine = _button("HUD_ENGINE", Vector2(126, 58))
+	_engine = _button("HUD_ENGINE", Vector2(126, 70))
+	_engine.icon = UiTheme.icon("power")
 	_engine.accent = Color("5fc27e")
 	_engine.pressed.connect(session.toggle_engine)
-	_belt = _button("HUD_SEATBELT", Vector2(126, 58))
+	_belt = _button("HUD_SEATBELT", Vector2(126, 70))
+	_belt.icon = UiTheme.icon("seatbelt")
 	_belt.accent = Color("5fc27e")
 	_belt.pressed.connect(func() -> void: car.controls.toggle(&"seatbelt"))
-	_switches_toggle = _button("HUD_SWITCHES", Vector2(126, 58))
+	_switches_toggle = _button("HUD_SWITCHES", Vector2(126, 70))
+	_switches_toggle.icon = UiTheme.icon("lights")
 	_switches_toggle.pressed.connect(func() -> void: _switches.visible = not _switches.visible)
 
 	_recover = _button("HUD_RECOVER", Vector2(360, 76))
@@ -642,9 +647,12 @@ func overlay(parent: Control = null) -> Control:
 
 func panel_style(opacity: float) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.09, 0.1, 0.12, opacity)
-	style.set_corner_radius_all(14)
+	style.bg_color = Color(0.02, 0.05, 0.13, opacity)
+	style.set_corner_radius_all(18)
 	style.set_content_margin_all(14)
+	style.set_border_width_all(1)
+	style.border_color = Color(1, 1, 1, 0.12)
+	style.anti_aliasing = true
 	return style
 
 
@@ -699,10 +707,29 @@ func _layout() -> void:
 	_handbrake.position = Vector2(handbrake_x, gear_y - 10.0 - _handbrake.size.y)
 
 	_dashboard.position = Vector2(middle - _dashboard.size.x * 0.5, bottom - _dashboard.size.y)
-	var signal_y := _dashboard.position.y - 68.0
+	# الإشارتان على جانبَي لوحة العدادات والتحذير فوق اليسرى: يبقى ما فوق اللوحة للسيارة والطريق
+	# (القرار 373). إن ضاق الجانبان (قابض في سيارة يدوية على شاشة ضيقة) تعود الإشارتان فوق اللوحة.
+	var flank_y := _dashboard.position.y + (_dashboard.size.y - _signal_left.size.y) * 0.5 + 20.0
+	var left_x := _dashboard.position.x - 12.0 - _signal_left.size.x
+	var right_x := _dashboard.position.x + _dashboard.size.x + 12.0
+	var occupied: Array[Rect2] = [Rect2(_wheel.position, _wheel.size)]
+	for pedal: PedalControl in [_gas, _brake, _clutch]:
+		if pedal.visible:
+			occupied.append(Rect2(pedal.position, pedal.size))
+	var flanks_free := true
+	for rect: Rect2 in occupied:
+		if rect.intersects(Rect2(Vector2(left_x, flank_y), _signal_left.size).grow(4.0)) \
+				or rect.intersects(Rect2(Vector2(right_x, flank_y), _signal_right.size).grow(4.0)):
+			flanks_free = false
+	var signal_y := _dashboard.position.y - _hazards.size.y - 8.0
 	_hazards.position = Vector2(middle - _hazards.size.x * 0.5, signal_y)
-	_signal_left.position = Vector2(_hazards.position.x - 10.0 - _signal_left.size.x, signal_y)
-	_signal_right.position = Vector2(_hazards.position.x + _hazards.size.x + 10.0, signal_y)
+	if flanks_free:
+		_signal_left.position = Vector2(left_x, flank_y)
+		_signal_right.position = Vector2(right_x, flank_y)
+		_hazards.position = Vector2(left_x + (_signal_left.size.x - _hazards.size.x) * 0.5, flank_y - _hazards.size.y - 10.0)
+	else:
+		_signal_left.position = Vector2(_hazards.position.x - 10.0 - _signal_left.size.x, signal_y)
+		_signal_right.position = Vector2(_hazards.position.x + _hazards.size.x + 10.0, signal_y)
 
 	var center_view: MirrorView = _mirror_views[MirrorSystem.Mirror.CENTER]
 	var left_view: MirrorView = _mirror_views[MirrorSystem.Mirror.LEFT]
@@ -715,11 +742,11 @@ func _layout() -> void:
 
 	_pause_button.position = Vector2(left, top)
 	_camera_button.position = Vector2(left + _pause_button.size.x + 8.0, top)
-	var column_y := top + 122.0
+	var column_y := top + 86.0
 	for button: HudButton in [_engine, _belt, _switches_toggle]:
 		button.position = Vector2(left, column_y)
 		column_y += button.size.y + 8.0
-	_switches.position = Vector2(left + 136.0, top + 122.0)
+	_switches.position = Vector2(left + 136.0, top + 86.0)
 
 	_checklist_panel.reset_size()
 	_checklist_panel.position = Vector2(right - _checklist_panel.size.x, top)

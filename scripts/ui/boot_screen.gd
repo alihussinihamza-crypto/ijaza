@@ -401,11 +401,12 @@ func _tile(title_key: String, hint_key: String, icon_name: String, minimum: Vect
 	row.add_child(words)
 	var heading := _label(title_key, UiTheme.SIZE_HEADING + 4 if primary else UiTheme.SIZE_BODY, ink, true)
 	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	heading.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	words.add_child(heading)
 	var hint := _label(hint_key, UiTheme.SIZE_SMALL if primary else UiTheme.SIZE_SMALL - 3,
 		Color(ink, 0.78) if primary else UiTheme.TEXT_MUTED)
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hint.clip_text = true
+	hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	words.add_child(hint)
 	return tile
 

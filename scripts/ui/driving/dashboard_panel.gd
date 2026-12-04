@@ -114,15 +114,28 @@ func _build() -> void:
 
 
 func _draw() -> void:
+	# لوحة زجاج كحلي مستديرة بحافة رفيعة وظل ناعم (القرار 373).
 	var box := StyleBoxFlat.new()
-	box.set_corner_radius_all(18)
-	box.bg_color = Color(0.09, 0.1, 0.12, 0.82)
+	box.set_corner_radius_all(24)
+	box.anti_aliasing = true
+	box.bg_color = Color(0.02, 0.05, 0.13, 0.78)
+	box.set_border_width_all(1)
+	box.border_color = Color(1, 1, 1, 0.12)
+	box.shadow_color = Color(0, 0, 0, 0.3)
+	box.shadow_size = 12
 	draw_style_box(box, Rect2(Vector2.ZERO, size))
 	var font := UiTheme.font_bold
 	var middle := size.x * 0.5 + 6.0
-	var width := font.get_string_size(_gear, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x
+	# الناقل في مربع مستدير: الحرف الكبير يُقرأ بنظرة.
+	var width := font.get_string_size(_gear, HORIZONTAL_ALIGNMENT_LEFT, -1, 42).x
 	var gear_x := middle - width * 0.5 + (22.0 if speed_limit > 0.0 else 0.0)
-	draw_string(font, Vector2(gear_x, 98), _gear, HORIZONTAL_ALIGNMENT_LEFT, -1, 46, Color("f2b705"))
+	var chip := StyleBoxFlat.new()
+	chip.set_corner_radius_all(12)
+	chip.bg_color = Color(1, 0.76, 0.2, 0.12)
+	chip.set_border_width_all(1)
+	chip.border_color = Color(1, 0.76, 0.2, 0.5)
+	draw_style_box(chip, Rect2(gear_x - 10.0, 52, width + 20.0, 52))
+	draw_string(font, Vector2(gear_x, 95), _gear, HORIZONTAL_ALIGNMENT_LEFT, -1, 42, Color("ffc233"))
 	if speed_limit > 0.0:
 		_draw_limit_sign(Vector2(middle - 58, 68))
 	_draw_bar(Vector2(middle - 64, 112), "HUD_FUEL", _fuel, _fuel < DashboardLogic.LOW_FUEL_FRACTION)
@@ -142,9 +155,16 @@ func _draw_limit_sign(at: Vector2) -> void:
 
 func _draw_bar(at: Vector2, label_key: String, fraction: float, warn: bool) -> void:
 	var font := UiTheme.font_regular
-	draw_rect(Rect2(at, Vector2(128, 12)), Color(1, 1, 1, 0.16))
-	var color := Color("e0483d") if warn else Color("f5f5f2")
-	draw_rect(Rect2(at, Vector2(128 * clampf(fraction, 0.0, 1.0), 12)), color)
+	var track := StyleBoxFlat.new()
+	track.set_corner_radius_all(5)
+	track.bg_color = Color(1, 1, 1, 0.12)
+	draw_style_box(track, Rect2(at, Vector2(128, 10)))
+	var fill := StyleBoxFlat.new()
+	fill.set_corner_radius_all(5)
+	fill.bg_color = Color("ef4f4a") if warn else Color("dfe7ff")
+	var length := 128 * clampf(fraction, 0.0, 1.0)
+	if length > 2.0:
+		draw_style_box(fill, Rect2(at, Vector2(maxf(length, 10.0), 10)))
 	var text := tr(label_key)
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 	draw_string(font, at + Vector2(64 - width * 0.5, 25), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.75))

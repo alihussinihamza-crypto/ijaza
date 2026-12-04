@@ -29,7 +29,7 @@ const TOP_HEIGHT := 19.0
 ## [المسافة خلف السيارة، الارتفاع، مجال الرؤية] لكل مطاردة، وما يُضاف لها عند السرعة القصوى المعتبرة.
 ## look: ارتفاع النقطة التي تنظر إليها الكاميرا، وahead: بعدها أمام السيارة. كلما قربت ارتفعت السيارة
 ## على الشاشة فوق لوحة العدادات.
-const CHASE_NEAR := {"distance": 5.4, "height": 2.25, "fov": 62.0, "distance_fast": 1.4, "fov_fast": 10.0, "ahead": 1.2, "look": 0.75}
+const CHASE_NEAR := {"distance": 5.4, "height": 2.4, "fov": 62.0, "distance_fast": 1.4, "fov_fast": 10.0, "ahead": 0.2, "look": 1.0}
 const CHASE_FAR := {"distance": 8.8, "height": 3.4, "fov": 58.0, "distance_fast": 2.2, "fov_fast": 8.0, "ahead": 2.5, "look": 0.6}
 ## في الساحة: كاميرا أعلى تنظر إلى الأسفل، فتُرى الأقماع والخطوط حول السيارة.
 const YARD := {"distance": 6.8, "height": 3.3, "fov": 62.0, "distance_fast": 0.6, "fov_fast": 4.0, "ahead": 2.4, "look": -0.5}

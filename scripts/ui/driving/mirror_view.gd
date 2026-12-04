@@ -55,12 +55,21 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	else:
 		draw_rect(area, Color(0.05, 0.06, 0.07, 0.9))
-	var border := Color(0.08, 0.09, 0.1)
-	var thickness := 4.0
+	# إطار مستدير كحلي داكن (يغطي زوايا الصورة)، ذهبي في وضع الضبط وأبيض لحظة النظرة.
+	var frame := StyleBoxFlat.new()
+	frame.draw_center = false
+	frame.set_corner_radius_all(14)
+	frame.anti_aliasing = true
+	frame.set_border_width_all(5)
+	frame.border_color = Color(0.03, 0.06, 0.14)
+	frame.expand_margin_left = 3
+	frame.expand_margin_right = 3
+	frame.expand_margin_top = 3
+	frame.expand_margin_bottom = 3
 	if adjusting:
-		border = Color("f2b705")
-		thickness = 6.0
+		frame.border_color = Color("ffc233")
+		frame.set_border_width_all(7)
 	elif _flash > 0.0:
-		border = Color("f5f5f2")
-		thickness = 6.0
-	draw_rect(area, border, false, thickness)
+		frame.border_color = Color("f4f6fb")
+		frame.set_border_width_all(7)
+	draw_style_box(frame, area)

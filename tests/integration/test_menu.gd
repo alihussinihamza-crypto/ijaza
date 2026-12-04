@@ -195,3 +195,12 @@ func test_credits_window_fits_a_phone_screen() -> void:
 	var panel := _menu._credits_dialog.get_child(0) as Control
 	var screen := _menu.get_viewport_rect().size
 	assert_lte(panel.size.y, screen.y, "the credits card fits the screen height")
+
+
+func test_every_menu_button_fits_the_screen() -> void:
+	await get_tree().process_frame
+	var screen := _menu.get_viewport_rect()
+	for button: Button in _menu.find_children("*", "Button", true, false):
+		if not button.is_visible_in_tree():
+			continue
+		assert_true(screen.encloses(button.get_global_rect()), "%s is on screen" % button.text)
