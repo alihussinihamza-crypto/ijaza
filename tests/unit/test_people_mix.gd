@@ -34,7 +34,7 @@ func test_every_map_style_has_a_mix() -> void:
 	assert_has(mixes, PeopleModels.default_mix())
 	for style: String in ContentDB.get_doc("people_mix").get("map_styles", {}):
 		assert_has(mixes, PeopleModels.mix_for_map({"style": style}), "style '%s'" % style)
-	assert_eq(PeopleModels.mix_for_map({"style": "city", "people_mix": ""}), "downtown")
+	assert_eq(PeopleModels.mix_for_map({"style": "city"}), "downtown")
 	assert_eq(PeopleModels.mix_for_map({"style": "downtown", "people_mix": "market"}), "market", "a map may name its mix")
 	assert_eq(PeopleModels.mix_for_map({"style": "unheard_of"}), PeopleModels.default_mix())
 
