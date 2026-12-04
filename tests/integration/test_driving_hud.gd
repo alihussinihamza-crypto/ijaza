@@ -130,7 +130,9 @@ func test_pedal_pressure_follows_finger_height() -> void:
 	var brake := _hud()._brake
 	_touch(0, brake.global_position + Vector2(brake.size.x * 0.5, brake.size.y * 0.5), true)
 	await _frames(30)
-	assert_almost_eq(_session.car.input.brake, 0.5, 0.05)
+	assert_almost_eq(brake.value, 0.5, 0.05)
+	assert_almost_eq(_session.car.input.brake, PedalControl.response(0.5, brake.curve), 0.05,
+		"the brake response curve gives finer control in the light half")
 
 
 func test_a_touch_is_not_counted_twice_through_the_emulated_mouse() -> void:
@@ -358,7 +360,7 @@ func test_camera_modes_cycle_and_top_view_switches_mirrors_off() -> void:
 			assert_true(_session.mirrors.enabled)
 		rig.cycle_mode()
 		await _frames(2)
-	assert_eq(seen.size(), 4)
+	assert_eq(seen.size(), CameraRig.Mode.size())
 	assert_eq(rig.mode, seen[0], "cycles back to the first view")
 
 
@@ -417,3 +419,25 @@ func test_manual_car_shows_a_clutch_and_numbered_gears() -> void:
 	assert_true(manual.hud._gear_buttons.has("5"))
 	assert_false(manual.hud._gear_buttons.has("P"))
 	assert_lt(manual.hud._clutch.position.x, manual.hud._brake.position.x, "clutch is left of the brake")
+
+
+func test_every_driving_control_is_on_screen_and_none_overlap() -> void:
+	var hud := _hud()
+	var screen := Rect2(Vector2.ZERO, hud._root.get_viewport_rect().size)
+	var controls: Array[Control] = [hud._wheel, hud._gas, hud._brake, hud._handbrake, hud._dashboard, hud._signal_left,
+		hud._signal_right, hud._hazards, hud._pause_button, hud._camera_button, hud._engine, hud._belt, hud._switches_toggle, hud._gear_row]
+	for control in controls:
+		var rect := Rect2(control.global_position, control.size)
+		assert_true(screen.encloses(rect), "%s fits the screen" % control.name)
+	for i in controls.size():
+		for j in range(i + 1, controls.size()):
+			var a := Rect2(controls[i].global_position, controls[i].size)
+			var b := Rect2(controls[j].global_position, controls[j].size)
+			assert_false(a.intersects(b), "%s and %s do not overlap" % [controls[i].get_class(), controls[j].get_class()])
+
+
+func test_the_camera_button_names_the_current_view() -> void:
+	var hud := _hud()
+	_session.rig.set_mode(CameraRig.Mode.COCKPIT)
+	assert_eq(hud._camera_button.caption, tr("CAMERA_VIEW_COCKPIT"))
+	assert_true(_session.mirrors.enabled, "mirrors stay on from the driver seat")

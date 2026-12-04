@@ -22,6 +22,13 @@ const STEER_RATE := 1.9
 const STEER_FALLOFF_KMH := 120.0
 const STEER_MIN_FRACTION := 0.2
 const ACCEL_FILTER := 10.0
+## عون المقود للّمس (يفعّله DrivingHud؛ السائق الآلي والاختبارات بلا عون): سرعة الدوران في الوقوف وفي السرعة،
+## ومضاعف العودة إلى الوسط، ونسبة القبضة الجانبية التي يسمح بها، والسرعة (م/ث) التي يبدأ منها حدّ القبضة.
+const ASSIST_RATE_SLOW := 2.6
+const ASSIST_RATE_FAST := 1.3
+const ASSIST_RETURN := 1.7
+const ASSIST_GRIP := 1.05
+const ASSIST_MIN_SPEED := 4.0
 const ABS_MIN_SPEED := 2.0
 const CRASH_MIN_KMH := 4.0
 const CRASH_FULL_DAMAGE_KMH := 90.0
@@ -40,6 +47,12 @@ const GLASS := Color("1b232c")
 const TYRE := Color("17191c")
 const HUB := Color("9aa0a8")
 const INTERIOR := Color("23262b")
+const INTERIOR_TOP := Color("3a3e45")
+const INTERIOR_ROOF := Color("9a968f")
+const INTERIOR_PILLAR := Color("55575b")
+const INTERIOR_GLASS := Color("0b0d10")
+const INTERIOR_TRIM := Color("5b616b")
+const STEER_MARK := Color("f2b705")
 const LAMP_WHITE := Color("f4f1e4")
 const LAMP_RED := Color("b3201b")
 const LAMP_AMBER := Color("e08a12")
@@ -69,6 +82,8 @@ var abs_active := false
 ## حين يقف اللاعب لرجل المرور، حتى لا تزحف السيارة الأوتوماتيك وحدها وهو يردّ على الحوار.
 var held := false
 var traction_limited := false
+## عون المقود للّمس: تفعّله واجهة القيادة، ويبقى مطفأً للسائق الآلي واختبارات الفيزياء.
+var steer_assist := false
 var seconds_since_start := 99.0
 
 var wheelbase := 2.5
@@ -97,6 +112,7 @@ var _model_scale := 1.0
 var _body_visual: MeshInstance3D
 var _steering_visual: Node3D
 var _cabin_visual: MeshInstance3D
+var _interior: Node3D
 
 
 static func create(vehicle_spec: Dictionary) -> PlayerCar:
@@ -140,6 +156,12 @@ func dashboard_state() -> Dictionary:
 
 ## في منظور الداخل تُخفى المقصورة من الخارج ويبقى غطاء المحرك ولوحة القيادة.
 func set_interior_view(inside: bool) -> void:
+	if _interior != null:
+		_interior.visible = inside
+	if _body_visual != null:
+		# النموذج من داخله وجوه مقلوبة وفراغات: يُخفى ويبقى ظله على الأرض.
+		_body_visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if inside \
+			else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	if _cabin_visual != null:
 		_cabin_visual.visible = not inside
 
@@ -244,7 +266,31 @@ func _process(_delta: float) -> void:
 func _update_steering(delta: float) -> void:
 	var fade := clampf(speed_kmh() / STEER_FALLOFF_KMH, 0.0, 1.0)
 	var limit := max_steer * lerpf(1.0, STEER_MIN_FRACTION, fade)
-	steering = move_toward(steering, clampf(input.steer, -1.0, 1.0) * limit, STEER_RATE * delta)
+	if not steer_assist:
+		steering = move_toward(steering, clampf(input.steer, -1.0, 1.0) * limit, STEER_RATE * delta)
+		return
+	steering = move_toward(steering, assisted_steering_target(input.steer, forward_speed, limit),
+		assisted_steer_rate(input.steer, fade) * delta)
+
+
+## عون المقود للّمس (القرار 372): زاوية العجلات لا تتجاوز ما تحمله قبضة الإطارات بهذه السرعة،
+## فلا تنزلق السيارة من حركة إصبع زائدة على الطريق السريع. في الوقوف والسرعات البطيئة لا يتغير شيء.
+func assisted_steering_target(steer: float, speed: float, limit: float) -> float:
+	var target := clampf(steer, -1.0, 1.0) * limit
+	var speed_sq := speed * speed
+	if speed_sq > ASSIST_MIN_SPEED * ASSIST_MIN_SPEED:
+		var grip_angle := atan(wheelbase * surface_friction * _gravity * ASSIST_GRIP / speed_sq)
+		target = clampf(target, -grip_angle, grip_angle)
+	return target
+
+
+## سرعة دوران العجلات: أسرع في الوقوف (ركن) وأهدأ في السرعة، وعودتها إلى الوسط أسرع من خروجها منه
+## كما يُرجع المقود الحقيقي نفسه.
+func assisted_steer_rate(steer: float, fade: float) -> float:
+	var rate := lerpf(ASSIST_RATE_SLOW, ASSIST_RATE_FAST, fade)
+	if absf(steer) * max_steer < absf(steering) or signf(steer) != signf(steering):
+		rate *= ASSIST_RETURN
+	return rate
 
 
 func _apply_wheel_forces(delta: float) -> void:
@@ -508,24 +554,83 @@ func _make_lamp(node_name: String, color: Color, positions: Array, size: Vector3
 	return material
 
 
+## مقصورة السائق لمنظور المقعد (القرار 371): غطاء المحرك بلون السيارة، لوحة قيادة بغطاء عدادات وشاشة وسطى،
+## قائما الزجاج الأمامي، حافة السقف ومرآة داخلية، وحافتا البابين، ومقود على عموده يدور مع المدخل.
+## تُرى في منظور المقعد وحده، ونموذج السيارة يُخفى عندها (يبقى ظله) لأن داخله لا يُرى من المقعد.
 func _build_interior() -> void:
+	_interior = Node3D.new()
+	_interior.name = "Interior"
+	_interior.visible = false
+	add_child(_interior)
+	var eye := driver_eye
+	var width := body_size.x
+	var dash_z := eye.z + 0.62
+	var dash_top := eye.y - 0.3
+	var paint := Color(str((spec.get("body", {}) as Dictionary).get("color", "2f78cc")))
 	var builder := MeshBuilder.new()
-	var dash_z := driver_eye.z + 0.62
-	var dash_top := driver_eye.y - 0.2
-	builder.add_box(
-		Transform3D(Basis(), Vector3(0.0, dash_top - 0.15, dash_z)),
-		Vector3(body_size.x * 0.86, 0.3, 0.3), INTERIOR)
-	add_child(builder.build_instance("Dashboard"))
+	# غطاء المحرك: من أسفل الزجاج الأمامي حتى مقدمة السيارة، ينحدر قليلاً.
+	var hood_back := Vector3(0.0, dash_top - 0.03, dash_z + 0.32)
+	var hood_front := Vector3(0.0, BODY_CLEARANCE + body_size.y * LOWER_BODY_FRACTION + 0.02, body_size.z * 0.5 - 0.12)
+	var hood_mid := (hood_back + hood_front) * 0.5
+	var hood_tilt := atan2(hood_back.y - hood_front.y, hood_front.z - hood_back.z)
+	builder.add_box(Transform3D(Basis(Vector3.RIGHT, hood_tilt), hood_mid),
+		Vector3(width * 0.9, 0.04, hood_back.distance_to(hood_front)), paint)
+	# جسم اللوحة وسطحها الأعلى بلون أفتح قليلاً، كجلد صناعي.
+	builder.add_box(Transform3D(Basis(), Vector3(0.0, dash_top - 0.19, dash_z + 0.12)), Vector3(width * 0.92, 0.36, 0.5), INTERIOR)
+	builder.add_box(Transform3D(Basis(Vector3.RIGHT, -0.18), Vector3(0.0, dash_top - 0.005, dash_z + 0.1)), Vector3(width * 0.92, 0.04, 0.54), INTERIOR_TOP)
+	# غطاء العدادات أمام السائق، ووجه زجاجي داكن تحته.
+	builder.add_box(Transform3D(Basis(Vector3.RIGHT, -0.12), Vector3(eye.x, dash_top + 0.05, dash_z - 0.02)), Vector3(0.44, 0.035, 0.2), INTERIOR_TOP)
+	builder.add_box(Transform3D(Basis(), Vector3(eye.x, dash_top + 0.0, dash_z + 0.06)), Vector3(0.4, 0.1, 0.04), INTERIOR_GLASS)
+	# الشاشة الوسطى وفتحات التهوية.
+	builder.add_box(Transform3D(Basis(Vector3.RIGHT, 0.25), Vector3(0.0, dash_top - 0.06, dash_z - 0.1)), Vector3(0.24, 0.14, 0.025), INTERIOR_GLASS)
+	builder.add_box(Transform3D(Basis(), Vector3(0.0, dash_top - 0.42, dash_z - 0.28)), Vector3(0.26, 0.3, 0.5), INTERIOR)
+	for side: float in [1.0, -1.0]:
+		builder.add_box(Transform3D(Basis(), Vector3(side * width * 0.36, dash_top - 0.08, dash_z - 0.13)), Vector3(0.16, 0.05, 0.02), INTERIOR_TRIM)
+		# قائم الزجاج الأمامي: من زاوية اللوحة إلى حافة السقف، بلون البطانة.
+		var foot := Vector3(side * width * 0.47, dash_top + 0.01, dash_z + 0.26)
+		var head := Vector3(side * width * 0.45, eye.y + 0.32, eye.z + 0.36)
+		_add_beam(builder, foot, head, Vector2(0.06, 0.05), INTERIOR_PILLAR)
+		# حافة الباب.
+		var sill_length := dash_z - eye.z + 0.7
+		builder.add_box(Transform3D(Basis(), Vector3(side * width * 0.47, dash_top - 0.03, dash_z - sill_length * 0.5)), Vector3(0.09, 0.07, sill_length), INTERIOR_TOP)
+		# إطار الباب العلوي من القائم إلى الخلف.
+		builder.add_box(Transform3D(Basis(), Vector3(side * width * 0.44, eye.y + 0.33, eye.z - 0.2)), Vector3(0.06, 0.05, 1.0), INTERIOR_PILLAR)
+	# حافة السقف فوق الزجاج والمرآة الداخلية عليها.
+	builder.add_box(Transform3D(Basis(), Vector3(0.0, eye.y + 0.37, eye.z + 0.2)), Vector3(width * 0.9, 0.04, 0.24), INTERIOR_ROOF)
+	builder.add_box(Transform3D(Basis(), Vector3(0.0, eye.y + 0.31, eye.z + 0.36)), Vector3(0.025, 0.08, 0.025), INTERIOR)
+	builder.add_box(Transform3D(Basis(Vector3.UP, 0.12), Vector3(0.02, eye.y + 0.25, eye.z + 0.38)), Vector3(0.26, 0.07, 0.03), INTERIOR)
+	_interior.add_child(builder.build_instance("Dashboard"))
 
+	# المقود: عمود مائل من اللوحة، وعليه الحلقة تدور حول محور العمود.
+	var column := Node3D.new()
+	column.name = "SteeringColumn"
+	column.position = Vector3(eye.x, eye.y - 0.34, eye.z + 0.5)
+	column.rotation.x = -0.42
+	_interior.add_child(column)
+	var shaft := MeshBuilder.new()
+	shaft.add_cylinder(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 0, 0.14)), 0.035, 0.26, 8, INTERIOR)
+	column.add_child(shaft.build_instance("Shaft"))
 	var wheel_builder := MeshBuilder.new()
 	var rim := Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO)
-	wheel_builder.add_cylinder(rim, 0.18, 0.035, 14, TYRE)
-	wheel_builder.add_box(Transform3D(), Vector3(0.34, 0.05, 0.04), HUB)
-	wheel_builder.add_box(Transform3D(Basis(), Vector3(0, -0.08, 0)), Vector3(0.05, 0.16, 0.04), HUB)
+	wheel_builder.add_cylinder(rim, 0.185, 0.032, 24, TYRE)
+	wheel_builder.add_cylinder(Transform3D(rim.basis, Vector3(0, 0, 0.01)), 0.15, 0.02, 24, INTERIOR_TOP)
+	wheel_builder.add_cylinder(Transform3D(rim.basis, Vector3(0, 0, -0.01)), 0.06, 0.05, 12, INTERIOR)
+	wheel_builder.add_box(Transform3D(Basis(), Vector3(0, -0.01, 0.0)), Vector3(0.31, 0.045, 0.03), INTERIOR_TRIM)
+	wheel_builder.add_box(Transform3D(Basis(), Vector3(0, -0.09, 0)), Vector3(0.05, 0.15, 0.03), INTERIOR_TRIM)
+	# علامة أعلى الحلقة: يرى السائق مقدار دوران المقود.
+	wheel_builder.add_box(Transform3D(Basis(), Vector3(0, 0.18, -0.02)), Vector3(0.022, 0.014, 0.012), STEER_MARK)
 	_steering_visual = wheel_builder.build_instance("SteeringWheel")
-	# المقود أمام السائق في الجانب الأيسر.
-	_steering_visual.position = Vector3(driver_eye.x, dash_top - 0.06, dash_z - 0.22)
-	add_child(_steering_visual)
+	column.add_child(_steering_visual)
+
+
+func _add_beam(builder: MeshBuilder, from: Vector3, to: Vector3, section: Vector2, color: Color) -> void:
+	var along := to - from
+	var y := along.normalized()
+	var x := y.cross(Vector3.FORWARD).normalized()
+	if x.length() < 0.5:
+		x = Vector3.RIGHT
+	var z := x.cross(y).normalized()
+	builder.add_box(Transform3D(Basis(x, y, z), (from + to) * 0.5), Vector3(section.x, along.length(), section.y), color)
 
 
 ## ظل بسيط تحت السيارة بدل الظلال الحية المكلفة على الهواتف الضعيفة.

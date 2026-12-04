@@ -8,10 +8,12 @@ signal released
 
 enum Glyph { NONE, ARROW_LEFT, ARROW_RIGHT, TRIANGLE }
 
-const RADIUS := 12
-const BACKGROUND := Color(0.11, 0.12, 0.14, 0.86)
-const BACKGROUND_HELD := Color(0.27, 0.3, 0.34, 0.95)
-const BORDER := Color(1, 1, 1, 0.28)
+const RADIUS := 16
+## زجاج كحلي داكن (القرار 373): يُقرأ فوق السماء والإسفلت معاً.
+const BACKGROUND := Color(0.02, 0.05, 0.13, 0.74)
+const BACKGROUND_HELD := Color(0.13, 0.2, 0.38, 0.9)
+const BORDER := Color(1, 1, 1, 0.16)
+const INK := Color("f4f6fb")
 
 ## مفتاح ترجمة للسطر الرئيسي. يُترجم تلقائياً.
 var text_key := "":
@@ -33,8 +35,13 @@ var lit := false:
 		if lit != value:
 			lit = value
 			queue_redraw()
-var accent := Color("f2b705")
+var accent := Color("ffc233")
 var glyph := Glyph.NONE
+## أيقونة من assets/ui/icons تُرسم فوق السطر الرئيسي (أو وحدها إن لم يكن نص).
+var icon: Texture2D:
+	set(value):
+		icon = value
+		queue_redraw()
 var font_size := 20
 var disabled := false:
 	set(value):
@@ -70,31 +77,42 @@ func _pointer_up() -> void:
 
 func _draw() -> void:
 	var box := StyleBoxFlat.new()
-	box.set_corner_radius_all(RADIUS)
+	box.set_corner_radius_all(mini(RADIUS, int(minf(size.x, size.y) * 0.3)))
+	box.anti_aliasing = true
 	box.bg_color = BACKGROUND_HELD if is_held() else BACKGROUND
-	box.set_border_width_all(2)
+	box.set_border_width_all(1)
 	box.border_color = BORDER
-	var ink := Color("f5f5f2")
+	var ink := INK
 	if lit:
-		box.bg_color = accent.darkened(0.62)
-		box.bg_color.a = 0.95
-		box.set_border_width_all(4)
+		# مشتعل: سطح بلون الإشارة، وإطار سميك منها، وشريط علوي (لا يعتمد على اللون وحده).
+		box.bg_color = Color(accent.darkened(0.55), 0.92)
+		box.set_border_width_all(3)
 		box.border_color = accent
-		ink = accent.lightened(0.35)
+		box.shadow_color = Color(accent, 0.35)
+		box.shadow_size = 10
+		ink = accent.lightened(0.45)
 	draw_style_box(box, Rect2(Vector2.ZERO, size))
 	if lit:
-		draw_rect(Rect2(RADIUS, 4, size.x - RADIUS * 2, 5), accent)
+		var corner := float(box.corner_radius_top_left)
+		draw_rect(Rect2(corner, 3, size.x - corner * 2.0, 4), accent)
 
 	if glyph != Glyph.NONE:
 		_draw_glyph(ink)
 		return
 	var main := caption if not caption.is_empty() else tr(text_key)
 	var font := UiTheme.font_bold
+	if icon != null:
+		var side := minf(size.y * (0.42 if not main.is_empty() else 0.56), size.x * 0.6)
+		var top := size.y * (0.12 if not main.is_empty() else 0.22)
+		draw_texture_rect(icon, Rect2(Vector2((size.x - side) * 0.5, top), Vector2(side, side)), false, ink)
+		if not main.is_empty():
+			_draw_centered(UiTheme.font_semibold, main, size.y * 0.76, font_size - 4, ink)
+		return
 	if sub_caption.is_empty():
 		_draw_centered(font, main, size.y * 0.5, font_size, ink)
 	else:
-		_draw_centered(UiTheme.font_regular, main, size.y * 0.33, font_size - 5, ink.darkened(0.15))
-		_draw_centered(font, sub_caption, size.y * 0.7, font_size - 1, ink)
+		_draw_centered(UiTheme.font_regular, main, size.y * 0.31, font_size - 6, Color(ink, 0.72))
+		_draw_centered(font, sub_caption, size.y * 0.68, font_size - 2, ink)
 
 
 func _draw_centered(font: Font, text: String, center_y: float, wanted_size: int, color: Color) -> void:

@@ -50,6 +50,11 @@ HUD_HORN,منبّه,Horn
 HUD_LOOK_LEFT,نظرة يسار,Look left
 HUD_LOOK_RIGHT,نظرة يمين,Look right
 HUD_CAMERA,كاميرا,Camera
+CAMERA_VIEW_CHASE,خلف السيارة,Chase
+CAMERA_VIEW_FAR,من بعيد,Far chase
+CAMERA_VIEW_HOOD,فوق المحرك,Bonnet
+CAMERA_VIEW_COCKPIT,مقعد السائق,Driver seat
+CAMERA_VIEW_TOP,من الأعلى,Top-down
 HUD_PAUSE,إيقاف,Pause
 HUD_GAS,وقود,Gas
 HUD_BRAKE,فرامل,Brake
@@ -366,6 +371,10 @@ EXAM_CONTINUE,تابع إلى المرحلة التالية,Go on to the next st
 EXAM_SHOW_SHEET,اعرض ورقة التقييم,Show the sheet
 EXAM_LATER,لاحقاً,Later
 MENU_PATH,مسار الإجازة,Licence path
+MENU_PATH_HINT,من الدرس الأول حتى الشهادة: خطوة بعد خطوة,From your first lesson to the certificate
+MENU_ACADEMY_HINT,الدروس والعلامات والدليل,"Lessons, signs, guide"
+MENU_CHALLENGES_HINT,مهمة جديدة كل يوم,A new task every day
+MENU_FREE_DRIVE,قيادة حرة,Free drive
 PATH_TITLE,مسار الإجازة,Licence path
 PATH_NEXT,ما التالي؟,What next?
 PATH_GO,تابع,Go on

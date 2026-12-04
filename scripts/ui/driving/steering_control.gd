@@ -128,21 +128,24 @@ func _notification(what: int) -> void:
 
 
 func _draw() -> void:
+	# مقود حديث: حلقة داكنة بلمعة علوية، ثلاثة أذرع، علامة ذهبية في الأعلى تُظهر الدوران، ووسط المنبّه.
 	var center := size * 0.5
-	var radius := size.x * 0.5 - 12.0
-	draw_circle(center, radius + 10.0, Color(0, 0, 0, 0.28))
-	draw_arc(center, radius, 0.0, TAU, 48, Color(0.1, 0.11, 0.13, 0.95), 24.0, true)
-	draw_arc(center, radius, 0.0, TAU, 48, Color(1, 1, 1, 0.35), 3.0, true)
-	var spoke := Color(0.16, 0.17, 0.2, 0.95)
+	var radius := size.x * 0.5 - 14.0
+	draw_circle(center, radius + 12.0, Color(0.02, 0.05, 0.13, 0.42))
+	draw_arc(center, radius, 0.0, TAU, 64, Color(0.05, 0.07, 0.12, 0.96), 26.0, true)
+	draw_arc(center, radius + 11.0, 0.0, TAU, 64, Color(1, 1, 1, 0.14), 1.5, true)
+	# لمعة على النصف العلوي من الحلقة، تدور معها.
+	draw_arc(center, radius + 6.0, -PI * 0.85 + _angle, -PI * 0.15 + _angle, 24, Color(1, 1, 1, 0.16), 4.0, true)
+	var spoke := Color(0.1, 0.13, 0.2, 0.96)
 	for base: float in [PI, 0.0, PI * 0.5]:
 		var direction := Vector2.from_angle(base + _angle)
-		draw_line(center + direction * size.x * 0.12, center + direction * (radius - 8.0), spoke, 20.0, true)
-	# علامة أعلى المقود تُظهر مقدار الدوران.
+		draw_line(center + direction * size.x * 0.12, center + direction * (radius - 8.0), spoke, 18.0, true)
 	var top := Vector2.from_angle(-PI * 0.5 + _angle)
-	draw_line(center + top * (radius - 12.0), center + top * (radius + 12.0), Color("f2b705"), 7.0, true)
-	var hub := Color(0.3, 0.33, 0.38, 0.98) if _horn_on else Color(0.16, 0.17, 0.2, 0.98)
+	draw_line(center + top * (radius - 12.0), center + top * (radius + 12.0), Color("ffc233"), 8.0, true)
+	var hub := Color(0.2, 0.28, 0.48, 0.98) if _horn_on else Color(0.07, 0.1, 0.18, 0.98)
 	draw_circle(center, size.x * 0.5 * HUB_FRACTION, hub)
+	draw_arc(center, size.x * 0.5 * HUB_FRACTION, 0.0, TAU, 40, Color(1, 1, 1, 0.18), 2.0, true)
 	var font := UiTheme.font_bold
 	var text := tr("HUD_HORN")
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-	draw_string(font, center + Vector2(-width * 0.5, 7), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("f5f5f2"))
+	draw_string(font, center + Vector2(-width * 0.5, 7), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("f4f6fb"))

@@ -38,39 +38,67 @@ func _notification(what: int) -> void:
 		queue_redraw()
 
 
+## عدّاد حديث (القرار 373): قوس مسار داكن، وقوس ممتلئ حتى القيمة يتدرّج من الأبيض إلى الذهبي، وأحمر
+## بعد خط الخطر؛ علامات صغيرة وأرقام قليلة، ورقم كبير في الوسط، وإبرة رفيعة.
 func _draw() -> void:
 	var center := size * 0.5
 	var radius := size.x * 0.5 - 4.0
-	draw_circle(center, radius, Color(0.06, 0.07, 0.08, 0.92))
-	draw_arc(center, radius - 3.0, START_ANGLE, START_ANGLE + SWEEP, 40, Color(1, 1, 1, 0.5), 3.0, true)
+	var track := maxf(size.x * 0.055, 6.0)
+	draw_circle(center, radius, Color(0.01, 0.03, 0.09, 0.9))
+	draw_arc(center, radius, 0.0, TAU, 48, Color(1, 1, 1, 0.1), 1.5, true)
+	var ring := radius - track * 0.5 - 5.0
+	draw_arc(center, ring, START_ANGLE, START_ANGLE + SWEEP, 48, Color(1, 1, 1, 0.1), track, true)
 	if warn_from < max_value:
-		draw_arc(center, radius - 3.0, angle_for(warn_from), START_ANGLE + SWEEP, 12, Color("e0483d"), 6.0, true)
+		draw_arc(center, ring, angle_for(warn_from), START_ANGLE + SWEEP, 12, Color(0.94, 0.31, 0.29, 0.35), track, true)
+	# القوس الممتلئ: قطع قصيرة يتدرّج لونها، فيُرى مقدار القيمة من طرف العين.
+	var fraction := clampf((value - min_value) / (max_value - min_value), 0.0, 1.0)
+	if fraction > 0.002:
+		var steps := maxi(int(fraction * 24.0), 1)
+		for i in steps:
+			var from := START_ANGLE + SWEEP * fraction * float(i) / steps
+			var to := START_ANGLE + SWEEP * fraction * float(i + 1) / steps
+			var at_value := min_value + (max_value - min_value) * fraction * float(i + 1) / steps
+			var tint := Color("dfe7ff").lerp(Color("ffc233"), float(i + 1) / 24.0)
+			if at_value > warn_from:
+				tint = Color("ef4f4a")
+			draw_arc(center, ring, from, to + 0.01, 3, tint, track, true)
 	var font := UiTheme.font_bold
-	var number_size := int(size.x * 0.085)
+	var number_size := int(size.x * 0.075)
 	# العلامات كلها أولاً ثم الأرقام كلها، حتى تُجمَع في نداءَي رسم بدل نداء لكل علامة ورقم.
+	var inner := ring - track * 0.5 - 3.0
 	var mark := min_value
+	var index := 0
 	while mark <= max_value + 0.001:
 		var tick := Vector2.from_angle(angle_for(mark))
-		draw_line(center + tick * (radius - 14.0), center + tick * (radius - 4.0), Color("f5f5f2"), 3.0)
-		mark += major_step
+		var long := index % 2 == 0
+		draw_line(center + tick * (inner - (9.0 if long else 5.0)), center + tick * inner, Color(1, 1, 1, 0.8 if long else 0.4), 2.0 if long else 1.5)
+		mark += major_step * 0.5
+		index += 1
 	mark = min_value
+	index = 0
+	var label_every := 2 if (max_value - min_value) / major_step > 8.0 else 1
 	while mark <= max_value + 0.001:
-		var direction := Vector2.from_angle(angle_for(mark))
-		var text := str(roundi(mark / number_divisor))
-		var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, number_size)
-		var at := center + direction * (radius - 14.0 - number_size * 0.9)
-		draw_string(font, at + Vector2(-text_size.x * 0.5, number_size * 0.35), text, HORIZONTAL_ALIGNMENT_LEFT, -1, number_size, Color(1, 1, 1, 0.85))
+		if index % label_every == 0:
+			var direction := Vector2.from_angle(angle_for(mark))
+			var text := str(roundi(mark / number_divisor))
+			var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, number_size)
+			var at := center + direction * (inner - 12.0 - number_size * 0.8)
+			draw_string(font, at + Vector2(-text_size.x * 0.5, number_size * 0.35), text, HORIZONTAL_ALIGNMENT_LEFT, -1, number_size, Color(1, 1, 1, 0.62))
 		mark += major_step
+		index += 1
 	var needle := Vector2.from_angle(angle_for(value))
-	draw_line(center - needle * 8.0, center + needle * (radius - 18.0), Color("f2b705"), 4.0, true)
-	draw_circle(center, 7.0, Color("f2b705"))
+	var needle_color := Color("ffc233") if value < warn_from else Color("ef4f4a")
+	draw_line(center + needle * radius * 0.18, center + needle * (ring + track * 0.5), needle_color, 3.0, true)
+	draw_circle(center, radius * 0.12, Color(0.02, 0.05, 0.13))
+	draw_arc(center, radius * 0.12, 0.0, TAU, 24, Color(needle_color, 0.9), 2.0, true)
 	if show_number:
-		var big := int(size.x * 0.2)
+		var big := int(size.x * 0.24)
 		var text := str(roundi(value / number_divisor))
 		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
-		draw_string(font, center + Vector2(-width * 0.5, radius * 0.62), text, HORIZONTAL_ALIGNMENT_LEFT, -1, big, Color("f5f5f2"))
+		draw_string(font, center + Vector2(-width * 0.5, radius * 0.66), text, HORIZONTAL_ALIGNMENT_LEFT, -1, big, Color("f4f6fb"))
 	if not unit_key.is_empty():
-		var small := int(size.x * 0.085)
+		var small := int(size.x * 0.075)
 		var unit := tr(unit_key)
 		var width := UiTheme.font_regular.get_string_size(unit, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x
-		draw_string(UiTheme.font_regular, center + Vector2(-width * 0.5, radius * 0.86), unit, HORIZONTAL_ALIGNMENT_LEFT, -1, small, Color(1, 1, 1, 0.7))
+		var unit_y := radius * 0.9 if show_number else radius * 0.62
+		draw_string(UiTheme.font_regular, center + Vector2(-width * 0.5, unit_y), unit, HORIZONTAL_ALIGNMENT_LEFT, -1, small, Color(1, 1, 1, 0.6))
