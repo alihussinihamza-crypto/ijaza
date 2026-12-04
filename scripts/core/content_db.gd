@@ -42,6 +42,7 @@ const FILES := {
 	"theory_lessons": "theory_lessons.json",
 	"licence_steps": "licence_steps.json",
 	"audio": "audio.json",
+	"ads": "ads.json",
 }
 
 ## الملفات التي تحمل سجلات قانونية وتخضع لقاعدة المصادر.

@@ -160,6 +160,9 @@ func setup(map_layout: Dictionary) -> void:
 	var signs := _signs.build_instance()
 	if signs != null:
 		add_child(signs)
+	# --- إعلانات الشوارع (AdBoards، القرار 350): بعد المباني والشواخص وقبل جمع عوائق المشاة. نداء واحد معزول.
+	add_child(AdBoards.dress(self, _static_body, _posts))
+	# ---
 
 	var settings: Dictionary = layout.get("traffic", {})
 	# أصناف المرور لهذه الخريطة: ما كُتب أنه لا يسير فيها يُستثنى (لا تكتك على الطريق السريع).

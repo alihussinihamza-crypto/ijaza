@@ -172,6 +172,7 @@ func _visual_for(agent: TrafficAgent, size: Vector3) -> MeshInstance3D:
 		built.mesh = _body_mesh(agent, size)
 		# نسخة من مادة العالم لهذه المركبة: دوران عجلاتها قيمة في مادتها.
 		built.material_override = MeshBuilder.shared_material().duplicate()
+		AdBoards.dress_vehicle(built, agent.spec, "", agent.get_instance_id())
 		return built
 	var model := str(usable[absi(hash(agent.color.to_html() + str(agent.get_instance_id()))) % usable.size()])
 	var visual := VehicleModels.instance(model, agent.color, "Full", size.z)
@@ -192,6 +193,8 @@ func _visual_for(agent: TrafficAgent, size: Vector3) -> MeshInstance3D:
 		var sign := MeshBuilder.new()
 		sign.add_box(Transform3D(Basis(), Vector3(0, VehicleModels.size(model).y + 0.08, -0.15)), Vector3(0.46, 0.16, 0.2), Color("f5f5f2"))
 		visual.add_child(sign.build_instance("TaxiSign"))
+	# إعلان على جانبي المركبات الكبيرة (AdBoards، القرار 355).
+	AdBoards.dress_vehicle(visual, agent.spec, model, agent.get_instance_id())
 	return visual
 
 
