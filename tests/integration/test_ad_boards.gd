@@ -114,3 +114,38 @@ func test_the_city_shops_carry_banners_and_rooftop_boards() -> void:
 	assert_gt(int(seen.get("banner", 0)), 3, "city shop streets have banners: %s" % seen)
 	assert_gt(int(seen.get("rooftop", 0)), 0, "and rooftop boards: %s" % seen)
 
+
+func test_city_ads_keep_off_balconies_air_conditioners_and_the_souq() -> void:
+	var map := _build("city")
+	var ads := _ads(map)
+	var dressed := 0
+	var crossed: Array[String] = []
+	for entries: Array in map._city.dressed.values():
+		for entry: Dictionary in entries:
+			dressed += 1
+			var normal: Vector2 = entry.normal
+			var along := Vector2(normal.y, -normal.x)
+			for ad: Dictionary in ads.placed:
+				if ad.type != "wall" and ad.type != "banner":
+					continue
+				var offset := Vector2(ad.position.x, ad.position.z) - (entry.face as Vector2)
+				var out := offset.dot(normal)
+				var side := offset.dot(along)
+				if out < -0.2 or out > 2.0 or absf(side) > float(entry.wide) * 0.5:
+					continue
+				if ad.type == "wall" or AdBoards._occupied(entry.spans, side):
+					crossed.append("%s at %s" % [ad.type, ad.position])
+	assert_gt(dressed, 50, "city façades carry balconies and air conditioners")
+	assert_eq(crossed, [] as Array[String], "no wall ad on a dressed façade, no banner through a balcony")
+	var souq := 0
+	for ad: Dictionary in ads.placed:
+		if ad.type == "wall":
+			var hit := map.network.locate(Vector2(ad.position.x, ad.position.z), 14.0)
+			if hit.is_empty():
+				continue
+			var segment: LaneSegment = hit.segment
+			var tile: Dictionary = map.network.tiles.get(segment.cell, {})
+			if tile.has("arms") and (tile.arms as Dictionary).has(segment.arm) \
+					and str(map.network.profiles[tile.arms[segment.arm].profile].get("frontage", "")) == "souq":
+				souq += 1
+	assert_eq(souq, 0, "no wall ads over the souq")

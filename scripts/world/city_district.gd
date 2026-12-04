@@ -40,6 +40,10 @@ var map: RoadMap
 var _rng := RandomNumberGenerator.new()
 ## المعالم التي بُنيت (تُبنى مرة على قطعها كلها).
 var _built := {}
+## ما علّقناه على واجهات المباني (شرفات، مكيّفات، شناشيل): مفتاحه dressed_key(موضع المبنى)، وقيمته قائمة
+## {normal, spans, face (وسط الواجهة على الأرض), wide}، و spans مقاطع Vector2 على عرض الواجهة من وسطها (باتجاه along = (normal.y, -normal.x)).
+## AdBoards لا يلصق إعلان جدار على واجهة فيها شيء، ولا راية فوق شرفة أو مكيّف.
+var dressed := {}
 var _river_col := -1
 var _river_depth := 1.7
 
@@ -488,10 +492,13 @@ func dress_building(at: Vector2, size: Vector3, color: Color, streets: Array[Vec
 	var along := Vector2(street.y, -street.x)
 	var ground := 4.4 if shop else 3.4
 	var floors := int(roundf((size.y - ground) / 3.2))
+	var spans: Array[Vector2] = []
 	if frontage == "souq":
 		for i in mini(floors, 2):
 			if _rng.randf() < 0.75:
-				_shanasheel(at + street * out, street, minf(wide - 1.0, _rng.randf_range(3.0, 5.5)), ground + 3.2 * i + 0.3)
+				var shanasheel_wide := minf(wide - 1.0, _rng.randf_range(3.0, 5.5))
+				_shanasheel(at + street * out, street, shanasheel_wide, ground + 3.2 * i + 0.3)
+				spans.append(Vector2(-shanasheel_wide * 0.5 - 0.2, shanasheel_wide * 0.5 + 0.2))
 	elif floors >= 1:
 		# شرفات بسياج على طوابق العمارة، في عمود أو عمودين من الواجهة.
 		var columns := 1 if wide < 9.0 else 2
@@ -501,6 +508,8 @@ func dress_building(at: Vector2, size: Vector3, color: Color, streets: Array[Vec
 			if _rng.randf() < 0.3:
 				continue
 			var offset := (column + 0.5) * wide / columns - wide * 0.5
+			if floors > 0:
+				spans.append(Vector2(offset - 1.45, offset + 1.45))
 			for level in floors:
 				var y := ground + 3.2 * level
 				var middle := at + street * (out + 0.55) + along * offset
@@ -513,9 +522,16 @@ func dress_building(at: Vector2, size: Vector3, color: Color, streets: Array[Vec
 		if _rng.randf() < 0.45:
 			var y := ground + 3.2 * i - 1.6 if i > 0 else ground - 0.8
 			var spot := at + street * (out + 0.22) + along * (wide * 0.5 - 0.7) * (1.0 if i % 2 == 0 else -1.0)
+			var unit := (wide * 0.5 - 0.7) * (1.0 if i % 2 == 0 else -1.0)
+			spans.append(Vector2(unit - 0.45, unit + 0.45))
 			map._detail.add_box(_pose(spot, street, y), Vector3(0.85, 0.6, 0.32), Color("dedcd4"))
 			map._detail.add_cylinder(Transform3D(Basis(Vector3.RIGHT, PI * 0.5).rotated(Vector3.UP, atan2(street.x, street.y)),
 				_flat(spot + street * 0.17, y)), 0.22, 0.02, 10, Color("3b3d40"))
+	if not spans.is_empty():
+		var key := dressed_key(at)
+		if not dressed.has(key):
+			dressed[key] = []
+		(dressed[key] as Array).append({"normal": street, "spans": spans, "face": at + street * out, "wide": wide})
 	if size.y > 7.0:
 		# خزانات الماء وطبق الاستقبال في مؤخرة السطح.
 		var roof := size.y + 0.14
@@ -525,6 +541,19 @@ func dress_building(at: Vector2, size: Vector3, color: Color, streets: Array[Vec
 			map._detail.add_box(_pose(spot, street, roof + 0.13), Vector3(1.3, 0.25, 1.3), RoadMap.POLE)
 		if _rng.randf() < 0.8:
 			WorldProps.add_dish(map._detail, _flat(at - street * (out - 2.6) - along * (wide * 0.3), roof), _rng.randf() * TAU)
+
+
+## مفتاح مبنى في dressed: موضعه على الأرض مقرَّباً إلى 10 سم.
+static func dressed_key(at: Vector2) -> Vector2i:
+	return Vector2i(roundi(at.x * 10.0), roundi(at.y * 10.0))
+
+
+## ما على واجهة مبنى (موضعه at واتجاهها normal) من مقاطع مشغولة، فارغ إن لم يُعلَّق عليها شيء.
+func dressed_spans(at: Vector2, normal: Vector2) -> Array:
+	for entry: Dictionary in dressed.get(dressed_key(at), []):
+		if (entry.normal as Vector2).dot(normal) > 0.9:
+			return entry.spans
+	return []
 
 
 ## شناشيل: شرفة خشبية مغلقة بارزة، مشبّكة في أعلاها (مادة الخشب المشبّك في world.gdshader).

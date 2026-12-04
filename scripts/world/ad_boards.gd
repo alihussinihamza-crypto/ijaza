@@ -49,6 +49,8 @@ var _obstacles: WalkObstacles
 var _posts: SignPosts
 var _config: Dictionary = {}
 var _next := {}
+## المدينة (إن كانت): تعرف ما علّقته على الواجهات (CityDistrict.dressed).
+var _city: CityDistrict
 
 
 ## يضع إعلانات الخريطة كلها ويعيد عقدة تُضاف إليها. solid: جسم الخريطة الصلب (منه تُعرف المباني).
@@ -185,6 +187,7 @@ static func _inset(rect: Rect2) -> Rect2:
 func _build(map: RoadMap, solid: StaticBody3D, posts: SignPosts) -> void:
 	name = "AdBoards"
 	_network = map.network
+	_city = map._city
 	_obstacles = map.walk_obstacles
 	_posts = posts
 	_config = ContentDB.get_doc("ads").get("placement", {})
@@ -375,6 +378,21 @@ func _panel(foot: Vector2, facing: Vector2, size: Vector2) -> void:
 
 # ------------------------------------------------------------ المباني
 
+## ما علّقته المدينة على هذه الواجهة (CityDistrict.dressed_spans)، فارغ في غيرها.
+func _dressing(building: Dictionary, face: Dictionary) -> Array:
+	if _city == null:
+		return []
+	var origin := (building.transform as Transform3D).origin
+	return _city.dressed_spans(Vector2(origin.x, origin.z), face.normal)
+
+
+## هل يقع موضع على عرض الواجهة (من وسطها) داخل مقطع مشغول، بهامش لإطار الراية وذراعيها؟
+static func _occupied(spans: Array, offset: float) -> bool:
+	for span: Vector2 in spans:
+		if offset > span.x - 0.15 and offset < span.y + 0.15:
+			return true
+	return false
+
 
 ## المباني من جسم الخريطة الصلب: صناديق قائمة على الأرض أعلى من 3.3 م وأعرض من 4 م في الجهتين.
 func _buildings(solid: StaticBody3D) -> Array[Dictionary]:
@@ -432,10 +450,13 @@ func _dress_building(building: Dictionary) -> void:
 	# محل (علامة RoadMap.SHOP_META، لا ارتفاع: طوابق المدينة 3.2 م وطوابق مركز المدينة 3.3) يطل على شارع محلات.
 	var shop: bool = face.frontage == "shops" and bool(building.get("shop", false))
 	var roll := _rng.randf()
+	var dressing := _dressing(building, face)
 	if size.y >= float(_config.get("wall_min_height", 7.0)) and roll < float(_config.get("wall_share", 0.45)):
-		_wall_wrap(building, face)
+		# لا إعلان جدار فوق شرفات المدينة ومكيّفاتها وشناشيلها، ولا على واجهات السوق (بسطات ومظلات وشناشيل).
+		if dressing.is_empty() and face.frontage != "souq":
+			_wall_wrap(building, face)
 	elif shop and size.y >= SHOP_FLOOR + FLOOR - 0.1 and roll < float(_config.get("wall_share", 0.45)) + float(_config.get("banner_share", 0.35)):
-		_banner(building, face)
+		_banner(building, face, dressing)
 	elif shop and size.y <= 12.0 and _rng.randf() < float(_config.get("rooftop_share", 0.3)):
 		_rooftop(building, face)
 
@@ -461,10 +482,15 @@ func _wall_wrap(building: Dictionary, face: Dictionary) -> void:
 
 
 ## راية بوجهين معلّقة على واجهة المحل فوق طابقه، عمودية على الشارع: يراها السائق قادماً من الجهتين.
-func _banner(building: Dictionary, face: Dictionary) -> void:
+## dressing: مقاطع الواجهة المشغولة (شرفات، مكيّفات): الراية في طرف خالٍ منها، وإلا فلا راية.
+func _banner(building: Dictionary, face: Dictionary, dressing: Array = []) -> void:
 	var size := Vector2(1.5, 1.5 * 16.0 / 9.0)
 	var edge := float(face.width) * 0.5 - 0.7
 	var offset := edge * (1.0 if _rng.randf() < 0.5 else -1.0)
+	if _occupied(dressing, offset):
+		offset = -offset
+		if _occupied(dressing, offset):
+			return
 	var point: Vector2 = face.center + face.along * offset + face.normal * (size.x * 0.5 + 0.35)
 	var middle := SHOP_FLOOR + 0.6 + size.y * 0.5
 	if middle + size.y * 0.5 > (building.size as Vector3).y - 0.3:
