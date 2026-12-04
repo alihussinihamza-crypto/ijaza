@@ -238,6 +238,29 @@ def piece_for(cell, sides):
     return name, piece
 
 
+TILE_M = 44.0
+ZONE_MIX = {"souq": "market", "school": "school", "university": "university"}
+
+
+def cell_center(r, c):
+    """The same as RoadNetwork.cell_center: +X west, +Z north, the map centred on the origin."""
+    return [round(((COLS - 1) * 0.5 - c) * TILE_M, 1), round(((ROWS - 1) * 0.5 - r) * TILE_M, 1)]
+
+
+def people_zones():
+    zones = []
+    for place in PLACES:
+        mix = ZONE_MIX.get(place["kind"])
+        if not mix:
+            continue
+        (r0, c0), (r1, c1) = place["cells"]
+        a, b = cell_center(r0, c0), cell_center(r1, c1)
+        span = max(abs(a[0] - b[0]), abs(a[1] - b[1])) + TILE_M
+        zones.append({"mix": mix, "at": [round((a[0] + b[0]) / 2, 1), round((a[1] + b[1]) / 2, 1)],
+                      "radius": round(span * 0.5 + 26.0, 1)})
+    return zones
+
+
 def main():
     arms = build_arms()
     pieces_doc = json.loads(PIECES.read_text(encoding="utf-8"))
@@ -297,6 +320,9 @@ def main():
         "blocks": blocks,
         "river": {"col": RIVER_COL, "depth": 1.7},
         "beyond": {"s": "open"},
+        # Who walks where (data/people_mix.json): the city's own mix, with school, campus and market crowds.
+        "people_mix": "downtown",
+        "people_zones": people_zones(),
         "places": PLACES,
         "spawn": default["spawn"],
         "streets": STREET_NAMES,

@@ -367,6 +367,33 @@
   "beyond": {
     "s": "open"
   },
+  "people_mix": "downtown",
+  "people_zones": [
+    {
+      "mix": "market",
+      "at": [
+        44.0,
+        44.0
+      ],
+      "radius": 70.0
+    },
+    {
+      "mix": "school",
+      "at": [
+        176.0,
+        176.0
+      ],
+      "radius": 70.0
+    },
+    {
+      "mix": "university",
+      "at": [
+        -264.0,
+        -22.0
+      ],
+      "radius": 136.0
+    }
+  ],
   "places": [
     {
       "id": "souq",
