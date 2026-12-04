@@ -91,6 +91,8 @@ var _parked_bodies: Array[Dictionary] = []
 var _style := ""
 var _car: PlayerCar
 var _static_body := StaticBody3D.new()
+## إعلانات الشوارع (AdBoards، القرار 350).
+var _ads: AdBoards
 var _edge_body := StaticBody3D.new()
 var _solid := MeshBuilder.new()
 var _paint := MeshBuilder.new()
@@ -163,7 +165,8 @@ func setup(map_layout: Dictionary) -> void:
 	if signs != null:
 		add_child(signs)
 	# --- إعلانات الشوارع (AdBoards، القرار 350): بعد المباني والشواخص وقبل جمع عوائق المشاة. نداء واحد معزول.
-	add_child(AdBoards.dress(self, _static_body, _posts))
+	_ads = AdBoards.dress(self, _static_body, _posts)
+	add_child(_ads)
 	# ---
 
 	var settings: Dictionary = layout.get("traffic", {})
@@ -184,6 +187,8 @@ func setup(map_layout: Dictionary) -> void:
 		# بلا سيارة لاعب: الأجسام الصلبة لا يصدمها شيء.
 		_static_body.queue_free()
 		_edge_body.queue_free()
+		# وأجسام الإعلانات (لوحاتها في سجل عوائق المشاة من قبل، يكتبها AdBoards نفسه).
+		_ads.free_bodies()
 	traffic.setup(network, classes, vehicles, float(settings.get("chaos", 0.25)), _rng.randi())
 	walkers.obstacles = walk_obstacles
 	var backdrop_at: Dictionary = layout.get("backdrop", {})

@@ -17,6 +17,9 @@ func test_the_menu_scene_is_built_light() -> void:
 	assert_gt(map.walk_obstacles.size(), 100, "the walkers still go round walls and posts")
 	assert_eq(map.walkers.obstacles, map.walk_obstacles)
 	assert_false(is_instance_valid(map._static_body), "nothing to collide with behind a menu")
+	assert_null(map.get_node("AdBoards").get_node_or_null("AdBodies"), "the billboards have no bodies either")
+	assert_true(map.walk_obstacles.boxes.any(func(box: Dictionary) -> bool: return box.label == "ad_panel"),
+		"the pavement panels still turn the walkers aside")
 	assert_eq(map.layout.id, "city")
 	# المشاة القليلون حول مدار الكاميرا، لا موزّعون على المدينة كلها حيث لا يراهم أحد.
 	var focus := Vector2(backdrop._focus.x, backdrop._focus.z)
@@ -31,3 +34,4 @@ func test_a_driving_map_keeps_everything() -> void:
 	add_child_autofree(map)
 	assert_gt(map.walk_obstacles.size(), 100)
 	assert_true(is_instance_valid(map._static_body))
+	assert_not_null(map.get_node("AdBoards").get_node_or_null("AdBodies"), "a driving map keeps the billboard bodies")

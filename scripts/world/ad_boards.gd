@@ -60,6 +60,13 @@ static func dress(map: RoadMap, solid: StaticBody3D, posts: SignPosts) -> AdBoar
 	return ads
 
 
+## المشهد خلف القائمة (RoadMap.backdrop) لا يصدمه شيء: تُحذف أجسام اللوحات. لوحات الرصيف باقية في سجل
+## عوائق المشاة لأن AdBoards يكتبها فيه عند وضعها لا من أجسامها.
+func free_bodies() -> void:
+	if is_instance_valid(_body):
+		_body.queue_free()
+
+
 ## المجموعة المستعملة: الخاصة إن وُجد أطلساها، وإلا العامة.
 static func active_set() -> String:
 	if force_set != "":
