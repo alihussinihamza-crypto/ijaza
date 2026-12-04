@@ -271,16 +271,19 @@ func build_bridge(tile: Dictionary, corridor: float) -> void:
 			_twin_lamp(foot, axis, 1, -across * side)
 
 
-## جهة قطعة بلا ذراع: على الجسر درابزين يكمل درابزين الذراعين، وأمام معلم مفتوح سياج.
+## جهة قطعة بلا ذراع: على الجسر درابزين يكمل درابزين الذراعين، وأمام معلم مفتوح أو النهر سياج بجسم صلب
+## (القرار 380): الساحة الأمامية مسطحة ووراءها المعلم، فبلا سياج يخرج اللاعب من الشارع إليه.
+## وما يطل على بيت يسدّه صف المباني في RoadMap._build_corner_lots.
 func close_mouth(tile: Dictionary, arm: String, half: float, sidewalk: float) -> void:
 	var outward: Vector2 = RoadNetwork.DIRS[arm]
 	var bridge: bool = tile.piece.get("bridge", false)
-	if not bridge:
+	var owner := "" if bridge else lot_owner(tile.cell, outward)
+	if not bridge and owner == "":
 		return
 	var at := (tile.center as Vector2) + outward * (half + sidewalk + RoadMap.BOUNDARY_THICKNESS * 0.5)
 	var along := RoadNetwork.right_of(outward)
 	var length := (half + sidewalk) * 2.0
-	build_fence(at, along, length, true)
+	build_fence(at, along, length, bridge or owner == "river")
 	_collider(_pose(at, along, 0.5), Vector3(RoadMap.BOUNDARY_THICKNESS, 1.0, length))
 
 
@@ -599,6 +602,8 @@ func _riverside(cell: Vector2i, center: Vector2) -> void:
 	var land := center - toward * (walk * 0.5)
 	var depth := tile - walk - 2.0
 	var at := -tile * 0.5 + 1.0
+	var first := {}
+	var last := {}
 	while at < tile * 0.5 - 6.0:
 		var width := minf(_rng.randf_range(9.0, 15.0), tile * 0.5 - at - 1.0)
 		var floors := _rng.randi_range(4, 8)
@@ -609,12 +614,29 @@ func _riverside(cell: Vector2i, center: Vector2) -> void:
 		map._build_roof(spot, size, color, false)
 		var streets: Array[Vector2] = [toward]
 		dress_building(spot, size, color, streets, false, "shops")
+		if first.is_empty():
+			first = {"from": at, "size": size, "color": color}
+		last = {"to": at + width, "size": size, "color": color}
 		at += width + 0.3
+	# الصف يملأ القطعة من طرفها إلى طرفها (القرار 380): فجوة بعرض سيارة في آخره كانت طريقاً إلى الكورنيش.
+	# امتداد بلا زخرفة للعمارتين الطرفيتين، بلا عشوائية حتى لا يتغير ما يُبنى بعده.
+	if not first.is_empty():
+		_riverside_filler(land, -tile * 0.5 + 0.2, float(first.from), first.size, first.color)
+		_riverside_filler(land, float(last.to), tile * 0.5 - 0.2, last.size, last.color)
 	if _rng.randf() < 0.6:
 		var cafe := promenade + toward * 2.5 + Vector2(0, _rng.randf_range(-12.0, 12.0))
 		_building(cafe, toward, Vector3(5.0, 3.2, 3.4), Color("e9e2cf"), MeshBuilder.KIND_SHOP)
 		map._solid.add_box(_pose(cafe + toward * 2.4, toward, 3.0) * Transform3D(Basis(Vector3.RIGHT, 0.2), Vector3.ZERO),
 			Vector3(5.4, 0.06, 1.6), MeshBuilder.surface(Color("1f5fa8"), MeshBuilder.KIND_AWNING))
+
+
+func _riverside_filler(land: Vector2, from: float, to: float, like: Vector3, color: Color) -> void:
+	if to - from < 0.05:
+		return
+	var spot := land + Vector2(0, (from + to) * 0.5)
+	var size := Vector3(like.x, like.y, to - from)
+	_building(spot, Vector2(0, 1), size, color, MeshBuilder.KIND_WALL)
+	map._solid.add_box(_pose(spot, Vector2(0, 1), size.y + 0.07), Vector3(size.x + 0.32, 0.14, size.z), MeshBuilder.surface(color.darkened(0.1), MeshBuilder.KIND_CONCRETE))
 
 
 func _bench(at: Vector2, facing: Vector2) -> void:

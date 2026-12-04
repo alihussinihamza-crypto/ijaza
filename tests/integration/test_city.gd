@@ -79,3 +79,77 @@ func test_the_menu_picker_hands_the_place_to_the_drive() -> void:
 	menu.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	assert_false(menu.places_open(), "back closes the picker first")
 	assert_false(menu.exit_dialog_open())
+
+
+## أعرض فجوة (بالمتر) يمرّ منها شعاع على ارتفاع السيارة بين خطين متوازيين: الشعاع من from + across * t
+## باتجاه ahead بطول length، و t من 0 إلى span. ما لا يصطدم بجسم من بناء العالم فجوة.
+func _widest_gap(map: RoadMap, from: Vector2, ahead: Vector2, length: float, across: Vector2, span: float) -> float:
+	var space := map.get_world_3d().direct_space_state
+	var widest := 0.0
+	var run := 0.0
+	var t := 0.0
+	while t <= span:
+		var start := from + across * t
+		var end := start + ahead * length
+		var query := PhysicsRayQueryParameters3D.create(Vector3(start.x, 0.6, start.y), Vector3(end.x, 0.6, end.y))
+		var blocked := false
+		var exclude: Array[RID] = []
+		for attempt in 6:
+			query.exclude = exclude
+			var hit := space.intersect_ray(query)
+			if hit.is_empty():
+				break
+			if CameraRig.is_world_geometry(hit.collider):
+				blocked = true
+				break
+			exclude.append(hit.rid)
+		run = 0.0 if blocked else run + 0.25
+		widest = maxf(widest, run)
+		t += 0.25
+	return widest
+
+
+func test_no_road_side_opens_into_a_landmark_or_the_river() -> void:
+	var map := _build()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var network := map.network
+	var leaks: Array[String] = []
+	for cell: Vector2i in network.tiles:
+		var tile: Dictionary = network.tiles[cell]
+		var widest_sidewalk := 0.0
+		for arm: String in tile.arms:
+			widest_sidewalk = maxf(widest_sidewalk, network.profiles[tile.arms[arm].profile].sidewalk)
+		for arm: String in RoadNetwork.DIRS:
+			if tile.arms.has(arm):
+				continue
+			var outward: Vector2 = RoadNetwork.DIRS[arm]
+			var right := RoadNetwork.right_of(outward)
+			var mouth := float(tile.half) + widest_sidewalk
+			var from := (tile.center as Vector2) + outward * (float(tile.half) - 0.5) - right * (mouth - 0.3)
+			var gap := _widest_gap(map, from, outward, network.tile_size * 0.5 - float(tile.half) + 0.5, right, (mouth - 0.3) * 2.0)
+			if gap >= 1.5:
+				leaks.append("%s side %s (%s): %.1f m open" % [cell, arm, map._city.lot_owner(cell, outward), gap])
+	assert_eq(leaks, [] as Array[String], "every road side without an arm is closed for a car")
+
+
+func test_the_corniche_buildings_leave_no_way_onto_the_promenade() -> void:
+	var map := _build()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var network := map.network
+	var span := map._city.river_span()
+	var checked := 0
+	for row in network.rows:
+		for col in network.cols:
+			var cell := Vector2i(row, col)
+			if map.block_kind(cell) != "riverside":
+				continue
+			var center := network.cell_center(cell)
+			var toward := Vector2(signf((span.x + span.y) * 0.5 - center.x), 0)
+			var land_edge := center - toward * (network.tile_size * 0.5) + toward * 0.2
+			var from := land_edge - Vector2(0, network.tile_size * 0.5)
+			var gap := _widest_gap(map, from, toward, network.tile_size - 16.0 - 0.5, Vector2(0, 1), network.tile_size)
+			assert_lt(gap, 1.5, "riverside %s: no gap between its buildings a car fits through" % cell)
+			checked += 1
+	assert_gt(checked, 3)

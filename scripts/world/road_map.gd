@@ -1174,6 +1174,9 @@ func _build_corner_lots(tile: Dictionary, corridor: float) -> void:
 	var center: Vector2 = tile.center
 	var lot := network.tile_size * 0.5 - corridor
 	if lot < 6.0:
+		if _city != null:
+			# قطعة المدينة التي ينتقل فيها الشارع إلى الطريق الخارجي: لا مكان لمبانٍ، فالحاجز يغلق جهتيها (القرار 380).
+			_build_open_sides(tile, corridor)
 		return
 	var on_main := false
 	var open := false
