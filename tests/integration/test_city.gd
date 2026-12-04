@@ -153,3 +153,15 @@ func test_the_corniche_buildings_leave_no_way_onto_the_promenade() -> void:
 			assert_lt(gap, 1.5, "riverside %s: no gap between its buildings a car fits through" % cell)
 			checked += 1
 	assert_gt(checked, 3)
+
+
+func test_no_sign_stands_in_a_tree_pit() -> void:
+	var map := _build()
+	var pits := map.walk_obstacles.boxes.filter(func(box: Dictionary) -> bool: return box.label == "tree_pit")
+	assert_gt(pits.size(), 30)
+	var inside: Array[String] = []
+	for foot: Vector3 in map._posts.feet:
+		for pit: Dictionary in pits:
+			if Vector2(foot.x, foot.z).distance_to(pit.position) < 1.0:
+				inside.append(str(foot))
+	assert_eq(inside, [] as Array[String], "signs (the hospital sign among them) stand clear of the palm pits")

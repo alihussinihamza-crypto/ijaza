@@ -354,6 +354,8 @@ func _tree_pits(tile: Dictionary, arm: String, outward: Vector2, right: Vector2,
 				else:
 					WorldProps.add_tree(map._foliage, spot, _rng.randf_range(4.4, 5.8), _rng.randf() * TAU)
 				map.walk_obstacles.add_box(foot, outward, Vector2(0.58, 0.58), "tree_pit")
+				# شاخصة تُزرع بعده (شاخصة المستشفى) تبتعد عن الحوض: كانت تقف داخله.
+				map._posts.reserve(spot)
 			along += _rng.randf_range(9.0, 13.0)
 
 
