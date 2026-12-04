@@ -97,17 +97,42 @@ func test_the_chase_camera_never_goes_through_a_wall_behind_the_car() -> void:
 func test_traffic_and_cones_do_not_shorten_the_boom() -> void:
 	var car := _car()
 	var rig := _rig(car)
-	var passing := RigidBody3D.new()
+	# سيارة مرور واقفة خلفنا عند الإشارة: AnimatableBody3D كما يبنيها TrafficView (صنف فرعي من StaticBody3D).
+	var queued := AnimatableBody3D.new()
+	queued.add_to_group("traffic")
+	queued.add_to_group(CameraRig.VEHICLE_GROUP)
+	queued.add_child(_box_shape(Vector3(1.8, 1.5, 4.4)))
+	queued.position = Vector3(0, 0.75, -5.4)
+	_root.add_child(queued)
+	await _frames(10)
+	assert_lt(rig.camera.global_position.z, -4.5, "a car queued 3 m behind at a red light does not pull the camera into ours")
+	assert_false(CameraRig.is_world_geometry(queued))
+	_root.remove_child(queued)
+	queued.free()
+	# دورية واقفة خلفنا (جسم ثابت مثل PatrolView) ومخروط.
+	var patrol := StaticBody3D.new()
+	patrol.add_to_group(CameraRig.VEHICLE_GROUP)
+	patrol.add_child(_box_shape(Vector3(1.9, 1.6, 4.6)))
+	patrol.position = Vector3(0, 0.8, -5.5)
+	_root.add_child(patrol)
+	var cone := RigidBody3D.new()
+	cone.add_to_group("cone")
+	cone.freeze = true
+	cone.add_child(_box_shape(Vector3(0.4, 0.7, 0.4)))
+	cone.position = Vector3(0, 0.35, -3.0)
+	_root.add_child(cone)
+	await _frames(10)
+	assert_lt(rig.camera.global_position.z, -4.5, "a patrol stopped behind us during a stop is not a wall")
+	assert_false(CameraRig.is_world_geometry(patrol))
+	assert_true(CameraRig.is_world_geometry(_add_box(Vector3(0, 2, 40), Vector3(1, 1, 1))))
+
+
+func _box_shape(size: Vector3) -> CollisionShape3D:
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(4, 3, 0.5)
+	box.size = size
 	shape.shape = box
-	passing.add_child(shape)
-	passing.freeze = true
-	passing.position = Vector3(0, 2, -3.0)
-	_root.add_child(passing)
-	await _frames(10)
-	assert_lt(rig.camera.global_position.z, -4.5, "a moving body passing behind does not make the camera jump")
+	return shape
 
 
 func test_driver_seat_view_shows_the_cabin_and_others_hide_it() -> void:

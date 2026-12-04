@@ -123,6 +123,7 @@ func _on_added(agent: TrafficAgent) -> void:
 	body.sync_to_physics = true
 	body.set_meta("traffic_agent", agent)
 	body.add_to_group("traffic")
+	body.add_to_group(CameraRig.VEHICLE_GROUP)
 	var collider := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = Vector3(size.x, size.y - 0.25, size.z)

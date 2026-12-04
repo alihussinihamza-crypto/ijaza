@@ -15,6 +15,8 @@ signal mode_changed(mode: Mode)
 enum Mode { CHASE, FAR, HOOD, COCKPIT, TOP }
 
 const SETTING := "camera/view"
+## مجموعة الأجسام الثابتة التي هي مركبات (دورية واقفة): لا تقصّر ذراع الكاميرا.
+const VEHICLE_GROUP := "vehicle"
 ## أسماء الأوضاع في الإعدادات. TOP لا يُحفظ: عون للركن لا منظور قيادة، ومنه تُطفأ المرايا.
 const MODE_IDS: PackedStringArray = ["chase", "far", "hood", "cockpit", "top"]
 
@@ -269,12 +271,21 @@ func boom_hit(from: Vector3, to: Vector3) -> Dictionary:
 		if hit.is_empty():
 			return {}
 		var collider: Object = hit.get("collider")
-		var solid := collider is StaticBody3D and not (collider as Node).is_in_group("map_edge") \
-			and not (collider as Node).is_in_group("cone")
+		var solid := is_world_geometry(collider)
 		if solid:
 			return hit
 		exclude.append(hit.rid)
 	return {}
+
+
+## هل الجسم من بناء العالم (جدار، عمود، مبنى)؟ المركبات ليست منه وإن كانت أجساماً ثابتة: مركبة المرور
+## AnimatableBody3D (صنف فرعي من StaticBody3D) ودورية الشرطة الواقفة StaticBody3D في مجموعة VEHICLE_GROUP.
+## لو عُدّت جداراً لقفزت الكاميرا إلى داخل السيارة كلما وقفت سيارة خلفها عند الإشارة.
+static func is_world_geometry(collider: Object) -> bool:
+	if not (collider is StaticBody3D) or collider is AnimatableBody3D:
+		return false
+	var node := collider as Node
+	return not (node.is_in_group("map_edge") or node.is_in_group("cone") or node.is_in_group(VEHICLE_GROUP))
 
 
 static func _smooth01(t: float) -> float:

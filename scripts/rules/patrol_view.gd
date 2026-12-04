@@ -393,6 +393,7 @@ func _build_car() -> void:
 	_door.add_child(door_builder.build_instance("Door"))
 	_car.add_child(_door)
 	var blocker := StaticBody3D.new()
+	blocker.add_to_group(CameraRig.VEHICLE_GROUP)
 	_block = CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = Vector3(CAR_SIZE.x, CAR_SIZE.y, CAR_SIZE.z)
