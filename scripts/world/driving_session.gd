@@ -374,7 +374,15 @@ func reload() -> void:
 	get_tree().paused = false
 	if law == null:
 		ledger.settle_saved()
+	keep_place_for_reload()
 	get_tree().reload_current_scene()
+
+
+## مكان البداية الذي اختاره اللاعب يُقرأ مرة ويُمحى: يُكتب من جديد قبل إعادة البناء، فتبدأ القيادة الجديدة
+## (بعد تبديل السيارة) حيث بدأت لا في بداية الخريطة.
+func keep_place_for_reload() -> void:
+	if yard is RoadMap and not (yard as RoadMap).place_id.is_empty():
+		SaveSystem.set_setting(PLACE_SETTING, (yard as RoadMap).place_id)
 
 
 func toggle_engine() -> void:

@@ -312,3 +312,16 @@ func test_sound_and_vibration_do_not_walk_the_view_ranges() -> void:
 	assert_ne(detail.visibility_range_end, before, "a full apply still walks them")
 	detail.set_meta(&"full_range", before / maxf(_map._range_scale, 0.01))
 	_session.apply_settings()
+
+
+func test_changing_the_car_keeps_the_chosen_place() -> void:
+	# تبديل السيارة من قائمة الإيقاف يعيد بناء المشهد، ومكان البداية كان قد مُحي عند قراءته.
+	assert_eq(str(SaveSystem.get_setting(DrivingSession.PLACE_SETTING, "")), "", "the place is read once")
+	_map.place_id = "souq"
+	_session.keep_place_for_reload()
+	assert_eq(str(SaveSystem.get_setting(DrivingSession.PLACE_SETTING, "")), "souq", "the rebuilt drive starts at the same place")
+	SaveSystem.set_setting(DrivingSession.PLACE_SETTING, "")
+	_map.place_id = ""
+	_session.keep_place_for_reload()
+	assert_eq(str(SaveSystem.get_setting(DrivingSession.PLACE_SETTING, "")), "", "no place chosen, none kept")
+
