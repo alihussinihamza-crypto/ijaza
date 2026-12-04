@@ -18,6 +18,11 @@ func test_the_menu_scene_is_built_light() -> void:
 	assert_eq(map.walkers.obstacles, map.walk_obstacles)
 	assert_false(is_instance_valid(map._static_body), "nothing to collide with behind a menu")
 	assert_eq(map.layout.id, "city")
+	# المشاة القليلون حول مدار الكاميرا، لا موزّعون على المدينة كلها حيث لا يراهم أحد.
+	var focus := Vector2(backdrop._focus.x, backdrop._focus.z)
+	assert_gt(map.walkers.walkers.size(), 0)
+	for walker in map.walkers.walkers:
+		assert_lt((walker.crossing.center as Vector2).distance_to(focus), 80.0, "a menu walker uses a crossing near the camera")
 
 
 func test_a_driving_map_keeps_everything() -> void:

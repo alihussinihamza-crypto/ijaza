@@ -137,6 +137,9 @@ var obstacles := WalkObstacles.new()
 ## رجل المرور والمسعف حين يمشيان في الشارع: يتنحّى المشاة عنهما. تزوّدها الخريطة كل خطوة.
 var staff: Array[Vector2] = []
 
+## إن حُدِّد (المشهد خلف القائمة): المشاة على أقرب خطوط العبور إليه أولاً، فيُرون من مدار الكاميرا.
+var focus := Vector2.INF
+
 var _rng := RandomNumberGenerator.new()
 ## المشاة في مربعات بطول PEOPLE_CELL، تُبنى كل خطوة: السؤال عمّن حول ماشٍ لا يمرّ بالجميع.
 var _people: Dictionary = {}
@@ -154,20 +157,34 @@ func setup(road_network: RoadNetwork, traffic_sim: TrafficSim, count: int, rando
 	# خطوط العبور بأوزانها (crowd): خط في السوق يأخذ ثلاثة مشاة حيث يأخذ غيره واحداً.
 	# كل عنصر [خط العبور، رقم النسخة]: نسخ الخط الواحد تتناوب بين العبور من الخط ومن غيره.
 	var pool: Array = []
-	for crossing: Dictionary in network.crossings:
+	var ordered: Array = network.crossings.duplicate()
+	if focus != Vector2.INF:
+		ordered.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return (a.center as Vector2).distance_squared_to(focus) < (b.center as Vector2).distance_squared_to(focus))
+	for crossing: Dictionary in ordered:
 		for copy in int(crossing.get("crowd", 1)):
 			pool.append([crossing, copy])
 	for i in count:
-		var crossing: Dictionary = pool[i % pool.size()][0]
+		var slot := pool_slot(i, count, pool.size(), focus != Vector2.INF)
+		var crossing: Dictionary = pool[slot][0]
 		var walker := Walker.new()
 		walker.crossing = crossing
 		# في الشوارع الهادئة نصف المشاة يعبرون أيضاً من غير خط العبور.
-		var loops: bool = crossing.quiet_street and (i / pool.size() + int(pool[i % pool.size()][1])) % 2 == 1
+		var loops: bool = crossing.quiet_street and (i / pool.size() + int(pool[slot][1]) + (i if count < pool.size() else 0)) % 2 == 1
 		_build_path(walker, crossing, loops)
 		walker.speed = _rng.randf_range(1.1, 1.5)
 		_place(walker)
 		walker.color = Color(palette[_rng.randi() % palette.size()])
 		walkers.append(walker)
+
+
+## خانة الماشي i من count في توزيع حجمه size (خطوط العبور بأوزانها، مرتبة من الشمال إلى الجنوب أو من الأقرب
+## إلى focus). إن قلّ المشاة عن الخانات توزّعوا على التوزيع كله (كان الأوائل وحدهم يأخذونها، فخلا نصف المدينة
+## الجنوبي على «منخفضة»)، إلا قرب focus حيث يأخذون الأقرب. وإن كثروا دار التوزيع عليهم كما كان.
+static func pool_slot(i: int, count: int, size: int, nearest_first := false) -> int:
+	if count >= size or nearest_first:
+		return i % size
+	return (i * size) / count
 
 
 ## موضع البداية: على رصيف من مسيره، بعيداً عن غيره من المشاة وعن العوائق (كان اثنان يبدآن في نقطة واحدة).

@@ -184,6 +184,10 @@ func setup(map_layout: Dictionary) -> void:
 		_edge_body.queue_free()
 	traffic.setup(network, classes, vehicles, float(settings.get("chaos", 0.25)), _rng.randi())
 	walkers.obstacles = walk_obstacles
+	var backdrop_at: Dictionary = layout.get("backdrop", {})
+	if backdrop and backdrop_at.has("cell"):
+		# مشاة القائمة القليلون حول مدار الكاميرا (MenuBackdrop يدور حول القطعة نفسها).
+		walkers.focus = network.cell_center(Vector2i(int(backdrop_at.cell[0]), int(backdrop_at.cell[1])))
 	walkers.setup(network, traffic, pedestrians, _rng.randi())
 	walkers.endangered.connect(func(_walker: PedestrianSim.Walker) -> void: pedestrian_endangered.emit())
 	walkers.struck.connect(func(walker: PedestrianSim.Walker, speed: float, _push: Vector2) -> void:

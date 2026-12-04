@@ -338,3 +338,28 @@ func test_a_car_inching_forward_does_not_knock_a_walker_down() -> void:
 	_walkers.bodies = [_body(walker.position - heading * 1.0, heading, 0.8, true)]
 	_walkers.step(STEP)
 	assert_false(walker.down, "at a crawl he steps aside; it is not a collision")
+
+
+func test_few_walkers_are_spread_over_the_whole_city() -> void:
+	# «منخفضة»: 20 ماشياً وخطوط عبور المدينة بأوزانها أكثر من ذلك. كانوا يأخذون أول الخانات (الشمال) وحدها.
+	var network := RoadNetwork.new()
+	network.build(ContentDB.get_doc("city"), ContentDB.get_doc("road_pieces"))
+	var traffic := TrafficSim.new()
+	traffic.setup(network, ContentDB.get_records("traffic_vehicles"), 0, 0.0, 3)
+	var walkers := PedestrianSim.new()
+	walkers.setup(network, traffic, 20, 3)
+	var south := 0
+	var north := 0
+	for walker in walkers.walkers:
+		if (walker.crossing.center as Vector2).y < 0.0:
+			south += 1
+		else:
+			north += 1
+	assert_gt(south, 5, "the souq and the university (south) have people too")
+	assert_gt(north, 5)
+	# الخانات موزّعة بالتساوي وتبقى ضمن التوزيع، وما زاد عن التوزيع يدور عليه كما كان.
+	assert_eq(PedestrianSim.pool_slot(0, 20, 45), 0)
+	assert_eq(PedestrianSim.pool_slot(19, 20, 45), 42)
+	assert_eq(PedestrianSim.pool_slot(10, 20, 45), 22)
+	assert_eq(PedestrianSim.pool_slot(50, 60, 45), 5)
+	assert_eq(PedestrianSim.pool_slot(3, 6, 45, true), 3, "near a focus the nearest crossings come first")
