@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "Road pieces. Every piece is a square tile with up to four arms (n, e, s, w) meeting at a junction box in the middle. Lanes, asphalt and markings are generated from this description. Speed limits are game design placeholders shown on signs; the traffic law does not state numeric limits (see docs/LEGAL_REVIEW.md). uturn_forbidden marks pieces where the game treats a U-turn as forbidden; it is a design choice until real signs are placed. Profile flags: major = a priority road (longer green, the other road stops); frontage = what lines the street (houses, shops, open = guard rails and bare land); shoulder = a hard shoulder inside half_width. A piece with checkpoint = true carries a checkpoint in its box (through pieces only). A piece with walkway lists the sides of its box that open onto a pedestrian street (no road, bollards at the kerb): the Najaf ring road meets the pedestrian streets to the shrine this way.",
+  "note": "Road pieces. Every piece is a square tile with up to four arms (n, e, s, w) meeting at a junction box in the middle. Lanes, asphalt and markings are generated from this description. Speed limits are game design placeholders shown on signs; the traffic law does not state numeric limits (see docs/LEGAL_REVIEW.md). uturn_forbidden marks pieces where the game treats a U-turn as forbidden; it is a design choice until real signs are placed. Profile flags: major = a priority road (longer green, the other road stops); frontage = what lines the street (houses, shops, open = guard rails and bare land); shoulder = a hard shoulder inside half_width. A piece with checkpoint = true carries a checkpoint in its box (through pieces only).",
   "tile_size": 44.0,
   "profiles": {
     "residential": {
@@ -56,6 +56,98 @@
       "major": true,
       "frontage": "open",
       "shoulder": 1.4
+    },
+    "city_arterial": {
+      "lane_offsets": [
+        3.35,
+        6.85
+      ],
+      "half_width": 8.6,
+      "parking_strip": 0.0,
+      "median_half": 1.6,
+      "sidewalk": 3.6,
+      "speed_limit_kmh": 60,
+      "centre_line": "median",
+      "major": true,
+      "frontage": "shops",
+      "storeys": [
+        3,
+        6
+      ],
+      "kerb_paint": true,
+      "median_rail": true,
+      "median_lamps": true
+    },
+    "city_avenue": {
+      "lane_offsets": [
+        4.15,
+        7.65
+      ],
+      "half_width": 9.4,
+      "parking_strip": 0.0,
+      "median_half": 2.4,
+      "sidewalk": 4.4,
+      "speed_limit_kmh": 40,
+      "centre_line": "median",
+      "major": true,
+      "frontage": "shops",
+      "storeys": [
+        4,
+        8
+      ],
+      "kerb_paint": true,
+      "median_lamps": true,
+      "median_garden": true
+    },
+    "city_souq": {
+      "lane_offsets": [
+        1.7
+      ],
+      "half_width": 5.6,
+      "parking_strip": 2.2,
+      "median_half": 0.0,
+      "sidewalk": 3.8,
+      "speed_limit_kmh": 30,
+      "centre_line": "dashed",
+      "frontage": "souq",
+      "storeys": [
+        2,
+        3
+      ],
+      "double_parked": true
+    },
+    "city_campus": {
+      "lane_offsets": [
+        1.75
+      ],
+      "half_width": 5.7,
+      "parking_strip": 2.2,
+      "median_half": 0.0,
+      "sidewalk": 4.0,
+      "speed_limit_kmh": 30,
+      "centre_line": "dashed",
+      "frontage": "shops",
+      "storeys": [
+        2,
+        4
+      ],
+      "kerb_paint": true
+    },
+    "city_local": {
+      "lane_offsets": [
+        1.6
+      ],
+      "half_width": 5.4,
+      "parking_strip": 2.2,
+      "median_half": 0.0,
+      "sidewalk": 3.0,
+      "speed_limit_kmh": 30,
+      "centre_line": "dashed",
+      "frontage": "houses",
+      "storeys": [
+        1,
+        3
+      ]
     }
   },
   "pieces": {
@@ -423,73 +515,365 @@
       },
       "control": "none"
     },
-    "nj_ring_t_n": {
+    "city_nart_sart": {
       "arms": {
-        "e": "main",
-        "w": "main",
-        "n": "downtown"
+        "n": "city_arterial",
+        "s": "city_arterial"
       },
-      "control": "signals",
+      "control": "none",
+      "median_through": true
+    },
+    "city_nloc_sloc": {
+      "arms": {
+        "n": "city_local",
+        "s": "city_local"
+      },
+      "control": "none"
+    },
+    "city_eloc_sloc": {
+      "arms": {
+        "e": "city_local",
+        "s": "city_local"
+      },
+      "control": "none"
+    },
+    "city_eloc_wloc": {
+      "arms": {
+        "e": "city_local",
+        "w": "city_local"
+      },
+      "control": "none"
+    },
+    "city_eloc_nart_sart_wloc_stop": {
+      "arms": {
+        "e": "city_local",
+        "n": "city_arterial",
+        "s": "city_arterial",
+        "w": "city_local"
+      },
+      "control": "stop_minor",
       "crossings": [
-        "n",
         "e",
         "w"
       ],
-      "uturn_forbidden": true,
-      "walkway": [
+      "uturn_forbidden": true
+    },
+    "city_sloc_wloc": {
+      "arms": {
+        "s": "city_local",
+        "w": "city_local"
+      },
+      "control": "none"
+    },
+    "city_nloc_sloc_school": {
+      "arms": {
+        "n": "city_local",
+        "s": "city_local"
+      },
+      "control": "none",
+      "school": true,
+      "bumps": [
+        "n",
         "s"
       ]
     },
-    "nj_ring_t_s": {
+    "city_nart_sart_uturn": {
       "arms": {
-        "e": "main",
-        "w": "main",
-        "s": "downtown"
+        "n": "city_arterial",
+        "s": "city_arterial"
+      },
+      "control": "none",
+      "uturn": true
+    },
+    "city_nloc_sloc_bumps": {
+      "arms": {
+        "n": "city_local",
+        "s": "city_local"
+      },
+      "control": "none",
+      "bumps": [
+        "s"
+      ]
+    },
+    "city_nloc_sloc_school_x": {
+      "arms": {
+        "n": "city_local",
+        "s": "city_local"
+      },
+      "control": "none",
+      "school": true,
+      "bumps": [
+        "n",
+        "s"
+      ],
+      "crossings": [
+        "s"
+      ],
+      "crowd": 2
+    },
+    "city_eave_wave": {
+      "arms": {
+        "e": "city_avenue",
+        "w": "city_avenue"
+      },
+      "control": "none",
+      "median_through": true
+    },
+    "city_eave_nloc_sloc_wave_sig": {
+      "arms": {
+        "e": "city_avenue",
+        "n": "city_local",
+        "s": "city_local",
+        "w": "city_avenue"
       },
       "control": "signals",
       "crossings": [
-        "s",
         "e",
+        "n",
+        "s",
         "w"
       ],
-      "uturn_forbidden": true,
-      "walkway": [
+      "uturn_forbidden": true
+    },
+    "city_eave_wave_uturn": {
+      "arms": {
+        "e": "city_avenue",
+        "w": "city_avenue"
+      },
+      "control": "none",
+      "uturn": true
+    },
+    "city_eave_nart_sart_wave_sig": {
+      "arms": {
+        "e": "city_avenue",
+        "n": "city_arterial",
+        "s": "city_arterial",
+        "w": "city_avenue"
+      },
+      "control": "signals",
+      "crossings": [
+        "e",
+        "n",
+        "s",
+        "w"
+      ],
+      "uturn_forbidden": true
+    },
+    "city_eave_nloc_ssouq_wave_sig": {
+      "arms": {
+        "e": "city_avenue",
+        "n": "city_local",
+        "s": "city_souq",
+        "w": "city_avenue"
+      },
+      "control": "signals",
+      "crossings": [
+        "e",
+        "n",
+        "s",
+        "w"
+      ],
+      "uturn_forbidden": true
+    },
+    "city_eave_wave_bridge": {
+      "arms": {
+        "e": "city_avenue",
+        "w": "city_avenue"
+      },
+      "control": "none",
+      "median_through": true,
+      "bridge": true
+    },
+    "city_eave_nloc_scam_wave_sig": {
+      "arms": {
+        "e": "city_avenue",
+        "n": "city_local",
+        "s": "city_campus",
+        "w": "city_avenue"
+      },
+      "control": "signals",
+      "crossings": [
+        "e",
+        "n",
+        "s",
+        "w"
+      ],
+      "uturn_forbidden": true
+    },
+    "city_nsouq_ssouq_market": {
+      "arms": {
+        "n": "city_souq",
+        "s": "city_souq"
+      },
+      "control": "none",
+      "crossings": [
+        "n"
+      ],
+      "slow_kmh": 15,
+      "crowd": 3
+    },
+    "city_ncam_scam": {
+      "arms": {
+        "n": "city_campus",
+        "s": "city_campus"
+      },
+      "control": "none"
+    },
+    "city_ncam_scam_xs": {
+      "arms": {
+        "n": "city_campus",
+        "s": "city_campus"
+      },
+      "control": "none",
+      "crossings": [
+        "s"
+      ],
+      "crowd": 3
+    },
+    "city_eloc_nloc_sloc_free": {
+      "arms": {
+        "e": "city_local",
+        "n": "city_local",
+        "s": "city_local"
+      },
+      "control": "none"
+    },
+    "city_eloc_nart_sart_wloc_sig": {
+      "arms": {
+        "e": "city_local",
+        "n": "city_arterial",
+        "s": "city_arterial",
+        "w": "city_local"
+      },
+      "control": "signals",
+      "crossings": [
+        "e",
+        "n",
+        "s",
+        "w"
+      ],
+      "uturn_forbidden": true
+    },
+    "city_nsouq_sloc_wloc_free": {
+      "arms": {
+        "n": "city_souq",
+        "s": "city_local",
+        "w": "city_local"
+      },
+      "control": "none"
+    },
+    "city_nloc_sloc_bumpn": {
+      "arms": {
+        "n": "city_local",
+        "s": "city_local"
+      },
+      "control": "none",
+      "bumps": [
         "n"
       ]
     },
-    "nj_ring_t_w": {
+    "city_ncam_scam_xn": {
       "arms": {
-        "n": "main",
-        "s": "main",
-        "w": "downtown"
+        "n": "city_campus",
+        "s": "city_campus"
       },
-      "control": "signals",
+      "control": "none",
       "crossings": [
-        "w",
-        "n",
-        "s"
+        "n"
       ],
-      "uturn_forbidden": true,
-      "walkway": [
-        "e"
-      ]
+      "crowd": 3
     },
-    "nj_ring_t_e": {
+    "city_eart_wart": {
       "arms": {
-        "n": "main",
-        "s": "main",
-        "e": "downtown"
+        "e": "city_arterial",
+        "w": "city_arterial"
+      },
+      "control": "none",
+      "median_through": true
+    },
+    "city_eart_nloc_wart_stop": {
+      "arms": {
+        "e": "city_arterial",
+        "n": "city_local",
+        "w": "city_arterial"
+      },
+      "control": "stop_minor",
+      "crossings": [
+        "n"
+      ],
+      "uturn_forbidden": true
+    },
+    "city_eart_wart_uturn": {
+      "arms": {
+        "e": "city_arterial",
+        "w": "city_arterial"
+      },
+      "control": "none",
+      "uturn": true
+    },
+    "city_eart_nart_sart_wart_sig": {
+      "arms": {
+        "e": "city_arterial",
+        "n": "city_arterial",
+        "s": "city_arterial",
+        "w": "city_arterial"
       },
       "control": "signals",
       "crossings": [
         "e",
         "n",
-        "s"
-      ],
-      "uturn_forbidden": true,
-      "walkway": [
+        "s",
         "w"
-      ]
+      ],
+      "uturn_forbidden": true
+    },
+    "city_eart_wart_bridge": {
+      "arms": {
+        "e": "city_arterial",
+        "w": "city_arterial"
+      },
+      "control": "none",
+      "median_through": true,
+      "bridge": true
+    },
+    "city_eart_ncam_wart_sig": {
+      "arms": {
+        "e": "city_arterial",
+        "n": "city_campus",
+        "w": "city_arterial"
+      },
+      "control": "signals",
+      "crossings": [
+        "e",
+        "n",
+        "w"
+      ],
+      "uturn_forbidden": true
+    },
+    "city_nart_shw_to": {
+      "arms": {
+        "n": "city_arterial",
+        "s": "highway"
+      },
+      "control": "none",
+      "median_through": true
+    },
+    "city_nhw_shw_checkpoint": {
+      "arms": {
+        "n": "highway",
+        "s": "highway"
+      },
+      "control": "none",
+      "median_through": true,
+      "checkpoint": true
+    },
+    "city_nhw_shw": {
+      "arms": {
+        "n": "highway",
+        "s": "highway"
+      },
+      "control": "none",
+      "median_through": true
     }
   },
   "signals": {

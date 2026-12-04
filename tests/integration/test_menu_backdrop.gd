@@ -1,5 +1,5 @@
 extends GutTest
-## المشهد خلف القائمة نسخة خفيفة من النجف (القرار 231): بلا أجسام صلبة (وسجل عوائق المشاة باقٍ، القرار 258)، والمقبرة بلا قبور،
+## المشهد خلف القائمة نسخة خفيفة من المدينة (القرار 231): بلا أجسام صلبة (وسجل عوائق المشاة باقٍ، القرار 258)،
 ## وأعداد قليلة من المرور والمشاة.
 
 
@@ -17,16 +17,12 @@ func test_the_menu_scene_is_built_light() -> void:
 	assert_gt(map.walk_obstacles.size(), 100, "the walkers still go round walls and posts")
 	assert_eq(map.walkers.obstacles, map.walk_obstacles)
 	assert_false(is_instance_valid(map._static_body), "nothing to collide with behind a menu")
-	var cemetery := map.find_child("Solid_Cemetery", false, false) as MeshInstance3D
-	assert_not_null(cemetery, "the cemetery ground and wall are still there")
-	assert_lt(cemetery.mesh.get_faces().size() / 3, 200, "without its tombs")
+	assert_eq(map.layout.id, "city")
 
 
 func test_a_driving_map_keeps_everything() -> void:
 	var map := RoadMap.new()
-	map.setup(ContentDB.get_doc("najaf"))
+	map.setup(ContentDB.get_doc("city"))
 	add_child_autofree(map)
 	assert_gt(map.walk_obstacles.size(), 100)
 	assert_true(is_instance_valid(map._static_body))
-	var cemetery := map.find_child("Solid_Cemetery", false, false) as MeshInstance3D
-	assert_gt(cemetery.mesh.get_faces().size() / 3, 2000, "about five hundred tombs")

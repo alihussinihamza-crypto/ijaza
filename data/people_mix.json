@@ -6,7 +6,7 @@
     "": "residential",
     "downtown": "downtown",
     "open": "open",
-    "najaf": "najaf"
+    "city": "downtown"
   },
   "mixes": {
     "residential": {
@@ -41,17 +41,6 @@
       "woman_hijab": 1,
       "child": 0.5,
       "elderly": 1
-    },
-    "najaf": {
-      "man_dishdasha": 4,
-      "man_shmagh": 3,
-      "man_shirt": 2,
-      "woman_abaya": 5,
-      "woman_hijab": 2,
-      "child": 1,
-      "schoolchild": 0.3,
-      "elderly": 2,
-      "student": 0.5
     },
     "market": {
       "man_dishdasha": 3,

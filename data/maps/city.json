@@ -1,0 +1,709 @@
+{
+  "schema_version": 1,
+  "id": "city",
+  "note": "A fictional Iraqi city of our own design in the spirit of Baghdad and Iraqi cities, not a copy of a real place (decision 301). Written by tools/make_city_map.py: edit the script, not this file. Rows run north to south, columns west to east. A river crosses it north to south (column 9) under two bridges. places are named spots the menu can start a drive at and missions can refer to; place blocks are built as landmarks on their cells. Speed limits are game placeholders (road_pieces.json).",
+  "name": {
+    "ar": "المدينة",
+    "en": "The city"
+  },
+  "surface": "dry_asphalt",
+  "style": "city",
+  "chunk_cells": 2,
+  "grid": [
+    [
+      ".",
+      ".",
+      ".",
+      ".",
+      "city_nart_sart",
+      ".",
+      ".",
+      ".",
+      ".",
+      ".",
+      ".",
+      "city_nloc_sloc",
+      ".",
+      "."
+    ],
+    [
+      ".",
+      "city_eloc_sloc",
+      "city_eloc_wloc",
+      "city_eloc_wloc",
+      "city_eloc_nart_sart_wloc_stop",
+      "city_eloc_wloc",
+      "city_eloc_wloc",
+      "city_sloc_wloc",
+      ".",
+      ".",
+      ".",
+      "city_nloc_sloc",
+      ".",
+      "."
+    ],
+    [
+      ".",
+      "city_nloc_sloc_school",
+      ".",
+      ".",
+      "city_nart_sart_uturn",
+      ".",
+      ".",
+      "city_nloc_sloc_bumps",
+      ".",
+      ".",
+      ".",
+      "city_nloc_sloc_bumps",
+      ".",
+      "."
+    ],
+    [
+      ".",
+      "city_nloc_sloc_school_x",
+      ".",
+      ".",
+      "city_nart_sart",
+      ".",
+      ".",
+      "city_nloc_sloc",
+      ".",
+      ".",
+      ".",
+      "city_nloc_sloc",
+      ".",
+      "."
+    ],
+    [
+      "city_eave_wave",
+      "city_eave_nloc_sloc_wave_sig",
+      "city_eave_wave_uturn",
+      "city_eave_wave",
+      "city_eave_nart_sart_wave_sig",
+      "city_eave_wave",
+      "city_eave_wave",
+      "city_eave_nloc_ssouq_wave_sig",
+      "city_eave_wave",
+      "city_eave_wave_bridge",
+      "city_eave_wave",
+      "city_eave_nloc_scam_wave_sig",
+      "city_eave_wave_uturn",
+      "city_eave_wave"
+    ],
+    [
+      ".",
+      "city_nloc_sloc",
+      ".",
+      ".",
+      "city_nart_sart",
+      ".",
+      ".",
+      "city_nsouq_ssouq_market",
+      ".",
+      ".",
+      ".",
+      "city_ncam_scam",
+      ".",
+      "."
+    ],
+    [
+      ".",
+      "city_nloc_sloc",
+      ".",
+      ".",
+      "city_nart_sart",
+      ".",
+      ".",
+      "city_nsouq_ssouq_market",
+      ".",
+      ".",
+      ".",
+      "city_ncam_scam_xs",
+      ".",
+      "."
+    ],
+    [
+      ".",
+      "city_eloc_nloc_sloc_free",
+      "city_eloc_wloc",
+      "city_eloc_wloc",
+      "city_eloc_nart_sart_wloc_sig",
+      "city_eloc_wloc",
+      "city_eloc_wloc",
+      "city_nsouq_sloc_wloc_free",
+      ".",
+      ".",
+      ".",
+      "city_ncam_scam",
+      ".",
+      "."
+    ],
+    [
+      ".",
+      "city_nloc_sloc_bumpn",
+      ".",
+      ".",
+      "city_nart_sart_uturn",
+      ".",
+      ".",
+      "city_nloc_sloc",
+      ".",
+      ".",
+      ".",
+      "city_ncam_scam_xn",
+      ".",
+      "."
+    ],
+    [
+      ".",
+      "city_nloc_sloc",
+      ".",
+      ".",
+      "city_nart_sart",
+      ".",
+      ".",
+      "city_nloc_sloc_bumpn",
+      ".",
+      ".",
+      ".",
+      "city_ncam_scam",
+      ".",
+      "."
+    ],
+    [
+      "city_eart_wart",
+      "city_eart_nloc_wart_stop",
+      "city_eart_wart_uturn",
+      "city_eart_wart",
+      "city_eart_nart_sart_wart_sig",
+      "city_eart_wart",
+      "city_eart_wart_uturn",
+      "city_eart_nloc_wart_stop",
+      "city_eart_wart",
+      "city_eart_wart_bridge",
+      "city_eart_wart",
+      "city_eart_ncam_wart_sig",
+      "city_eart_wart",
+      "city_eart_wart"
+    ],
+    [
+      ".",
+      ".",
+      ".",
+      ".",
+      "city_nart_shw_to",
+      ".",
+      ".",
+      ".",
+      ".",
+      ".",
+      ".",
+      ".",
+      ".",
+      "."
+    ],
+    [
+      ".",
+      ".",
+      ".",
+      ".",
+      "city_nhw_shw_checkpoint",
+      ".",
+      ".",
+      ".",
+      ".",
+      ".",
+      ".",
+      ".",
+      ".",
+      "."
+    ],
+    [
+      ".",
+      ".",
+      ".",
+      ".",
+      "city_nhw_shw",
+      ".",
+      ".",
+      ".",
+      ".",
+      ".",
+      ".",
+      ".",
+      ".",
+      "."
+    ]
+  ],
+  "blocks": {
+    "0,0": "houses",
+    "0,1": "houses",
+    "0,2": "houses",
+    "0,3": "houses",
+    "0,5": "houses",
+    "0,6": "houses",
+    "0,7": "houses",
+    "0,8": "riverside",
+    "0,9": "river",
+    "0,10": "riverside",
+    "0,12": "houses",
+    "0,13": "houses",
+    "1,0": "houses",
+    "1,8": "riverside",
+    "1,9": "river",
+    "1,10": "riverside",
+    "1,12": "houses",
+    "1,13": "houses",
+    "2,0": "houses",
+    "2,2": "place:school",
+    "2,3": "place:school",
+    "2,5": "towers",
+    "2,6": "towers",
+    "2,8": "riverside",
+    "2,9": "river",
+    "2,10": "riverside",
+    "2,12": "houses",
+    "2,13": "houses",
+    "3,0": "houses",
+    "3,2": "place:school",
+    "3,3": "place:school",
+    "3,5": "towers",
+    "3,6": "towers",
+    "3,8": "riverside",
+    "3,9": "river",
+    "3,10": "riverside",
+    "3,12": "houses",
+    "3,13": "houses",
+    "5,0": "houses",
+    "5,2": "place:mosque",
+    "5,3": "place:mosque",
+    "5,5": "place:souq",
+    "5,6": "place:souq",
+    "5,8": "place:souq",
+    "5,9": "river",
+    "5,10": "riverside",
+    "5,12": "place:university",
+    "5,13": "place:university",
+    "6,0": "houses",
+    "6,2": "place:mosque",
+    "6,3": "place:mosque",
+    "6,5": "place:souq",
+    "6,6": "place:souq",
+    "6,8": "place:souq",
+    "6,9": "river",
+    "6,10": "riverside",
+    "6,12": "place:university",
+    "6,13": "place:university",
+    "7,0": "houses",
+    "7,8": "riverside",
+    "7,9": "river",
+    "7,10": "riverside",
+    "7,12": "place:university",
+    "7,13": "place:university",
+    "8,0": "houses",
+    "8,2": "place:hospital",
+    "8,3": "place:hospital",
+    "8,5": "place:park",
+    "8,6": "place:park",
+    "8,8": "riverside",
+    "8,9": "river",
+    "8,10": "riverside",
+    "8,12": "place:university",
+    "8,13": "place:university",
+    "9,0": "houses",
+    "9,2": "place:hospital",
+    "9,3": "place:hospital",
+    "9,5": "place:park",
+    "9,6": "place:park",
+    "9,8": "riverside",
+    "9,9": "river",
+    "9,10": "riverside",
+    "9,12": "place:university",
+    "9,13": "place:university",
+    "11,0": "houses",
+    "11,1": "houses",
+    "11,2": "houses",
+    "11,3": "houses",
+    "11,5": "houses",
+    "11,6": "houses",
+    "11,7": "houses",
+    "11,8": "riverside",
+    "11,9": "river",
+    "11,10": "riverside",
+    "11,11": "houses",
+    "11,12": "houses",
+    "11,13": "houses",
+    "12,0": "houses",
+    "12,1": "open",
+    "12,2": "open",
+    "12,3": "open",
+    "12,5": "open",
+    "12,6": "open",
+    "12,7": "open",
+    "12,8": "riverside",
+    "12,9": "river",
+    "12,10": "riverside",
+    "12,11": "open",
+    "12,12": "open",
+    "12,13": "houses",
+    "13,0": "houses",
+    "13,1": "open",
+    "13,2": "open",
+    "13,3": "open",
+    "13,5": "open",
+    "13,6": "open",
+    "13,7": "open",
+    "13,8": "riverside",
+    "13,9": "river",
+    "13,10": "riverside",
+    "13,11": "open",
+    "13,12": "open",
+    "13,13": "houses"
+  },
+  "river": {
+    "col": 9,
+    "depth": 1.7
+  },
+  "beyond": {
+    "s": "open"
+  },
+  "people_mix": "downtown",
+  "people_zones": [
+    {
+      "mix": "market",
+      "at": [
+        44.0,
+        44.0
+      ],
+      "radius": 70.0
+    },
+    {
+      "mix": "school",
+      "at": [
+        176.0,
+        176.0
+      ],
+      "radius": 70.0
+    },
+    {
+      "mix": "university",
+      "at": [
+        -264.0,
+        -22.0
+      ],
+      "radius": 136.0
+    }
+  ],
+  "places": [
+    {
+      "id": "souq",
+      "kind": "souq",
+      "key": "PLACE_SOUQ",
+      "spawn": {
+        "cell": [
+          5,
+          7
+        ],
+        "arm": "n",
+        "direction": "in"
+      },
+      "cells": [
+        [
+          5,
+          5
+        ],
+        [
+          6,
+          6
+        ]
+      ],
+      "also": [
+        [
+          [
+            5,
+            8
+          ],
+          [
+            6,
+            8
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "school",
+      "kind": "school",
+      "key": "PLACE_SCHOOL",
+      "spawn": {
+        "cell": [
+          1,
+          1
+        ],
+        "arm": "e",
+        "direction": "in"
+      },
+      "cells": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "front": "w"
+    },
+    {
+      "id": "university",
+      "kind": "university",
+      "key": "PLACE_UNIVERSITY",
+      "spawn": {
+        "cell": [
+          5,
+          11
+        ],
+        "arm": "n",
+        "direction": "in"
+      },
+      "cells": [
+        [
+          5,
+          12
+        ],
+        [
+          9,
+          13
+        ]
+      ],
+      "front": "w"
+    },
+    {
+      "id": "hospital",
+      "kind": "hospital",
+      "key": "PLACE_HOSPITAL",
+      "spawn": {
+        "cell": [
+          8,
+          4
+        ],
+        "arm": "n",
+        "direction": "in"
+      },
+      "cells": [
+        [
+          8,
+          2
+        ],
+        [
+          9,
+          3
+        ]
+      ],
+      "front": "e"
+    },
+    {
+      "id": "mosque",
+      "kind": "mosque",
+      "key": "PLACE_MOSQUE",
+      "spawn": {
+        "cell": [
+          7,
+          2
+        ],
+        "arm": "w",
+        "direction": "in"
+      },
+      "cells": [
+        [
+          5,
+          2
+        ],
+        [
+          6,
+          3
+        ]
+      ],
+      "front": "s"
+    },
+    {
+      "id": "park",
+      "kind": "park",
+      "key": "PLACE_PARK",
+      "spawn": {
+        "cell": [
+          7,
+          6
+        ],
+        "arm": "e",
+        "direction": "in"
+      },
+      "cells": [
+        [
+          8,
+          5
+        ],
+        [
+          9,
+          6
+        ]
+      ],
+      "front": "n"
+    },
+    {
+      "id": "avenue",
+      "kind": "avenue",
+      "key": "PLACE_AVENUE",
+      "spawn": {
+        "cell": [
+          4,
+          2
+        ],
+        "arm": "w",
+        "direction": "in"
+      }
+    },
+    {
+      "id": "bridge",
+      "kind": "bridge",
+      "key": "PLACE_BRIDGE",
+      "spawn": {
+        "cell": [
+          10,
+          8
+        ],
+        "arm": "w",
+        "direction": "in"
+      }
+    },
+    {
+      "id": "residential",
+      "kind": "residential",
+      "key": "PLACE_RESIDENTIAL",
+      "spawn": {
+        "cell": [
+          2,
+          7
+        ],
+        "arm": "n",
+        "direction": "in"
+      }
+    },
+    {
+      "id": "expressway",
+      "kind": "expressway",
+      "key": "PLACE_EXPRESSWAY",
+      "spawn": {
+        "cell": [
+          9,
+          4
+        ],
+        "arm": "n",
+        "direction": "in"
+      }
+    }
+  ],
+  "spawn": {
+    "cell": [
+      4,
+      2
+    ],
+    "arm": "w",
+    "direction": "in"
+  },
+  "streets": [
+    {
+      "key": "STREET_RASHEED",
+      "cells": [
+        [
+          2,
+          4
+        ],
+        [
+          8,
+          4
+        ]
+      ]
+    },
+    {
+      "key": "STREET_PALESTINE",
+      "cells": [
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          12
+        ]
+      ]
+    },
+    {
+      "key": "STREET_SOUQ",
+      "cells": [
+        [
+          5,
+          7
+        ]
+      ]
+    },
+    {
+      "key": "STREET_UNIVERSITY",
+      "cells": [
+        [
+          6,
+          11
+        ]
+      ]
+    },
+    {
+      "key": "STREET_KARRADA",
+      "cells": [
+        [
+          10,
+          2
+        ],
+        [
+          10,
+          12
+        ]
+      ]
+    }
+  ],
+  "backdrop": {
+    "cell": [
+      4,
+      7
+    ],
+    "radius": 34.0,
+    "height": 9.0
+  },
+  "traffic": {
+    "vehicles": 30,
+    "pedestrians": 40,
+    "chaos": 0.3
+  },
+  "cameras": [
+    {
+      "cell": [
+        4,
+        4
+      ],
+      "type": "red_light"
+    },
+    {
+      "cell": [
+        6,
+        4
+      ],
+      "type": "speed"
+    },
+    {
+      "cell": [
+        10,
+        4
+      ],
+      "type": "red_light"
+    }
+  ]
+}

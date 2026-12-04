@@ -20,6 +20,8 @@ const MIN_CRASH_VIBRATION_MS := 60
 const STUCK_AFTER_S := 2.5
 const RESCUE_CLEARANCE := 5.5
 const MISSION_SETTING := "academy/mission"
+## مكان البداية في خريطة المدينة (layout.places، القرار 303): يختاره اللاعب من القائمة، يُقرأ مرة ويُمحى.
+const PLACE_SETTING := "game/place"
 const OPEN_ACADEMY_SETTING := "academy/open_on_menu"
 ## الحقائق التي تبلّغها الجلسة لمهمات الأكاديمية (انظر mission_facts و MissionRunner).
 const MISSION_FACTS: PackedStringArray = [
@@ -95,6 +97,9 @@ func _ready() -> void:
 	var map_layout := DailyChallenges.scaled_layout(ContentDB.get_doc(map_id), str(SaveSystem.get_setting(MISSION_SETTING, "")))
 	# الخريطة التي فيها شبكة قطع تُبنى طرقاً، وما عداها ساحة تدريب.
 	yard = RoadMap.new() if map_layout.has("grid") else TrainingYard.new()
+	if yard is RoadMap:
+		(yard as RoadMap).place_id = str(SaveSystem.get_setting(PLACE_SETTING, ""))
+	SaveSystem.set_setting(PLACE_SETTING, "")
 	yard.setup(map_layout)
 	add_child(yard)
 	if yard.cones != null:

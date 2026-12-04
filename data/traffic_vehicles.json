@@ -250,8 +250,7 @@
         "city_bus"
       ],
       "not_on": [
-        "residential",
-        "najaf"
+        "residential"
       ]
     }
   ]

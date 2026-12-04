@@ -150,7 +150,9 @@ func _build_tile(cell: Vector2i, piece_id: String, piece: Dictionary) -> void:
 			crossings.append({"center": center + outward * (half + CROSSING_OFFSET), "across": right,
 				"outward": outward, "half": profile.half_width, "sidewalk": profile.sidewalk,
 				"reach": tile_size * 0.5 - half - CROSSING_OFFSET - 1.0,
-				"quiet_street": not is_major(arms[arm]), "cell": cell, "arm": arm})
+				"quiet_street": not is_major(arms[arm]), "cell": cell, "arm": arm,
+				# crowd: كم ضعفاً من المشاة يعبرون هنا (السوق والمدرسة والجامعة أزحم).
+				"crowd": maxi(int(piece.get("crowd", 1)), 1)})
 		if piece.get("bumps", []).has(arm):
 			var middle := (tile_size * 0.5 + half) * 0.5
 			bumps.append({"center": center + outward * middle, "across": right, "half": profile.half_width})
@@ -161,6 +163,11 @@ func _build_tile(cell: Vector2i, piece_id: String, piece: Dictionary) -> void:
 			for lane in lanes_out:
 				lane.slow_zones.append(Vector3(along_out - BUMP_HALF_ZONE, along_out + BUMP_HALF_ZONE, BUMP_SPEED_KMH * KMH))
 
+	if piece.has("slow_kmh"):
+		# شارع مزدحم (السوق): المرور يزحف على طوله كله كما يزحف عند المطب. لا حد قانوني جديد: الشاخصة حد الشارع.
+		for arm: String in tile.arms:
+			for lane: LaneSegment in (tile.arms[arm]["in"] as Array) + (tile.arms[arm]["out"] as Array):
+				lane.slow_zones.append(Vector3(0.0, lane.length, float(piece.slow_kmh) * KMH))
 	_build_connectors(tile, piece)
 	if junction.control == "signals":
 		_build_signals(tile, arms)

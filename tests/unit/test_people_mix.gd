@@ -34,7 +34,7 @@ func test_every_map_style_has_a_mix() -> void:
 	assert_has(mixes, PeopleModels.default_mix())
 	for style: String in ContentDB.get_doc("people_mix").get("map_styles", {}):
 		assert_has(mixes, PeopleModels.mix_for_map({"style": style}), "style '%s'" % style)
-	assert_eq(PeopleModels.mix_for_map({"style": "najaf"}), "najaf")
+	assert_eq(PeopleModels.mix_for_map({"style": "city", "people_mix": ""}), "downtown")
 	assert_eq(PeopleModels.mix_for_map({"style": "downtown", "people_mix": "market"}), "market", "a map may name its mix")
 	assert_eq(PeopleModels.mix_for_map({"style": "unheard_of"}), PeopleModels.default_mix())
 
@@ -45,7 +45,6 @@ func test_picks_follow_the_weights_and_repeat_the_same_way() -> void:
 		return
 	assert_gt(_group_share("school", "schoolchild"), 0.5, "a school crowd is mostly schoolchildren")
 	assert_lt(_group_share("residential", "schoolchild"), 0.15)
-	assert_eq(_group_share("najaf", "woman_modern"), 0.0, "no uncovered women in the holy city's crowd")
 	var traditional := _group_share("residential", "man_dishdasha") + _group_share("residential", "man_shmagh") \
 		+ _group_share("residential", "woman_abaya") + _group_share("residential", "woman_hijab")
 	assert_gt(traditional, 0.45, "the Iraqi street: dishdasha, shmagh, abaya and hijab are most of the crowd")

@@ -12,8 +12,8 @@
 
 «إجازة» مدرسة سياقة كاملة في جيبك، بالعربية ومن شوارع العراق.
 
-🚗 **قُد في النجف الأشرف**
-شوارع المدينة القديمة حول الحرم العلوي الشريف وشارع السور، وأحياء سكنية، ومركز مدينة مزدحم، وطريق سريع بسيطرة. مرور حقيقي بسيارات وتكتك وشاحنات، ومشاة يعبرون، وإشارات ضوئية، ونهار وغروب وليل، ومطر وغبار وضباب.
+🚗 **قُد في مدينة عراقية**
+سوق مزدحم، مدرسة وجامعة ومستشفى وجامع، نهر وجسران، شارع عريض بجزرة نخيل، وأحياء سكنية، ومركز مدينة مزدحم، وطريق سريع بسيطرة. مرور حقيقي بسيارات وتكتك وشاحنات، ومشاة يعبرون، وإشارات ضوئية، ونهار وغروب وليل، ومطر وغبار وضباب.
 
 📚 **الدورة النظرية كاملة**
 كل أسئلة دليل الاختبار النظري (431 سؤالاً) في 74 درساً يشرحها رجل المرور شريحة بعد شريحة، بلغة يفهمها أبسط شخص. ثم أسئلة تتحقق بها مما تعلّمت، ثم اختبار تجريبي بوقت ودرجة نجاح.
@@ -44,7 +44,7 @@
 
 «Ijaza» is a complete Arabic driving school in your pocket, set on Iraqi streets.
 
-🚗 Drive in Najaf — the old city's streets around the holy shrine and the ring road, residential quarters, a busy city centre and a highway with a checkpoint. Real traffic with cars, tuk-tuks and trucks, pedestrians, traffic lights, day, sunset and night, rain, dust and fog.
+🚗 Drive in an Iraqi city — a busy souq, a school, a university, a hospital and a mosque, a river with two bridges, an avenue with a palm median, residential quarters, a busy city centre and a highway with a checkpoint. Real traffic with cars, tuk-tuks and trucks, pedestrians, traffic lights, day, sunset and night, rain, dust and fog.
 
 📚 The full theory course — all 431 questions of the theory test guide, taught in 74 slide lessons presented by a traffic officer, then check questions and a timed mock exam.
 

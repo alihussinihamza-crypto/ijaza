@@ -89,7 +89,7 @@
       }
     },
     "menu": {
-      "note": "The live scene behind the main menu (MenuBackdrop) is built light (decision 231): no colliders, no walking obstacles, the cemetery without its tombs, the far row beyond the edge left out, and at most these many vehicles and pedestrians (people farther than 85 m are not drawn, and the camera circles 125 m from the shrine).",
+      "note": "The live scene behind the main menu (MenuBackdrop) is built light (decision 231): no colliders, no walking obstacles, the far row beyond the edge left out, and at most these many vehicles and pedestrians (people farther than 85 m are not drawn, and the camera circles a busy junction of the city).",
       "vehicles": 8,
       "pedestrians": 6
     }
@@ -135,8 +135,8 @@
       "max_texture_mem_mb": 96,
       "max_static_mem_mb": 250
     },
-    "najaf": {
-      "note": "Phase 7 (decision 210): the old city of Najaf around the shrine of Imam Ali, 10 x 9 tiles meshed in 2 x 2 groups, 18 vehicles and 18 pedestrians. Build machine, 1600x720, at the start (noon, shadows on): about 285 draw calls and 202,000 to 215,000 primitives; 270 calls and 170,000 at night. Heavier than the other maps. Not measured on a phone. Phase 7 (decisions 230 to 233), driving with the HUD, start and five street spots: high 173 to 259 calls and 112,000 to 203,000 primitives, 66.6 MB of loaded textures (0.9.0: 180 to 276, 137,000 to 228,000, 115.6 MB); low 149 to 205 calls and 46,000 to 114,000 primitives.",
+    "city": {
+      "note": "Decision 301: the fictional Iraqi city (data/maps/city.json), 14 x 14 tiles meshed in 2 x 2 groups, with a river, two bridges and landmarks. Measured figures in docs/PERFORMANCE_BUDGET.md. Target from phase 8: mid-range phones (4 GB and up) on medium and high; low stays the fallback. Not measured on a phone.",
       "min_fps": 30,
       "max_draw_calls": 340,
       "max_primitives": 230000,

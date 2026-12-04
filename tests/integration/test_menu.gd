@@ -118,7 +118,6 @@ func test_credits_window_names_every_source_and_carries_the_licence_texts() -> v
 	for entry: Dictionary in ContentDB.get_doc("credits").entries:
 		assert_true(text.contains(str(entry.author)), "%s is credited" % entry.id)
 		assert_true(text.contains(str(entry.url).split(" ")[0]), "%s links its source" % entry.id)
-	assert_true(text.contains("© OpenStreetMap contributors"))
 	# النصوص الطويلة مطوية ولم تُبنَ بعد (القرار 255): ما يُبنى عند الفتح قصير.
 	assert_lt(text.length(), 12000, "only the attributions are built at first open")
 	assert_false(text.contains("Permission is hereby granted"), "licence texts wait for their heading")

@@ -112,8 +112,10 @@ var _populated := false
 var _range_scale := 1.0
 ## عدد المركبات والمشاة الذي بُنيت به الخريطة (قبل حد المشهد خلف القائمة).
 var built_counts := Vector2i.ZERO
-## ما يخصّ خريطة النجف (الحرم، المدينة القديمة، المقبرة): يُنشأ لطابع "najaf" وحده.
-var _najaf: NajafDistrict
+## المكان الذي تبدأ عنده القيادة (من layout.places، القرار 303). فارغ: البداية الافتراضية للخريطة. يُضبط قبل setup.
+var place_id := ""
+## ما يخصّ المدينة (المعالم، النهر والجسور، تفاصيل شوارعها): يُنشأ لطابع "city" وحده (القرار 301).
+var _city: CityDistrict
 
 
 func setup(map_layout: Dictionary) -> void:
@@ -122,8 +124,8 @@ func setup(map_layout: Dictionary) -> void:
 	name = "RoadMap"
 	_rng.seed = 20261130
 	_green.seed = 20261201
-	if _style == "najaf":
-		_najaf = NajafDistrict.new(self)
+	if _style == "city":
+		_city = CityDistrict.new(self)
 	var pieces := ContentDB.get_doc("road_pieces")
 	network.build(layout, pieces)
 	for problem in network.errors:
@@ -140,8 +142,6 @@ func setup(map_layout: Dictionary) -> void:
 			_build_road_tile(network.tiles[cell])
 			_flush_chunk("%d_%d" % [cell.x, cell.y])
 		_build_blocks()
-	if _najaf != null and layout.has("landmark"):
-		_najaf.build_shrine(layout.landmark)
 	_build_beyond()
 	_build_street_names()
 	for bump in network.bumps:
@@ -361,8 +361,18 @@ func _on_player_touched(body: Node, _speed_kmh: float) -> void:
 		traffic_hit.emit()
 
 
+## مكان من layout.places بمعرّفه، أو قاموس فارغ.
+func place(id: String) -> Dictionary:
+	for entry: Dictionary in layout.get("places", []):
+		if str(entry.get("id", "")) == id:
+			return entry
+	return {}
+
+
 func _place_spawn() -> void:
 	var spawn: Dictionary = layout.get("spawn", {})
+	if not place(place_id).is_empty():
+		spawn = place(place_id).spawn
 	var cell_data: Array = spawn.get("cell", [0, 0])
 	var tile: Dictionary = network.tiles.get(Vector2i(cell_data[0], cell_data[1]), {})
 	var lanes: Array = tile.get("arms", {}).get(spawn.get("arm", "n"), {}).get(spawn.get("direction", "in"), [])
@@ -417,8 +427,12 @@ func _build_ground() -> void:
 	var margin := 50.0 if _style != "open" else 30.0
 	_add_solid_box(Transform3D(Basis(), Vector3(0, -0.5, 0)),
 		Vector3(area.size.x + margin * 2.0, 1.0, area.size.y + margin * 2.0), GROUND, false)
-	_solid.add_flat_quad(Transform3D(Basis(), Vector3(0, -0.03, 0)),
-		Vector2(area.size.x + margin * 2.0, area.size.y + margin * 2.0), GROUND)
+	if _city != null and layout.has("river"):
+		# النهر شريط بلا أرض: الماء تحته وضفتاه (CityDistrict.build_ground).
+		_city.build_ground(area, margin)
+	else:
+		_solid.add_flat_quad(Transform3D(Basis(), Vector3(0, -0.03, 0)),
+			Vector2(area.size.x + margin * 2.0, area.size.y + margin * 2.0), GROUND)
 	# جدران غير مرئية عند حدود الخريطة: المرور يخرج منها، وسيارة اللاعب لا.
 	var half := area.size * 0.5
 	var walls := [
@@ -460,16 +474,27 @@ func _build_road_tile(tile: Dictionary) -> void:
 			var kerb := center + outward * (half + widest_sidewalk * 0.5)
 			_add_solid_box(_pose(kerb, outward, KERB_HEIGHT * 0.5),
 				Vector3((half + widest_sidewalk) * 2.0, KERB_HEIGHT, widest_sidewalk), SIDEWALK)
+			if _city != null:
+				_city.close_mouth(tile, arm, half, widest_sidewalk)
 	if piece.get("median_through", false):
-		var profile: Dictionary = network.profiles[arms[arms.keys()[0]].profile]
+		# الجزرة عبر الصندوق بعرض أضيق جزرتي الذراعين (قطعة تنتقل من شارع إلى آخر).
+		var median_half := INF
+		for arm: String in arms:
+			median_half = minf(median_half, float(network.profiles[arms[arm].profile].median_half))
 		var axis := Vector2(1, 0) if arms.has("e") else Vector2(0, 1)
 		_add_solid_box(_pose(center, axis, MEDIAN_HEIGHT * 0.5),
-			Vector3(profile.median_half * 2.0, MEDIAN_HEIGHT, half * 2.0), MEDIAN)
+			Vector3(median_half * 2.0, MEDIAN_HEIGHT, half * 2.0), MEDIAN)
+		if _city != null and not piece.get("checkpoint", false):
+			_city.dress_median(center, axis, median_half, half * 2.0, network.profiles[arms[arms.keys()[0]].profile])
 	_build_through_markings(tile)
 	if piece.get("checkpoint", false):
 		_build_checkpoint(tile)
 	if (tile.junction as RoadJunction).lights != null:
 		_build_signal_poles(tile)
+	if piece.get("bridge", false) and _city != null:
+		# على الجسر: ماء تحت الأركان ودرابزين، لا مبانٍ.
+		_city.build_bridge(tile, half + widest_sidewalk)
+		return
 	_build_corner_lots(tile, half + widest_sidewalk)
 
 
@@ -491,6 +516,9 @@ func _lane_dividers(profile: Dictionary) -> Array[float]:
 func _build_through_markings(tile: Dictionary) -> void:
 	var arms: Dictionary = tile.arms
 	if arms.size() != 2 or not ((arms.has("n") and arms.has("s")) or (arms.has("e") and arms.has("w"))):
+		return
+	if arms[arms.keys()[0]].profile != arms[arms.keys()[1]].profile:
+		# قطعة انتقال من شارع إلى آخر: لكل ذراع خطوطه حتى الصندوق.
 		return
 	if tile.piece.get("uturn", false) or tile.piece.get("crossings", []).size() > 0 or tile.piece.get("checkpoint", false):
 		return
@@ -588,6 +616,8 @@ func _build_arm(tile: Dictionary, arm: String, outward: Vector2, right: Vector2)
 	# الشواخص أولاً: الشجرة تُزرع بعدها حيث لا تحجب شاخصة.
 	_build_traffic_signs(tile, arm, outward, right)
 	_build_street_lamp(tile, arm, outward, right)
+	if _city != null:
+		_city.dress_arm(tile, arm, outward, right)
 
 	var median_half: float = profile.median_half
 	var from_box := 0.0
@@ -602,6 +632,8 @@ func _build_arm(tile: Dictionary, arm: String, outward: Vector2, right: Vector2)
 			var median := center + outward * (half + from_box + length * 0.5)
 			_add_solid_box(_pose(median, outward, MEDIAN_HEIGHT * 0.5),
 				Vector3(median_half * 2.0, MEDIAN_HEIGHT, length), MEDIAN)
+			if _city != null:
+				_city.dress_median(median, outward, median_half, length, profile)
 		# نخيل على الجزرة الوسطية.
 		var planted := from_box + 4.0
 		var last_palm := from_box
@@ -782,7 +814,7 @@ func _build_road_closure(edge: Vector2, outward: Vector2, half_span: float) -> v
 
 ## ما وراء حد الخريطة (القرار 211): المدينة لا تنتهي في فراغ. صف مبانٍ خلف الحد، وكل شارع يخرج من الخريطة يكمل
 ## إسفلته خلف الحاجز بين المباني. بلا أجسام: الجدار غير المرئي عند الحد يسبقها. layout.beyond يغيّر ما في كل جهة
-## (city، open، cemetery: مقبرة وادي السلام في النجف). الطريق السريع أرض مفتوحة أصلاً.
+## (city، open). الطريق السريع أرض مفتوحة أصلاً، وفوق نهر المدينة لا تُبنى مبانٍ.
 func _build_beyond() -> void:
 	var beyond: Dictionary = layout.get("beyond", {})
 	var half := network.bounds().size * 0.5
@@ -794,9 +826,6 @@ func _build_beyond() -> void:
 		var reach := half.y if absf(outward.y) > 0.5 else half.x
 		var span := half.x if absf(outward.y) > 0.5 else half.y
 		var along := RoadNetwork.right_of(outward)
-		if kind == "cemetery" and _najaf != null:
-			_najaf.build_cemetery(outward * (reach + 1.0), outward, 70.0, minf(span * 2.0, 240.0))
-			continue
 		if kind != "city":
 			continue
 		# الشوارع الخارجة من هذه الجهة: موضعها على امتداد الحد ونصف عرضها.
@@ -815,7 +844,7 @@ func _build_beyond() -> void:
 					Vector3(float(profile.sidewalk), KERB_HEIGHT, 30.0), SIDEWALK)
 		# صفّان: الأول على الحد تقطعه الشوارع الخارجة، والثاني بعد ثلاثين متراً بلا فتحات، فينتهي كل شارع
 		# خارج بمبانٍ تسدّ آخره كتقاطع على شكل T، لا بالأفق.
-		# خلف القائمة صف واحد: الكاميرا تدور حول الحرم بعيداً عن الحد.
+		# خلف القائمة صف واحد: الكاميرا تدور بعيداً عن الحد.
 		for row in (1 if backdrop else 2):
 			var start := reach + (3.0 if row == 0 else 31.0)
 			var at := -span - 26.0
@@ -828,8 +857,12 @@ func _build_beyond() -> void:
 						blocked = true
 				if blocked:
 					continue
+				if _city != null and _city.over_river(along * (at + lot * 0.5), lot * 0.5 + 2.0):
+					at += lot
+					continue
 				var depth := builder.randf_range(11.0, 16.0)
-				var height := builder.randf_range(5.0, 11.0) if _style != "downtown" else 4.4 + 3.3 * builder.randi_range(2, 5)
+				var height := builder.randf_range(5.0, 11.0) if _style != "downtown" and _style != "city" \
+					else 4.4 + 3.3 * builder.randi_range(2, 5)
 				height += 3.0 * row
 				var color := Color(BRICK_COLORS[builder.randi() % BRICK_COLORS.size()]) if builder.randf() < 0.5 \
 					else Color(HOUSE_COLORS[builder.randi() % HOUSE_COLORS.size()])
@@ -951,7 +984,7 @@ func _build_boundary(tile: Dictionary, arm: String, outward: Vector2, right: Vec
 	var profile: Dictionary = network.profiles[tile.arms[arm].profile]
 	var lateral := float(profile.half_width) + float(profile.sidewalk) + BOUNDARY_THICKNESS * 0.5
 	var frontage := _frontage(tile, arm)
-	var shopfront := frontage == "shops"
+	var shopfront := frontage == "shops" or frontage == "souq"
 	var height := SHOP_BARRIER_HEIGHT if shopfront else HOUSE_WALL_HEIGHT
 	var color := Color("b9b4a8") if shopfront else Color(HOUSE_COLORS[_rng.randi() % HOUSE_COLORS.size()]).darkened(0.06)
 	if frontage == "open":
@@ -971,7 +1004,10 @@ func _build_boundary(tile: Dictionary, arm: String, outward: Vector2, right: Vec
 			continue
 		var middle := center + outward * (near + length * 0.5) + right * side * lateral
 		var pose := _pose(middle, outward, height * 0.5)
-		if frontage == "open":
+		if _city != null and (tile.piece.get("bridge", false) or _city.lot_owner(tile.cell, right * side + outward) != ""):
+			# على الجسر درابزين فوق الماء، وأمام معلم مفتوح سياج يُرى من خلاله (القرار 302). للسيارة جسم كالسور.
+			_city.build_fence(middle, outward, length, tile.piece.get("bridge", false))
+		elif frontage == "open":
 			_solid.add_box(_pose(middle, outward, height - 0.16), Vector3(0.1, 0.32, length), color)
 			var posts := maxi(int(length / 4.0), 1)
 			for i in posts + 1:
@@ -1147,6 +1183,11 @@ func _build_corner_lots(tile: Dictionary, corridor: float) -> void:
 	if open:
 		_build_open_sides(tile, corridor)
 		return
+	var storeys := _storeys(tile)
+	var souq := false
+	for arm: String in tile.arms:
+		souq = souq or _frontage(tile, arm) == "souq"
+	on_main = on_main or souq
 	var offset := corridor + lot * 0.5
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
@@ -1156,26 +1197,50 @@ func _build_corner_lots(tile: Dictionary, corridor: float) -> void:
 				streets.append(Vector2(-sx, 0))
 			if tile.arms.has("n" if sz < 0.0 else "s") or tile.arms.has("e") or tile.arms.has("w"):
 				streets.append(Vector2(0, -sz))
-			_build_house(center + Vector2(sx * offset, sz * offset), lot - 1.2, on_main, streets)
+			var lot_at := center + Vector2(sx * offset, sz * offset)
+			# ركن يطل على معلم مفتوح (حديقة، جامعة، مستشفى، النهر): ساحته الأمامية بدل البيت (القرار 302).
+			var owner := _city.lot_owner(tile.cell, Vector2(sx, sz)) if _city != null else ""
+			if owner != "":
+				_city.build_forecourt(lot_at, Vector2(lot, lot), owner, streets)
+				continue
+			_build_house(lot_at, lot - 1.2, on_main, streets, storeys, _frontage_of(tile))
 	# الجهة التي بلا ذراع يسدّها صف مبانٍ بين الركنين، فلا تتسرب السيارة من الشارع إلى ما خلفه.
 	for arm: String in RoadNetwork.DIRS:
 		if tile.arms.has(arm):
 			continue
 		var outward: Vector2 = RoadNetwork.DIRS[arm]
 		var at := center + outward * offset
-		if tile.piece.get("walkway", []).has(arm):
-			# جهة تفتح على ممر مشاة: رصف ومصدّات على حافة الرصيف بدل صف المباني.
-			var across := RoadNetwork.right_of(outward)
-			_solid.add_flat_quad(_pose(at, outward, NajafDistrict.PLAZA_HEIGHT), Vector2(corridor * 2.0, lot + 0.4),
-				MeshBuilder.surface(NajafDistrict.MARBLE, MeshBuilder.KIND_TILE))
-			var mouth := center + outward * (corridor - 0.6)
-			var bollards := NajafDistrict.new(self) if _najaf == null else _najaf
-			bollards.build_bollards(mouth - across * (corridor - 0.4), mouth + across * (corridor - 0.4))
-			continue
 		var size := Vector2(corridor * 2.0 - 1.5, lot - 1.2)
 		if absf(outward.x) > 0.5:
 			size = Vector2(size.y, size.x)
-		_build_row(at, size, on_main, -outward)
+		var owner := _city.lot_owner(tile.cell, outward) if _city != null else ""
+		if owner != "":
+			var streets: Array[Vector2] = [-outward]
+			_city.build_forecourt(at, size + Vector2(1.5, 1.2), owner, streets)
+			continue
+		_build_row(at, size, on_main, -outward, storeys, _frontage_of(tile))
+
+
+## أعلى عدد طوابق تسمح به شوارع القطعة (storeys في مقطع الشارع)، أو صفر إن لم يحدده مقطع.
+func _storeys(tile: Dictionary) -> Vector2i:
+	var found := Vector2i.ZERO
+	for arm: String in tile.arms:
+		var range_of: Array = network.profiles[tile.arms[arm].profile].get("storeys", [])
+		if range_of.size() == 2 and int(range_of[1]) > found.y:
+			found = Vector2i(int(range_of[0]), int(range_of[1]))
+	return found
+
+
+## ما يحفّ أعرض شوارع القطعة (الذي تطل عليه مبانيها).
+func _frontage_of(tile: Dictionary) -> String:
+	var widest := -1.0
+	var found := "houses"
+	for arm: String in tile.arms:
+		var profile: Dictionary = network.profiles[tile.arms[arm].profile]
+		if float(profile.half_width) > widest or str(profile.get("frontage", "")) == "souq":
+			widest = INF if str(profile.get("frontage", "")) == "souq" else float(profile.half_width)
+			found = str(profile.get("frontage", "houses"))
+	return found
 
 
 ## قطعة طريق خارجي: الجهات التي بلا ذراع يسدّها الحاجز المعدني نفسه، ولا مبانٍ حولها.
@@ -1212,20 +1277,14 @@ func _build_blocks() -> void:
 				_flush_chunk("Block_%d_%d" % [row, col])
 
 
-## يبني ما في قطعة بلا طريق. يعيد false إن لم يُبنَ فيها شيء الآن (الحرم يُبنى مرة واحدة على قطعه كلها).
+## يبني ما في قطعة بلا طريق. يعيد false إن لم يُبنَ فيها شيء الآن (المعلم يُبنى مرة واحدة على قطعه كلها).
 func _build_block(cell: Vector2i) -> bool:
-	var blocks: Dictionary = layout.get("blocks", {})
 	var center := network.cell_center(cell)
-	var usual := "open" if _style == "open" else ("towers" if _style == "downtown" else "houses")
-	var kind: String = blocks.get("%d,%d" % [cell.x, cell.y], usual)
-	if kind == "shrine":
+	var kind := block_kind(cell)
+	if _city != null and _city.build_block(cell, kind):
+		return true
+	if kind.begins_with("place:"):
 		return false
-	if _najaf != null and (kind == "old_city" or kind == "hotels"):
-		_najaf.build_old_block(center, kind == "hotels")
-		return true
-	if _najaf != null and kind.begins_with("walkway_"):
-		_najaf.build_walkway(center, kind.trim_prefix("walkway_"))
-		return true
 	if kind == "school":
 		_build_school(center)
 		return true
@@ -1233,11 +1292,20 @@ func _build_block(cell: Vector2i) -> bool:
 		_build_open_land(center)
 		return true
 	var quarter := network.tile_size * 0.25
+	var storeys := Vector2i(5, 9) if kind == "towers" and _style == "city" else Vector2i.ZERO
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
-			_build_house(center + Vector2(sx * quarter, sz * quarter), quarter * 2.0 - 3.0, kind == "towers")
+			_build_house(center + Vector2(sx * quarter, sz * quarter), quarter * 2.0 - 3.0, kind == "towers", [], storeys)
 	WorldProps.add_palm(_foliage, _detail, _flat(center), _rng.randf_range(5.0, 7.0))
 	return true
+
+
+## نوع القطعة التي بلا طريق من layout.blocks، أو المعتاد لطابع الخريطة. "" خارج الخريطة أو على طريق.
+func block_kind(cell: Vector2i) -> String:
+	if network.tiles.has(cell) or cell.x < 0 or cell.y < 0 or cell.x >= network.rows or cell.y >= network.cols:
+		return ""
+	var usual := "open" if _style == "open" else ("towers" if _style == "downtown" else "houses")
+	return str(layout.get("blocks", {}).get("%d,%d" % [cell.x, cell.y], usual))
 
 
 ## خريطة كبيرة (layout.chunk_cells = 2): كل مربع من 2×2 قطعة شبكة واحدة لكل مادة، طرقاً ومبانيَ معاً.
@@ -1273,7 +1341,9 @@ func _build_open_land(center: Vector2) -> void:
 		_build_roof(at, size, color, false)
 
 
-func _build_house(at: Vector2, lot: float, shop: bool, streets: Array[Vector2] = []) -> void:
+## storeys: أقل الطوابق وأكثرها (من مقطع الشارع، القرار 302)، أو صفر للمعتاد. frontage: ما يحفّ الشارع.
+func _build_house(at: Vector2, lot: float, shop: bool, streets: Array[Vector2] = [], storeys := Vector2i.ZERO,
+		frontage := "") -> void:
 	var width := lot * _rng.randf_range(0.72, 0.95)
 	var depth := lot * _rng.randf_range(0.72, 0.95)
 	var height := 4.4 if shop else _rng.randf_range(3.6, 7.4)
@@ -1282,20 +1352,23 @@ func _build_house(at: Vector2, lot: float, shop: bool, streets: Array[Vector2] =
 		height = 4.4 + 3.3 * _rng.randi_range(2, 5)
 		width = lot * _rng.randf_range(0.86, 0.98)
 		depth = lot * _rng.randf_range(0.86, 0.98)
+	if storeys != Vector2i.ZERO:
+		var floors := _rng.randi_range(storeys.x, storeys.y)
+		height = (4.4 if shop else 3.4) + 3.2 * (floors - 1)
+		width = lot * _rng.randf_range(0.9, 0.99)
+		depth = lot * _rng.randf_range(0.86, 0.98)
+		# في المدينة يقف البناء على حافة الرصيف: الواجهات متصلة كما في الشارع العراقي.
+		for street in streets:
+			at += street * ((width if absf(street.x) > 0.5 else depth) - lot) * -0.5 * (1.0 if lot > width else 0.0)
 	var brick := not shop and _rng.randf() < 0.55
 	var color := _wall_color(brick)
-	if _najaf != null:
-		# النجف: طابوق أصفر في الغالب، طابقان إلى أربعة فوق المحلات، وشناشيل على جهة الشارع.
-		if shop:
-			height = 4.4 + 3.3 * _rng.randi_range(1, 3)
-			width = lot * _rng.randf_range(0.86, 0.98)
-			depth = lot * _rng.randf_range(0.86, 0.98)
-		color = _najaf.brick_color() if _rng.randf() < 0.7 else _najaf.stone_color()
+	if _city != null:
+		color = _city.wall_color(brick, frontage)
 	var size := Vector3(width, height, depth)
 	_add_building(Transform3D(Basis(), _flat(at, height * 0.5)), size, color, shop, brick)
 	_build_roof(at, size, color, shop)
-	if _najaf != null and not streets.is_empty() and _rng.randf() < 0.6:
-		_najaf.add_shanasheel(at, size, streets[_rng.randi() % streets.size()], 4.8 if shop else 3.6)
+	if _city != null:
+		_city.dress_building(at, size, color, streets, shop, frontage)
 	if shop:
 		_build_shopfront(at, size, streets)
 	else:
@@ -1306,18 +1379,25 @@ func _build_house(at: Vector2, lot: float, shop: bool, streets: Array[Vector2] =
 
 
 ## صف مبانٍ متلاصقة بمقاس محدد (عرض على x، عمق على z). street: جهة الشارع الذي يطل عليه.
-func _build_row(at: Vector2, size: Vector2, shop: bool, street: Vector2 = Vector2.ZERO) -> void:
+func _build_row(at: Vector2, size: Vector2, shop: bool, street: Vector2 = Vector2.ZERO, storeys := Vector2i.ZERO,
+		frontage := "") -> void:
 	var height := 4.4 if shop else _rng.randf_range(3.6, 6.4)
 	if shop and _style == "downtown":
 		height = 4.4 + 3.3 * _rng.randi_range(1, 4)
+	if storeys != Vector2i.ZERO:
+		height = (4.4 if shop else 3.4) + 3.2 * (_rng.randi_range(storeys.x, storeys.y) - 1)
 	var brick := not shop and _rng.randf() < 0.55
 	var color := _wall_color(brick)
+	if _city != null:
+		color = _city.wall_color(brick, frontage)
 	var box := Vector3(size.x, height, size.y)
 	_add_building(Transform3D(Basis(), _flat(at, height * 0.5)), box, color, shop, brick)
 	_build_roof(at, box, color, shop)
 	var streets: Array[Vector2] = []
 	if street != Vector2.ZERO:
 		streets.append(street)
+	if _city != null:
+		_city.dress_building(at, box, color, streets, shop, frontage)
 	if shop:
 		_build_shopfront(at, box, streets)
 
