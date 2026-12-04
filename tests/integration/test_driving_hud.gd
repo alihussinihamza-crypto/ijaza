@@ -459,3 +459,15 @@ func test_rule_thresholds_read_the_finger_not_the_curved_pedal() -> void:
 	# ما كتبه غير الواجهة (السائق الآلي، الاختبارات) يُقرأ كما هو.
 	input.throttle = 0.6
 	assert_eq(input.gas_pressed(), 0.6)
+
+
+func test_tapping_the_camera_button_does_not_reapply_every_setting() -> void:
+	# المنظور يُحفظ في camera/view: كان كل نقر يعيد تطبيق النافذة والجو والقبضة وتخطيط الواجهة كله.
+	var car := _session.car
+	car.set_surface_friction(0.123)
+	_session.rig.set_mode(CameraRig.Mode.FAR)
+	_session.rig.set_mode(CameraRig.Mode.CHASE)
+	assert_eq(str(GameSettings.value(CameraRig.SETTING)), "chase", "the view is still remembered")
+	assert_eq(car.surface_friction, 0.123, "the session did not re-apply its settings for a camera tap")
+	assert_eq(_hud()._camera_button.caption, tr("CAMERA_VIEW_CHASE"), "the caption still follows the view")
+	_session.apply_settings()

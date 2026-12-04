@@ -126,7 +126,10 @@ func setup(driving_session: DrivingSession) -> void:
 	session.rig.mode_changed.connect(func(_mode: CameraRig.Mode) -> void:
 		_refresh_mirrors()
 		_refresh_camera_caption())
-	GameSettings.changed.connect(func(_key: String) -> void: _apply_settings())
+	GameSettings.changed.connect(func(key: String) -> void:
+		# المنظور المحفوظ (camera/view) يغيّر ما تحدّثه mode_changed وحدها، لا تخطيط الواجهة كله.
+		if not key.begins_with("camera/"):
+			_apply_settings())
 	get_viewport().size_changed.connect(_layout)
 	_apply_settings()
 	_refresh_all()

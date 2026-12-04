@@ -601,6 +601,9 @@ func _on_bumped(strength: float) -> void:
 
 
 func _on_setting_changed(key: String) -> void:
+	if key.begins_with("camera/"):
+		# زر «كاميرا» يحفظ المنظور المختار: لا شيء في الجلسة يتغير به، والكاميرا بدّلت نفسها.
+		return
 	if key == "game/vehicle":
 		# تبديل السيارة يبني الجلسة من جديد: القيادة الجارية تُحاسَب وتُحفظ أولاً، ولا يُمحى أمر توقف بالتبديل.
 		if law != null and not law.ended:
